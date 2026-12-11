@@ -180,3 +180,55 @@ act emit_volatile_mmio_call(sb: @StringBuilder, st: @SymbolTable, member: string
     sb_append_char(sb, ')')
     return true
 }
+
+// Emits a comma-separated section of asm operands (`kind == 0|1`) or clobbers (`kind == 2`).
+act emit_asm_section(sb: @StringBuilder, st: @SymbolTable, first_op: @AsmOperandNode, sec_kind: i32) {
+    mut cur = first_op
+    mut first = true
+    loop cur != null {
+        if cur.kind == sec_kind {
+            if not first { sb_append_str(sb, ", ") }
+            sb_append_char(sb, '"')
+            sb_append_str(sb, cur.constraint)
+            sb_append_char(sb, '"')
+            if sec_kind < ASM_OP_CLOBBER and cur.expr != null {
+                sb_append_char(sb, '(')
+                emit_c_expr(sb, st, cur.expr)
+                sb_append_char(sb, ')')
+            }
+            first = false
+        }
+        cur = cur.next
+    }
+}
+
+// Lowers an inline assembly statement (`asm(...)`) directly onto C99 `__asm__ __volatile__(...)`.
+act emit_asm_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i32) {
+    mut has_out = false
+    mut has_in = false
+    mut has_clob = false
+    mut cur = stmt.first_asm_op
+    loop cur != null {
+        if cur.kind == ASM_OP_OUTPUT { has_out = true }
+        else if cur.kind == ASM_OP_INPUT { has_in = true }
+        else { has_clob = true }
+        cur = cur.next
+    }
+    sb_append_indent(sb, indent)
+    sb_append_str(sb, "__asm__ __volatile__(\"")
+    sb_append_str(sb, stmt.asm_template)
+    sb_append_char(sb, '"')
+    if has_out or has_in or has_clob {
+        sb_append_str(sb, " : ")
+        emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_OUTPUT)
+        if has_in or has_clob {
+            sb_append_str(sb, " : ")
+            emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_INPUT)
+        }
+        if has_clob {
+            sb_append_str(sb, " : ")
+            emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_CLOBBER)
+        }
+    }
+    sb_append_str(sb, ");\n")
+}

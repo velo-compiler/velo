@@ -66,7 +66,7 @@ act parser_peek(p: @Parser, offset: usize) -> Token {
     let idx = p.pos + offset
     if idx < p.token_count { return p.tokens[idx] }
     if p.token_count > 0 { return p.tokens[p.token_count - 1] }
-    return Token{ kind: TOK_EOF, start: 0, length: 0, line: 1, col: 1 }
+    return Token { kind: TOK_EOF, start: 0, length: 0, line: 1, col: 1 }
 }
 
 act parser_is_at_end(p: @Parser) -> bool {
@@ -89,7 +89,7 @@ act parser_previous(p: @Parser) -> Token {
 act is_contextual_ident_tok(k: i32) -> bool {
     if k == TOK_IDENTIFIER or k == TOK_KIND or k == TOK_OP or k == TOK_DATA or k == TOK_TEST { return true }
     if k == TOK_USE or k == TOK_ACT or k == TOK_LOOP or k == TOK_ZONE or k == TOK_DEFER { return true }
-    if k == TOK_RETURN or k == TOK_BREAK or k == TOK_CONTINUE or k == TOK_ON or k == TOK_EXTERN or k == TOK_FAIL or k == TOK_UNSAFE { return true }
+    if k == TOK_RETURN or k == TOK_BREAK or k == TOK_CONTINUE or k == TOK_ON or k == TOK_EXTERN or k == TOK_FAIL or k == TOK_UNSAFE or k == TOK_ASM { return true }
     return false
 }
 
@@ -192,4 +192,3 @@ act is_generic_call(p: @Parser) -> bool {
     let next_tok = parser_peek(p, idx)
     return next_tok.kind == TOK_LPAREN
 }
-

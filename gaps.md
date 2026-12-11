@@ -3904,7 +3904,19 @@ Velo currently targets hosted OS environments exclusively (Windows Tier 1; Linux
   - `tests/test_volatile_mmio.py`: 15 passed (freestanding C99 codegen shapes for scalars, pointers, and `#packed` structs; `-O2` and `-O3` assembly checks confirming preserved repeated writes and polling loops; `--release` execution test; 11 semantic diagnostics; `--strict-safety` `VELO-E0020` gating).
   - Self-hosted bootstrap rebuilt (`Gen2 == Gen3` SHA-256 `7eb23d3d95e305a2661938f517d5111a5051e06929d59b6b1d67fd1ff33f7aeb`), `bootstrap.c` and `website/public/bootstrap.c` updated, `scripts/check_formatting.py --changed` and `scripts/count_lines.py` (`<= 400` lines, `type_checker.vl` at 389 lines) passed, 86 targeted tests and fast lane (`56 passed, 1 xfailed`) passed.
 
-**86.5** Add `asm(...)` inline assembly statement / block syntax (`src/frontend/`, `src/ast/`, `src/analysis/`, `src/backend/codegen_stmt.vl`) lowering directly to C99 `__asm__ volatile(...)` for privileged CPU instructions (`cli`, `sti`, `hlt`, `inb`, `outb`, `lgdt`, `lidt`, `mov cr3`, `iretq`).
+**86.5 [COMPLETED] ✅** Add `asm(...)` inline assembly statement / block syntax (`src/frontend/`, `src/ast/`, `src/analysis/`, `src/backend/codegen_stmt.vl`) lowering directly to C99 `__asm__ volatile(...)` for privileged CPU instructions (`cli`, `sti`, `hlt`, `inb`, `outb`, `lgdt`, `lidt`, `mov cr3`, `iretq`).
+
+- *Former Defect:*
+  Velo had no inline assembly syntax, so privileged CPU instructions (`cli`, `sti`, `hlt`, `inb`, `outb`, `lgdt`, `lidt`, `mov cr3`, `iretq`) required writing separate C or `.S` wrappers and `extern act` declarations.
+- *Fix Applied:*
+  - Added `TOK_ASM` (`src/frontend/token.vl`, `lexer.vl`, contextual keyword support in `parser_core.vl`), `STMT_ASM` / `AsmOperandNode` / factory builders (`src/ast/stmt.vl`, `stmt_factory.vl`), and extended `asm("template" [: outputs [: inputs [: clobbers]]])` statement parsing in `src/frontend/parser_stmt_match.vl` + `parser_stmt.vl`.
+  - Added `check_asm_stmt` in `src/analysis/type_checker_stmt.vl` validating `=`/`+` output constraint modifiers, assignable lvalue + `mut` mutability on outputs, non-void operand types, non-empty constraints/clobbers, and `--strict-safety` gating (`VELO-E0020`), plus `STMT_ASM` traversal/cloning in `alias_resolve.vl`, `mono_clone.vl`, and `mono_unroll.vl`.
+  - Implemented `emit_asm_stmt` and `emit_asm_section` in `src/backend/intrinsic_emitter.vl` wired through `src/backend/codegen_stmt.vl`, emitting strict C99 `__asm__ __volatile__(...)` across all 0-to-3 colon-clause forms.
+- *Residual Limitation:*
+  `asm` is a statement rather than a value-returning expression (outputs bind via mutable lvalues like `asm("inb %1, %0" : "=a"(val) : "Nd"(port))`), and Intel-syntax dialect switching relies on GCC/Clang defaults unless specified in target flags; bare-metal buffer-backed `zone` arenas remain for Task 86.6.
+- *Verification:*
+  - `tests/test_inline_asm.py`: 8 passed (`cli`, `sti; hlt`, `inb`, `outb`, `lgdt`, `lidt`, `mov %0, %%cr3`, `iretq` compiled cleanly via `x86_64-elf-gcc -c -S -O2 -std=c99 -ffreestanding -nostdlib -fno-builtin -Werror` producing `\x7fELF`; live host execution with extended operands & backtick multiline; generic monomorphized `asm`; parser/semantic errors; `--strict-safety` `VELO-E0020` gating).
+  - Self-hosted bootstrap rebuilt (`Gen2 == Gen3` SHA-256 `4774742aae6c266a7bf8861f98f9766e597e58c2f7e4a6b805f0aeea6cac66b7`), `bootstrap.c` and `website/public/bootstrap.c` updated, `scripts/check_formatting.py --changed` and `scripts/count_lines.py` (`<= 400` lines, `codegen_stmt.vl` at 396 lines) passed, 94 targeted tests and fast lane (`56 passed, 1 xfailed`) passed.
 
 **86.6** Support static/physical-buffer `zone` arenas (`zone(buf_ptr, size_bytes) { ... }` or freestanding buffer-backed `VeloZoneArena` initialization) so kernels can perform O(1) scoped arena allocations over pre-reserved physical RAM without OS `malloc`, `VirtualAlloc`, or `mmap`.
 

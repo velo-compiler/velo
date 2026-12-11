@@ -225,6 +225,11 @@ act parse_statement(p: @Parser) -> @StmtNode {
         return make_unsafe_stmt(body, unsafe_tok.line, unsafe_tok.col)
     }
 
+    // 2.55. Inline assembly statement: `asm(...)`
+    if parser_check(p, TOK_ASM) {
+        return parse_asm_stmt(p)
+    }
+
     // 2.6. Plain scoped block: `{ ... }`
     if parser_check(p, TOK_LBRACE) {
         return parse_block(p)

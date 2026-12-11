@@ -147,6 +147,29 @@ act make_unsafe_stmt(body: @StmtNode, line: i32, col: i32) -> @StmtNode {
     return node
 }
 
+// Creates an inline assembly operand or clobber node.
+act make_asm_operand(constraint: string, expr: @ExprNode, kind: i32, line: i32, col: i32) -> @AsmOperandNode {
+    mut node: @AsmOperandNode = mem.alloc(@AsmOperandNode, 1)
+    node.constraint = constraint
+    node.expr = expr
+    node.kind = kind
+    node.line = line
+    node.col = col
+    node.next = null
+    return node
+}
+
+// Creates an inline assembly statement (`asm(...)`).
+act make_asm_stmt(template: string, first_op: @AsmOperandNode, line: i32, col: i32) -> @StmtNode {
+    mut node: @StmtNode = mem.alloc(@StmtNode, 1)
+    node.kind = STMT_ASM
+    node.asm_template = template
+    node.first_asm_op = first_op
+    node.line = line
+    node.col = col
+    return node
+}
+
 // Creates a break statement (`break`).
 act make_break_stmt(line: i32, col: i32) -> @StmtNode {
     mut node: @StmtNode = mem.alloc(@StmtNode, 1)

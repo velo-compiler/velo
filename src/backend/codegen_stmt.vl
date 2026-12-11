@@ -24,6 +24,7 @@ use "tuple_gen.vl"
 use "range_gen.vl"
 use "math_gen.vl"
 use "codegen_types.vl"
+use "intrinsic_emitter.vl"
 
 // Block-Scope Cleanup Architecture (Phase 58: AUDIT-2026-11-07):
 // 1. Lexical Scope: defers execute at block exit '}', before C and symbol scopes close.
@@ -383,6 +384,7 @@ act emit_c_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i
     if stmt.kind == STMT_UNSAFE {
         st.current_unsafe_depth += 1; emit_c_stmt(sb, st, stmt.body, indent, defers); st.current_unsafe_depth -= 1; return
     }
+    if stmt.kind == STMT_ASM { emit_asm_stmt(sb, st, stmt, indent); return }
     if stmt.kind == STMT_BLOCK {
         sb_append_indent(sb, indent); sb_append_str(sb, "{\n")
         emit_c_block_stmts(sb, st, stmt, indent + 1, defers)

@@ -18,6 +18,11 @@ let STMT_MATCH: i32 = 213
 let STMT_FAIL: i32 = 214
 let STMT_DESTRUCTURE: i32 = 215
 let STMT_UNSAFE: i32 = 216
+let STMT_ASM: i32 = 217
+
+let ASM_OP_OUTPUT: i32 = 0
+let ASM_OP_INPUT: i32 = 1
+let ASM_OP_CLOBBER: i32 = 2
 
 // Top-level declaration kind constants
 let DECL_DATA: i32 = 301
@@ -78,6 +83,16 @@ data ImportItem {
     next: @ImportItem
 }
 
+// Represents an operand or clobber entry inside an `asm(...)` statement.
+data AsmOperandNode {
+    constraint: string
+    expr: @ExprNode
+    kind: i32
+    line: i32
+    col: i32
+    next: @AsmOperandNode
+}
+
 // Unified AST Statement & Declaration Node (allocated inside the active zone arena).
 data StmtNode {
     kind: i32
@@ -105,7 +120,7 @@ data StmtNode {
     is_inclusive: bool
     is_count: bool
     is_of: bool
-    loop_index: string  // 5.2 slice 4: the optional second OF binding (the usize index)
+    loop_index: string // 5.2 slice 4: the optional second OF binding (the usize index)
     // Match / Switch constructs
     first_case: @CaseNode
     case_count: usize
@@ -127,6 +142,9 @@ data StmtNode {
     // Struct layout attributes (`#align(N)` / `#packed`); DECL_DATA only
     align_bytes: i32
     is_packed: bool
+    // Inline assembly (`asm(...)`); STMT_ASM only
+    asm_template: string
+    first_asm_op: @AsmOperandNode
     // Intrusive linked list pointer for sequence of statements / declarations
     next: @StmtNode
     next_use: @StmtNode

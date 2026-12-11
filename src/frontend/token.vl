@@ -40,65 +40,66 @@ let TOK_KIND: i32 = 45
 let TOK_OP: i32 = 46
 let TOK_SHELF: i32 = 47
 let TOK_OF: i32 = 48
-let TOK_MAP: i32 = 49          // 5.2 slice 6: `map` (literal keyword; `Map[K, V]` stays an identifier)
-let TOK_RING: i32 = 148        // 5.2 slice 9: `ring` (literal keyword; type spelling ring[T])
-let TOK_BITSET: i32 = 149      // 5.2 slice 9: `bitset` (literal keyword; bare type spelling)
-let TOK_HEAP: i32 = 152        // 5.2 slice 10: `heap` (the heap-shelf storage modifier)
-let TOK_TEST: i32 = 153        // 6.5: `test` keyword for native test declarations
-let TOK_FAIL: i32 = 155        // Algebraic error handling: `fail` keyword
-let TOK_UNSAFE: i32 = 156      // 48.1: `unsafe` block keyword
-let TOK_PACT: i32 = 157        // 77.3: `pact` static contract keyword
-let TOK_VIEW: i32 = 158        // 77.4: `view` module privacy keyword
-let TOK_SIZEOF: i32 = 159      // `sizeof` keyword
+let TOK_MAP: i32 = 49 // 5.2 slice 6: `map` (literal keyword; `Map[K, V]` stays an identifier)
+let TOK_RING: i32 = 148 // 5.2 slice 9: `ring` (literal keyword; type spelling ring[T])
+let TOK_BITSET: i32 = 149 // 5.2 slice 9: `bitset` (literal keyword; bare type spelling)
+let TOK_HEAP: i32 = 152 // 5.2 slice 10: `heap` (the heap-shelf storage modifier)
+let TOK_TEST: i32 = 153 // 6.5: `test` keyword for native test declarations
+let TOK_FAIL: i32 = 155 // Algebraic error handling: `fail` keyword
+let TOK_UNSAFE: i32 = 156 // 48.1: `unsafe` block keyword
+let TOK_PACT: i32 = 157 // 77.3: `pact` static contract keyword
+let TOK_VIEW: i32 = 158 // 77.4: `view` module privacy keyword
+let TOK_SIZEOF: i32 = 159 // `sizeof` keyword
+let TOK_ASM: i32 = 160 // 86.5: `asm` inline assembly keyword
 
 // Operators & Punctuation
-let TOK_AT: i32 = 50           // @
-let TOK_PLUS: i32 = 51         // +
-let TOK_MINUS: i32 = 52        // -
-let TOK_STAR: i32 = 53         // *
-let TOK_SLASH: i32 = 54        // /
-let TOK_PERCENT: i32 = 55      // %
-let TOK_DOT: i32 = 56          // .
-let TOK_DOTDOT: i32 = 57       // ..
-let TOK_ARROW: i32 = 58        // ->
-let TOK_COLON: i32 = 59        // :
-let TOK_COMMA: i32 = 60        // ,
-let TOK_ASSIGN: i32 = 61       // =
-let TOK_EQ: i32 = 62           // ==
-let TOK_NEQ: i32 = 63          // !=
-let TOK_LT: i32 = 64           // <
-let TOK_LTE: i32 = 65          // <=
-let TOK_GT: i32 = 66           // >
-let TOK_GTE: i32 = 67          // >=
-let TOK_PLUS_ASSIGN: i32 = 68  // +=
+let TOK_AT: i32 = 50 // @
+let TOK_PLUS: i32 = 51 // +
+let TOK_MINUS: i32 = 52 // -
+let TOK_STAR: i32 = 53 // *
+let TOK_SLASH: i32 = 54 // /
+let TOK_PERCENT: i32 = 55 // %
+let TOK_DOT: i32 = 56 // .
+let TOK_DOTDOT: i32 = 57 // ..
+let TOK_ARROW: i32 = 58 // ->
+let TOK_COLON: i32 = 59 // :
+let TOK_COMMA: i32 = 60 // ,
+let TOK_ASSIGN: i32 = 61 // =
+let TOK_EQ: i32 = 62 // ==
+let TOK_NEQ: i32 = 63 // !=
+let TOK_LT: i32 = 64 // <
+let TOK_LTE: i32 = 65 // <=
+let TOK_GT: i32 = 66 // >
+let TOK_GTE: i32 = 67 // >=
+let TOK_PLUS_ASSIGN: i32 = 68 // +=
 let TOK_MINUS_ASSIGN: i32 = 69 // -=
-let TOK_STAR_ASSIGN: i32 = 70  // *=
+let TOK_STAR_ASSIGN: i32 = 70 // *=
 let TOK_SLASH_ASSIGN: i32 = 71 // /=
-let TOK_LPAREN: i32 = 72       // (
-let TOK_RPAREN: i32 = 73       // )
-let TOK_LBRACE: i32 = 74       // {
-let TOK_RBRACE: i32 = 75       // }
-let TOK_LBRACKET: i32 = 76     // [
-let TOK_RBRACKET: i32 = 77     // ]
+let TOK_LPAREN: i32 = 72 // (
+let TOK_RPAREN: i32 = 73 // )
+let TOK_LBRACE: i32 = 74 // {
+let TOK_RBRACE: i32 = 75 // }
+let TOK_LBRACKET: i32 = 76 // [
+let TOK_RBRACKET: i32 = 77 // ]
 
 // Bitwise Operators & Assignments
-let TOK_AMP: i32 = 80          // &
-let TOK_PIPE: i32 = 81         // |
-let TOK_CARET: i32 = 82        // ^
-let TOK_TILDE: i32 = 83        // ~
-let TOK_SHL: i32 = 84          // <<
-let TOK_SHR: i32 = 85          // >>
-let TOK_AMP_ASSIGN: i32 = 86   // &=
-let TOK_PIPE_ASSIGN: i32 = 87  // |=
+let TOK_AMP: i32 = 80 // &
+let TOK_PIPE: i32 = 81 // |
+let TOK_CARET: i32 = 82 // ^
+let TOK_TILDE: i32 = 83 // ~
+let TOK_SHL: i32 = 84 // <<
+let TOK_SHR: i32 = 85 // >>
+let TOK_AMP_ASSIGN: i32 = 86 // &=
+let TOK_PIPE_ASSIGN: i32 = 87 // |=
 let TOK_CARET_ASSIGN: i32 = 88 // ^=
-let TOK_SHL_ASSIGN: i32 = 89   // <<=
-let TOK_SHR_ASSIGN: i32 = 90   // >>=
-let TOK_FAT_ARROW: i32 = 91    // =>
-let TOK_HASH: i32 = 92         // # (struct attribute marker)
-let TOK_QUESTION: i32 = 93     // ?
+let TOK_SHL_ASSIGN: i32 = 89 // <<=
+let TOK_SHR_ASSIGN: i32 = 90 // >>=
+let TOK_FAT_ARROW: i32 = 91 // =>
+let TOK_HASH: i32 = 92 // # (struct attribute marker)
+let TOK_QUESTION: i32 = 93 // ?
 let TOK_DOUBLE_QUESTION: i32 = 94 // ??
-let TOK_BANG: i32 = 95         // !
-let TOK_COLON_GT: i32 = 96     // :>
+let TOK_BANG: i32 = 95 // !
+let TOK_COLON_GT: i32 = 96 // :>
 
 // Represents a single token descriptor.
 // To avoid string copies during lexing, the token holds offset and length into the source buffer.
@@ -169,6 +170,7 @@ act token_name(kind: i32) -> string {
     if kind == TOK_PACT { return "pact" }
     if kind == TOK_VIEW { return "view" }
     if kind == TOK_SIZEOF { return "sizeof" }
+    if kind == TOK_ASM { return "asm" }
     if kind == TOK_COLON_GT { return ":>" }
     return "TOKEN"
 }

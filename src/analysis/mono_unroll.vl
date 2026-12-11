@@ -238,6 +238,17 @@ act mono_subst_ident_in_stmt(s: @StmtNode, name: string, val: i64, line: i32, co
         return make_block_stmt(first_s, s.stmt_count, s.line, s.col)
     }
     if s.kind == STMT_UNSAFE { return make_unsafe_stmt(mono_subst_ident_in_stmt(s.body, name, val, line, col), s.line, s.col) }
+    if s.kind == STMT_ASM {
+        mut first_ao: @AsmOperandNode = null; mut last_ao: @AsmOperandNode = null; mut cur_ao = s.first_asm_op
+        loop cur_ao != null {
+            mut se: @ExprNode = null
+            if cur_ao.expr != null { se = mono_subst_ident_in_expr(cur_ao.expr, name, val, line, col) }
+            let n_ao = make_asm_operand(cur_ao.constraint, se, cur_ao.kind, cur_ao.line, cur_ao.col)
+            if first_ao == null { first_ao = n_ao; last_ao = n_ao } else { last_ao.next = n_ao; last_ao = n_ao }
+            cur_ao = cur_ao.next
+        }
+        return make_asm_stmt(s.asm_template, first_ao, s.line, s.col)
+    }
     if s.kind == STMT_LOOP {
         if s.loop_var == name { return s }
         let st = mono_subst_ident_in_expr(s.loop_start, name, val, line, col)
