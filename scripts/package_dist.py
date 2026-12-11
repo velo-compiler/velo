@@ -22,6 +22,7 @@ def main():
     bin_exe = os.path.join(repo_root, "bin", "velo.exe")
     bootstrap_c = os.path.join(repo_root, "bootstrap.c")
     runtime_h = os.path.join(repo_root, "runtime", "velo_runtime.h")
+    freestanding_h = os.path.join(repo_root, "runtime", "velo_freestanding.h")
     std_dir = os.path.join(repo_root, "std")
     pub_dir = os.path.join(repo_root, "website", "public")
 
@@ -33,6 +34,8 @@ def main():
         raise FileNotFoundError(f"Bootstrap C snapshot not found at {bootstrap_c}")
     if not os.path.isfile(runtime_h):
         raise FileNotFoundError(f"Runtime header not found at {runtime_h}")
+    if not os.path.isfile(freestanding_h):
+        raise FileNotFoundError(f"Freestanding header not found at {freestanding_h}")
 
     print("=== Packaging Velo Distribution Assets ===")
 
@@ -57,9 +60,11 @@ def main():
                 full_path = os.path.join(root, file)
                 rel_path = os.path.relpath(full_path, repo_root) # e.g. std/io.vl
                 zf.write(full_path, rel_path.replace("\\", "/"))
-        # Add runtime/velo_runtime.h and include/velo_runtime.h
+        # Add runtime headers (hosted + freestanding)
         zf.write(runtime_h, "runtime/velo_runtime.h")
         zf.write(runtime_h, "include/velo_runtime.h")
+        zf.write(freestanding_h, "runtime/velo_freestanding.h")
+        zf.write(freestanding_h, "include/velo_freestanding.h")
 
     print(f"--> [OK] Created {target_zip} ({os.path.getsize(target_zip):,} bytes)")
     print(f"    SHA-256: {sha256_file(target_zip)}")
@@ -70,6 +75,8 @@ def main():
         tf.add(std_dir, arcname="std")
         tf.add(runtime_h, arcname="runtime/velo_runtime.h")
         tf.add(runtime_h, arcname="include/velo_runtime.h")
+        tf.add(freestanding_h, arcname="runtime/velo_freestanding.h")
+        tf.add(freestanding_h, arcname="include/velo_freestanding.h")
 
     print(f"--> [OK] Created {target_tar} ({os.path.getsize(target_tar):,} bytes)")
     print(f"    SHA-256: {sha256_file(target_tar)}")

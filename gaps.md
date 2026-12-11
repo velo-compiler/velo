@@ -3864,7 +3864,19 @@ Velo currently targets hosted OS environments exclusively (Windows Tier 1; Linux
   - `tests/test_freestanding_mode.py`: 16 passed (verifying `emit-c --freestanding`, `check [--json] --freestanding`, hosted `std.*`/`sys.*` direct + transitive rejection, relative module imports, and unchanged hosted output).
   - Self-hosted bootstrap rebuilt (`Gen2 == Gen3` SHA-256 `388f9855d398d38c14d6b204b72121a3f6c10775147596002c3d4f6146660828`), `bootstrap.c` and `website/public/` updated, `scripts/check_formatting.py --changed` and `scripts/count_lines.py` (`<= 400` lines) passed, `tests -q -m fast` (`56 passed, 1 xfailed`) and 74 targeted tests passed.
 
-**86.2** Create `runtime/velo_freestanding.h` (synced with `velo/runtime/velo_freestanding.h`) using strictly freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), providing minimal safe arithmetic/bounds/slice helpers and a weak/overrideable `velo_kernel_panic` hook with zero `<stdio.h>`, `<stdlib.h>`, or OS syscall dependencies.
+**86.2 [COMPLETED] ✅** Create `runtime/velo_freestanding.h` (synced with `velo/runtime/velo_freestanding.h`) using strictly freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), providing minimal safe arithmetic/bounds/slice helpers and a weak/overrideable `velo_kernel_panic` hook with zero `<stdio.h>`, `<stdlib.h>`, or OS syscall dependencies.
+
+- *Former Defect:*
+  `runtime/velo_freestanding.h` (and `velo/runtime/velo_freestanding.h`) did not exist yet, so C99 code emitted via `velo emit-c --freestanding` could not compile cleanly against `-std=c99 -ffreestanding -nostdlib -fno-builtin`.
+- *Fix Applied:*
+  - Created `runtime/velo_freestanding.h` and synced an identical copy to `velo/runtime/velo_freestanding.h`, restricting system headers strictly to `<stdint.h>`, `<stddef.h>`, and `<stdbool.h>` with zero hosted libc or OS syscall calls.
+  - Implemented fixed-width primitive aliases (`i8`..`isize`), mixed signed/unsigned comparisons (`velo_cmp_*`), overflow-checked arithmetic & alignment helpers (`velo_checked_{add,sub,mul}_{i64,u64,usize}`, `velo_align_up_usize`), division/range/array bounds guards, bounds-checked slice structs (`VeloSlice`, `VeloMutSlice`, `VeloByteSlice`), standalone byte/string helpers (including `__STDC_HOSTED__ == 0` mappings for codegen `strcmp`/`strlen`/`memcpy`/`memmove`/`memset`), optional unwraps (`_Velo_Opt_*`), and weak/overrideable `velo_kernel_panic(const char* msg)`.
+  - Updated `scripts/package_dist.py` to bundle `runtime/velo_freestanding.h` and `include/velo_freestanding.h` in `website/public/velo-std.{zip,tar.gz}` alongside `velo_runtime.h`.
+- *Residual Limitation:*
+  Bare-metal driver flags (`-c`, `--target`, `-T` / `--linker-script`, `-ffreestanding -nostdlib`), `volatile` MMIO intrinsics, inline `asm(...)`, and buffer-backed `zone` arenas remain for Tasks 86.3–86.7; emitted programs that invoke hosted-only features (assertions/traps trigger `velo_kernel_panic`, which loops with `hlt`/`wfi` unless overridden by the kernel).
+- *Verification:*
+  - `tests/test_freestanding_header.py`: 6 passed (byte-for-byte header sync, strict C99 include & hosted-symbol audit, `-O0`/`-O2 -std=c99 -ffreestanding -nostdlib -fno-builtin -Wall -Wextra -Werror` compilation with `nm -u` cleanliness, weak `velo_kernel_panic` symbol link override, compiling `emit-c --freestanding` Velo kernel output with `-ffreestanding -Werror`, and runtime overflow/slice/panic edge cases).
+  - `tests -q -m fast` (`56 passed, 1 xfailed`), `tests/test_website_assets.py` (5 passed), `tests/test_roadmap_generator.py`, and `tests/test_residual_limitations.py` all passed.
 
 **86.3** Add object-only (`-c`), custom C compiler target (`--target`), linker script (`-T` / `--linker-script`), and `-ffreestanding -nostdlib` driver support in `src/backend/driver_cc.vl` and `src/backend/driver_run.vl` so Velo kernel `.o` artifacts link cleanly alongside `boot.S` and `linker.ld` using `x86_64-elf-gcc` or `clang --target=x86_64-unknown-none-elf`.
 
