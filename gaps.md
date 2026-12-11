@@ -78,6 +78,7 @@ that core and a usable product.
 | **83** | Documentation and Claims Integrity | P1 | yes | 6 | 3 |
 | **84** | Ecosystem, Governance, Showcase | P2 | **COMPLETED** | 5 | 5 |
 | **85** | Recorded Residual Limitations | P2 | **COMPLETED** | 4 | 4 |
+| **86** | Freestanding & Bare-Metal Kernel Target | P1 | no | 7 | 7 |
 
 ## 4. Recommended Execution Waves
 
@@ -88,6 +89,7 @@ that core and a usable product.
   phase; 75 removes the two stubs that silently return success on Linux.
 - **Wave B (adoption blockers):** 77 -> 78 -> 79 -> 80.
 - **Wave C (credibility):** 81 -> 82 -> 83 -> 84 -> 85.
+- **Wave D (bare-metal & kernel systems):** 86 (freestanding C99 runtime, MMIO volatile, inline asm, linker/object-only driver, static-buffer zone arenas, QEMU kernel verification).
 
 ## 5. Task Execution Contract
 
@@ -3822,6 +3824,51 @@ listed so they are not rediscovered as surprises.
 - [x] Section 6 release gates audited with 8 verified criteria checked (`[x]`) and 2 remote-gated criteria explicitly documented.
 - [x] Automated test suite `tests/test_residual_limitations.py` created and passing in the fast lane.
 - [x] `docs/ROADMAP.md` regenerated and verified with `--check`.
+
+---
+
+# Phase 86: Freestanding & Bare-Metal Kernel Target (P1) - OPEN
+
+## Defect
+
+Velo currently targets hosted OS environments exclusively (Windows Tier 1; Linux/macOS Tier 2). Every emitted C translation unit unconditionally `#include`s `velo_runtime.h` (which pulls in `<stdio.h>`, `<stdlib.h>`, `<math.h>`, `<sys/stat.h>`, `malloc`, `printf`, threads, and OS virtual memory APIs), `driver_cc.vl` hardcodes hosted OS linking (`-lws2_32 -ladvapi32` / `-lm -lpthread`) and `main(int argc, char** argv)`, and the language lacks `volatile` MMIO access and inline assembly (`asm(...)`). Bare-metal OS kernels and microcontrollers remain Tier 3 (unsupported) in `docs/COMPATIBILITY.md`.
+
+## Evidence
+
+| Fact | Evidence |
+| :--- | :--- |
+| Bare-metal listed as Tier 3 unsupported | `docs/COMPATIBILITY.md:38` (`Embedded / Bare-Metal` Tier 3) and line 77 (`< 4 MB RAM` out of scope) |
+| Emitted C requires full hosted OS libc | `runtime/velo_runtime.h:41-56` unconditionally includes `<stdio.h>`, `<stdlib.h>`, `<time.h>`, `<setjmp.h>`, `<math.h>`, `<sys/stat.h>` |
+| Compiler driver hardcodes hosted libs | `src/backend/driver_cc.vl:274-296` emits `-fwrapv -std=c99` + `-lws2_32 -ladvapi32` / `-lm -lpthread` with no `--freestanding` or `-c` mode |
+| No `volatile` or inline `asm` support | `src/` contains no `volatile` or `__asm__` lowering (`Select-String` across `src/**/*.vl`) |
+
+## Security Invariants
+
+- **I86.1** `--freestanding` C output must compile cleanly with `gcc`/`clang -ffreestanding -nostdlib -fno-builtin -Werror` using only standard freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), with zero hosted libc includes (`<stdio.h>`, `<stdlib.h>`, `malloc`, `printf`).
+- **I86.2** Hosted builds (default mode without `--freestanding`) remain 100% unchanged in semantics, runtime footprint, and determinism (`Gen2 == Gen3` SHA-256).
+- **I86.3** Hardware MMIO accesses and inline assembly blocks stay gated or explicit (`unsafe` / freestanding-safe) and preserve type checking on register/pointer arguments.
+
+## Tasks
+
+**86.1** Add `--freestanding` CLI flag and codegen mode (`src/cli_cmd.vl`, `src/backend/driver.vl`, `src/backend/codegen_c.vl`): emit `#include "velo_freestanding.h"` instead of `"velo_runtime.h"`, omit the hosted `int main(int argc, char** argv)` wrapper when compiling a kernel entry (`kmain` / `#export` / `extern` functions), and gate hosted stdlib imports cleanly with diagnostics when freestanding mode is active.
+
+**86.2** Create `runtime/velo_freestanding.h` (synced with `velo/runtime/velo_freestanding.h`) using strictly freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), providing minimal safe arithmetic/bounds/slice helpers and a weak/overrideable `velo_kernel_panic` hook with zero `<stdio.h>`, `<stdlib.h>`, or OS syscall dependencies.
+
+**86.3** Add object-only (`-c`), custom C compiler target (`--target`), linker script (`-T` / `--linker-script`), and `-ffreestanding -nostdlib` driver support in `src/backend/driver_cc.vl` and `src/backend/driver_run.vl` so Velo kernel `.o` artifacts link cleanly alongside `boot.S` and `linker.ld` using `x86_64-elf-gcc` or `clang --target=x86_64-unknown-none-elf`.
+
+**86.4** Add `volatile` MMIO access support (`volatile` pointer/variable modifier or `mem.volatile_read` / `mem.volatile_write` compiler intrinsics in `src/analysis/` + `src/backend/intrinsic_emitter.vl`) lowering to C99 `volatile` pointer reads/writes so hardware register polling loops (VGA, UART, APIC) are never optimized out under `-O2`/`-O3`.
+
+**86.5** Add `asm(...)` inline assembly statement / block syntax (`src/frontend/`, `src/ast/`, `src/analysis/`, `src/backend/codegen_stmt.vl`) lowering directly to C99 `__asm__ volatile(...)` for privileged CPU instructions (`cli`, `sti`, `hlt`, `inb`, `outb`, `lgdt`, `lidt`, `mov cr3`, `iretq`).
+
+**86.6** Support static/physical-buffer `zone` arenas (`zone(buf_ptr, size_bytes) { ... }` or freestanding buffer-backed `VeloZoneArena` initialization) so kernels can perform O(1) scoped arena allocations over pre-reserved physical RAM without OS `malloc`, `VirtualAlloc`, or `mmap`.
+
+**86.7** Add bare-metal kernel verification suite (`tests/test_freestanding_kernel.py` + `examples/kernel_hello/` with Multiboot/Limine `boot.S`, `linker.ld`, VGA/COM1 serial `"Hello"` kernel, compiled cleanly with `-ffreestanding -nostdlib -Werror` and optionally smoke-tested in QEMU), and document kernel support in `docs/COMPATIBILITY.md`.
+
+## Phase Exit Criteria
+
+- A kernel written in Velo (`examples/kernel_hello/`) compiles via `velo build --freestanding` (or `emit-c --freestanding` + `-c`) with `gcc`/`clang -ffreestanding -nostdlib -Werror` cleanly with zero libc dependencies.
+- `tests/test_freestanding_kernel.py` passes in CI, verifying zero `<stdio.h>`/`<stdlib.h>`/`malloc` symbols in freestanding C output and ELF/object linkage with `boot.S` + `linker.ld`.
+- Compiler determinism (`Gen2 == Gen3` SHA-256), 400-line file ceiling (`scripts/count_lines.py`), and hosted test suite remain 100% green.
 
 ---
 
