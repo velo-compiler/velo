@@ -185,6 +185,10 @@ act mono_clone_stmt(m: @Monomorphizer, s: @StmtNode, scope: @ScopeEntry, params:
         if s.expr != null {
             zs = mono_clone_expr(m, s.expr, scope, params, args)
         }
+        if s.val_expr != null {
+            let zcap = mono_clone_expr(m, s.val_expr, scope, params, args)
+            return make_buffer_zone_stmt(b, zs, zcap, s.line, s.col)
+        }
         return make_zone_stmt(b, zs, s.line, s.col)
     }
     if s.kind == STMT_UNSAFE {

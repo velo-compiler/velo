@@ -1984,6 +1984,7 @@ StmtNode* make_loop_expr_stmt(ExprNode* expr, bool is_count, StmtNode* body, int
 StmtNode* make_loop_inf_stmt(StmtNode* body, int32_t line, int32_t col);
 StmtNode* make_loop_of_stmt(const char* var_name, const char* index_name, ExprNode* coll_expr, StmtNode* body, int32_t line, int32_t col);
 StmtNode* make_zone_stmt(StmtNode* body, ExprNode* size, int32_t line, int32_t col);
+StmtNode* make_buffer_zone_stmt(StmtNode* body, ExprNode* buf_expr, ExprNode* size_expr, int32_t line, int32_t col);
 StmtNode* make_defer_stmt(StmtNode* stmt, int32_t line, int32_t col);
 StmtNode* make_block_stmt(StmtNode* first_stmt, size_t count, int32_t line, int32_t col);
 StmtNode* make_unsafe_stmt(StmtNode* body, int32_t line, int32_t col);
@@ -2278,19 +2279,6 @@ const char* check_math_constant(SymbolTable* st, ExprNode* expr);
 bool is_proven_nonzero_const(ExprNode* expr);
 bool check_div_zero_expr(SymbolTable* st, ExprNode* expr);
 bool check_div_zero_assign(SymbolTable* st, StmtNode* stmt);
-void check_assign_mutability(SymbolTable* st, ExprNode* target, int32_t line, int32_t col);
-void check_asm_stmt(SymbolTable* st, StmtNode* stmt);
-void check_statement(SymbolTable* st, const char* expected_ret_type, StmtNode* stmt);
-const char* pact_subst_self(const char* t, const char* concrete_type);
-bool pact_signature_matches(FunctionSym* fn_sym, const char* clean_concrete, StmtNode* req_m);
-bool pact_method_is_satisfied(SymbolTable* st, const char* clean_concrete, StmtNode* req_m);
-void verify_single_pact_bound(SymbolTable* st, const char* concrete_type, const char* pact_name, int32_t line, int32_t col);
-void verify_type_pact_constraints(SymbolTable* st, const char* type_params, const char* type_args, int32_t line, int32_t col);
-void check_pact_bounds(SymbolTable* st, ProgramNode* prog);
-void check_struct_default_field(SymbolTable* st, FieldNode* cur_f);
-bool is_exit_call_expr(ExprNode* e);
-bool stmt_always_returns(SymbolTable* st, StmtNode* stmt);
-bool check_program(SymbolTable* st, ProgramNode* prog);
 const char* mem_valid_members(void);
 bool mem_is_known_member(const char* member);
 bool mem_is_ptrty(const char* t);
@@ -2309,6 +2297,20 @@ const char* mmio_report(SymbolTable* st, ExprNode* expr, const char* prefix, con
 const char* check_volatile_mmio(SymbolTable* st, ExprNode* expr, const char* prefix, const char* member);
 const char* check_mmio_builtin(SymbolTable* st, ExprNode* expr);
 const char* check_mem_call_ret(SymbolTable* st, ExprNode* expr, const char* member);
+void check_zone_header(SymbolTable* st, StmtNode* stmt);
+void check_assign_mutability(SymbolTable* st, ExprNode* target, int32_t line, int32_t col);
+void check_asm_stmt(SymbolTable* st, StmtNode* stmt);
+void check_statement(SymbolTable* st, const char* expected_ret_type, StmtNode* stmt);
+const char* pact_subst_self(const char* t, const char* concrete_type);
+bool pact_signature_matches(FunctionSym* fn_sym, const char* clean_concrete, StmtNode* req_m);
+bool pact_method_is_satisfied(SymbolTable* st, const char* clean_concrete, StmtNode* req_m);
+void verify_single_pact_bound(SymbolTable* st, const char* concrete_type, const char* pact_name, int32_t line, int32_t col);
+void verify_type_pact_constraints(SymbolTable* st, const char* type_params, const char* type_args, int32_t line, int32_t col);
+void check_pact_bounds(SymbolTable* st, ProgramNode* prog);
+void check_struct_default_field(SymbolTable* st, FieldNode* cur_f);
+bool is_exit_call_expr(ExprNode* e);
+bool stmt_always_returns(SymbolTable* st, StmtNode* stmt);
+bool check_program(SymbolTable* st, ProgramNode* prog);
 const char* str_valid_members(void);
 bool str_is_known_member(const char* member);
 const char* str_member_sig(const char* member);
@@ -2519,6 +2521,8 @@ bool emit_intrinsic_call(StringBuilder* sb, SymbolTable* st, const char* ns, con
 bool emit_volatile_mmio_call(StringBuilder* sb, SymbolTable* st, const char* member, ExprNode* expr);
 void emit_asm_section(StringBuilder* sb, SymbolTable* st, AsmOperandNode* first_op, int32_t sec_kind);
 void emit_asm_stmt(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, int32_t indent);
+bool emit_zone_builtin_call(StringBuilder* sb, SymbolTable* st, const char* name, ExprNode* expr);
+bool emit_zone_enter_prologue(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, size_t zid, int32_t indent);
 DeferNode* push_block_scope(DeferNode** defers);
 void pop_block_scope(DeferNode** defers, DeferNode* prev);
 int32_t block_scope_depth(DeferNode** defers);
@@ -15453,141 +15457,143 @@ StmtNode* make_zone_stmt(StmtNode* body, ExprNode* size, int32_t line, int32_t c
 #line 113 "src/main.vl"
     node->expr = size;
 #line 114 "src/main.vl"
-    node->line = line;
+    node->val_expr = NULL;
 #line 115 "src/main.vl"
-    node->col = col;
+    node->line = line;
 #line 116 "src/main.vl"
+    node->col = col;
+#line 117 "src/main.vl"
     return node;
 }
 
-#line 120 "src/main.vl"
-StmtNode* make_defer_stmt(StmtNode* stmt, int32_t line, int32_t col) {
 #line 121 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+StmtNode* make_buffer_zone_stmt(StmtNode* body, ExprNode* buf_expr, ExprNode* size_expr, int32_t line, int32_t col) {
 #line 122 "src/main.vl"
-    node->kind = STMT_DEFER;
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 123 "src/main.vl"
-    node->deferred_stmt = stmt;
-#line 124 "src/main.vl"
-    node->line = line;
-#line 125 "src/main.vl"
-    node->col = col;
-#line 126 "src/main.vl"
-    return node;
-}
-
-#line 130 "src/main.vl"
-StmtNode* make_block_stmt(StmtNode* first_stmt, size_t count, int32_t line, int32_t col) {
-#line 131 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 132 "src/main.vl"
-    node->kind = STMT_BLOCK;
-#line 133 "src/main.vl"
-    node->first_stmt = first_stmt;
-#line 134 "src/main.vl"
-    node->stmt_count = count;
-#line 135 "src/main.vl"
-    node->line = line;
-#line 136 "src/main.vl"
-    node->col = col;
-#line 137 "src/main.vl"
-    return node;
-}
-
-#line 141 "src/main.vl"
-StmtNode* make_unsafe_stmt(StmtNode* body, int32_t line, int32_t col) {
-#line 142 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 143 "src/main.vl"
-    node->kind = STMT_UNSAFE;
-#line 144 "src/main.vl"
+    node->kind = STMT_ZONE;
+#line 123 "src/main.vl"
     node->body = body;
-#line 145 "src/main.vl"
+#line 124 "src/main.vl"
+    node->expr = buf_expr;
+#line 125 "src/main.vl"
+    node->val_expr = size_expr;
+#line 126 "src/main.vl"
     node->line = line;
-#line 146 "src/main.vl"
+#line 127 "src/main.vl"
     node->col = col;
-#line 147 "src/main.vl"
+#line 128 "src/main.vl"
     return node;
 }
 
-#line 151 "src/main.vl"
-AsmOperandNode* make_asm_operand(const char* constraint, ExprNode* expr, int32_t kind, int32_t line, int32_t col) {
-#line 152 "src/main.vl"
-    AsmOperandNode* node = ((AsmOperandNode*)velo_mem_alloc(sizeof(AsmOperandNode), (size_t)(1)));
-#line 153 "src/main.vl"
-    node->constraint = constraint;
-#line 154 "src/main.vl"
-    node->expr = expr;
-#line 155 "src/main.vl"
-    node->kind = kind;
-#line 156 "src/main.vl"
+#line 132 "src/main.vl"
+StmtNode* make_defer_stmt(StmtNode* stmt, int32_t line, int32_t col) {
+#line 133 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 134 "src/main.vl"
+    node->kind = STMT_DEFER;
+#line 135 "src/main.vl"
+    node->deferred_stmt = stmt;
+#line 136 "src/main.vl"
     node->line = line;
-#line 157 "src/main.vl"
+#line 137 "src/main.vl"
     node->col = col;
+#line 138 "src/main.vl"
+    return node;
+}
+
+#line 142 "src/main.vl"
+StmtNode* make_block_stmt(StmtNode* first_stmt, size_t count, int32_t line, int32_t col) {
+#line 143 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 144 "src/main.vl"
+    node->kind = STMT_BLOCK;
+#line 145 "src/main.vl"
+    node->first_stmt = first_stmt;
+#line 146 "src/main.vl"
+    node->stmt_count = count;
+#line 147 "src/main.vl"
+    node->line = line;
+#line 148 "src/main.vl"
+    node->col = col;
+#line 149 "src/main.vl"
+    return node;
+}
+
+#line 153 "src/main.vl"
+StmtNode* make_unsafe_stmt(StmtNode* body, int32_t line, int32_t col) {
+#line 154 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 155 "src/main.vl"
+    node->kind = STMT_UNSAFE;
+#line 156 "src/main.vl"
+    node->body = body;
+#line 157 "src/main.vl"
+    node->line = line;
 #line 158 "src/main.vl"
-    node->next = NULL;
+    node->col = col;
 #line 159 "src/main.vl"
     return node;
 }
 
 #line 163 "src/main.vl"
-StmtNode* make_asm_stmt(const char* template, AsmOperandNode* first_op, int32_t line, int32_t col) {
+AsmOperandNode* make_asm_operand(const char* constraint, ExprNode* expr, int32_t kind, int32_t line, int32_t col) {
 #line 164 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+    AsmOperandNode* node = ((AsmOperandNode*)velo_mem_alloc(sizeof(AsmOperandNode), (size_t)(1)));
 #line 165 "src/main.vl"
-    node->kind = STMT_ASM;
+    node->constraint = constraint;
 #line 166 "src/main.vl"
-    node->asm_template = template;
+    node->expr = expr;
 #line 167 "src/main.vl"
-    node->first_asm_op = first_op;
+    node->kind = kind;
 #line 168 "src/main.vl"
     node->line = line;
 #line 169 "src/main.vl"
     node->col = col;
 #line 170 "src/main.vl"
+    node->next = NULL;
+#line 171 "src/main.vl"
     return node;
 }
 
-#line 174 "src/main.vl"
-StmtNode* make_break_stmt(int32_t line, int32_t col) {
 #line 175 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+StmtNode* make_asm_stmt(const char* template, AsmOperandNode* first_op, int32_t line, int32_t col) {
 #line 176 "src/main.vl"
-    node->kind = STMT_BREAK;
-#line 177 "src/main.vl"
-    node->line = line;
-#line 178 "src/main.vl"
-    node->col = col;
-#line 179 "src/main.vl"
-    return node;
-}
-
-#line 183 "src/main.vl"
-StmtNode* make_continue_stmt(int32_t line, int32_t col) {
-#line 184 "src/main.vl"
     StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 185 "src/main.vl"
-    node->kind = STMT_CONTINUE;
-#line 186 "src/main.vl"
+#line 177 "src/main.vl"
+    node->kind = STMT_ASM;
+#line 178 "src/main.vl"
+    node->asm_template = template;
+#line 179 "src/main.vl"
+    node->first_asm_op = first_op;
+#line 180 "src/main.vl"
     node->line = line;
-#line 187 "src/main.vl"
+#line 181 "src/main.vl"
     node->col = col;
-#line 188 "src/main.vl"
+#line 182 "src/main.vl"
     return node;
 }
 
-#line 192 "src/main.vl"
-CaseNode* make_case_node(ExprNode* first_val, size_t val_count, bool is_default, StmtNode* body, int32_t line, int32_t col) {
-#line 193 "src/main.vl"
-    CaseNode* node = ((CaseNode*)velo_mem_alloc(sizeof(CaseNode), (size_t)(1)));
-#line 194 "src/main.vl"
-    node->first_val = first_val;
+#line 186 "src/main.vl"
+StmtNode* make_break_stmt(int32_t line, int32_t col) {
+#line 187 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 188 "src/main.vl"
+    node->kind = STMT_BREAK;
+#line 189 "src/main.vl"
+    node->line = line;
+#line 190 "src/main.vl"
+    node->col = col;
+#line 191 "src/main.vl"
+    return node;
+}
+
 #line 195 "src/main.vl"
-    node->val_count = val_count;
+StmtNode* make_continue_stmt(int32_t line, int32_t col) {
 #line 196 "src/main.vl"
-    node->is_default = is_default;
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 197 "src/main.vl"
-    node->body = body;
+    node->kind = STMT_CONTINUE;
 #line 198 "src/main.vl"
     node->line = line;
 #line 199 "src/main.vl"
@@ -15597,17 +15603,17 @@ CaseNode* make_case_node(ExprNode* first_val, size_t val_count, bool is_default,
 }
 
 #line 204 "src/main.vl"
-StmtNode* make_match_stmt(ExprNode* expr, CaseNode* first_case, size_t case_count, int32_t line, int32_t col) {
+CaseNode* make_case_node(ExprNode* first_val, size_t val_count, bool is_default, StmtNode* body, int32_t line, int32_t col) {
 #line 205 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+    CaseNode* node = ((CaseNode*)velo_mem_alloc(sizeof(CaseNode), (size_t)(1)));
 #line 206 "src/main.vl"
-    node->kind = STMT_MATCH;
+    node->first_val = first_val;
 #line 207 "src/main.vl"
-    node->expr = expr;
+    node->val_count = val_count;
 #line 208 "src/main.vl"
-    node->first_case = first_case;
+    node->is_default = is_default;
 #line 209 "src/main.vl"
-    node->case_count = case_count;
+    node->body = body;
 #line 210 "src/main.vl"
     node->line = line;
 #line 211 "src/main.vl"
@@ -15617,247 +15623,247 @@ StmtNode* make_match_stmt(ExprNode* expr, CaseNode* first_case, size_t case_coun
 }
 
 #line 216 "src/main.vl"
-StmtNode* make_data_decl(const char* name, FieldNode* first_field, size_t count, int32_t align_bytes, bool is_packed, int32_t line, int32_t col) {
+StmtNode* make_match_stmt(ExprNode* expr, CaseNode* first_case, size_t case_count, int32_t line, int32_t col) {
 #line 217 "src/main.vl"
     StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 218 "src/main.vl"
-    node->kind = DECL_DATA;
+    node->kind = STMT_MATCH;
 #line 219 "src/main.vl"
-    node->name = name;
+    node->expr = expr;
 #line 220 "src/main.vl"
-    node->first_field = first_field;
+    node->first_case = first_case;
 #line 221 "src/main.vl"
-    node->field_count = count;
+    node->case_count = case_count;
 #line 222 "src/main.vl"
-    node->align_bytes = align_bytes;
+    node->line = line;
 #line 223 "src/main.vl"
-    node->is_packed = is_packed;
+    node->col = col;
 #line 224 "src/main.vl"
-    node->line = line;
-#line 225 "src/main.vl"
-    node->col = col;
-#line 226 "src/main.vl"
     return node;
 }
 
+#line 228 "src/main.vl"
+StmtNode* make_data_decl(const char* name, FieldNode* first_field, size_t count, int32_t align_bytes, bool is_packed, int32_t line, int32_t col) {
+#line 229 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 230 "src/main.vl"
-StmtNode* make_type_alias_decl(const char* name, const char* target, int32_t line, int32_t col) {
+    node->kind = DECL_DATA;
 #line 231 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+    node->name = name;
 #line 232 "src/main.vl"
-    node->kind = DECL_TYPE_ALIAS;
+    node->first_field = first_field;
 #line 233 "src/main.vl"
-    node->name = name;
+    node->field_count = count;
 #line 234 "src/main.vl"
-    node->type_name = target;
+    node->align_bytes = align_bytes;
 #line 235 "src/main.vl"
-    node->line = line;
+    node->is_packed = is_packed;
 #line 236 "src/main.vl"
-    node->col = col;
+    node->line = line;
 #line 237 "src/main.vl"
+    node->col = col;
+#line 238 "src/main.vl"
     return node;
 }
 
-#line 241 "src/main.vl"
-StmtNode* make_function_decl(const char* name, ParamNode* first_param, size_t param_count, const char* ret_type, StmtNode* body, int32_t line, int32_t col) {
 #line 242 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+StmtNode* make_type_alias_decl(const char* name, const char* target, int32_t line, int32_t col) {
 #line 243 "src/main.vl"
-    node->kind = DECL_FUNCTION;
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 244 "src/main.vl"
-    node->name = name;
+    node->kind = DECL_TYPE_ALIAS;
 #line 245 "src/main.vl"
-    node->first_param = first_param;
-#line 246 "src/main.vl"
-    node->param_count = param_count;
-#line 247 "src/main.vl"
-    node->return_type = ret_type;
-#line 248 "src/main.vl"
-    node->body = body;
-#line 249 "src/main.vl"
-    node->line = line;
-#line 250 "src/main.vl"
-    node->col = col;
-#line 251 "src/main.vl"
-    return node;
-}
-
-#line 255 "src/main.vl"
-StmtNode* make_extern_decl(const char* name, ParamNode* first_param, size_t param_count, const char* ret_type, int32_t line, int32_t col) {
-#line 256 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 257 "src/main.vl"
-    node->kind = DECL_EXTERN;
-#line 258 "src/main.vl"
     node->name = name;
-#line 259 "src/main.vl"
-    node->first_param = first_param;
-#line 260 "src/main.vl"
-    node->param_count = param_count;
-#line 261 "src/main.vl"
-    node->return_type = ret_type;
-#line 262 "src/main.vl"
+#line 246 "src/main.vl"
+    node->type_name = target;
+#line 247 "src/main.vl"
     node->line = line;
-#line 263 "src/main.vl"
+#line 248 "src/main.vl"
     node->col = col;
-#line 264 "src/main.vl"
+#line 249 "src/main.vl"
     return node;
 }
 
-#line 268 "src/main.vl"
-StmtNode* make_use_decl(const char* mod_path, int32_t line, int32_t col) {
-#line 269 "src/main.vl"
+#line 253 "src/main.vl"
+StmtNode* make_function_decl(const char* name, ParamNode* first_param, size_t param_count, const char* ret_type, StmtNode* body, int32_t line, int32_t col) {
+#line 254 "src/main.vl"
     StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 270 "src/main.vl"
-    node->kind = DECL_USE;
-#line 270 "src/main.vl"
-    node->module_path = mod_path;
-#line 270 "src/main.vl"
+#line 255 "src/main.vl"
+    node->kind = DECL_FUNCTION;
+#line 256 "src/main.vl"
+    node->name = name;
+#line 257 "src/main.vl"
+    node->first_param = first_param;
+#line 258 "src/main.vl"
+    node->param_count = param_count;
+#line 259 "src/main.vl"
+    node->return_type = ret_type;
+#line 260 "src/main.vl"
+    node->body = body;
+#line 261 "src/main.vl"
     node->line = line;
-#line 270 "src/main.vl"
+#line 262 "src/main.vl"
     node->col = col;
-#line 271 "src/main.vl"
+#line 263 "src/main.vl"
     return node;
 }
 
+#line 267 "src/main.vl"
+StmtNode* make_extern_decl(const char* name, ParamNode* first_param, size_t param_count, const char* ret_type, int32_t line, int32_t col) {
+#line 268 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 269 "src/main.vl"
+    node->kind = DECL_EXTERN;
+#line 270 "src/main.vl"
+    node->name = name;
+#line 271 "src/main.vl"
+    node->first_param = first_param;
+#line 272 "src/main.vl"
+    node->param_count = param_count;
+#line 273 "src/main.vl"
+    node->return_type = ret_type;
+#line 274 "src/main.vl"
+    node->line = line;
 #line 275 "src/main.vl"
-ParamNode* make_param_node(const char* name, const char* type_name, int32_t line, int32_t col) {
+    node->col = col;
 #line 276 "src/main.vl"
+    return node;
+}
+
+#line 280 "src/main.vl"
+StmtNode* make_use_decl(const char* mod_path, int32_t line, int32_t col) {
+#line 281 "src/main.vl"
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 282 "src/main.vl"
+    node->kind = DECL_USE;
+#line 282 "src/main.vl"
+    node->module_path = mod_path;
+#line 282 "src/main.vl"
+    node->line = line;
+#line 282 "src/main.vl"
+    node->col = col;
+#line 283 "src/main.vl"
+    return node;
+}
+
+#line 287 "src/main.vl"
+ParamNode* make_param_node(const char* name, const char* type_name, int32_t line, int32_t col) {
+#line 288 "src/main.vl"
     ParamNode* p = ((ParamNode*)velo_mem_alloc(sizeof(ParamNode), (size_t)(1)));
-#line 277 "src/main.vl"
+#line 289 "src/main.vl"
     p->name = name;
-#line 277 "src/main.vl"
+#line 289 "src/main.vl"
     p->type_name = type_name;
-#line 277 "src/main.vl"
+#line 289 "src/main.vl"
     p->line = line;
-#line 277 "src/main.vl"
+#line 289 "src/main.vl"
     p->col = col;
-#line 277 "src/main.vl"
+#line 289 "src/main.vl"
     p->next = NULL;
-#line 278 "src/main.vl"
+#line 290 "src/main.vl"
     return p;
 }
 
-#line 282 "src/main.vl"
+#line 294 "src/main.vl"
 FieldNode* make_field_node(const char* name, const char* type_name, bool has_default, ExprNode* default_value, int32_t line, int32_t col) {
-#line 283 "src/main.vl"
+#line 295 "src/main.vl"
     FieldNode* f = ((FieldNode*)velo_mem_alloc(sizeof(FieldNode), (size_t)(1)));
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->name = name;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->type_name = type_name;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->has_default = has_default;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->default_value = default_value;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->line = line;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->col = col;
-#line 284 "src/main.vl"
+#line 296 "src/main.vl"
     f->next = NULL;
-#line 285 "src/main.vl"
+#line 297 "src/main.vl"
     return f;
 }
 
-#line 289 "src/main.vl"
+#line 301 "src/main.vl"
 StmtNode* make_kind_decl(const char* name, VariantNode* first_variant, size_t count, int32_t line, int32_t col) {
-#line 290 "src/main.vl"
+#line 302 "src/main.vl"
     StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->kind = DECL_KIND;
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->name = name;
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->first_variant = first_variant;
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->variant_count = count;
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->line = line;
-#line 291 "src/main.vl"
+#line 303 "src/main.vl"
     node->col = col;
-#line 292 "src/main.vl"
+#line 304 "src/main.vl"
     return node;
 }
 
-#line 296 "src/main.vl"
+#line 308 "src/main.vl"
 VariantNode* make_variant_node(const char* name, int32_t disc, bool has_disc, const char* ptype, FieldNode* f_field, size_t f_count, int32_t line, int32_t col) {
-#line 297 "src/main.vl"
+#line 309 "src/main.vl"
     VariantNode* v = ((VariantNode*)velo_mem_alloc(sizeof(VariantNode), (size_t)(1)));
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->name = name;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->discriminant = disc;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->has_discriminant = has_disc;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->payload_type = ptype;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->first_field = f_field;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->field_count = f_count;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->line = line;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->col = col;
-#line 298 "src/main.vl"
+#line 310 "src/main.vl"
     v->next = NULL;
-#line 299 "src/main.vl"
+#line 311 "src/main.vl"
     return v;
 }
 
-#line 303 "src/main.vl"
-StmtNode* make_test_decl(const char* name, StmtNode* body, int32_t line, int32_t col) {
-#line 304 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 305 "src/main.vl"
-    node->kind = DECL_TEST;
-#line 305 "src/main.vl"
-    node->name = name;
-#line 305 "src/main.vl"
-    node->body = body;
-#line 305 "src/main.vl"
-    node->line = line;
-#line 305 "src/main.vl"
-    node->col = col;
-#line 306 "src/main.vl"
-    return node;
-}
-
-#line 310 "src/main.vl"
-StmtNode* make_destructure_stmt(ParamNode* first_binding, size_t count, ExprNode* val_expr, bool is_mut, int32_t line, int32_t col) {
-#line 311 "src/main.vl"
-    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
-#line 312 "src/main.vl"
-    node->kind = STMT_DESTRUCTURE;
-#line 313 "src/main.vl"
-    node->first_param = first_binding;
-#line 314 "src/main.vl"
-    node->param_count = count;
 #line 315 "src/main.vl"
-    node->val_expr = val_expr;
+StmtNode* make_test_decl(const char* name, StmtNode* body, int32_t line, int32_t col) {
 #line 316 "src/main.vl"
-    node->is_mut = is_mut;
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 317 "src/main.vl"
+    node->kind = DECL_TEST;
+#line 317 "src/main.vl"
+    node->name = name;
+#line 317 "src/main.vl"
+    node->body = body;
 #line 317 "src/main.vl"
     node->line = line;
-#line 318 "src/main.vl"
+#line 317 "src/main.vl"
     node->col = col;
-#line 319 "src/main.vl"
+#line 318 "src/main.vl"
     return node;
 }
 
+#line 322 "src/main.vl"
+StmtNode* make_destructure_stmt(ParamNode* first_binding, size_t count, ExprNode* val_expr, bool is_mut, int32_t line, int32_t col) {
 #line 323 "src/main.vl"
-StmtNode* make_pact_decl(const char* name, StmtNode* first_method, size_t count, int32_t line, int32_t col) {
-#line 324 "src/main.vl"
     StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
+#line 324 "src/main.vl"
+    node->kind = STMT_DESTRUCTURE;
 #line 325 "src/main.vl"
-    node->kind = DECL_PACT;
+    node->first_param = first_binding;
 #line 326 "src/main.vl"
-    node->name = name;
+    node->param_count = count;
 #line 327 "src/main.vl"
-    node->first_stmt = first_method;
+    node->val_expr = val_expr;
 #line 328 "src/main.vl"
-    node->stmt_count = count;
+    node->is_mut = is_mut;
 #line 329 "src/main.vl"
     node->line = line;
 #line 330 "src/main.vl"
@@ -15867,14 +15873,34 @@ StmtNode* make_pact_decl(const char* name, StmtNode* first_method, size_t count,
 }
 
 #line 335 "src/main.vl"
-ProgramNode* make_program_node(StmtNode* first_decl, size_t count) {
+StmtNode* make_pact_decl(const char* name, StmtNode* first_method, size_t count, int32_t line, int32_t col) {
 #line 336 "src/main.vl"
-    ProgramNode* prog = ((ProgramNode*)velo_mem_alloc(sizeof(ProgramNode), (size_t)(1)));
+    StmtNode* node = ((StmtNode*)velo_mem_alloc(sizeof(StmtNode), (size_t)(1)));
 #line 337 "src/main.vl"
-    prog->first_decl = first_decl;
+    node->kind = DECL_PACT;
 #line 338 "src/main.vl"
-    prog->decl_count = count;
+    node->name = name;
 #line 339 "src/main.vl"
+    node->first_stmt = first_method;
+#line 340 "src/main.vl"
+    node->stmt_count = count;
+#line 341 "src/main.vl"
+    node->line = line;
+#line 342 "src/main.vl"
+    node->col = col;
+#line 343 "src/main.vl"
+    return node;
+}
+
+#line 347 "src/main.vl"
+ProgramNode* make_program_node(StmtNode* first_decl, size_t count) {
+#line 348 "src/main.vl"
+    ProgramNode* prog = ((ProgramNode*)velo_mem_alloc(sizeof(ProgramNode), (size_t)(1)));
+#line 349 "src/main.vl"
+    prog->first_decl = first_decl;
+#line 350 "src/main.vl"
+    prog->decl_count = count;
+#line 351 "src/main.vl"
     return prog;
 }
 
@@ -17081,210 +17107,239 @@ StmtNode* parse_statement(Parser* p) {
 #line 211 "src/main.vl"
         ExprNode* size = NULL;
 #line 212 "src/main.vl"
-        if ((!parser_check(p, TOK_LBRACE))) {
+        ExprNode* buf_size = NULL;
 #line 213 "src/main.vl"
-            size = parse_expression(p);
+        if (parser_match(p, TOK_LPAREN)) {
 #line 214 "src/main.vl"
             parser_skip_newlines(p);
-        }
+#line 215 "src/main.vl"
+            size = parse_expression(p);
 #line 216 "src/main.vl"
-        StmtNode* body = parse_block(p);
+            parser_skip_newlines(p);
 #line 217 "src/main.vl"
+            if (parser_match(p, TOK_COMMA)) {
+#line 218 "src/main.vl"
+                parser_skip_newlines(p);
+#line 219 "src/main.vl"
+                buf_size = parse_expression(p);
+#line 220 "src/main.vl"
+                parser_skip_newlines(p);
+            }
+#line 222 "src/main.vl"
+            parser_consume(p, TOK_RPAREN, "Expected ')' after zone arguments");
+#line 223 "src/main.vl"
+            parser_skip_newlines(p);
+        } else
+#line 224 "src/main.vl"
+        if ((!parser_check(p, TOK_LBRACE))) {
+#line 225 "src/main.vl"
+            size = parse_expression(p);
+#line 226 "src/main.vl"
+            parser_skip_newlines(p);
+        }
+#line 228 "src/main.vl"
+        StmtNode* body = parse_block(p);
+#line 229 "src/main.vl"
+        if ((buf_size != NULL)) {
+#line 230 "src/main.vl"
+            return make_buffer_zone_stmt(body, size, buf_size, zone_tok.line, zone_tok.col);
+        }
+#line 232 "src/main.vl"
         return make_zone_stmt(body, size, zone_tok.line, zone_tok.col);
     }
-#line 221 "src/main.vl"
+#line 236 "src/main.vl"
     if (parser_check(p, TOK_UNSAFE)) {
-#line 222 "src/main.vl"
+#line 237 "src/main.vl"
         Token unsafe_tok = parser_advance(p);
-#line 223 "src/main.vl"
+#line 238 "src/main.vl"
         parser_skip_newlines(p);
-#line 224 "src/main.vl"
+#line 239 "src/main.vl"
         StmtNode* body = parse_block(p);
-#line 225 "src/main.vl"
+#line 240 "src/main.vl"
         return make_unsafe_stmt(body, unsafe_tok.line, unsafe_tok.col);
     }
-#line 229 "src/main.vl"
+#line 244 "src/main.vl"
     if (parser_check(p, TOK_ASM)) {
-#line 230 "src/main.vl"
+#line 245 "src/main.vl"
         return parse_asm_stmt(p);
     }
-#line 234 "src/main.vl"
+#line 249 "src/main.vl"
     if (parser_check(p, TOK_LBRACE)) {
-#line 235 "src/main.vl"
+#line 250 "src/main.vl"
         return parse_block(p);
     }
-#line 239 "src/main.vl"
+#line 254 "src/main.vl"
     if (parser_check(p, TOK_MUT)) {
-#line 240 "src/main.vl"
+#line 255 "src/main.vl"
         Token mut_tok = parser_advance(p);
-#line 241 "src/main.vl"
+#line 256 "src/main.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 242 "src/main.vl"
+#line 257 "src/main.vl"
             return parse_destructure_stmt(p, true, mut_tok.line, mut_tok.col);
         }
-#line 244 "src/main.vl"
+#line 259 "src/main.vl"
         Token name_tok = parser_consume_ident(p, "Expected variable name after 'mut'");
-#line 245 "src/main.vl"
+#line 260 "src/main.vl"
         const char* name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 246 "src/main.vl"
+#line 261 "src/main.vl"
         const char* type_name = "";
-#line 247 "src/main.vl"
+#line 262 "src/main.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 248 "src/main.vl"
+#line 263 "src/main.vl"
             type_name = parse_type_annotation(p);
         }
-#line 250 "src/main.vl"
+#line 265 "src/main.vl"
         ExprNode* val = NULL;
-#line 251 "src/main.vl"
+#line 266 "src/main.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 252 "src/main.vl"
+#line 267 "src/main.vl"
             val = parse_expression(p);
         }
-#line 254 "src/main.vl"
+#line 269 "src/main.vl"
         parser_skip_newlines(p);
-#line 255 "src/main.vl"
+#line 270 "src/main.vl"
         return make_var_decl_stmt(name, type_name, val, true, mut_tok.line, mut_tok.col);
     }
-#line 259 "src/main.vl"
+#line 274 "src/main.vl"
     if (parser_check(p, TOK_LET)) {
-#line 260 "src/main.vl"
+#line 275 "src/main.vl"
         Token let_tok = parser_advance(p);
-#line 261 "src/main.vl"
+#line 276 "src/main.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 262 "src/main.vl"
+#line 277 "src/main.vl"
             return parse_destructure_stmt(p, false, let_tok.line, let_tok.col);
         }
-#line 264 "src/main.vl"
+#line 279 "src/main.vl"
         Token name_tok = parser_consume_ident(p, "Expected variable name after 'let'");
-#line 265 "src/main.vl"
+#line 280 "src/main.vl"
         const char* name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 266 "src/main.vl"
+#line 281 "src/main.vl"
         const char* type_name = "";
-#line 267 "src/main.vl"
+#line 282 "src/main.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 268 "src/main.vl"
+#line 283 "src/main.vl"
             type_name = parse_type_annotation(p);
         }
-#line 270 "src/main.vl"
+#line 285 "src/main.vl"
         ExprNode* val = NULL;
-#line 271 "src/main.vl"
+#line 286 "src/main.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 272 "src/main.vl"
+#line 287 "src/main.vl"
             val = parse_expression(p);
         }
-#line 274 "src/main.vl"
+#line 289 "src/main.vl"
         parser_skip_newlines(p);
-#line 275 "src/main.vl"
+#line 290 "src/main.vl"
         return make_var_decl_stmt(name, type_name, val, false, let_tok.line, let_tok.col);
     }
-#line 279 "src/main.vl"
+#line 294 "src/main.vl"
     if (is_contextual_ident_tok(parser_peek(p, 0).kind)) {
-#line 280 "src/main.vl"
+#line 295 "src/main.vl"
         Token next_tok = parser_peek(p, 1);
-#line 281 "src/main.vl"
+#line 296 "src/main.vl"
         if ((next_tok.kind == TOK_COLON)) {
-#line 282 "src/main.vl"
+#line 297 "src/main.vl"
             Token name_tok = parser_advance(p);
-#line 283 "src/main.vl"
+#line 298 "src/main.vl"
             parser_advance(p);
-#line 284 "src/main.vl"
+#line 299 "src/main.vl"
             const char* type_name = parse_type_annotation(p);
-#line 285 "src/main.vl"
+#line 300 "src/main.vl"
             ExprNode* val = NULL;
-#line 286 "src/main.vl"
+#line 301 "src/main.vl"
             if (parser_match(p, TOK_ASSIGN)) {
-#line 287 "src/main.vl"
+#line 302 "src/main.vl"
                 val = parse_expression(p);
             }
-#line 289 "src/main.vl"
+#line 304 "src/main.vl"
             parser_skip_newlines(p);
-#line 290 "src/main.vl"
+#line 305 "src/main.vl"
             return make_var_decl_stmt(copy_slice_to_string(p->source, name_tok.start, name_tok.length), type_name, val, false, name_tok.line, name_tok.col);
         }
     }
-#line 295 "src/main.vl"
+#line 310 "src/main.vl"
     if (parser_check(p, TOK_IF)) {
-#line 296 "src/main.vl"
+#line 311 "src/main.vl"
         return parse_if_stmt(p);
     }
-#line 298 "src/main.vl"
+#line 313 "src/main.vl"
     if (parser_check(p, TOK_LOOP)) {
-#line 299 "src/main.vl"
+#line 314 "src/main.vl"
         return parse_loop_stmt(p);
     }
-#line 301 "src/main.vl"
+#line 316 "src/main.vl"
     if (parser_check(p, TOK_ON)) {
-#line 302 "src/main.vl"
+#line 317 "src/main.vl"
         return parse_on_stmt(p);
     }
-#line 306 "src/main.vl"
+#line 321 "src/main.vl"
     if (parser_check(p, TOK_RETURN)) {
-#line 307 "src/main.vl"
+#line 322 "src/main.vl"
         Token ret_tok = parser_advance(p);
-#line 308 "src/main.vl"
+#line 323 "src/main.vl"
         ExprNode* val = NULL;
-#line 309 "src/main.vl"
+#line 324 "src/main.vl"
         if (((((!parser_check(p, TOK_NEWLINE)) && (!parser_check(p, TOK_SEMICOLON))) && (!parser_check(p, TOK_RBRACE))) && (!parser_check(p, TOK_EOF)))) {
-#line 310 "src/main.vl"
+#line 325 "src/main.vl"
             val = parse_expression(p);
         }
-#line 312 "src/main.vl"
-        parser_skip_newlines(p);
-#line 313 "src/main.vl"
-        return make_return_stmt(val, ret_tok.line, ret_tok.col);
-    }
-#line 317 "src/main.vl"
-    if (parser_check(p, TOK_FAIL)) {
-#line 318 "src/main.vl"
-        Token fail_tok = parser_advance(p);
-#line 319 "src/main.vl"
-        ExprNode* val = parse_expression(p);
-#line 320 "src/main.vl"
-        parser_skip_newlines(p);
-#line 321 "src/main.vl"
-        return make_fail_stmt(val, fail_tok.line, fail_tok.col);
-    }
-#line 325 "src/main.vl"
-    if (parser_check(p, TOK_BREAK)) {
-#line 326 "src/main.vl"
-        Token tok = parser_advance(p);
 #line 327 "src/main.vl"
         parser_skip_newlines(p);
 #line 328 "src/main.vl"
-        return make_break_stmt(tok.line, tok.col);
+        return make_return_stmt(val, ret_tok.line, ret_tok.col);
     }
 #line 332 "src/main.vl"
-    if (parser_check(p, TOK_CONTINUE)) {
+    if (parser_check(p, TOK_FAIL)) {
 #line 333 "src/main.vl"
-        Token tok = parser_advance(p);
+        Token fail_tok = parser_advance(p);
 #line 334 "src/main.vl"
-        parser_skip_newlines(p);
+        ExprNode* val = parse_expression(p);
 #line 335 "src/main.vl"
+        parser_skip_newlines(p);
+#line 336 "src/main.vl"
+        return make_fail_stmt(val, fail_tok.line, fail_tok.col);
+    }
+#line 340 "src/main.vl"
+    if (parser_check(p, TOK_BREAK)) {
+#line 341 "src/main.vl"
+        Token tok = parser_advance(p);
+#line 342 "src/main.vl"
+        parser_skip_newlines(p);
+#line 343 "src/main.vl"
+        return make_break_stmt(tok.line, tok.col);
+    }
+#line 347 "src/main.vl"
+    if (parser_check(p, TOK_CONTINUE)) {
+#line 348 "src/main.vl"
+        Token tok = parser_advance(p);
+#line 349 "src/main.vl"
+        parser_skip_newlines(p);
+#line 350 "src/main.vl"
         return make_continue_stmt(tok.line, tok.col);
     }
-#line 339 "src/main.vl"
+#line 354 "src/main.vl"
     ExprNode* expr = parse_expression(p);
-#line 340 "src/main.vl"
+#line 355 "src/main.vl"
     if ((expr == NULL)) {
-#line 341 "src/main.vl"
+#line 356 "src/main.vl"
         return NULL;
     }
-#line 344 "src/main.vl"
+#line 359 "src/main.vl"
     Token cur = parser_peek(p, 0);
-#line 345 "src/main.vl"
+#line 360 "src/main.vl"
     if (((((((((((cur.kind == TOK_ASSIGN) || (cur.kind == TOK_PLUS_ASSIGN)) || (cur.kind == TOK_MINUS_ASSIGN)) || (cur.kind == TOK_STAR_ASSIGN)) || (cur.kind == TOK_SLASH_ASSIGN)) || (cur.kind == TOK_AMP_ASSIGN)) || (cur.kind == TOK_PIPE_ASSIGN)) || (cur.kind == TOK_CARET_ASSIGN)) || (cur.kind == TOK_SHL_ASSIGN)) || (cur.kind == TOK_SHR_ASSIGN))) {
-#line 346 "src/main.vl"
+#line 361 "src/main.vl"
         parser_advance(p);
-#line 347 "src/main.vl"
+#line 362 "src/main.vl"
         ExprNode* val = parse_expression(p);
-#line 348 "src/main.vl"
+#line 363 "src/main.vl"
         parser_skip_newlines(p);
-#line 349 "src/main.vl"
+#line 364 "src/main.vl"
         return make_assign_stmt(expr, cur.kind, val, expr->line, expr->col);
     }
-#line 352 "src/main.vl"
+#line 367 "src/main.vl"
     parser_skip_newlines(p);
-#line 353 "src/main.vl"
+#line 368 "src/main.vl"
     return make_expr_stmt(expr, expr->line, expr->col);
 }
 
@@ -29056,96 +29111,898 @@ bool check_div_zero_assign(SymbolTable* st, StmtNode* stmt) {
     return false;
 }
 
-#line 25 "src/main.vl"
-void check_assign_mutability(SymbolTable* st, ExprNode* target, int32_t line, int32_t col) {
-#line 26 "src/main.vl"
-    if ((target == NULL)) {
-#line 26 "src/main.vl"
-        return;
-    }
-#line 27 "src/main.vl"
-    if ((target->kind == EXPR_IDENT)) {
 #line 28 "src/main.vl"
-        Symbol* sym = resolve_variable(st, target->str_val);
+const char* mem_valid_members(void) {
 #line 29 "src/main.vl"
-        if (((sym != NULL) && (!sym->is_mut))) {
-#line 30 "src/main.vl"
-            StringBuilder msg = create_sb(((((usize)strlen(target->str_val)) * 2) + 80));
-#line 31 "src/main.vl"
-            sb_append_str((&(msg)), "cannot assign to immutable variable '");
+    return "alloc, heap_alloc, free, realloc, copy, move, set, overlaps, used, heap_used, current, alloc_with, create_arena, destroy_arena, volatile_read, volatile_write";
+}
+
 #line 32 "src/main.vl"
-            sb_append_str((&(msg)), target->str_val);
+bool mem_is_known_member(const char* member) {
 #line 33 "src/main.vl"
-            sb_append_str((&(msg)), "'. Declare with 'mut ");
+    if ((((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc"))) || ((member != NULL && "free" != NULL) ? (strcmp(member, "free") == 0) : (member == "free"))) || ((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc")))) {
+#line 33 "src/main.vl"
+        return true;
+    }
 #line 34 "src/main.vl"
-            sb_append_str((&(msg)), target->str_val);
+    if ((((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move"))) || ((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) || ((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps")))) {
+#line 34 "src/main.vl"
+        return true;
+    }
 #line 35 "src/main.vl"
-            sb_append_str((&(msg)), "' to allow mutation.");
+    if (((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used"))) || ((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")))) {
+#line 35 "src/main.vl"
+        return true;
+    }
 #line 36 "src/main.vl"
-            report_error("semantic", line, col, sb_to_string((&(msg))));
+    if (((((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with")) || ((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena"))) || ((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena")))) {
+#line 36 "src/main.vl"
+        return true;
+    }
 #line 37 "src/main.vl"
+    if ((((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read")) || ((member != NULL && "volatile_write" != NULL) ? (strcmp(member, "volatile_write") == 0) : (member == "volatile_write")))) {
+#line 37 "src/main.vl"
+        return true;
+    }
+#line 38 "src/main.vl"
+    return false;
+}
+
+#line 44 "src/main.vl"
+bool mem_is_ptrty(const char* t) {
+#line 45 "src/main.vl"
+    if ((t == NULL)) {
+#line 45 "src/main.vl"
+        return false;
+    }
+#line 46 "src/main.vl"
+    return (velo_cmp_gt_u_s(((usize)strlen(t)), 0) && velo_cmp_eq_u_s(t[0], '@'));
+}
+
+#line 54 "src/main.vl"
+bool mem_is_countable(const char* t) {
+#line 55 "src/main.vl"
+    if (((t == NULL) || velo_cmp_eq_u_s(((usize)strlen(t)), 0))) {
+#line 55 "src/main.vl"
+        return false;
+    }
+#line 56 "src/main.vl"
+    if (mem_is_ptrty(t)) {
+#line 56 "src/main.vl"
+        return false;
+    }
+#line 57 "src/main.vl"
+    if (((t != NULL && "string" != NULL) ? (strcmp(t, "string") == 0) : (t == "string"))) {
+#line 57 "src/main.vl"
+        return false;
+    }
+#line 58 "src/main.vl"
+    if (((t != NULL && "void" != NULL) ? (strcmp(t, "void") == 0) : (t == "void"))) {
+#line 58 "src/main.vl"
+        return false;
+    }
+#line 59 "src/main.vl"
+    if (is_act_type(strip_type_spaces(t))) {
+#line 59 "src/main.vl"
+        return false;
+    }
+#line 60 "src/main.vl"
+    return true;
+}
+
+#line 67 "src/main.vl"
+bool mem_is_freeable(const char* t) {
+#line 68 "src/main.vl"
+    if (mem_is_ptrty(t)) {
+#line 68 "src/main.vl"
+        return true;
+    }
+#line 69 "src/main.vl"
+    return ((t != NULL && "string" != NULL) ? (strcmp(t, "string") == 0) : (t == "string"));
+}
+
+#line 72 "src/main.vl"
+const char* mem_got_msg(const char* member, const char* wantpart, const char* gotpart) {
+#line 73 "src/main.vl"
+    StringBuilder msb = create_sb(224);
+#line 74 "src/main.vl"
+    sb_append_str((&(msb)), "mem.");
+#line 74 "src/main.vl"
+    sb_append_str((&(msb)), member);
+#line 74 "src/main.vl"
+    sb_append_str((&(msb)), wantpart);
+#line 75 "src/main.vl"
+    sb_append_str((&(msb)), " (got ");
+#line 75 "src/main.vl"
+    sb_append_str((&(msb)), gotpart);
+#line 75 "src/main.vl"
+    sb_append_str((&(msb)), ")");
+#line 76 "src/main.vl"
+    return sb_to_string((&(msb)));
+}
+
+#line 79 "src/main.vl"
+bool mem_report(SymbolTable* st, ExprNode* expr, const char* msg) {
+#line 80 "src/main.vl"
+    report_error("semantic", expr->line, expr->col, msg);
+#line 80 "src/main.vl"
+    st->error_count += 1;
+#line 81 "src/main.vl"
+    return false;
+}
+
+#line 85 "src/main.vl"
+bool mem_expect_arity(SymbolTable* st, ExprNode* expr, const char* member, size_t want, const char* sig) {
+#line 86 "src/main.vl"
+    if ((expr->arg_count == want)) {
+#line 86 "src/main.vl"
+        return true;
+    }
+#line 87 "src/main.vl"
+    StringBuilder msb = create_sb(192);
+#line 88 "src/main.vl"
+    sb_append_str((&(msb)), "mem.");
+#line 88 "src/main.vl"
+    sb_append_str((&(msb)), member);
+#line 88 "src/main.vl"
+    sb_append_str((&(msb)), " expects exactly ");
+#line 89 "src/main.vl"
+    sb_append_int((&(msb)), ((int32_t)(want)));
+#line 90 "src/main.vl"
+    if (velo_cmp_eq_u_s(want, 1)) {
+#line 90 "src/main.vl"
+        sb_append_str((&(msb)), " argument");
+    } else {
+#line 90 "src/main.vl"
+        sb_append_str((&(msb)), " arguments");
+    }
+#line 91 "src/main.vl"
+    sb_append_str((&(msb)), sig);
+#line 92 "src/main.vl"
+    return mem_report(st, expr, sb_to_string((&(msb))));
+}
+
+#line 96 "src/main.vl"
+bool mem_check_alloc(SymbolTable* st, ExprNode* expr, const char* member) {
+#line 97 "src/main.vl"
+    if (velo_cmp_eq_u_s(expr->arg_count, 1)) {
+#line 98 "src/main.vl"
+        const char* t = infer_expr_type(st, expr->first_arg);
+#line 99 "src/main.vl"
+        if ((!mem_is_countable(t))) {
+#line 99 "src/main.vl"
+            return mem_report(st, expr, mem_got_msg(member, " expects an integer count", t));
+        }
+#line 100 "src/main.vl"
+        return true;
+    }
+#line 102 "src/main.vl"
+    if (velo_cmp_ne_u_s(expr->arg_count, 2)) {
+#line 103 "src/main.vl"
+        StringBuilder msb = create_sb(192);
+#line 104 "src/main.vl"
+        sb_append_str((&(msb)), "mem.");
+#line 104 "src/main.vl"
+        sb_append_str((&(msb)), member);
+#line 105 "src/main.vl"
+        sb_append_str((&(msb)), " expects 1 or 2 arguments: (count) or (@Type, count)");
+#line 106 "src/main.vl"
+        return mem_report(st, expr, sb_to_string((&(msb))));
+    }
+#line 108 "src/main.vl"
+    const char* ty = infer_expr_type(st, expr->first_arg);
+#line 109 "src/main.vl"
+    if ((!mem_is_ptrty(ty))) {
+#line 109 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg(member, " expects a @Type argument", ty));
+    }
+#line 110 "src/main.vl"
+    const char* c = infer_expr_type(st, expr->first_arg->next);
+#line 111 "src/main.vl"
+    if ((!mem_is_countable(c))) {
+#line 111 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg(member, " expects an integer count", c));
+    }
+#line 112 "src/main.vl"
+    return true;
+}
+
+#line 118 "src/main.vl"
+bool mem_check_alloc_with(SymbolTable* st, ExprNode* expr) {
+#line 119 "src/main.vl"
+    if ((!mem_expect_arity(st, expr, "alloc_with", 3, ": (allocator, @Type, count)"))) {
+#line 119 "src/main.vl"
+        return false;
+    }
+#line 120 "src/main.vl"
+    const char* a = infer_expr_type(st, expr->first_arg);
+#line 121 "src/main.vl"
+    if ((!mem_is_ptrty(a))) {
+#line 121 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("alloc_with", " expects an allocator handle", a));
+    }
+#line 122 "src/main.vl"
+    const char* ty = infer_expr_type(st, expr->first_arg->next);
+#line 123 "src/main.vl"
+    if ((!mem_is_ptrty(ty))) {
+#line 123 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("alloc_with", " expects a @Type argument", ty));
+    }
+#line 124 "src/main.vl"
+    const char* c = infer_expr_type(st, expr->first_arg->next->next);
+#line 125 "src/main.vl"
+    if ((!mem_is_countable(c))) {
+#line 125 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("alloc_with", " expects an integer count", c));
+    }
+#line 126 "src/main.vl"
+    return true;
+}
+
+#line 130 "src/main.vl"
+bool mem_check_overlaps(SymbolTable* st, ExprNode* expr) {
+#line 131 "src/main.vl"
+    if ((!mem_expect_arity(st, expr, "overlaps", 4, ": (pointer a, pointer b, byte count a, byte count b)"))) {
+#line 131 "src/main.vl"
+        return false;
+    }
+#line 132 "src/main.vl"
+    const char* a = infer_expr_type(st, expr->first_arg);
+#line 133 "src/main.vl"
+    if ((!mem_is_ptrty(a))) {
+#line 133 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("overlaps", " expects pointer arguments", a));
+    }
+#line 134 "src/main.vl"
+    const char* b = infer_expr_type(st, expr->first_arg->next);
+#line 135 "src/main.vl"
+    if ((!mem_is_ptrty(b))) {
+#line 135 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("overlaps", " expects pointer arguments", b));
+    }
+#line 136 "src/main.vl"
+    const char* la = infer_expr_type(st, expr->first_arg->next->next);
+#line 137 "src/main.vl"
+    if ((!mem_is_countable(la))) {
+#line 137 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("overlaps", " expects an integer byte count", la));
+    }
+#line 138 "src/main.vl"
+    const char* lb = infer_expr_type(st, expr->first_arg->next->next->next);
+#line 139 "src/main.vl"
+    if ((!mem_is_countable(lb))) {
+#line 139 "src/main.vl"
+        return mem_report(st, expr, mem_got_msg("overlaps", " expects an integer byte count", lb));
+    }
+#line 140 "src/main.vl"
+    if ((((expr->first_arg->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->operand->kind == EXPR_INT))) {
+#line 141 "src/main.vl"
+        return mem_report(st, expr, "mem.overlaps expects non-negative byte counts");
+    }
+#line 143 "src/main.vl"
+    if ((((expr->first_arg->next->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->next->operand->kind == EXPR_INT))) {
+#line 144 "src/main.vl"
+        return mem_report(st, expr, "mem.overlaps expects non-negative byte counts");
+    }
+#line 146 "src/main.vl"
+    return true;
+}
+
+#line 149 "src/main.vl"
+const char* mem_byte_sig(const char* member) {
+#line 150 "src/main.vl"
+    if ((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move")))) {
+#line 150 "src/main.vl"
+        return ": (pointer dest, pointer src, byte count)";
+    }
+#line 151 "src/main.vl"
+    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
+#line 151 "src/main.vl"
+        return ": (pointer dest, byte value, byte count)";
+    }
+#line 152 "src/main.vl"
+    return ": (pointer, @Type, count)";
+}
+
+#line 155 "src/main.vl"
+bool check_mem_call(SymbolTable* st, ExprNode* expr, const char* member) {
+#line 156 "src/main.vl"
+    if ((!mem_is_known_member(member))) {
+#line 157 "src/main.vl"
+        StringBuilder msb = create_sb(512);
+#line 158 "src/main.vl"
+        sb_append_str((&(msb)), "unknown mem member '");
+#line 158 "src/main.vl"
+        sb_append_str((&(msb)), member);
+#line 159 "src/main.vl"
+        sb_append_str((&(msb)), "' (functions: ");
+#line 159 "src/main.vl"
+        sb_append_str((&(msb)), mem_valid_members());
+#line 159 "src/main.vl"
+        sb_append_str((&(msb)), ")");
+#line 160 "src/main.vl"
+        return mem_report(st, expr, sb_to_string((&(msb))));
+    }
+#line 164 "src/main.vl"
+    if (((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used"))) || ((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")))) {
+#line 164 "src/main.vl"
+        return mem_expect_arity(st, expr, member, 0, "");
+    }
+#line 165 "src/main.vl"
+    if (((member != NULL && "free" != NULL) ? (strcmp(member, "free") == 0) : (member == "free"))) {
+#line 166 "src/main.vl"
+        if ((!mem_expect_arity(st, expr, member, 1, ": (pointer)"))) {
+#line 166 "src/main.vl"
+            return false;
+        }
+#line 167 "src/main.vl"
+        const char* t = infer_expr_type(st, expr->first_arg);
+#line 168 "src/main.vl"
+        if ((!mem_is_freeable(t))) {
+#line 168 "src/main.vl"
+            return mem_report(st, expr, mem_got_msg(member, " expects a pointer argument", t));
+        }
+#line 169 "src/main.vl"
+        return true;
+    }
+#line 171 "src/main.vl"
+    if (((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena"))) {
+#line 172 "src/main.vl"
+        if ((!mem_expect_arity(st, expr, member, 1, ": (capacity)"))) {
+#line 172 "src/main.vl"
+            return false;
+        }
+#line 173 "src/main.vl"
+        const char* t = infer_expr_type(st, expr->first_arg);
+#line 174 "src/main.vl"
+        if ((!mem_is_countable(t))) {
+#line 174 "src/main.vl"
+            return mem_report(st, expr, mem_got_msg(member, " expects an integer capacity", t));
+        }
+#line 175 "src/main.vl"
+        return true;
+    }
+#line 177 "src/main.vl"
+    if (((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena"))) {
+#line 178 "src/main.vl"
+        if ((!mem_expect_arity(st, expr, member, 1, ": (arena)"))) {
+#line 178 "src/main.vl"
+            return false;
+        }
+#line 179 "src/main.vl"
+        const char* t = infer_expr_type(st, expr->first_arg);
+#line 180 "src/main.vl"
+        if ((!mem_is_ptrty(t))) {
+#line 180 "src/main.vl"
+            return mem_report(st, expr, mem_got_msg(member, " expects a pointer argument", t));
+        }
+#line 181 "src/main.vl"
+        return true;
+    }
+#line 183 "src/main.vl"
+    if ((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc")))) {
+#line 183 "src/main.vl"
+        return mem_check_alloc(st, expr, member);
+    }
+#line 184 "src/main.vl"
+    if (((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with"))) {
+#line 184 "src/main.vl"
+        return mem_check_alloc_with(st, expr);
+    }
+#line 185 "src/main.vl"
+    if (((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps"))) {
+#line 185 "src/main.vl"
+        return mem_check_overlaps(st, expr);
+    }
+#line 188 "src/main.vl"
+    if ((!mem_expect_arity(st, expr, member, 3, mem_byte_sig(member)))) {
+#line 188 "src/main.vl"
+        return false;
+    }
+#line 189 "src/main.vl"
+    const char* d = infer_expr_type(st, expr->first_arg);
+#line 190 "src/main.vl"
+    if ((!mem_is_ptrty(d))) {
+#line 191 "src/main.vl"
+        report_error("semantic", expr->line, expr->col, mem_got_msg(member, " expects pointer arguments", d));
+#line 191 "src/main.vl"
+        st->error_count += 1;
+#line 192 "src/main.vl"
+        return false;
+    }
+#line 194 "src/main.vl"
+    if (((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc"))) {
+#line 195 "src/main.vl"
+        const char* ty = infer_expr_type(st, expr->first_arg->next);
+#line 196 "src/main.vl"
+        if ((!mem_is_ptrty(ty))) {
+#line 197 "src/main.vl"
+            report_error("semantic", expr->line, expr->col, mem_got_msg("realloc", " expects a @Type argument", ty));
+#line 197 "src/main.vl"
+            st->error_count += 1;
+#line 198 "src/main.vl"
+            return false;
+        }
+    }
+#line 201 "src/main.vl"
+    if ((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move")))) {
+#line 202 "src/main.vl"
+        const char* s = infer_expr_type(st, expr->first_arg->next);
+#line 203 "src/main.vl"
+        if ((!mem_is_ptrty(s))) {
+#line 204 "src/main.vl"
+            report_error("semantic", expr->line, expr->col, mem_got_msg(member, " expects pointer arguments", s));
+#line 204 "src/main.vl"
+            st->error_count += 1;
+#line 205 "src/main.vl"
+            return false;
+        }
+    }
+#line 208 "src/main.vl"
+    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
+#line 209 "src/main.vl"
+        const char* v = infer_expr_type(st, expr->first_arg->next);
+#line 210 "src/main.vl"
+        if ((!mem_is_countable(v))) {
+#line 211 "src/main.vl"
+            report_error("semantic", expr->line, expr->col, mem_got_msg("set", " expects an integer fill value", v));
+#line 211 "src/main.vl"
+            st->error_count += 1;
+#line 212 "src/main.vl"
+            return false;
+        }
+    }
+#line 215 "src/main.vl"
+    const char* word = "byte count";
+#line 216 "src/main.vl"
+    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
+#line 216 "src/main.vl"
+        word = "fill value";
+    }
+#line 217 "src/main.vl"
+    const char* c = infer_expr_type(st, expr->first_arg->next->next);
+#line 218 "src/main.vl"
+    if ((!mem_is_countable(c))) {
+#line 219 "src/main.vl"
+        StringBuilder msb = create_sb(224);
+#line 220 "src/main.vl"
+        sb_append_str((&(msb)), "mem.");
+#line 220 "src/main.vl"
+        sb_append_str((&(msb)), member);
+#line 220 "src/main.vl"
+        sb_append_str((&(msb)), " expects an integer ");
+#line 220 "src/main.vl"
+        sb_append_str((&(msb)), word);
+#line 221 "src/main.vl"
+        sb_append_str((&(msb)), " (got ");
+#line 221 "src/main.vl"
+        sb_append_str((&(msb)), c);
+#line 221 "src/main.vl"
+        sb_append_str((&(msb)), ")");
+#line 222 "src/main.vl"
+        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
+#line 222 "src/main.vl"
+        st->error_count += 1;
+#line 223 "src/main.vl"
+        return false;
+    }
+#line 229 "src/main.vl"
+    if ((((expr->first_arg->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->operand->kind == EXPR_INT))) {
+#line 230 "src/main.vl"
+        StringBuilder msb = create_sb(160);
+#line 231 "src/main.vl"
+        sb_append_str((&(msb)), "mem.");
+#line 231 "src/main.vl"
+        sb_append_str((&(msb)), member);
+#line 231 "src/main.vl"
+        sb_append_str((&(msb)), " expects a non-negative byte count");
+#line 232 "src/main.vl"
+        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
+#line 232 "src/main.vl"
+        st->error_count += 1;
+#line 233 "src/main.vl"
+        return false;
+    }
+#line 235 "src/main.vl"
+    return true;
+}
+
+#line 239 "src/main.vl"
+bool is_mmio_builtin(const char* name) {
+#line 240 "src/main.vl"
+    return (((((name != NULL && "volatile_read" != NULL) ? (strcmp(name, "volatile_read") == 0) : (name == "volatile_read")) || ((name != NULL && "volatile_write" != NULL) ? (strcmp(name, "volatile_write") == 0) : (name == "volatile_write"))) || ((name != NULL && "zone_alloc" != NULL) ? (strcmp(name, "zone_alloc") == 0) : (name == "zone_alloc"))) || ((name != NULL && "zone_used" != NULL) ? (strcmp(name, "zone_used") == 0) : (name == "zone_used")));
+}
+
+#line 244 "src/main.vl"
+const char* mmio_report(SymbolTable* st, ExprNode* expr, const char* prefix, const char* member, const char* suffix) {
+#line 245 "src/main.vl"
+    StringBuilder msb = create_sb(192);
+#line 246 "src/main.vl"
+    sb_append_str((&(msb)), prefix);
+#line 246 "src/main.vl"
+    sb_append_str((&(msb)), member);
+#line 246 "src/main.vl"
+    sb_append_str((&(msb)), suffix);
+#line 247 "src/main.vl"
+    report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
+#line 247 "src/main.vl"
+    st->error_count += 1;
+#line 248 "src/main.vl"
+    return "unknown";
+}
+
+#line 252 "src/main.vl"
+const char* check_volatile_mmio(SymbolTable* st, ExprNode* expr, const char* prefix, const char* member) {
+#line 253 "src/main.vl"
+    size_t want = 2;
+#line 254 "src/main.vl"
+    const char* sig = ": (pointer, value)";
+#line 255 "src/main.vl"
+    if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 256 "src/main.vl"
+        want = 1;
+#line 257 "src/main.vl"
+        sig = ": (pointer)";
+    }
+#line 259 "src/main.vl"
+    if ((expr->arg_count != want)) {
+#line 260 "src/main.vl"
+        StringBuilder msb = create_sb(192);
+#line 261 "src/main.vl"
+        sb_append_str((&(msb)), prefix);
+#line 261 "src/main.vl"
+        sb_append_str((&(msb)), member);
+#line 261 "src/main.vl"
+        sb_append_str((&(msb)), " expects exactly ");
+#line 262 "src/main.vl"
+        sb_append_int((&(msb)), ((int32_t)(want)));
+#line 263 "src/main.vl"
+        if (velo_cmp_eq_u_s(want, 1)) {
+#line 263 "src/main.vl"
+            sb_append_str((&(msb)), " argument");
+        } else {
+#line 263 "src/main.vl"
+            sb_append_str((&(msb)), " arguments");
+        }
+#line 264 "src/main.vl"
+        sb_append_str((&(msb)), sig);
+#line 265 "src/main.vl"
+        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
+#line 265 "src/main.vl"
+        st->error_count += 1;
+#line 266 "src/main.vl"
+        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 266 "src/main.vl"
+            return "unknown";
+        }
+#line 267 "src/main.vl"
+        return "void";
+    }
+#line 269 "src/main.vl"
+    const char* ptr_ty = infer_expr_type(st, expr->first_arg);
+#line 270 "src/main.vl"
+    if (((ptr_ty != NULL && "unknown" != NULL) ? (strcmp(ptr_ty, "unknown") == 0) : (ptr_ty == "unknown"))) {
+#line 271 "src/main.vl"
+        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 271 "src/main.vl"
+            return "unknown";
+        }
+#line 272 "src/main.vl"
+        return "void";
+    }
+#line 274 "src/main.vl"
+    if ((!mem_is_ptrty(ptr_ty))) {
+#line 275 "src/main.vl"
+        const char* got_msg = mmio_report(st, expr, prefix, member, " expects a typed @Type pointer argument");
+#line 276 "src/main.vl"
+        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 276 "src/main.vl"
+            return got_msg;
+        }
+#line 277 "src/main.vl"
+        return "void";
+    }
+#line 279 "src/main.vl"
+    if (((ptr_ty != NULL && "@void" != NULL) ? (strcmp(ptr_ty, "@void") == 0) : (ptr_ty == "@void"))) {
+#line 280 "src/main.vl"
+        const char* void_msg = mmio_report(st, expr, prefix, member, " cannot access an untyped @void / null pointer");
+#line 281 "src/main.vl"
+        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 281 "src/main.vl"
+            return void_msg;
+        }
+#line 282 "src/main.vl"
+        return "void";
+    }
+#line 284 "src/main.vl"
+    if ((st->strict_safety && (st->current_unsafe_depth <= 0))) {
+#line 285 "src/main.vl"
+        diag("VELO-E0020", expr->line, expr->col);
+#line 285 "src/main.vl"
+        st->error_count += 1;
+    }
+#line 287 "src/main.vl"
+    const char* elem_ty = strip_pointer_prefix(ptr_ty);
+#line 288 "src/main.vl"
+    if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
+#line 289 "src/main.vl"
+        return elem_ty;
+    }
+#line 291 "src/main.vl"
+    ExprNode* val_expr = expr->first_arg->next;
+#line 292 "src/main.vl"
+    if (((val_expr->kind == EXPR_VARIANT) && ((val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(val_expr->type_name)), 0)))) {
+#line 293 "src/main.vl"
+        val_expr->type_name = elem_ty;
+    }
+#line 295 "src/main.vl"
+    bool adapt_ok = try_adapt_int_literal(st, elem_ty, val_expr, val_expr->line, val_expr->col);
+#line 296 "src/main.vl"
+    const char* val_ty = infer_expr_type(st, val_expr);
+#line 297 "src/main.vl"
+    if ((!types_are_compatible(elem_ty, val_ty))) {
+#line 298 "src/main.vl"
+        if ((!adapt_ok)) {
+        } else
+#line 299 "src/main.vl"
+        if ((is_int_type(elem_ty) && is_int_type(val_ty))) {
+#line 300 "src/main.vl"
+            report_error("semantic", val_expr->line, val_expr->col, int_conversion_error_msg(elem_ty, val_ty));
+#line 300 "src/main.vl"
+            st->error_count += 1;
+        } else
+#line 301 "src/main.vl"
+        if ((is_float_type(elem_ty) && is_float_type(val_ty))) {
+#line 302 "src/main.vl"
+            report_error("semantic", val_expr->line, val_expr->col, float_conversion_error_msg(elem_ty, val_ty));
+#line 302 "src/main.vl"
+            st->error_count += 1;
+        } else
+#line 303 "src/main.vl"
+        if ((((val_ty != NULL && "unknown" != NULL) ? (strcmp(val_ty, "unknown") != 0) : (val_ty != "unknown")) || velo_cmp_eq_u_s(st->error_count, 0))) {
+#line 304 "src/main.vl"
+            report_error("semantic", val_expr->line, val_expr->col, "Type mismatch in volatile_write value");
+#line 304 "src/main.vl"
+            st->error_count += 1;
+        }
+    }
+#line 307 "src/main.vl"
+    return "void";
+}
+
+#line 311 "src/main.vl"
+const char* check_mmio_builtin(SymbolTable* st, ExprNode* expr) {
+#line 312 "src/main.vl"
+    const char* nm = expr->callee->str_val;
+#line 313 "src/main.vl"
+    if (((nm != NULL && "zone_alloc" != NULL) ? (strcmp(nm, "zone_alloc") == 0) : (nm == "zone_alloc"))) {
+#line 314 "src/main.vl"
+        if ((!mem_check_alloc(st, expr, "zone_alloc"))) {
+#line 314 "src/main.vl"
+            return "unknown";
+        }
+#line 315 "src/main.vl"
+        if ((expr->first_arg != NULL)) {
+#line 316 "src/main.vl"
+            if ((expr->first_arg->next == NULL)) {
+#line 316 "src/main.vl"
+                return "@u8";
+            }
+#line 317 "src/main.vl"
+            return infer_expr_type(st, expr->first_arg);
+        }
+#line 319 "src/main.vl"
+        return "unknown";
+    }
+#line 321 "src/main.vl"
+    if (((nm != NULL && "zone_used" != NULL) ? (strcmp(nm, "zone_used") == 0) : (nm == "zone_used"))) {
+#line 322 "src/main.vl"
+        if ((!mem_expect_arity(st, expr, "zone_used", 0, ""))) {
+#line 322 "src/main.vl"
+            return "unknown";
+        }
+#line 323 "src/main.vl"
+        return "usize";
+    }
+#line 325 "src/main.vl"
+    return check_volatile_mmio(st, expr, "", nm);
+}
+
+#line 329 "src/main.vl"
+const char* check_mem_call_ret(SymbolTable* st, ExprNode* expr, const char* member) {
+#line 330 "src/main.vl"
+    if ((((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read")) || ((member != NULL && "volatile_write" != NULL) ? (strcmp(member, "volatile_write") == 0) : (member == "volatile_write")))) {
+#line 331 "src/main.vl"
+        return check_volatile_mmio(st, expr, "mem.", member);
+    }
+#line 333 "src/main.vl"
+    if ((!check_mem_call(st, expr, member))) {
+#line 333 "src/main.vl"
+        return "unknown";
+    }
+#line 334 "src/main.vl"
+    if ((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc")))) {
+#line 335 "src/main.vl"
+        if ((expr->first_arg != NULL)) {
+#line 336 "src/main.vl"
+            if ((expr->first_arg->next == NULL)) {
+#line 336 "src/main.vl"
+                return "@u8";
+            }
+#line 337 "src/main.vl"
+            return infer_expr_type(st, expr->first_arg);
+        }
+    }
+#line 340 "src/main.vl"
+    if ((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used")))) {
+#line 340 "src/main.vl"
+        return "usize";
+    }
+#line 341 "src/main.vl"
+    if ((((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")) || ((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena")))) {
+#line 341 "src/main.vl"
+        return "@Allocator";
+    }
+#line 342 "src/main.vl"
+    if (((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena"))) {
+#line 342 "src/main.vl"
+        return "void";
+    }
+#line 343 "src/main.vl"
+    if ((((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with")) || ((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc")))) {
+#line 344 "src/main.vl"
+        if (((expr->first_arg != NULL) && (expr->first_arg->next != NULL))) {
+#line 344 "src/main.vl"
+            return infer_expr_type(st, expr->first_arg->next);
+        }
+#line 345 "src/main.vl"
+        return "unknown";
+    }
+#line 347 "src/main.vl"
+    if (((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps"))) {
+#line 347 "src/main.vl"
+        return "bool";
+    }
+#line 348 "src/main.vl"
+    return "void";
+}
+
+#line 352 "src/main.vl"
+void check_zone_header(SymbolTable* st, StmtNode* stmt) {
+#line 353 "src/main.vl"
+    if (((stmt->expr != NULL) && (stmt->val_expr != NULL))) {
+#line 354 "src/main.vl"
+        const char* buf_ty = infer_expr_type(st, stmt->expr);
+#line 355 "src/main.vl"
+        if ((((buf_ty != NULL && "unknown" != NULL) ? (strcmp(buf_ty, "unknown") != 0) : (buf_ty != "unknown")) && ((((buf_ty != NULL && "@void" != NULL) ? (strcmp(buf_ty, "@void") == 0) : (buf_ty == "@void")) || velo_cmp_eq_u_s(((usize)strlen(buf_ty)), 0)) || velo_cmp_ne_u_s(buf_ty[0], '@')))) {
+#line 356 "src/main.vl"
+            report_error("semantic", stmt->expr->line, stmt->expr->col, "zone(buf_ptr, size) expects a typed @Type pointer buffer");
+#line 357 "src/main.vl"
+            st->error_count += 1;
+        }
+#line 359 "src/main.vl"
+        try_adapt_int_literal(st, "usize", stmt->val_expr, stmt->val_expr->line, stmt->val_expr->col);
+#line 360 "src/main.vl"
+        const char* sz_ty = infer_expr_type(st, stmt->val_expr);
+#line 361 "src/main.vl"
+        if ((((sz_ty != NULL && "unknown" != NULL) ? (strcmp(sz_ty, "unknown") != 0) : (sz_ty != "unknown")) && (!is_int_type(sz_ty)))) {
+#line 362 "src/main.vl"
+            report_error("semantic", stmt->val_expr->line, stmt->val_expr->col, "zone(buf_ptr, size) expects an integer byte capacity");
+#line 363 "src/main.vl"
+            st->error_count += 1;
+        }
+#line 365 "src/main.vl"
+        if ((((stmt->val_expr->kind == EXPR_UNARY) && (stmt->val_expr->op == TOK_MINUS)) && (stmt->val_expr->operand->kind == EXPR_INT))) {
+#line 366 "src/main.vl"
+            report_error("semantic", stmt->val_expr->line, stmt->val_expr->col, "zone(buf_ptr, size) expects a positive buffer size");
+#line 367 "src/main.vl"
             st->error_count += 1;
         }
     } else
-#line 39 "src/main.vl"
-    if ((target->kind == EXPR_MEMBER)) {
+#line 369 "src/main.vl"
+    if ((stmt->expr != NULL)) {
+#line 370 "src/main.vl"
+        const char* zt = infer_expr_type(st, stmt->expr);
+#line 371 "src/main.vl"
+        if ((((st->is_freestanding && ((zt != NULL && "@Allocator" != NULL) ? (strcmp(zt, "@Allocator") != 0) : (zt != "@Allocator"))) && ((zt != NULL && "Allocator" != NULL) ? (strcmp(zt, "Allocator") != 0) : (zt != "Allocator"))) && ((zt != NULL && "unknown" != NULL) ? (strcmp(zt, "unknown") != 0) : (zt != "unknown")))) {
+#line 372 "src/main.vl"
+            report_error("semantic", stmt->line, stmt->col, "sized 'zone <bytes>' requires hosted OS allocators; use buffer-backed 'zone(buf_ptr, size) { ... }' in --freestanding mode");
+#line 373 "src/main.vl"
+            st->error_count += 1;
+        }
+    }
+}
+
+#line 26 "src/main.vl"
+void check_assign_mutability(SymbolTable* st, ExprNode* target, int32_t line, int32_t col) {
+#line 27 "src/main.vl"
+    if ((target == NULL)) {
+#line 27 "src/main.vl"
+        return;
+    }
+#line 28 "src/main.vl"
+    if ((target->kind == EXPR_IDENT)) {
+#line 29 "src/main.vl"
+        Symbol* sym = resolve_variable(st, target->str_val);
+#line 30 "src/main.vl"
+        if (((sym != NULL) && (!sym->is_mut))) {
+#line 31 "src/main.vl"
+            StringBuilder msg = create_sb(((((usize)strlen(target->str_val)) * 2) + 80));
+#line 32 "src/main.vl"
+            sb_append_str((&(msg)), "cannot assign to immutable variable '");
+#line 33 "src/main.vl"
+            sb_append_str((&(msg)), target->str_val);
+#line 34 "src/main.vl"
+            sb_append_str((&(msg)), "'. Declare with 'mut ");
+#line 35 "src/main.vl"
+            sb_append_str((&(msg)), target->str_val);
+#line 36 "src/main.vl"
+            sb_append_str((&(msg)), "' to allow mutation.");
+#line 37 "src/main.vl"
+            report_error("semantic", line, col, sb_to_string((&(msg))));
+#line 38 "src/main.vl"
+            st->error_count += 1;
+        }
+    } else
 #line 40 "src/main.vl"
-        if (((target->target != NULL) && (target->target->kind == EXPR_IDENT))) {
+    if ((target->kind == EXPR_MEMBER)) {
 #line 41 "src/main.vl"
-            const char* base_type = infer_expr_type(st, target->target);
+        if (((target->target != NULL) && (target->target->kind == EXPR_IDENT))) {
 #line 42 "src/main.vl"
-            if ((velo_cmp_gt_u_s(((usize)strlen(base_type)), 0) && velo_cmp_ne_u_s(base_type[0], '@'))) {
+            const char* base_type = infer_expr_type(st, target->target);
 #line 43 "src/main.vl"
-                Symbol* sym = resolve_variable(st, target->target->str_val);
+            if ((velo_cmp_gt_u_s(((usize)strlen(base_type)), 0) && velo_cmp_ne_u_s(base_type[0], '@'))) {
 #line 44 "src/main.vl"
-                if (((sym != NULL) && (!sym->is_mut))) {
+                Symbol* sym = resolve_variable(st, target->target->str_val);
 #line 45 "src/main.vl"
-                    StringBuilder msg = create_sb(((((usize)strlen(target->target->str_val)) * 2) + 88));
+                if (((sym != NULL) && (!sym->is_mut))) {
 #line 46 "src/main.vl"
-                    sb_append_str((&(msg)), "cannot assign to field of immutable variable '");
+                    StringBuilder msg = create_sb(((((usize)strlen(target->target->str_val)) * 2) + 88));
 #line 47 "src/main.vl"
-                    sb_append_str((&(msg)), target->target->str_val);
+                    sb_append_str((&(msg)), "cannot assign to field of immutable variable '");
 #line 48 "src/main.vl"
-                    sb_append_str((&(msg)), "'. Declare with 'mut ");
-#line 49 "src/main.vl"
                     sb_append_str((&(msg)), target->target->str_val);
+#line 49 "src/main.vl"
+                    sb_append_str((&(msg)), "'. Declare with 'mut ");
 #line 50 "src/main.vl"
-                    sb_append_str((&(msg)), "' to allow mutation.");
+                    sb_append_str((&(msg)), target->target->str_val);
 #line 51 "src/main.vl"
-                    report_error("semantic", line, col, sb_to_string((&(msg))));
+                    sb_append_str((&(msg)), "' to allow mutation.");
 #line 52 "src/main.vl"
+                    report_error("semantic", line, col, sb_to_string((&(msg))));
+#line 53 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         }
     } else
-#line 56 "src/main.vl"
-    if ((target->kind == EXPR_INDEX)) {
 #line 57 "src/main.vl"
-        if (((target->target != NULL) && (target->target->kind == EXPR_IDENT))) {
+    if ((target->kind == EXPR_INDEX)) {
 #line 58 "src/main.vl"
-            const char* base_type = infer_expr_type(st, target->target);
+        if (((target->target != NULL) && (target->target->kind == EXPR_IDENT))) {
 #line 59 "src/main.vl"
-            if ((velo_cmp_gt_u_s(((usize)strlen(base_type)), 0) && velo_cmp_ne_u_s(base_type[0], '@'))) {
+            const char* base_type = infer_expr_type(st, target->target);
 #line 60 "src/main.vl"
-                Symbol* sym = resolve_variable(st, target->target->str_val);
+            if ((velo_cmp_gt_u_s(((usize)strlen(base_type)), 0) && velo_cmp_ne_u_s(base_type[0], '@'))) {
 #line 61 "src/main.vl"
-                if (((sym != NULL) && (!sym->is_mut))) {
+                Symbol* sym = resolve_variable(st, target->target->str_val);
 #line 62 "src/main.vl"
-                    StringBuilder msg = create_sb(((((usize)strlen(target->target->str_val)) * 2) + 88));
+                if (((sym != NULL) && (!sym->is_mut))) {
 #line 63 "src/main.vl"
-                    sb_append_str((&(msg)), "cannot assign to element of immutable variable '");
+                    StringBuilder msg = create_sb(((((usize)strlen(target->target->str_val)) * 2) + 88));
 #line 64 "src/main.vl"
-                    sb_append_str((&(msg)), target->target->str_val);
+                    sb_append_str((&(msg)), "cannot assign to element of immutable variable '");
 #line 65 "src/main.vl"
-                    sb_append_str((&(msg)), "'. Declare with 'mut ");
-#line 66 "src/main.vl"
                     sb_append_str((&(msg)), target->target->str_val);
+#line 66 "src/main.vl"
+                    sb_append_str((&(msg)), "'. Declare with 'mut ");
 #line 67 "src/main.vl"
-                    sb_append_str((&(msg)), "' to allow mutation.");
+                    sb_append_str((&(msg)), target->target->str_val);
 #line 68 "src/main.vl"
-                    report_error("semantic", line, col, sb_to_string((&(msg))));
+                    sb_append_str((&(msg)), "' to allow mutation.");
 #line 69 "src/main.vl"
+                    report_error("semantic", line, col, sb_to_string((&(msg))));
+#line 70 "src/main.vl"
                     st->error_count += 1;
                 }
             }
@@ -29153,698 +30010,695 @@ void check_assign_mutability(SymbolTable* st, ExprNode* target, int32_t line, in
     }
 }
 
-#line 77 "src/main.vl"
-void check_asm_stmt(SymbolTable* st, StmtNode* stmt) {
 #line 78 "src/main.vl"
-    if ((st->strict_safety && (st->current_unsafe_depth <= 0))) {
+void check_asm_stmt(SymbolTable* st, StmtNode* stmt) {
 #line 79 "src/main.vl"
-        diag("VELO-E0020", stmt->line, stmt->col);
+    if ((st->strict_safety && (st->current_unsafe_depth <= 0))) {
 #line 80 "src/main.vl"
+        diag("VELO-E0020", stmt->line, stmt->col);
+#line 81 "src/main.vl"
         st->error_count += 1;
     }
-#line 82 "src/main.vl"
-    AsmOperandNode* cur = stmt->first_asm_op;
 #line 83 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
+    AsmOperandNode* cur = stmt->first_asm_op;
 #line 84 "src/main.vl"
-        if ((cur->kind == ASM_OP_OUTPUT)) {
+    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 85 "src/main.vl"
-            if ((((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0)) || (velo_cmp_ne_u_s(cur->constraint[0], '=') && velo_cmp_ne_u_s(cur->constraint[0], '+')))) {
+        if ((cur->kind == ASM_OP_OUTPUT)) {
 #line 86 "src/main.vl"
-                report_error("semantic", cur->line, cur->col, "asm output constraint must begin with '=' or '+' (e.g. '=a', '=r')");
+            if ((((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0)) || (velo_cmp_ne_u_s(cur->constraint[0], '=') && velo_cmp_ne_u_s(cur->constraint[0], '+')))) {
 #line 87 "src/main.vl"
+                report_error("semantic", cur->line, cur->col, "asm output constraint must begin with '=' or '+' (e.g. '=a', '=r')");
+#line 88 "src/main.vl"
                 st->error_count += 1;
             }
-#line 89 "src/main.vl"
-            if (((cur->expr == NULL) || ((((cur->expr->kind != EXPR_IDENT) && (cur->expr->kind != EXPR_DEREF)) && (cur->expr->kind != EXPR_MEMBER)) && (cur->expr->kind != EXPR_INDEX)))) {
 #line 90 "src/main.vl"
-                report_error("semantic", cur->line, cur->col, "asm output operand must be an assignable lvalue");
+            if (((cur->expr == NULL) || ((((cur->expr->kind != EXPR_IDENT) && (cur->expr->kind != EXPR_DEREF)) && (cur->expr->kind != EXPR_MEMBER)) && (cur->expr->kind != EXPR_INDEX)))) {
 #line 91 "src/main.vl"
+                report_error("semantic", cur->line, cur->col, "asm output operand must be an assignable lvalue");
+#line 92 "src/main.vl"
                 st->error_count += 1;
             } else {
-#line 93 "src/main.vl"
+#line 94 "src/main.vl"
                 check_assign_mutability(st, cur->expr, cur->line, cur->col);
             }
-#line 95 "src/main.vl"
-            if ((cur->expr != NULL)) {
 #line 96 "src/main.vl"
-                const char* op_t = infer_expr_type(st, cur->expr);
+            if ((cur->expr != NULL)) {
 #line 97 "src/main.vl"
-                if (((op_t != NULL && "void" != NULL) ? (strcmp(op_t, "void") == 0) : (op_t == "void"))) {
+                const char* op_t = infer_expr_type(st, cur->expr);
 #line 98 "src/main.vl"
-                    report_error("semantic", cur->line, cur->col, "asm output operand cannot have type 'void'");
+                if (((op_t != NULL && "void" != NULL) ? (strcmp(op_t, "void") == 0) : (op_t == "void"))) {
 #line 99 "src/main.vl"
+                    report_error("semantic", cur->line, cur->col, "asm output operand cannot have type 'void'");
+#line 100 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         } else
-#line 102 "src/main.vl"
-        if ((cur->kind == ASM_OP_INPUT)) {
 #line 103 "src/main.vl"
-            if (((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0))) {
+        if ((cur->kind == ASM_OP_INPUT)) {
 #line 104 "src/main.vl"
-                report_error("semantic", cur->line, cur->col, "asm input constraint cannot be empty");
+            if (((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0))) {
 #line 105 "src/main.vl"
+                report_error("semantic", cur->line, cur->col, "asm input constraint cannot be empty");
+#line 106 "src/main.vl"
                 st->error_count += 1;
             }
-#line 107 "src/main.vl"
-            if ((cur->expr != NULL)) {
 #line 108 "src/main.vl"
-                const char* in_t = infer_expr_type(st, cur->expr);
+            if ((cur->expr != NULL)) {
 #line 109 "src/main.vl"
-                if (((in_t != NULL && "void" != NULL) ? (strcmp(in_t, "void") == 0) : (in_t == "void"))) {
+                const char* in_t = infer_expr_type(st, cur->expr);
 #line 110 "src/main.vl"
-                    report_error("semantic", cur->line, cur->col, "asm input operand cannot have type 'void'");
+                if (((in_t != NULL && "void" != NULL) ? (strcmp(in_t, "void") == 0) : (in_t == "void"))) {
 #line 111 "src/main.vl"
+                    report_error("semantic", cur->line, cur->col, "asm input operand cannot have type 'void'");
+#line 112 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         } else {
-#line 115 "src/main.vl"
-            if (((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0))) {
 #line 116 "src/main.vl"
-                report_error("semantic", cur->line, cur->col, "asm clobber specifier cannot be empty");
+            if (((cur->constraint == NULL) || velo_cmp_eq_u_s(((usize)strlen(cur->constraint)), 0))) {
 #line 117 "src/main.vl"
+                report_error("semantic", cur->line, cur->col, "asm clobber specifier cannot be empty");
+#line 118 "src/main.vl"
                 st->error_count += 1;
             }
         }
-#line 120 "src/main.vl"
+#line 121 "src/main.vl"
         cur = cur->next;
         __loop_cont_292: __attribute__((unused));
     }
     __loop_break_292: __attribute__((unused));
 }
 
-#line 125 "src/main.vl"
+#line 126 "src/main.vl"
 void check_statement(SymbolTable* st, const char* expected_ret_type, StmtNode* stmt) {
-#line 126 "src/main.vl"
+#line 127 "src/main.vl"
     if ((stmt == NULL)) {
-#line 126 "src/main.vl"
+#line 127 "src/main.vl"
         return;
     }
-#line 127 "src/main.vl"
-    if ((stmt->kind == STMT_VAR_DECL)) {
 #line 128 "src/main.vl"
-        if (((stmt->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->type_name)), 0))) {
+    if ((stmt->kind == STMT_VAR_DECL)) {
 #line 129 "src/main.vl"
-            check_type_privacy(st, stmt->type_name, stmt->line, stmt->col);
+        if (((stmt->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->type_name)), 0))) {
 #line 130 "src/main.vl"
+            check_type_privacy(st, stmt->type_name, stmt->line, stmt->col);
+#line 131 "src/main.vl"
             stmt->type_name = normalize_type_rename(st, st->current_file, stmt->type_name);
         }
-#line 132 "src/main.vl"
-        check_shelf_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
 #line 133 "src/main.vl"
-        check_map_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
+        check_shelf_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
 #line 134 "src/main.vl"
-        check_coll9_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
+        check_map_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
 #line 135 "src/main.vl"
-        if ((stmt->val_expr != NULL)) {
+        check_coll9_annotation(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
 #line 136 "src/main.vl"
-            bool adapt_ok = true;
+        if ((stmt->val_expr != NULL)) {
 #line 137 "src/main.vl"
+            bool adapt_ok = true;
+#line 138 "src/main.vl"
             if (((stmt->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->type_name)), 0))) {
-#line 138 "src/main.vl"
+#line 139 "src/main.vl"
                 if (((stmt->val_expr->kind == EXPR_VARIANT) && ((stmt->val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(stmt->val_expr->type_name)), 0)))) {
-#line 138 "src/main.vl"
+#line 139 "src/main.vl"
                     stmt->val_expr->type_name = stmt->type_name;
                 }
-#line 139 "src/main.vl"
-                if (((stmt->val_expr->kind == EXPR_ARRAY_LIT) && is_fixed_array_type(stmt->type_name))) {
 #line 140 "src/main.vl"
-                    const char* elem_t = fixed_array_elem_type(stmt->type_name);
+                if (((stmt->val_expr->kind == EXPR_ARRAY_LIT) && is_fixed_array_type(stmt->type_name))) {
 #line 141 "src/main.vl"
-                    ExprNode* cur_elem = stmt->val_expr->first_arg;
+                    const char* elem_t = fixed_array_elem_type(stmt->type_name);
 #line 142 "src/main.vl"
-                    for (int32_t it = 0; ((cur_elem != NULL)); it++) {
+                    ExprNode* cur_elem = stmt->val_expr->first_arg;
 #line 143 "src/main.vl"
-                        try_adapt_int_literal(st, elem_t, cur_elem, cur_elem->line, cur_elem->col);
+                    for (int32_t it = 0; ((cur_elem != NULL)); it++) {
 #line 144 "src/main.vl"
+                        try_adapt_int_literal(st, elem_t, cur_elem, cur_elem->line, cur_elem->col);
+#line 145 "src/main.vl"
                         cur_elem = cur_elem->next;
                         __loop_cont_293: __attribute__((unused));
                     }
                     __loop_break_293: __attribute__((unused));
                 }
-#line 147 "src/main.vl"
+#line 148 "src/main.vl"
                 adapt_ok = try_adapt_int_literal(st, stmt->type_name, stmt->val_expr, stmt->line, stmt->col);
             }
-#line 149 "src/main.vl"
-            const char* val_type = infer_expr_type(st, stmt->val_expr);
 #line 150 "src/main.vl"
+            const char* val_type = infer_expr_type(st, stmt->val_expr);
+#line 151 "src/main.vl"
             if (((stmt->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->type_name)), 0))) {
-#line 153 "src/main.vl"
+#line 154 "src/main.vl"
                 if (velo_str_eq(strip_pointer_prefix(stmt->type_name), "shelf")) {
-#line 153 "src/main.vl"
+#line 154 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, "a bare 'shelf' needs an element type: use shelf[T]");
-#line 153 "src/main.vl"
+#line 154 "src/main.vl"
                     st->error_count += 1;
                 } else
-#line 154 "src/main.vl"
-                if ((!types_are_compatible(stmt->type_name, val_type))) {
 #line 155 "src/main.vl"
+                if ((!types_are_compatible(stmt->type_name, val_type))) {
+#line 156 "src/main.vl"
                     if ((!adapt_ok)) {
                     } else
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
                     if (is_split_retire_pair(stmt->type_name, val_type)) {
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
                         report_error("semantic", stmt->line, stmt->col, split_retire_message(stmt->type_name));
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
                         st->error_count += 1;
                     } else
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
                     if ((is_int_type(stmt->type_name) && is_int_type(val_type))) {
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
                         report_error("semantic", stmt->line, stmt->col, int_conversion_error_msg(stmt->type_name, val_type));
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
                         st->error_count += 1;
                     } else
-#line 158 "src/main.vl"
+#line 159 "src/main.vl"
                     if ((is_float_type(stmt->type_name) && is_float_type(val_type))) {
-#line 158 "src/main.vl"
+#line 159 "src/main.vl"
                         report_error("semantic", stmt->line, stmt->col, float_conversion_error_msg(stmt->type_name, val_type));
-#line 158 "src/main.vl"
+#line 159 "src/main.vl"
                         st->error_count += 1;
                     } else {
-#line 159 "src/main.vl"
+#line 160 "src/main.vl"
                         report_error("semantic", stmt->line, stmt->col, "Type mismatch in variable declaration");
-#line 159 "src/main.vl"
+#line 160 "src/main.vl"
                         st->error_count += 1;
                     }
                 }
             } else {
-#line 162 "src/main.vl"
+#line 163 "src/main.vl"
                 stmt->type_name = val_type;
             }
         }
-#line 165 "src/main.vl"
-        define_variable(st, stmt->name, stmt->type_name, stmt->is_mut, stmt->line, stmt->col);
 #line 166 "src/main.vl"
-        if ((stmt->val_expr != NULL)) {
+        define_variable(st, stmt->name, stmt->type_name, stmt->is_mut, stmt->line, stmt->col);
 #line 167 "src/main.vl"
+        if ((stmt->val_expr != NULL)) {
+#line 168 "src/main.vl"
             check_escape_assign(st, make_ident_expr(stmt->name, stmt->line, stmt->col), stmt->val_expr, stmt->line, stmt->col);
         }
     } else
-#line 169 "src/main.vl"
-    if ((stmt->kind == STMT_DESTRUCTURE)) {
 #line 170 "src/main.vl"
+    if ((stmt->kind == STMT_DESTRUCTURE)) {
+#line 171 "src/main.vl"
         check_destructure_stmt(st, stmt);
     } else
-#line 171 "src/main.vl"
-    if ((stmt->kind == STMT_ASSIGN)) {
 #line 172 "src/main.vl"
+    if ((stmt->kind == STMT_ASSIGN)) {
+#line 173 "src/main.vl"
         if ((((stmt->expr != NULL) && (stmt->expr->kind == EXPR_INDEX)) && is_map_type(infer_expr_type(st, stmt->expr->target)))) {
-#line 173 "src/main.vl"
+#line 174 "src/main.vl"
             check_map_assign(st, stmt);
-#line 173 "src/main.vl"
+#line 174 "src/main.vl"
             infer_expr_type(st, stmt->val_expr);
         } else
-#line 174 "src/main.vl"
+#line 175 "src/main.vl"
         if ((((stmt->expr != NULL) && (stmt->expr->kind == EXPR_INDEX)) && is_shelf_type(infer_expr_type(st, stmt->expr->target)))) {
-#line 174 "src/main.vl"
+#line 175 "src/main.vl"
             check_shelf_assign(st, stmt);
-#line 174 "src/main.vl"
+#line 175 "src/main.vl"
             infer_expr_type(st, stmt->val_expr);
         } else {
-#line 175 "src/main.vl"
-            check_assign_mutability(st, stmt->expr, stmt->line, stmt->col);
 #line 176 "src/main.vl"
-            check_escape_assign(st, stmt->expr, stmt->val_expr, stmt->line, stmt->col);
+            check_assign_mutability(st, stmt->expr, stmt->line, stmt->col);
 #line 177 "src/main.vl"
-            const char* target_type = infer_expr_type(st, stmt->expr);
+            check_escape_assign(st, stmt->expr, stmt->val_expr, stmt->line, stmt->col);
 #line 178 "src/main.vl"
-            if (((stmt->val_expr->kind == EXPR_VARIANT) && ((stmt->val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(stmt->val_expr->type_name)), 0)))) {
+            const char* target_type = infer_expr_type(st, stmt->expr);
 #line 179 "src/main.vl"
+            if (((stmt->val_expr->kind == EXPR_VARIANT) && ((stmt->val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(stmt->val_expr->type_name)), 0)))) {
+#line 180 "src/main.vl"
                 stmt->val_expr->type_name = target_type;
             }
-#line 181 "src/main.vl"
-            if (((stmt->val_expr->kind == EXPR_ARRAY_LIT) && is_fixed_array_type(target_type))) {
 #line 182 "src/main.vl"
-                const char* elem_t = fixed_array_elem_type(target_type);
+            if (((stmt->val_expr->kind == EXPR_ARRAY_LIT) && is_fixed_array_type(target_type))) {
 #line 183 "src/main.vl"
-                ExprNode* cur_elem = stmt->val_expr->first_arg;
+                const char* elem_t = fixed_array_elem_type(target_type);
 #line 184 "src/main.vl"
-                for (int32_t it = 0; ((cur_elem != NULL)); it++) {
+                ExprNode* cur_elem = stmt->val_expr->first_arg;
 #line 185 "src/main.vl"
-                    try_adapt_int_literal(st, elem_t, cur_elem, cur_elem->line, cur_elem->col);
+                for (int32_t it = 0; ((cur_elem != NULL)); it++) {
 #line 186 "src/main.vl"
+                    try_adapt_int_literal(st, elem_t, cur_elem, cur_elem->line, cur_elem->col);
+#line 187 "src/main.vl"
                     cur_elem = cur_elem->next;
                     __loop_cont_294: __attribute__((unused));
                 }
                 __loop_break_294: __attribute__((unused));
             }
-#line 189 "src/main.vl"
-            bool adapt_ok = try_adapt_int_literal(st, target_type, stmt->val_expr, stmt->line, stmt->col);
 #line 190 "src/main.vl"
-            const char* val_type = infer_expr_type(st, stmt->val_expr);
+            bool adapt_ok = try_adapt_int_literal(st, target_type, stmt->val_expr, stmt->line, stmt->col);
 #line 191 "src/main.vl"
-            check_div_zero_assign(st, stmt);
+            const char* val_type = infer_expr_type(st, stmt->val_expr);
 #line 192 "src/main.vl"
-            int32_t base_op = get_base_assign_op(stmt->op);
+            check_div_zero_assign(st, stmt);
 #line 193 "src/main.vl"
-            bool is_valid = types_are_compatible(target_type, val_type);
+            int32_t base_op = get_base_assign_op(stmt->op);
 #line 194 "src/main.vl"
-            if (((!is_valid) && (base_op != 0))) {
+            bool is_valid = types_are_compatible(target_type, val_type);
 #line 195 "src/main.vl"
+            if (((!is_valid) && (base_op != 0))) {
+#line 196 "src/main.vl"
                 FunctionSym* op_fn = find_binary_op(st, base_op, target_type, val_type);
-#line 196 "src/main.vl"
+#line 197 "src/main.vl"
                 if (((op_fn != NULL) && types_are_compatible(target_type, op_fn->return_type))) {
-#line 196 "src/main.vl"
+#line 197 "src/main.vl"
                     is_valid = true;
                 }
             }
-#line 198 "src/main.vl"
-            if ((!is_valid)) {
 #line 199 "src/main.vl"
+            if ((!is_valid)) {
+#line 200 "src/main.vl"
                 if ((!adapt_ok)) {
                 } else
-#line 200 "src/main.vl"
+#line 201 "src/main.vl"
                 if (is_split_retire_pair(target_type, val_type)) {
-#line 200 "src/main.vl"
+#line 201 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, split_retire_message(target_type));
-#line 200 "src/main.vl"
+#line 201 "src/main.vl"
                     st->error_count += 1;
                 } else
-#line 201 "src/main.vl"
+#line 202 "src/main.vl"
                 if ((is_int_type(target_type) && is_int_type(val_type))) {
-#line 201 "src/main.vl"
+#line 202 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, int_conversion_error_msg(target_type, val_type));
-#line 201 "src/main.vl"
+#line 202 "src/main.vl"
                     st->error_count += 1;
                 } else
-#line 202 "src/main.vl"
+#line 203 "src/main.vl"
                 if ((is_float_type(target_type) && is_float_type(val_type))) {
-#line 202 "src/main.vl"
+#line 203 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, float_conversion_error_msg(target_type, val_type));
-#line 202 "src/main.vl"
+#line 203 "src/main.vl"
                     st->error_count += 1;
                 } else {
-#line 203 "src/main.vl"
+#line 204 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, "Type mismatch in assignment");
-#line 203 "src/main.vl"
+#line 204 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         }
     } else
-#line 206 "src/main.vl"
-    if ((stmt->kind == STMT_IF)) {
 #line 207 "src/main.vl"
-        require_bool_condition(st, stmt->expr);
+    if ((stmt->kind == STMT_IF)) {
 #line 208 "src/main.vl"
-        enter_scope(st);
+        require_bool_condition(st, stmt->expr);
 #line 209 "src/main.vl"
-        apply_flow_narrowing(st, stmt->expr, true);
+        enter_scope(st);
 #line 210 "src/main.vl"
-        check_statement(st, expected_ret_type, stmt->body);
+        apply_flow_narrowing(st, stmt->expr, true);
 #line 211 "src/main.vl"
-        exit_scope(st);
+        check_statement(st, expected_ret_type, stmt->body);
 #line 212 "src/main.vl"
-        if ((stmt->else_branch != NULL)) {
+        exit_scope(st);
 #line 213 "src/main.vl"
-            enter_scope(st);
+        if ((stmt->else_branch != NULL)) {
 #line 214 "src/main.vl"
-            apply_flow_narrowing(st, stmt->expr, false);
+            enter_scope(st);
 #line 215 "src/main.vl"
-            check_statement(st, expected_ret_type, stmt->else_branch);
+            apply_flow_narrowing(st, stmt->expr, false);
 #line 216 "src/main.vl"
+            check_statement(st, expected_ret_type, stmt->else_branch);
+#line 217 "src/main.vl"
             exit_scope(st);
         }
     } else
-#line 218 "src/main.vl"
+#line 219 "src/main.vl"
     if ((stmt->kind == STMT_LOOP)) {
-#line 220 "src/main.vl"
-        const char* of_elem = "i32";
 #line 221 "src/main.vl"
-        if (stmt->is_of) {
+        const char* of_elem = "i32";
 #line 222 "src/main.vl"
+        if (stmt->is_of) {
+#line 223 "src/main.vl"
             of_elem = check_map_loop_source(st, stmt);
         } else
-#line 223 "src/main.vl"
-        if ((stmt->loop_start != NULL)) {
 #line 224 "src/main.vl"
+        if ((stmt->loop_start != NULL)) {
+#line 225 "src/main.vl"
             of_elem = check_range_loop(st, stmt);
         } else
-#line 225 "src/main.vl"
-        if ((stmt->expr != NULL)) {
 #line 226 "src/main.vl"
-            const char* expr_t = infer_expr_type(st, stmt->expr);
+        if ((stmt->expr != NULL)) {
 #line 227 "src/main.vl"
-            if (is_int_type(expr_t)) {
+            const char* expr_t = infer_expr_type(st, stmt->expr);
 #line 228 "src/main.vl"
-                stmt->is_count = true;
+            if (is_int_type(expr_t)) {
 #line 229 "src/main.vl"
+                stmt->is_count = true;
+#line 230 "src/main.vl"
                 of_elem = expr_t;
             } else
-#line 230 "src/main.vl"
-            if (((expr_t != NULL && "bool" != NULL) ? (strcmp(expr_t, "bool") == 0) : (expr_t == "bool"))) {
 #line 231 "src/main.vl"
-                stmt->is_count = false;
+            if (((expr_t != NULL && "bool" != NULL) ? (strcmp(expr_t, "bool") == 0) : (expr_t == "bool"))) {
 #line 232 "src/main.vl"
+                stmt->is_count = false;
+#line 233 "src/main.vl"
                 of_elem = "i32";
             } else {
-#line 234 "src/main.vl"
-                if ((((expr_t != NULL && "unknown" != NULL) ? (strcmp(expr_t, "unknown") != 0) : (expr_t != "unknown")) || velo_cmp_eq_u_s(st->error_count, 0))) {
 #line 235 "src/main.vl"
-                    StringBuilder msg = create_sb(64);
+                if ((((expr_t != NULL && "unknown" != NULL) ? (strcmp(expr_t, "unknown") != 0) : (expr_t != "unknown")) || velo_cmp_eq_u_s(st->error_count, 0))) {
 #line 236 "src/main.vl"
-                    sb_append_str((&(msg)), "Loop expression must be an integer (count) or 'bool' (condition), got '");
+                    StringBuilder msg = create_sb(64);
 #line 237 "src/main.vl"
-                    sb_append_str((&(msg)), expr_t);
+                    sb_append_str((&(msg)), "Loop expression must be an integer (count) or 'bool' (condition), got '");
 #line 238 "src/main.vl"
-                    sb_append_char((&(msg)), '\'');
+                    sb_append_str((&(msg)), expr_t);
 #line 239 "src/main.vl"
-                    report_error("semantic", stmt->line, stmt->col, sb_to_string((&(msg))));
+                    sb_append_char((&(msg)), '\'');
 #line 240 "src/main.vl"
+                    report_error("semantic", stmt->line, stmt->col, sb_to_string((&(msg))));
+#line 241 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         }
-#line 244 "src/main.vl"
-        stmt->type_name = of_elem;
 #line 245 "src/main.vl"
-        enter_scope(st);
+        stmt->type_name = of_elem;
 #line 246 "src/main.vl"
+        enter_scope(st);
+#line 247 "src/main.vl"
         const char* vname = "it";
-#line 247 "src/main.vl"
+#line 248 "src/main.vl"
         if (((stmt->loop_var != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->loop_var)), 0))) {
-#line 247 "src/main.vl"
+#line 248 "src/main.vl"
             vname = stmt->loop_var;
         }
-#line 248 "src/main.vl"
+#line 249 "src/main.vl"
         define_variable(st, vname, of_elem, false, stmt->line, stmt->col);
-#line 249 "src/main.vl"
+#line 250 "src/main.vl"
         if (((stmt->loop_index != NULL) && velo_cmp_gt_u_s(((usize)strlen(stmt->loop_index)), 0))) {
-#line 249 "src/main.vl"
+#line 250 "src/main.vl"
             define_variable(st, stmt->loop_index, "usize", false, stmt->line, stmt->col);
         }
-#line 251 "src/main.vl"
-        st->current_loop_depth += 1;
 #line 252 "src/main.vl"
-        check_statement(st, expected_ret_type, stmt->body);
+        st->current_loop_depth += 1;
 #line 253 "src/main.vl"
-        st->current_loop_depth -= 1;
+        check_statement(st, expected_ret_type, stmt->body);
 #line 254 "src/main.vl"
+        st->current_loop_depth -= 1;
+#line 255 "src/main.vl"
         exit_scope(st);
     } else
-#line 255 "src/main.vl"
+#line 256 "src/main.vl"
     if ((stmt->kind == STMT_ZONE)) {
-#line 256 "src/main.vl"
-        if ((stmt->expr != NULL)) {
-#line 256 "src/main.vl"
-            infer_expr_type(st, stmt->expr);
-        }
 #line 257 "src/main.vl"
-        st->current_zone_depth += 1;
+        check_zone_header(st, stmt);
 #line 258 "src/main.vl"
-        check_statement(st, expected_ret_type, stmt->body);
+        st->current_zone_depth += 1;
 #line 259 "src/main.vl"
+        check_statement(st, expected_ret_type, stmt->body);
+#line 260 "src/main.vl"
         st->current_zone_depth -= 1;
     } else
-#line 260 "src/main.vl"
+#line 261 "src/main.vl"
     if ((stmt->kind == STMT_DEFER)) {
-#line 264 "src/main.vl"
-        if (defer_body_transfers(stmt->deferred_stmt)) {
 #line 265 "src/main.vl"
-            const char* kw = find_defer_transfer_keyword(stmt->deferred_stmt);
+        if (defer_body_transfers(stmt->deferred_stmt)) {
 #line 266 "src/main.vl"
-            report_error("semantic", stmt->line, stmt->col, velo_str_concat("'defer' cannot defer ", velo_str_concat(kw, ": a deferred transfer has no defined target at cleanup time")));
+            const char* kw = find_defer_transfer_keyword(stmt->deferred_stmt);
 #line 267 "src/main.vl"
+            report_error("semantic", stmt->line, stmt->col, velo_str_concat("'defer' cannot defer ", velo_str_concat(kw, ": a deferred transfer has no defined target at cleanup time")));
+#line 268 "src/main.vl"
             st->error_count += 1;
         }
-#line 269 "src/main.vl"
+#line 270 "src/main.vl"
         check_statement(st, expected_ret_type, stmt->deferred_stmt);
     } else
-#line 270 "src/main.vl"
-    if ((stmt->kind == STMT_RETURN)) {
 #line 271 "src/main.vl"
-        if ((stmt->val_expr != NULL)) {
+    if ((stmt->kind == STMT_RETURN)) {
 #line 272 "src/main.vl"
-            check_escape_return(st, stmt->val_expr, expected_ret_type, stmt->line, stmt->col);
+        if ((stmt->val_expr != NULL)) {
 #line 273 "src/main.vl"
-            pin_empty_shelf_return(st, stmt->val_expr, expected_ret_type);
+            check_escape_return(st, stmt->val_expr, expected_ret_type, stmt->line, stmt->col);
 #line 274 "src/main.vl"
-            pin_empty_map_return(st, stmt->val_expr, expected_ret_type);
+            pin_empty_shelf_return(st, stmt->val_expr, expected_ret_type);
 #line 275 "src/main.vl"
-            if (((stmt->val_expr->kind == EXPR_VARIANT) && ((stmt->val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(stmt->val_expr->type_name)), 0)))) {
+            pin_empty_map_return(st, stmt->val_expr, expected_ret_type);
 #line 276 "src/main.vl"
+            if (((stmt->val_expr->kind == EXPR_VARIANT) && ((stmt->val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(stmt->val_expr->type_name)), 0)))) {
+#line 277 "src/main.vl"
                 stmt->val_expr->type_name = expected_ret_type;
             }
-#line 278 "src/main.vl"
+#line 279 "src/main.vl"
             const char* expected = expected_ret_type;
-#line 279 "src/main.vl"
+#line 280 "src/main.vl"
             if (is_or_type(expected_ret_type)) {
-#line 279 "src/main.vl"
+#line 280 "src/main.vl"
                 expected = or_type_success(expected_ret_type);
             }
-#line 280 "src/main.vl"
-            bool adapt_ok = try_adapt_int_literal(st, expected, stmt->val_expr, stmt->line, stmt->col);
 #line 281 "src/main.vl"
-            const char* ret_type = infer_expr_type(st, stmt->val_expr);
+            bool adapt_ok = try_adapt_int_literal(st, expected, stmt->val_expr, stmt->line, stmt->col);
 #line 282 "src/main.vl"
-            if (((!types_are_compatible(expected, ret_type)) && (!types_are_compatible(expected_ret_type, ret_type)))) {
+            const char* ret_type = infer_expr_type(st, stmt->val_expr);
 #line 283 "src/main.vl"
+            if (((!types_are_compatible(expected, ret_type)) && (!types_are_compatible(expected_ret_type, ret_type)))) {
+#line 284 "src/main.vl"
                 if ((!adapt_ok)) {
                 } else
-#line 284 "src/main.vl"
+#line 285 "src/main.vl"
                 if ((is_int_type(expected) && is_int_type(ret_type))) {
-#line 284 "src/main.vl"
+#line 285 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, int_conversion_error_msg(expected, ret_type));
-#line 284 "src/main.vl"
+#line 285 "src/main.vl"
                     st->error_count += 1;
                 } else
-#line 285 "src/main.vl"
+#line 286 "src/main.vl"
                 if ((is_float_type(expected) && is_float_type(ret_type))) {
-#line 285 "src/main.vl"
+#line 286 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, float_conversion_error_msg(expected, ret_type));
-#line 285 "src/main.vl"
+#line 286 "src/main.vl"
                     st->error_count += 1;
                 } else {
-#line 286 "src/main.vl"
+#line 287 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, "Return type mismatch");
-#line 286 "src/main.vl"
+#line 287 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         } else
-#line 288 "src/main.vl"
-        if ((((expected_ret_type != NULL) && ((expected_ret_type != NULL && "void" != NULL) ? (strcmp(expected_ret_type, "void") != 0) : (expected_ret_type != "void"))) && velo_cmp_gt_u_s(((usize)strlen(expected_ret_type)), 0))) {
 #line 289 "src/main.vl"
-            if (((!is_or_type(expected_ret_type)) || velo_str_neq(or_type_success(expected_ret_type), "void"))) {
+        if ((((expected_ret_type != NULL) && ((expected_ret_type != NULL && "void" != NULL) ? (strcmp(expected_ret_type, "void") != 0) : (expected_ret_type != "void"))) && velo_cmp_gt_u_s(((usize)strlen(expected_ret_type)), 0))) {
 #line 290 "src/main.vl"
-                report_error("semantic", stmt->line, stmt->col, "A function returning a value must return an expression");
+            if (((!is_or_type(expected_ret_type)) || velo_str_neq(or_type_success(expected_ret_type), "void"))) {
 #line 291 "src/main.vl"
+                report_error("semantic", stmt->line, stmt->col, "A function returning a value must return an expression");
+#line 292 "src/main.vl"
                 st->error_count += 1;
             }
         }
     } else
-#line 294 "src/main.vl"
-    if ((stmt->kind == STMT_FAIL)) {
 #line 295 "src/main.vl"
-        if ((!is_or_type(expected_ret_type))) {
+    if ((stmt->kind == STMT_FAIL)) {
 #line 296 "src/main.vl"
-            report_error("semantic", stmt->line, stmt->col, "'fail' can only be used in a function returning an 'or' type");
+        if ((!is_or_type(expected_ret_type))) {
 #line 297 "src/main.vl"
+            report_error("semantic", stmt->line, stmt->col, "'fail' can only be used in a function returning an 'or' type");
+#line 298 "src/main.vl"
             st->error_count += 1;
         } else
-#line 298 "src/main.vl"
-        if ((stmt->val_expr != NULL)) {
 #line 299 "src/main.vl"
-            check_escape_fail(st, stmt->val_expr, expected_ret_type, stmt->line, stmt->col);
+        if ((stmt->val_expr != NULL)) {
 #line 300 "src/main.vl"
-            const char* err_t = or_type_error(expected_ret_type);
+            check_escape_fail(st, stmt->val_expr, expected_ret_type, stmt->line, stmt->col);
 #line 301 "src/main.vl"
-            try_adapt_int_literal(st, err_t, stmt->val_expr, stmt->line, stmt->col);
+            const char* err_t = or_type_error(expected_ret_type);
 #line 302 "src/main.vl"
-            const char* val_t = infer_expr_type(st, stmt->val_expr);
+            try_adapt_int_literal(st, err_t, stmt->val_expr, stmt->line, stmt->col);
 #line 303 "src/main.vl"
+            const char* val_t = infer_expr_type(st, stmt->val_expr);
+#line 304 "src/main.vl"
             if ((!types_are_compatible(err_t, val_t))) {
-#line 304 "src/main.vl"
+#line 305 "src/main.vl"
                 if ((is_int_type(err_t) && is_int_type(val_t))) {
-#line 304 "src/main.vl"
+#line 305 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, int_conversion_error_msg(err_t, val_t));
-#line 304 "src/main.vl"
+#line 305 "src/main.vl"
                     st->error_count += 1;
                 } else {
-#line 305 "src/main.vl"
+#line 306 "src/main.vl"
                     report_error("semantic", stmt->line, stmt->col, "Fail payload type mismatch");
-#line 305 "src/main.vl"
+#line 306 "src/main.vl"
                     st->error_count += 1;
                 }
             }
         } else {
-#line 308 "src/main.vl"
-            report_error("semantic", stmt->line, stmt->col, "'fail' statement requires an error value");
 #line 309 "src/main.vl"
+            report_error("semantic", stmt->line, stmt->col, "'fail' statement requires an error value");
+#line 310 "src/main.vl"
             st->error_count += 1;
         }
     } else
-#line 311 "src/main.vl"
+#line 312 "src/main.vl"
     if (((stmt->kind == STMT_BREAK) || (stmt->kind == STMT_CONTINUE))) {
-#line 315 "src/main.vl"
+#line 316 "src/main.vl"
         if ((st->current_loop_depth <= 0)) {
-#line 316 "src/main.vl"
+#line 317 "src/main.vl"
             if ((stmt->kind == STMT_BREAK)) {
-#line 316 "src/main.vl"
+#line 317 "src/main.vl"
                 report_error("semantic", stmt->line, stmt->col, "break statement not within a loop");
             } else {
-#line 317 "src/main.vl"
+#line 318 "src/main.vl"
                 report_error("semantic", stmt->line, stmt->col, "continue statement not within a loop");
             }
-#line 318 "src/main.vl"
+#line 319 "src/main.vl"
             st->error_count += 1;
         }
-#line 320 "src/main.vl"
+#line 321 "src/main.vl"
         return;
     } else
-#line 321 "src/main.vl"
+#line 322 "src/main.vl"
     if ((stmt->kind == STMT_MATCH)) {
-#line 322 "src/main.vl"
-        const char* m_type = infer_expr_type(st, stmt->expr);
-#line 322 "src/main.vl"
-        stmt->type_name = m_type;
-#line 322 "src/main.vl"
-        KindSym* k_sym = find_kind(st, m_type);
-#line 322 "src/main.vl"
-        CaseNode* cur_case = stmt->first_case;
 #line 323 "src/main.vl"
+        const char* m_type = infer_expr_type(st, stmt->expr);
+#line 323 "src/main.vl"
+        stmt->type_name = m_type;
+#line 323 "src/main.vl"
+        KindSym* k_sym = find_kind(st, m_type);
+#line 323 "src/main.vl"
+        CaseNode* cur_case = stmt->first_case;
+#line 324 "src/main.vl"
         for (int32_t it = 0; ((cur_case != NULL)); it++) {
-#line 324 "src/main.vl"
-            enter_scope(st);
-#line 324 "src/main.vl"
-            ExprNode* val = cur_case->first_val;
 #line 325 "src/main.vl"
+            enter_scope(st);
+#line 325 "src/main.vl"
+            ExprNode* val = cur_case->first_val;
+#line 326 "src/main.vl"
             for (int32_t it = 0; ((val != NULL)); it++) {
-#line 326 "src/main.vl"
+#line 327 "src/main.vl"
                 if (((val->kind == EXPR_VARIANT) && ((val->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(val->type_name)), 0)))) {
-#line 326 "src/main.vl"
+#line 327 "src/main.vl"
                     val->type_name = m_type;
                 }
-#line 327 "src/main.vl"
-                const char* val_t = infer_expr_type(st, val);
 #line 328 "src/main.vl"
-                if ((((((m_type != NULL && "unknown" != NULL) ? (strcmp(m_type, "unknown") != 0) : (m_type != "unknown")) && ((val_t != NULL && "unknown" != NULL) ? (strcmp(val_t, "unknown") != 0) : (val_t != "unknown"))) && (!types_are_compatible(m_type, val_t))) && (!types_are_compatible(val_t, m_type)))) {
+                const char* val_t = infer_expr_type(st, val);
 #line 329 "src/main.vl"
-                    report_error("semantic", val->line, val->col, "Pattern type does not match subject type in 'on' statement");
+                if ((((((m_type != NULL && "unknown" != NULL) ? (strcmp(m_type, "unknown") != 0) : (m_type != "unknown")) && ((val_t != NULL && "unknown" != NULL) ? (strcmp(val_t, "unknown") != 0) : (val_t != "unknown"))) && (!types_are_compatible(m_type, val_t))) && (!types_are_compatible(val_t, m_type)))) {
 #line 330 "src/main.vl"
+                    report_error("semantic", val->line, val->col, "Pattern type does not match subject type in 'on' statement");
+#line 331 "src/main.vl"
                     st->error_count += 1;
                 }
-#line 332 "src/main.vl"
-                if (((k_sym != NULL) && (val->kind == EXPR_VARIANT))) {
 #line 333 "src/main.vl"
-                    VariantSym* v_sym = find_variant(k_sym, val->member_name);
+                if (((k_sym != NULL) && (val->kind == EXPR_VARIANT))) {
 #line 334 "src/main.vl"
-                    if ((v_sym != NULL)) {
+                    VariantSym* v_sym = find_variant(k_sym, val->member_name);
 #line 335 "src/main.vl"
+                    if ((v_sym != NULL)) {
+#line 336 "src/main.vl"
                         if (velo_cmp_gt_u_s(v_sym->field_count, 0)) {
-#line 336 "src/main.vl"
-                            ExprNode* cur_b = val->first_arg;
-#line 336 "src/main.vl"
-                            StructFieldSym* cur_f = v_sym->first_field;
 #line 337 "src/main.vl"
+                            ExprNode* cur_b = val->first_arg;
+#line 337 "src/main.vl"
+                            StructFieldSym* cur_f = v_sym->first_field;
+#line 338 "src/main.vl"
                             for (int32_t it = 0; (((cur_b != NULL) && (cur_f != NULL))); it++) {
-#line 338 "src/main.vl"
+#line 339 "src/main.vl"
                                 if ((cur_b->kind == EXPR_IDENT)) {
-#line 338 "src/main.vl"
+#line 339 "src/main.vl"
                                     define_variable(st, cur_b->str_val, cur_f->type_name, false, cur_b->line, cur_b->col);
                                 }
-#line 339 "src/main.vl"
+#line 340 "src/main.vl"
                                 cur_b = cur_b->next;
-#line 339 "src/main.vl"
+#line 340 "src/main.vl"
                                 cur_f = cur_f->next;
                                 __loop_cont_297: __attribute__((unused));
                             }
                             __loop_break_297: __attribute__((unused));
                         } else
-#line 341 "src/main.vl"
+#line 342 "src/main.vl"
                         if (((v_sym->payload_type != NULL) && (val->first_arg != NULL))) {
-#line 342 "src/main.vl"
+#line 343 "src/main.vl"
                             if ((val->first_arg->kind == EXPR_IDENT)) {
-#line 342 "src/main.vl"
+#line 343 "src/main.vl"
                                 define_variable(st, val->first_arg->str_val, v_sym->payload_type, false, val->first_arg->line, val->first_arg->col);
                             }
                         }
                     }
                 }
-#line 346 "src/main.vl"
+#line 347 "src/main.vl"
                 val = val->next;
                 __loop_cont_296: __attribute__((unused));
             }
             __loop_break_296: __attribute__((unused));
-#line 348 "src/main.vl"
-            if (((((((m_type != NULL && "?string" != NULL) ? (strcmp(m_type, "?string") == 0) : (m_type == "?string")) || is_optional_type(m_type)) && (!cur_case->is_default)) && (cur_case->first_val != NULL)) && (cur_case->first_val->kind != EXPR_NULL))) {
 #line 349 "src/main.vl"
-                if ((stmt->expr->kind == EXPR_IDENT)) {
+            if (((((((m_type != NULL && "?string" != NULL) ? (strcmp(m_type, "?string") == 0) : (m_type == "?string")) || is_optional_type(m_type)) && (!cur_case->is_default)) && (cur_case->first_val != NULL)) && (cur_case->first_val->kind != EXPR_NULL))) {
 #line 350 "src/main.vl"
+                if ((stmt->expr->kind == EXPR_IDENT)) {
+#line 351 "src/main.vl"
                     narrow_variable(st, stmt->expr->str_val, optional_inner_type(m_type), m_type);
                 }
             }
-#line 353 "src/main.vl"
+#line 354 "src/main.vl"
             if ((cur_case->body != NULL)) {
-#line 353 "src/main.vl"
+#line 354 "src/main.vl"
                 check_statement(st, expected_ret_type, cur_case->body);
             }
-#line 354 "src/main.vl"
+#line 355 "src/main.vl"
             exit_scope(st);
-#line 354 "src/main.vl"
+#line 355 "src/main.vl"
             cur_case = cur_case->next;
             __loop_cont_295: __attribute__((unused));
         }
         __loop_break_295: __attribute__((unused));
     } else
-#line 356 "src/main.vl"
-    if ((stmt->kind == STMT_BLOCK)) {
 #line 357 "src/main.vl"
-        st->check_depth += 1;
+    if ((stmt->kind == STMT_BLOCK)) {
 #line 358 "src/main.vl"
-        if ((st->check_depth > 128)) {
+        st->check_depth += 1;
 #line 359 "src/main.vl"
-            diag_stage_arg("semantic", "VELO-E0021", stmt->line, stmt->col, "block nesting depth exceeds limit of 128");
+        if ((st->check_depth > 128)) {
 #line 360 "src/main.vl"
-            st->error_count += 1;
+            diag_stage_arg("semantic", "VELO-E0021", stmt->line, stmt->col, "block nesting depth exceeds limit of 128");
 #line 361 "src/main.vl"
-            st->check_depth -= 1;
+            st->error_count += 1;
 #line 362 "src/main.vl"
+            st->check_depth -= 1;
+#line 363 "src/main.vl"
             return;
         }
-#line 364 "src/main.vl"
-        enter_scope(st);
-#line 364 "src/main.vl"
-        StmtNode* cur = stmt->first_stmt;
 #line 365 "src/main.vl"
-        for (int32_t it = 0; ((cur != NULL)); it++) {
+        enter_scope(st);
+#line 365 "src/main.vl"
+        StmtNode* cur = stmt->first_stmt;
 #line 366 "src/main.vl"
-            check_statement(st, expected_ret_type, cur);
+        for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 367 "src/main.vl"
-            if ((((cur->kind == STMT_IF) && (cur->else_branch == NULL)) && stmt_unconditionally_exits(cur->body))) {
+            check_statement(st, expected_ret_type, cur);
 #line 368 "src/main.vl"
+            if ((((cur->kind == STMT_IF) && (cur->else_branch == NULL)) && stmt_unconditionally_exits(cur->body))) {
+#line 369 "src/main.vl"
                 apply_flow_narrowing(st, cur->expr, false);
             }
-#line 370 "src/main.vl"
+#line 371 "src/main.vl"
             cur = cur->next;
             __loop_cont_298: __attribute__((unused));
         }
         __loop_break_298: __attribute__((unused));
-#line 372 "src/main.vl"
-        exit_scope(st);
 #line 373 "src/main.vl"
+        exit_scope(st);
+#line 374 "src/main.vl"
         st->check_depth -= 1;
     } else
-#line 374 "src/main.vl"
-    if ((stmt->kind == STMT_UNSAFE)) {
 #line 375 "src/main.vl"
-        st->current_unsafe_depth += 1;
+    if ((stmt->kind == STMT_UNSAFE)) {
 #line 376 "src/main.vl"
-        check_statement(st, expected_ret_type, stmt->body);
+        st->current_unsafe_depth += 1;
 #line 377 "src/main.vl"
+        check_statement(st, expected_ret_type, stmt->body);
+#line 378 "src/main.vl"
         st->current_unsafe_depth -= 1;
     } else
-#line 378 "src/main.vl"
-    if ((stmt->kind == STMT_ASM)) {
 #line 379 "src/main.vl"
+    if ((stmt->kind == STMT_ASM)) {
+#line 380 "src/main.vl"
         check_asm_stmt(st, stmt);
     } else
-#line 380 "src/main.vl"
+#line 381 "src/main.vl"
     if ((stmt->kind == STMT_EXPR)) {
-#line 380 "src/main.vl"
+#line 381 "src/main.vl"
         infer_expr_type(st, stmt->expr);
     }
 }
@@ -30720,730 +31574,6 @@ bool check_program(SymbolTable* st, ProgramNode* prog) {
     __loop_break_321: __attribute__((unused));
 #line 300 "src/main.vl"
     return velo_cmp_eq_u_s(st->error_count, 0);
-}
-
-#line 28 "src/main.vl"
-const char* mem_valid_members(void) {
-#line 29 "src/main.vl"
-    return "alloc, heap_alloc, free, realloc, copy, move, set, overlaps, used, heap_used, current, alloc_with, create_arena, destroy_arena, volatile_read, volatile_write";
-}
-
-#line 32 "src/main.vl"
-bool mem_is_known_member(const char* member) {
-#line 33 "src/main.vl"
-    if ((((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc"))) || ((member != NULL && "free" != NULL) ? (strcmp(member, "free") == 0) : (member == "free"))) || ((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc")))) {
-#line 33 "src/main.vl"
-        return true;
-    }
-#line 34 "src/main.vl"
-    if ((((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move"))) || ((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) || ((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps")))) {
-#line 34 "src/main.vl"
-        return true;
-    }
-#line 35 "src/main.vl"
-    if (((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used"))) || ((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")))) {
-#line 35 "src/main.vl"
-        return true;
-    }
-#line 36 "src/main.vl"
-    if (((((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with")) || ((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena"))) || ((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena")))) {
-#line 36 "src/main.vl"
-        return true;
-    }
-#line 37 "src/main.vl"
-    if ((((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read")) || ((member != NULL && "volatile_write" != NULL) ? (strcmp(member, "volatile_write") == 0) : (member == "volatile_write")))) {
-#line 37 "src/main.vl"
-        return true;
-    }
-#line 38 "src/main.vl"
-    return false;
-}
-
-#line 44 "src/main.vl"
-bool mem_is_ptrty(const char* t) {
-#line 45 "src/main.vl"
-    if ((t == NULL)) {
-#line 45 "src/main.vl"
-        return false;
-    }
-#line 46 "src/main.vl"
-    return (velo_cmp_gt_u_s(((usize)strlen(t)), 0) && velo_cmp_eq_u_s(t[0], '@'));
-}
-
-#line 54 "src/main.vl"
-bool mem_is_countable(const char* t) {
-#line 55 "src/main.vl"
-    if (((t == NULL) || velo_cmp_eq_u_s(((usize)strlen(t)), 0))) {
-#line 55 "src/main.vl"
-        return false;
-    }
-#line 56 "src/main.vl"
-    if (mem_is_ptrty(t)) {
-#line 56 "src/main.vl"
-        return false;
-    }
-#line 57 "src/main.vl"
-    if (((t != NULL && "string" != NULL) ? (strcmp(t, "string") == 0) : (t == "string"))) {
-#line 57 "src/main.vl"
-        return false;
-    }
-#line 58 "src/main.vl"
-    if (((t != NULL && "void" != NULL) ? (strcmp(t, "void") == 0) : (t == "void"))) {
-#line 58 "src/main.vl"
-        return false;
-    }
-#line 59 "src/main.vl"
-    if (is_act_type(strip_type_spaces(t))) {
-#line 59 "src/main.vl"
-        return false;
-    }
-#line 60 "src/main.vl"
-    return true;
-}
-
-#line 67 "src/main.vl"
-bool mem_is_freeable(const char* t) {
-#line 68 "src/main.vl"
-    if (mem_is_ptrty(t)) {
-#line 68 "src/main.vl"
-        return true;
-    }
-#line 69 "src/main.vl"
-    return ((t != NULL && "string" != NULL) ? (strcmp(t, "string") == 0) : (t == "string"));
-}
-
-#line 72 "src/main.vl"
-const char* mem_got_msg(const char* member, const char* wantpart, const char* gotpart) {
-#line 73 "src/main.vl"
-    StringBuilder msb = create_sb(224);
-#line 74 "src/main.vl"
-    sb_append_str((&(msb)), "mem.");
-#line 74 "src/main.vl"
-    sb_append_str((&(msb)), member);
-#line 74 "src/main.vl"
-    sb_append_str((&(msb)), wantpart);
-#line 75 "src/main.vl"
-    sb_append_str((&(msb)), " (got ");
-#line 75 "src/main.vl"
-    sb_append_str((&(msb)), gotpart);
-#line 75 "src/main.vl"
-    sb_append_str((&(msb)), ")");
-#line 76 "src/main.vl"
-    return sb_to_string((&(msb)));
-}
-
-#line 79 "src/main.vl"
-bool mem_report(SymbolTable* st, ExprNode* expr, const char* msg) {
-#line 80 "src/main.vl"
-    report_error("semantic", expr->line, expr->col, msg);
-#line 80 "src/main.vl"
-    st->error_count += 1;
-#line 81 "src/main.vl"
-    return false;
-}
-
-#line 85 "src/main.vl"
-bool mem_expect_arity(SymbolTable* st, ExprNode* expr, const char* member, size_t want, const char* sig) {
-#line 86 "src/main.vl"
-    if ((expr->arg_count == want)) {
-#line 86 "src/main.vl"
-        return true;
-    }
-#line 87 "src/main.vl"
-    StringBuilder msb = create_sb(192);
-#line 88 "src/main.vl"
-    sb_append_str((&(msb)), "mem.");
-#line 88 "src/main.vl"
-    sb_append_str((&(msb)), member);
-#line 88 "src/main.vl"
-    sb_append_str((&(msb)), " expects exactly ");
-#line 89 "src/main.vl"
-    sb_append_int((&(msb)), ((int32_t)(want)));
-#line 90 "src/main.vl"
-    if (velo_cmp_eq_u_s(want, 1)) {
-#line 90 "src/main.vl"
-        sb_append_str((&(msb)), " argument");
-    } else {
-#line 90 "src/main.vl"
-        sb_append_str((&(msb)), " arguments");
-    }
-#line 91 "src/main.vl"
-    sb_append_str((&(msb)), sig);
-#line 92 "src/main.vl"
-    return mem_report(st, expr, sb_to_string((&(msb))));
-}
-
-#line 96 "src/main.vl"
-bool mem_check_alloc(SymbolTable* st, ExprNode* expr, const char* member) {
-#line 97 "src/main.vl"
-    if (velo_cmp_eq_u_s(expr->arg_count, 1)) {
-#line 98 "src/main.vl"
-        const char* t = infer_expr_type(st, expr->first_arg);
-#line 99 "src/main.vl"
-        if ((!mem_is_countable(t))) {
-#line 99 "src/main.vl"
-            return mem_report(st, expr, mem_got_msg(member, " expects an integer count", t));
-        }
-#line 100 "src/main.vl"
-        return true;
-    }
-#line 102 "src/main.vl"
-    if (velo_cmp_ne_u_s(expr->arg_count, 2)) {
-#line 103 "src/main.vl"
-        StringBuilder msb = create_sb(192);
-#line 104 "src/main.vl"
-        sb_append_str((&(msb)), "mem.");
-#line 104 "src/main.vl"
-        sb_append_str((&(msb)), member);
-#line 105 "src/main.vl"
-        sb_append_str((&(msb)), " expects 1 or 2 arguments: (count) or (@Type, count)");
-#line 106 "src/main.vl"
-        return mem_report(st, expr, sb_to_string((&(msb))));
-    }
-#line 108 "src/main.vl"
-    const char* ty = infer_expr_type(st, expr->first_arg);
-#line 109 "src/main.vl"
-    if ((!mem_is_ptrty(ty))) {
-#line 109 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg(member, " expects a @Type argument", ty));
-    }
-#line 110 "src/main.vl"
-    const char* c = infer_expr_type(st, expr->first_arg->next);
-#line 111 "src/main.vl"
-    if ((!mem_is_countable(c))) {
-#line 111 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg(member, " expects an integer count", c));
-    }
-#line 112 "src/main.vl"
-    return true;
-}
-
-#line 118 "src/main.vl"
-bool mem_check_alloc_with(SymbolTable* st, ExprNode* expr) {
-#line 119 "src/main.vl"
-    if ((!mem_expect_arity(st, expr, "alloc_with", 3, ": (allocator, @Type, count)"))) {
-#line 119 "src/main.vl"
-        return false;
-    }
-#line 120 "src/main.vl"
-    const char* a = infer_expr_type(st, expr->first_arg);
-#line 121 "src/main.vl"
-    if ((!mem_is_ptrty(a))) {
-#line 121 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("alloc_with", " expects an allocator handle", a));
-    }
-#line 122 "src/main.vl"
-    const char* ty = infer_expr_type(st, expr->first_arg->next);
-#line 123 "src/main.vl"
-    if ((!mem_is_ptrty(ty))) {
-#line 123 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("alloc_with", " expects a @Type argument", ty));
-    }
-#line 124 "src/main.vl"
-    const char* c = infer_expr_type(st, expr->first_arg->next->next);
-#line 125 "src/main.vl"
-    if ((!mem_is_countable(c))) {
-#line 125 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("alloc_with", " expects an integer count", c));
-    }
-#line 126 "src/main.vl"
-    return true;
-}
-
-#line 130 "src/main.vl"
-bool mem_check_overlaps(SymbolTable* st, ExprNode* expr) {
-#line 131 "src/main.vl"
-    if ((!mem_expect_arity(st, expr, "overlaps", 4, ": (pointer a, pointer b, byte count a, byte count b)"))) {
-#line 131 "src/main.vl"
-        return false;
-    }
-#line 132 "src/main.vl"
-    const char* a = infer_expr_type(st, expr->first_arg);
-#line 133 "src/main.vl"
-    if ((!mem_is_ptrty(a))) {
-#line 133 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("overlaps", " expects pointer arguments", a));
-    }
-#line 134 "src/main.vl"
-    const char* b = infer_expr_type(st, expr->first_arg->next);
-#line 135 "src/main.vl"
-    if ((!mem_is_ptrty(b))) {
-#line 135 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("overlaps", " expects pointer arguments", b));
-    }
-#line 136 "src/main.vl"
-    const char* la = infer_expr_type(st, expr->first_arg->next->next);
-#line 137 "src/main.vl"
-    if ((!mem_is_countable(la))) {
-#line 137 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("overlaps", " expects an integer byte count", la));
-    }
-#line 138 "src/main.vl"
-    const char* lb = infer_expr_type(st, expr->first_arg->next->next->next);
-#line 139 "src/main.vl"
-    if ((!mem_is_countable(lb))) {
-#line 139 "src/main.vl"
-        return mem_report(st, expr, mem_got_msg("overlaps", " expects an integer byte count", lb));
-    }
-#line 140 "src/main.vl"
-    if ((((expr->first_arg->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->operand->kind == EXPR_INT))) {
-#line 141 "src/main.vl"
-        return mem_report(st, expr, "mem.overlaps expects non-negative byte counts");
-    }
-#line 143 "src/main.vl"
-    if ((((expr->first_arg->next->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->next->operand->kind == EXPR_INT))) {
-#line 144 "src/main.vl"
-        return mem_report(st, expr, "mem.overlaps expects non-negative byte counts");
-    }
-#line 146 "src/main.vl"
-    return true;
-}
-
-#line 149 "src/main.vl"
-const char* mem_byte_sig(const char* member) {
-#line 150 "src/main.vl"
-    if ((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move")))) {
-#line 150 "src/main.vl"
-        return ": (pointer dest, pointer src, byte count)";
-    }
-#line 151 "src/main.vl"
-    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
-#line 151 "src/main.vl"
-        return ": (pointer dest, byte value, byte count)";
-    }
-#line 152 "src/main.vl"
-    return ": (pointer, @Type, count)";
-}
-
-#line 155 "src/main.vl"
-bool check_mem_call(SymbolTable* st, ExprNode* expr, const char* member) {
-#line 156 "src/main.vl"
-    if ((!mem_is_known_member(member))) {
-#line 157 "src/main.vl"
-        StringBuilder msb = create_sb(512);
-#line 158 "src/main.vl"
-        sb_append_str((&(msb)), "unknown mem member '");
-#line 158 "src/main.vl"
-        sb_append_str((&(msb)), member);
-#line 159 "src/main.vl"
-        sb_append_str((&(msb)), "' (functions: ");
-#line 159 "src/main.vl"
-        sb_append_str((&(msb)), mem_valid_members());
-#line 159 "src/main.vl"
-        sb_append_str((&(msb)), ")");
-#line 160 "src/main.vl"
-        return mem_report(st, expr, sb_to_string((&(msb))));
-    }
-#line 164 "src/main.vl"
-    if (((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used"))) || ((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")))) {
-#line 164 "src/main.vl"
-        return mem_expect_arity(st, expr, member, 0, "");
-    }
-#line 165 "src/main.vl"
-    if (((member != NULL && "free" != NULL) ? (strcmp(member, "free") == 0) : (member == "free"))) {
-#line 166 "src/main.vl"
-        if ((!mem_expect_arity(st, expr, member, 1, ": (pointer)"))) {
-#line 166 "src/main.vl"
-            return false;
-        }
-#line 167 "src/main.vl"
-        const char* t = infer_expr_type(st, expr->first_arg);
-#line 168 "src/main.vl"
-        if ((!mem_is_freeable(t))) {
-#line 168 "src/main.vl"
-            return mem_report(st, expr, mem_got_msg(member, " expects a pointer argument", t));
-        }
-#line 169 "src/main.vl"
-        return true;
-    }
-#line 171 "src/main.vl"
-    if (((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena"))) {
-#line 172 "src/main.vl"
-        if ((!mem_expect_arity(st, expr, member, 1, ": (capacity)"))) {
-#line 172 "src/main.vl"
-            return false;
-        }
-#line 173 "src/main.vl"
-        const char* t = infer_expr_type(st, expr->first_arg);
-#line 174 "src/main.vl"
-        if ((!mem_is_countable(t))) {
-#line 174 "src/main.vl"
-            return mem_report(st, expr, mem_got_msg(member, " expects an integer capacity", t));
-        }
-#line 175 "src/main.vl"
-        return true;
-    }
-#line 177 "src/main.vl"
-    if (((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena"))) {
-#line 178 "src/main.vl"
-        if ((!mem_expect_arity(st, expr, member, 1, ": (arena)"))) {
-#line 178 "src/main.vl"
-            return false;
-        }
-#line 179 "src/main.vl"
-        const char* t = infer_expr_type(st, expr->first_arg);
-#line 180 "src/main.vl"
-        if ((!mem_is_ptrty(t))) {
-#line 180 "src/main.vl"
-            return mem_report(st, expr, mem_got_msg(member, " expects a pointer argument", t));
-        }
-#line 181 "src/main.vl"
-        return true;
-    }
-#line 183 "src/main.vl"
-    if ((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc")))) {
-#line 183 "src/main.vl"
-        return mem_check_alloc(st, expr, member);
-    }
-#line 184 "src/main.vl"
-    if (((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with"))) {
-#line 184 "src/main.vl"
-        return mem_check_alloc_with(st, expr);
-    }
-#line 185 "src/main.vl"
-    if (((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps"))) {
-#line 185 "src/main.vl"
-        return mem_check_overlaps(st, expr);
-    }
-#line 188 "src/main.vl"
-    if ((!mem_expect_arity(st, expr, member, 3, mem_byte_sig(member)))) {
-#line 188 "src/main.vl"
-        return false;
-    }
-#line 189 "src/main.vl"
-    const char* d = infer_expr_type(st, expr->first_arg);
-#line 190 "src/main.vl"
-    if ((!mem_is_ptrty(d))) {
-#line 191 "src/main.vl"
-        report_error("semantic", expr->line, expr->col, mem_got_msg(member, " expects pointer arguments", d));
-#line 191 "src/main.vl"
-        st->error_count += 1;
-#line 192 "src/main.vl"
-        return false;
-    }
-#line 194 "src/main.vl"
-    if (((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc"))) {
-#line 195 "src/main.vl"
-        const char* ty = infer_expr_type(st, expr->first_arg->next);
-#line 196 "src/main.vl"
-        if ((!mem_is_ptrty(ty))) {
-#line 197 "src/main.vl"
-            report_error("semantic", expr->line, expr->col, mem_got_msg("realloc", " expects a @Type argument", ty));
-#line 197 "src/main.vl"
-            st->error_count += 1;
-#line 198 "src/main.vl"
-            return false;
-        }
-    }
-#line 201 "src/main.vl"
-    if ((((member != NULL && "copy" != NULL) ? (strcmp(member, "copy") == 0) : (member == "copy")) || ((member != NULL && "move" != NULL) ? (strcmp(member, "move") == 0) : (member == "move")))) {
-#line 202 "src/main.vl"
-        const char* s = infer_expr_type(st, expr->first_arg->next);
-#line 203 "src/main.vl"
-        if ((!mem_is_ptrty(s))) {
-#line 204 "src/main.vl"
-            report_error("semantic", expr->line, expr->col, mem_got_msg(member, " expects pointer arguments", s));
-#line 204 "src/main.vl"
-            st->error_count += 1;
-#line 205 "src/main.vl"
-            return false;
-        }
-    }
-#line 208 "src/main.vl"
-    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
-#line 209 "src/main.vl"
-        const char* v = infer_expr_type(st, expr->first_arg->next);
-#line 210 "src/main.vl"
-        if ((!mem_is_countable(v))) {
-#line 211 "src/main.vl"
-            report_error("semantic", expr->line, expr->col, mem_got_msg("set", " expects an integer fill value", v));
-#line 211 "src/main.vl"
-            st->error_count += 1;
-#line 212 "src/main.vl"
-            return false;
-        }
-    }
-#line 215 "src/main.vl"
-    const char* word = "byte count";
-#line 216 "src/main.vl"
-    if (((member != NULL && "set" != NULL) ? (strcmp(member, "set") == 0) : (member == "set"))) {
-#line 216 "src/main.vl"
-        word = "fill value";
-    }
-#line 217 "src/main.vl"
-    const char* c = infer_expr_type(st, expr->first_arg->next->next);
-#line 218 "src/main.vl"
-    if ((!mem_is_countable(c))) {
-#line 219 "src/main.vl"
-        StringBuilder msb = create_sb(224);
-#line 220 "src/main.vl"
-        sb_append_str((&(msb)), "mem.");
-#line 220 "src/main.vl"
-        sb_append_str((&(msb)), member);
-#line 220 "src/main.vl"
-        sb_append_str((&(msb)), " expects an integer ");
-#line 220 "src/main.vl"
-        sb_append_str((&(msb)), word);
-#line 221 "src/main.vl"
-        sb_append_str((&(msb)), " (got ");
-#line 221 "src/main.vl"
-        sb_append_str((&(msb)), c);
-#line 221 "src/main.vl"
-        sb_append_str((&(msb)), ")");
-#line 222 "src/main.vl"
-        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
-#line 222 "src/main.vl"
-        st->error_count += 1;
-#line 223 "src/main.vl"
-        return false;
-    }
-#line 229 "src/main.vl"
-    if ((((expr->first_arg->next->next->kind == EXPR_UNARY) && (expr->first_arg->next->next->op == TOK_MINUS)) && (expr->first_arg->next->next->operand->kind == EXPR_INT))) {
-#line 230 "src/main.vl"
-        StringBuilder msb = create_sb(160);
-#line 231 "src/main.vl"
-        sb_append_str((&(msb)), "mem.");
-#line 231 "src/main.vl"
-        sb_append_str((&(msb)), member);
-#line 231 "src/main.vl"
-        sb_append_str((&(msb)), " expects a non-negative byte count");
-#line 232 "src/main.vl"
-        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
-#line 232 "src/main.vl"
-        st->error_count += 1;
-#line 233 "src/main.vl"
-        return false;
-    }
-#line 235 "src/main.vl"
-    return true;
-}
-
-#line 239 "src/main.vl"
-bool is_mmio_builtin(const char* name) {
-#line 240 "src/main.vl"
-    return (((name != NULL && "volatile_read" != NULL) ? (strcmp(name, "volatile_read") == 0) : (name == "volatile_read")) || ((name != NULL && "volatile_write" != NULL) ? (strcmp(name, "volatile_write") == 0) : (name == "volatile_write")));
-}
-
-#line 244 "src/main.vl"
-const char* mmio_report(SymbolTable* st, ExprNode* expr, const char* prefix, const char* member, const char* suffix) {
-#line 245 "src/main.vl"
-    StringBuilder msb = create_sb(192);
-#line 246 "src/main.vl"
-    sb_append_str((&(msb)), prefix);
-#line 246 "src/main.vl"
-    sb_append_str((&(msb)), member);
-#line 246 "src/main.vl"
-    sb_append_str((&(msb)), suffix);
-#line 247 "src/main.vl"
-    report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
-#line 247 "src/main.vl"
-    st->error_count += 1;
-#line 248 "src/main.vl"
-    return "unknown";
-}
-
-#line 252 "src/main.vl"
-const char* check_volatile_mmio(SymbolTable* st, ExprNode* expr, const char* prefix, const char* member) {
-#line 253 "src/main.vl"
-    size_t want = 2;
-#line 254 "src/main.vl"
-    const char* sig = ": (pointer, value)";
-#line 255 "src/main.vl"
-    if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 256 "src/main.vl"
-        want = 1;
-#line 257 "src/main.vl"
-        sig = ": (pointer)";
-    }
-#line 259 "src/main.vl"
-    if ((expr->arg_count != want)) {
-#line 260 "src/main.vl"
-        StringBuilder msb = create_sb(192);
-#line 261 "src/main.vl"
-        sb_append_str((&(msb)), prefix);
-#line 261 "src/main.vl"
-        sb_append_str((&(msb)), member);
-#line 261 "src/main.vl"
-        sb_append_str((&(msb)), " expects exactly ");
-#line 262 "src/main.vl"
-        sb_append_int((&(msb)), ((int32_t)(want)));
-#line 263 "src/main.vl"
-        if (velo_cmp_eq_u_s(want, 1)) {
-#line 263 "src/main.vl"
-            sb_append_str((&(msb)), " argument");
-        } else {
-#line 263 "src/main.vl"
-            sb_append_str((&(msb)), " arguments");
-        }
-#line 264 "src/main.vl"
-        sb_append_str((&(msb)), sig);
-#line 265 "src/main.vl"
-        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
-#line 265 "src/main.vl"
-        st->error_count += 1;
-#line 266 "src/main.vl"
-        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 266 "src/main.vl"
-            return "unknown";
-        }
-#line 267 "src/main.vl"
-        return "void";
-    }
-#line 269 "src/main.vl"
-    const char* ptr_ty = infer_expr_type(st, expr->first_arg);
-#line 270 "src/main.vl"
-    if (((ptr_ty != NULL && "unknown" != NULL) ? (strcmp(ptr_ty, "unknown") == 0) : (ptr_ty == "unknown"))) {
-#line 271 "src/main.vl"
-        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 271 "src/main.vl"
-            return "unknown";
-        }
-#line 272 "src/main.vl"
-        return "void";
-    }
-#line 274 "src/main.vl"
-    if ((!mem_is_ptrty(ptr_ty))) {
-#line 275 "src/main.vl"
-        const char* got_msg = mmio_report(st, expr, prefix, member, " expects a typed @Type pointer argument");
-#line 276 "src/main.vl"
-        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 276 "src/main.vl"
-            return got_msg;
-        }
-#line 277 "src/main.vl"
-        return "void";
-    }
-#line 279 "src/main.vl"
-    if (((ptr_ty != NULL && "@void" != NULL) ? (strcmp(ptr_ty, "@void") == 0) : (ptr_ty == "@void"))) {
-#line 280 "src/main.vl"
-        const char* void_msg = mmio_report(st, expr, prefix, member, " cannot access an untyped @void / null pointer");
-#line 281 "src/main.vl"
-        if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 281 "src/main.vl"
-            return void_msg;
-        }
-#line 282 "src/main.vl"
-        return "void";
-    }
-#line 284 "src/main.vl"
-    if ((st->strict_safety && (st->current_unsafe_depth <= 0))) {
-#line 285 "src/main.vl"
-        diag("VELO-E0020", expr->line, expr->col);
-#line 285 "src/main.vl"
-        st->error_count += 1;
-    }
-#line 287 "src/main.vl"
-    const char* elem_ty = strip_pointer_prefix(ptr_ty);
-#line 288 "src/main.vl"
-    if (((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read"))) {
-#line 289 "src/main.vl"
-        return elem_ty;
-    }
-#line 291 "src/main.vl"
-    ExprNode* val_expr = expr->first_arg->next;
-#line 292 "src/main.vl"
-    if (((val_expr->kind == EXPR_VARIANT) && ((val_expr->type_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(val_expr->type_name)), 0)))) {
-#line 293 "src/main.vl"
-        val_expr->type_name = elem_ty;
-    }
-#line 295 "src/main.vl"
-    bool adapt_ok = try_adapt_int_literal(st, elem_ty, val_expr, val_expr->line, val_expr->col);
-#line 296 "src/main.vl"
-    const char* val_ty = infer_expr_type(st, val_expr);
-#line 297 "src/main.vl"
-    if ((!types_are_compatible(elem_ty, val_ty))) {
-#line 298 "src/main.vl"
-        if ((!adapt_ok)) {
-        } else
-#line 299 "src/main.vl"
-        if ((is_int_type(elem_ty) && is_int_type(val_ty))) {
-#line 300 "src/main.vl"
-            report_error("semantic", val_expr->line, val_expr->col, int_conversion_error_msg(elem_ty, val_ty));
-#line 300 "src/main.vl"
-            st->error_count += 1;
-        } else
-#line 301 "src/main.vl"
-        if ((is_float_type(elem_ty) && is_float_type(val_ty))) {
-#line 302 "src/main.vl"
-            report_error("semantic", val_expr->line, val_expr->col, float_conversion_error_msg(elem_ty, val_ty));
-#line 302 "src/main.vl"
-            st->error_count += 1;
-        } else
-#line 303 "src/main.vl"
-        if ((((val_ty != NULL && "unknown" != NULL) ? (strcmp(val_ty, "unknown") != 0) : (val_ty != "unknown")) || velo_cmp_eq_u_s(st->error_count, 0))) {
-#line 304 "src/main.vl"
-            report_error("semantic", val_expr->line, val_expr->col, "Type mismatch in volatile_write value");
-#line 304 "src/main.vl"
-            st->error_count += 1;
-        }
-    }
-#line 307 "src/main.vl"
-    return "void";
-}
-
-#line 311 "src/main.vl"
-const char* check_mmio_builtin(SymbolTable* st, ExprNode* expr) {
-#line 312 "src/main.vl"
-    return check_volatile_mmio(st, expr, "", expr->callee->str_val);
-}
-
-#line 316 "src/main.vl"
-const char* check_mem_call_ret(SymbolTable* st, ExprNode* expr, const char* member) {
-#line 317 "src/main.vl"
-    if ((((member != NULL && "volatile_read" != NULL) ? (strcmp(member, "volatile_read") == 0) : (member == "volatile_read")) || ((member != NULL && "volatile_write" != NULL) ? (strcmp(member, "volatile_write") == 0) : (member == "volatile_write")))) {
-#line 318 "src/main.vl"
-        return check_volatile_mmio(st, expr, "mem.", member);
-    }
-#line 320 "src/main.vl"
-    if ((!check_mem_call(st, expr, member))) {
-#line 320 "src/main.vl"
-        return "unknown";
-    }
-#line 321 "src/main.vl"
-    if ((((member != NULL && "alloc" != NULL) ? (strcmp(member, "alloc") == 0) : (member == "alloc")) || ((member != NULL && "heap_alloc" != NULL) ? (strcmp(member, "heap_alloc") == 0) : (member == "heap_alloc")))) {
-#line 322 "src/main.vl"
-        if ((expr->first_arg != NULL)) {
-#line 323 "src/main.vl"
-            if ((expr->first_arg->next == NULL)) {
-#line 323 "src/main.vl"
-                return "@u8";
-            }
-#line 324 "src/main.vl"
-            return infer_expr_type(st, expr->first_arg);
-        }
-    }
-#line 327 "src/main.vl"
-    if ((((member != NULL && "used" != NULL) ? (strcmp(member, "used") == 0) : (member == "used")) || ((member != NULL && "heap_used" != NULL) ? (strcmp(member, "heap_used") == 0) : (member == "heap_used")))) {
-#line 327 "src/main.vl"
-        return "usize";
-    }
-#line 328 "src/main.vl"
-    if ((((member != NULL && "current" != NULL) ? (strcmp(member, "current") == 0) : (member == "current")) || ((member != NULL && "create_arena" != NULL) ? (strcmp(member, "create_arena") == 0) : (member == "create_arena")))) {
-#line 328 "src/main.vl"
-        return "@Allocator";
-    }
-#line 329 "src/main.vl"
-    if (((member != NULL && "destroy_arena" != NULL) ? (strcmp(member, "destroy_arena") == 0) : (member == "destroy_arena"))) {
-#line 329 "src/main.vl"
-        return "void";
-    }
-#line 330 "src/main.vl"
-    if ((((member != NULL && "alloc_with" != NULL) ? (strcmp(member, "alloc_with") == 0) : (member == "alloc_with")) || ((member != NULL && "realloc" != NULL) ? (strcmp(member, "realloc") == 0) : (member == "realloc")))) {
-#line 331 "src/main.vl"
-        if (((expr->first_arg != NULL) && (expr->first_arg->next != NULL))) {
-#line 331 "src/main.vl"
-            return infer_expr_type(st, expr->first_arg->next);
-        }
-#line 332 "src/main.vl"
-        return "unknown";
-    }
-#line 334 "src/main.vl"
-    if (((member != NULL && "overlaps" != NULL) ? (strcmp(member, "overlaps") == 0) : (member == "overlaps"))) {
-#line 334 "src/main.vl"
-        return "bool";
-    }
-#line 335 "src/main.vl"
-    return "void";
 }
 
 #line 22 "src/main.vl"
@@ -37769,173 +37899,180 @@ StmtNode* mono_subst_ident_in_stmt(StmtNode* s, const char* name, int64_t val, i
             zs = mono_subst_ident_in_expr(s->expr, name, val, line, col);
         }
 #line 274 "src/main.vl"
+        if ((s->val_expr != NULL)) {
+#line 275 "src/main.vl"
+            ExprNode* zcap = mono_subst_ident_in_expr(s->val_expr, name, val, line, col);
+#line 276 "src/main.vl"
+            return make_buffer_zone_stmt(b, zs, zcap, s->line, s->col);
+        }
+#line 278 "src/main.vl"
         return make_zone_stmt(b, zs, s->line, s->col);
     }
-#line 276 "src/main.vl"
+#line 280 "src/main.vl"
     if ((s->kind == STMT_DEFER)) {
-#line 276 "src/main.vl"
+#line 280 "src/main.vl"
         return make_defer_stmt(mono_subst_ident_in_stmt(s->deferred_stmt, name, val, line, col), s->line, s->col);
     }
-#line 277 "src/main.vl"
+#line 281 "src/main.vl"
     return s;
 }
 
-#line 280 "src/main.vl"
-StmtNode* mono_unroll_loop(Monomorphizer* m, StmtNode* s, ScopeEntry* scope, const char* params, const char* args, const char* ret_type) {
-#line 281 "src/main.vl"
-    if (((s == NULL) || (s->kind != STMT_LOOP))) {
-#line 281 "src/main.vl"
-        return NULL;
-    }
-#line 282 "src/main.vl"
-    if ((((s->loop_start == NULL) || (s->loop_end == NULL)) || (s->loop_var == NULL))) {
-#line 282 "src/main.vl"
-        return NULL;
-    }
 #line 284 "src/main.vl"
-    ExprNode* st_cloned = mono_clone_expr(m, s->loop_start, scope, params, args);
+StmtNode* mono_unroll_loop(Monomorphizer* m, StmtNode* s, ScopeEntry* scope, const char* params, const char* args, const char* ret_type) {
 #line 285 "src/main.vl"
+    if (((s == NULL) || (s->kind != STMT_LOOP))) {
+#line 285 "src/main.vl"
+        return NULL;
+    }
+#line 286 "src/main.vl"
+    if ((((s->loop_start == NULL) || (s->loop_end == NULL)) || (s->loop_var == NULL))) {
+#line 286 "src/main.vl"
+        return NULL;
+    }
+#line 288 "src/main.vl"
+    ExprNode* st_cloned = mono_clone_expr(m, s->loop_start, scope, params, args);
+#line 289 "src/main.vl"
     ExprNode* en_cloned = mono_clone_expr(m, s->loop_end, scope, params, args);
-#line 286 "src/main.vl"
-    int64_t s_val = 0;
-#line 286 "src/main.vl"
-    int64_t e_val = 0;
-#line 287 "src/main.vl"
-    if ((!mono_eval_const_int(m, st_cloned, (&(s_val))))) {
-#line 287 "src/main.vl"
-        return NULL;
-    }
-#line 288 "src/main.vl"
-    if ((!mono_eval_const_int(m, en_cloned, (&(e_val))))) {
-#line 288 "src/main.vl"
-        return NULL;
-    }
 #line 290 "src/main.vl"
-    bool is_fc = ((((s->loop_end->kind == EXPR_CALL) && (s->loop_end->callee != NULL)) && (s->loop_end->callee->kind == EXPR_IDENT)) && ((s->loop_end->callee->str_val != NULL && "field_count" != NULL) ? (strcmp(s->loop_end->callee->str_val, "field_count") == 0) : (s->loop_end->callee->str_val == "field_count")));
+    int64_t s_val = 0;
+#line 290 "src/main.vl"
+    int64_t e_val = 0;
 #line 291 "src/main.vl"
-    bool has_ref = mono_has_ident_in_reflect_stmt(s->body, s->loop_var);
+    if ((!mono_eval_const_int(m, st_cloned, (&(s_val))))) {
+#line 291 "src/main.vl"
+        return NULL;
+    }
 #line 292 "src/main.vl"
-    if (((!is_fc) && (!has_ref))) {
+    if ((!mono_eval_const_int(m, en_cloned, (&(e_val))))) {
 #line 292 "src/main.vl"
         return NULL;
     }
 #line 294 "src/main.vl"
+    bool is_fc = ((((s->loop_end->kind == EXPR_CALL) && (s->loop_end->callee != NULL)) && (s->loop_end->callee->kind == EXPR_IDENT)) && ((s->loop_end->callee->str_val != NULL && "field_count" != NULL) ? (strcmp(s->loop_end->callee->str_val, "field_count") == 0) : (s->loop_end->callee->str_val == "field_count")));
+#line 295 "src/main.vl"
+    bool has_ref = mono_has_ident_in_reflect_stmt(s->body, s->loop_var);
+#line 296 "src/main.vl"
+    if (((!is_fc) && (!has_ref))) {
+#line 296 "src/main.vl"
+        return NULL;
+    }
+#line 298 "src/main.vl"
     int64_t upper = e_val;
-#line 295 "src/main.vl"
+#line 299 "src/main.vl"
     if (s->is_inclusive) {
-#line 295 "src/main.vl"
+#line 299 "src/main.vl"
         upper = (e_val + 1);
     }
-#line 297 "src/main.vl"
-    StmtNode* first_unrolled = NULL;
-#line 297 "src/main.vl"
-    StmtNode* last_unrolled = NULL;
-#line 297 "src/main.vl"
-    size_t iter_count = 0;
-#line 298 "src/main.vl"
-    int64_t k = s_val;
-#line 299 "src/main.vl"
-    for (int32_t it = 0; ((k < upper)); it++) {
-#line 300 "src/main.vl"
-        StmtNode* substed_body = mono_subst_ident_in_stmt(s->body, s->loop_var, k, s->line, s->col);
 #line 301 "src/main.vl"
-        StmtNode* cloned_body = mono_clone_stmt(m, substed_body, scope, params, args, ret_type);
+    StmtNode* first_unrolled = NULL;
+#line 301 "src/main.vl"
+    StmtNode* last_unrolled = NULL;
+#line 301 "src/main.vl"
+    size_t iter_count = 0;
 #line 302 "src/main.vl"
-        if ((cloned_body != NULL)) {
+    int64_t k = s_val;
 #line 303 "src/main.vl"
+    for (int32_t it = 0; ((k < upper)); it++) {
+#line 304 "src/main.vl"
+        StmtNode* substed_body = mono_subst_ident_in_stmt(s->body, s->loop_var, k, s->line, s->col);
+#line 305 "src/main.vl"
+        StmtNode* cloned_body = mono_clone_stmt(m, substed_body, scope, params, args, ret_type);
+#line 306 "src/main.vl"
+        if ((cloned_body != NULL)) {
+#line 307 "src/main.vl"
             StmtNode* iter_block = cloned_body;
-#line 304 "src/main.vl"
+#line 308 "src/main.vl"
             if ((cloned_body->kind != STMT_BLOCK)) {
-#line 304 "src/main.vl"
+#line 308 "src/main.vl"
                 iter_block = make_block_stmt(cloned_body, 1, s->line, s->col);
             }
-#line 305 "src/main.vl"
+#line 309 "src/main.vl"
             if ((first_unrolled == NULL)) {
-#line 305 "src/main.vl"
+#line 309 "src/main.vl"
                 first_unrolled = iter_block;
-#line 305 "src/main.vl"
+#line 309 "src/main.vl"
                 last_unrolled = iter_block;
             } else {
-#line 306 "src/main.vl"
+#line 310 "src/main.vl"
                 last_unrolled->next = iter_block;
-#line 306 "src/main.vl"
+#line 310 "src/main.vl"
                 last_unrolled = iter_block;
             }
-#line 307 "src/main.vl"
+#line 311 "src/main.vl"
             iter_count += 1;
         }
-#line 309 "src/main.vl"
+#line 313 "src/main.vl"
         k += 1;
         __loop_cont_368: __attribute__((unused));
     }
     __loop_break_368: __attribute__((unused));
-#line 311 "src/main.vl"
+#line 315 "src/main.vl"
     return make_block_stmt(first_unrolled, iter_count, s->line, s->col);
 }
 
-#line 314 "src/main.vl"
+#line 318 "src/main.vl"
 bool mono_has_reflect_loops_in_stmt(StmtNode* s) {
-#line 315 "src/main.vl"
+#line 319 "src/main.vl"
     if ((s == NULL)) {
-#line 315 "src/main.vl"
+#line 319 "src/main.vl"
         return false;
     }
-#line 316 "src/main.vl"
+#line 320 "src/main.vl"
     if (((s->kind == STMT_LOOP) && ((s->loop_start != NULL) || (s->loop_end != NULL)))) {
-#line 316 "src/main.vl"
+#line 320 "src/main.vl"
         return true;
     }
-#line 317 "src/main.vl"
+#line 321 "src/main.vl"
     if ((s->kind == STMT_IF)) {
-#line 317 "src/main.vl"
+#line 321 "src/main.vl"
         return (mono_has_reflect_loops_in_stmt(s->body) || mono_has_reflect_loops_in_stmt(s->else_branch));
     }
-#line 318 "src/main.vl"
+#line 322 "src/main.vl"
     if ((s->kind == STMT_BLOCK)) {
-#line 319 "src/main.vl"
+#line 323 "src/main.vl"
         StmtNode* cur = s->first_stmt;
-#line 320 "src/main.vl"
+#line 324 "src/main.vl"
         for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 321 "src/main.vl"
+#line 325 "src/main.vl"
             if (mono_has_reflect_loops_in_stmt(cur)) {
-#line 321 "src/main.vl"
+#line 325 "src/main.vl"
                 return true;
             }
-#line 322 "src/main.vl"
+#line 326 "src/main.vl"
             cur = cur->next;
             __loop_cont_369: __attribute__((unused));
         }
         __loop_break_369: __attribute__((unused));
     }
-#line 325 "src/main.vl"
+#line 329 "src/main.vl"
     if ((s->kind == STMT_UNSAFE)) {
-#line 325 "src/main.vl"
+#line 329 "src/main.vl"
         return mono_has_reflect_loops_in_stmt(s->body);
     }
-#line 326 "src/main.vl"
+#line 330 "src/main.vl"
     return false;
 }
 
-#line 329 "src/main.vl"
+#line 333 "src/main.vl"
 bool mono_has_reflect_loops(StmtNode* first_decl) {
-#line 330 "src/main.vl"
+#line 334 "src/main.vl"
     StmtNode* cur = first_decl;
-#line 331 "src/main.vl"
+#line 335 "src/main.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 332 "src/main.vl"
+#line 336 "src/main.vl"
         if (((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_TEST))) {
-#line 333 "src/main.vl"
+#line 337 "src/main.vl"
             if (mono_has_reflect_loops_in_stmt(cur->body)) {
-#line 333 "src/main.vl"
+#line 337 "src/main.vl"
                 return true;
             }
         }
-#line 335 "src/main.vl"
+#line 339 "src/main.vl"
         cur = cur->next;
         __loop_cont_370: __attribute__((unused));
     }
     __loop_break_370: __attribute__((unused));
-#line 337 "src/main.vl"
+#line 341 "src/main.vl"
     return false;
 }
 
@@ -39562,62 +39699,69 @@ StmtNode* mono_clone_stmt(Monomorphizer* m, StmtNode* s, ScopeEntry* scope, cons
             zs = mono_clone_expr(m, s->expr, scope, params, args);
         }
 #line 188 "src/main.vl"
+        if ((s->val_expr != NULL)) {
+#line 189 "src/main.vl"
+            ExprNode* zcap = mono_clone_expr(m, s->val_expr, scope, params, args);
+#line 190 "src/main.vl"
+            return make_buffer_zone_stmt(b, zs, zcap, s->line, s->col);
+        }
+#line 192 "src/main.vl"
         return make_zone_stmt(b, zs, s->line, s->col);
     }
-#line 190 "src/main.vl"
+#line 194 "src/main.vl"
     if ((s->kind == STMT_UNSAFE)) {
-#line 191 "src/main.vl"
+#line 195 "src/main.vl"
         StmtNode* b = mono_clone_stmt(m, s->body, scope, params, args, ret_type);
-#line 192 "src/main.vl"
+#line 196 "src/main.vl"
         return make_unsafe_stmt(b, s->line, s->col);
     }
-#line 194 "src/main.vl"
+#line 198 "src/main.vl"
     if ((s->kind == STMT_ASM)) {
-#line 195 "src/main.vl"
+#line 199 "src/main.vl"
         AsmOperandNode* first_ao = NULL;
-#line 195 "src/main.vl"
+#line 199 "src/main.vl"
         AsmOperandNode* last_ao = NULL;
-#line 195 "src/main.vl"
+#line 199 "src/main.vl"
         AsmOperandNode* cur_ao = s->first_asm_op;
-#line 196 "src/main.vl"
+#line 200 "src/main.vl"
         for (int32_t it = 0; ((cur_ao != NULL)); it++) {
-#line 197 "src/main.vl"
+#line 201 "src/main.vl"
             ExprNode* ce = NULL;
-#line 198 "src/main.vl"
+#line 202 "src/main.vl"
             if ((cur_ao->expr != NULL)) {
-#line 198 "src/main.vl"
+#line 202 "src/main.vl"
                 ce = mono_clone_expr(m, cur_ao->expr, scope, params, args);
             }
-#line 199 "src/main.vl"
+#line 203 "src/main.vl"
             AsmOperandNode* n_ao = make_asm_operand(cur_ao->constraint, ce, cur_ao->kind, cur_ao->line, cur_ao->col);
-#line 200 "src/main.vl"
+#line 204 "src/main.vl"
             if ((first_ao == NULL)) {
-#line 200 "src/main.vl"
+#line 204 "src/main.vl"
                 first_ao = n_ao;
-#line 200 "src/main.vl"
+#line 204 "src/main.vl"
                 last_ao = n_ao;
             } else {
-#line 200 "src/main.vl"
+#line 204 "src/main.vl"
                 last_ao->next = n_ao;
-#line 200 "src/main.vl"
+#line 204 "src/main.vl"
                 last_ao = n_ao;
             }
-#line 201 "src/main.vl"
+#line 205 "src/main.vl"
             cur_ao = cur_ao->next;
             __loop_cont_390: __attribute__((unused));
         }
         __loop_break_390: __attribute__((unused));
-#line 203 "src/main.vl"
+#line 207 "src/main.vl"
         return make_asm_stmt(s->asm_template, first_ao, s->line, s->col);
     }
-#line 205 "src/main.vl"
+#line 209 "src/main.vl"
     if ((s->kind == STMT_DEFER)) {
-#line 206 "src/main.vl"
+#line 210 "src/main.vl"
         StmtNode* ds = mono_clone_stmt(m, s->deferred_stmt, scope, params, args, ret_type);
-#line 207 "src/main.vl"
+#line 211 "src/main.vl"
         return make_defer_stmt(ds, s->line, s->col);
     }
-#line 209 "src/main.vl"
+#line 213 "src/main.vl"
     return s;
 }
 
@@ -39919,154 +40063,156 @@ void mono_alias_resolve_stmt(Monomorphizer* m, StmtNode* s) {
 #line 153 "src/main.vl"
         mono_alias_resolve_expr(m, s->expr);
 #line 154 "src/main.vl"
-        mono_alias_resolve_stmt(m, s->body);
-    } else
+        mono_alias_resolve_expr(m, s->val_expr);
 #line 155 "src/main.vl"
-    if ((s->kind == STMT_UNSAFE)) {
-#line 156 "src/main.vl"
         mono_alias_resolve_stmt(m, s->body);
     } else
+#line 156 "src/main.vl"
+    if ((s->kind == STMT_UNSAFE)) {
 #line 157 "src/main.vl"
-    if ((s->kind == STMT_ASM)) {
+        mono_alias_resolve_stmt(m, s->body);
+    } else
 #line 158 "src/main.vl"
-        AsmOperandNode* cur_ao = s->first_asm_op;
+    if ((s->kind == STMT_ASM)) {
 #line 159 "src/main.vl"
+        AsmOperandNode* cur_ao = s->first_asm_op;
+#line 160 "src/main.vl"
         for (int32_t it = 0; ((cur_ao != NULL)); it++) {
-#line 160 "src/main.vl"
+#line 161 "src/main.vl"
             if ((cur_ao->expr != NULL)) {
-#line 160 "src/main.vl"
+#line 161 "src/main.vl"
                 mono_alias_resolve_expr(m, cur_ao->expr);
             }
-#line 161 "src/main.vl"
+#line 162 "src/main.vl"
             cur_ao = cur_ao->next;
             __loop_cont_401: __attribute__((unused));
         }
         __loop_break_401: __attribute__((unused));
     } else
-#line 163 "src/main.vl"
-    if ((s->kind == STMT_DEFER)) {
 #line 164 "src/main.vl"
+    if ((s->kind == STMT_DEFER)) {
+#line 165 "src/main.vl"
         mono_alias_resolve_stmt(m, s->deferred_stmt);
     } else
-#line 165 "src/main.vl"
-    if (((s->kind == STMT_RETURN) || (s->kind == STMT_FAIL))) {
 #line 166 "src/main.vl"
+    if (((s->kind == STMT_RETURN) || (s->kind == STMT_FAIL))) {
+#line 167 "src/main.vl"
         mono_alias_resolve_expr(m, s->val_expr);
     } else
-#line 167 "src/main.vl"
-    if ((s->kind == STMT_MATCH)) {
 #line 168 "src/main.vl"
-        mono_alias_resolve_expr(m, s->expr);
+    if ((s->kind == STMT_MATCH)) {
 #line 169 "src/main.vl"
-        CaseNode* cur_case = s->first_case;
+        mono_alias_resolve_expr(m, s->expr);
 #line 170 "src/main.vl"
-        for (int32_t it = 0; ((cur_case != NULL)); it++) {
+        CaseNode* cur_case = s->first_case;
 #line 171 "src/main.vl"
-            ExprNode* cur_val = cur_case->first_val;
+        for (int32_t it = 0; ((cur_case != NULL)); it++) {
 #line 172 "src/main.vl"
-            for (int32_t it = 0; ((cur_val != NULL)); it++) {
+            ExprNode* cur_val = cur_case->first_val;
 #line 173 "src/main.vl"
-                mono_alias_resolve_expr(m, cur_val);
+            for (int32_t it = 0; ((cur_val != NULL)); it++) {
 #line 174 "src/main.vl"
+                mono_alias_resolve_expr(m, cur_val);
+#line 175 "src/main.vl"
                 cur_val = cur_val->next;
                 __loop_cont_403: __attribute__((unused));
             }
             __loop_break_403: __attribute__((unused));
-#line 176 "src/main.vl"
-            mono_alias_resolve_stmt(m, cur_case->body);
 #line 177 "src/main.vl"
+            mono_alias_resolve_stmt(m, cur_case->body);
+#line 178 "src/main.vl"
             cur_case = cur_case->next;
             __loop_cont_402: __attribute__((unused));
         }
         __loop_break_402: __attribute__((unused));
     } else
-#line 179 "src/main.vl"
-    if ((s->kind == STMT_EXPR)) {
 #line 180 "src/main.vl"
+    if ((s->kind == STMT_EXPR)) {
+#line 181 "src/main.vl"
         mono_alias_resolve_expr(m, s->expr);
     }
 }
 
-#line 185 "src/main.vl"
+#line 186 "src/main.vl"
 void mono_alias_resolve_prog(Monomorphizer* m, ProgramNode* prog) {
-#line 186 "src/main.vl"
+#line 187 "src/main.vl"
     if ((m->first_alias == NULL)) {
-#line 186 "src/main.vl"
+#line 187 "src/main.vl"
         return;
     }
-#line 187 "src/main.vl"
-    StmtNode* cur = prog->first_decl;
 #line 188 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
+    StmtNode* cur = prog->first_decl;
 #line 189 "src/main.vl"
-        if ((cur->kind == DECL_DATA)) {
+    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 190 "src/main.vl"
-            FieldNode* cur_f = cur->first_field;
+        if ((cur->kind == DECL_DATA)) {
 #line 191 "src/main.vl"
-            for (int32_t it = 0; ((cur_f != NULL)); it++) {
+            FieldNode* cur_f = cur->first_field;
 #line 192 "src/main.vl"
-                cur_f->type_name = mono_canon_type(m, cur_f->type_name);
+            for (int32_t it = 0; ((cur_f != NULL)); it++) {
 #line 193 "src/main.vl"
+                cur_f->type_name = mono_canon_type(m, cur_f->type_name);
+#line 194 "src/main.vl"
                 cur_f = cur_f->next;
                 __loop_cont_405: __attribute__((unused));
             }
             __loop_break_405: __attribute__((unused));
-#line 196 "src/main.vl"
-            FieldNode* cur_fd = cur->first_field;
 #line 197 "src/main.vl"
-            for (int32_t it = 0; ((cur_fd != NULL)); it++) {
+            FieldNode* cur_fd = cur->first_field;
 #line 198 "src/main.vl"
-                mono_alias_resolve_expr(m, cur_fd->default_value);
+            for (int32_t it = 0; ((cur_fd != NULL)); it++) {
 #line 199 "src/main.vl"
+                mono_alias_resolve_expr(m, cur_fd->default_value);
+#line 200 "src/main.vl"
                 cur_fd = cur_fd->next;
                 __loop_cont_406: __attribute__((unused));
             }
             __loop_break_406: __attribute__((unused));
         } else
-#line 201 "src/main.vl"
-        if ((cur->kind == DECL_KIND)) {
 #line 202 "src/main.vl"
-            VariantNode* v = cur->first_variant;
+        if ((cur->kind == DECL_KIND)) {
 #line 203 "src/main.vl"
-            for (int32_t it = 0; ((v != NULL)); it++) {
+            VariantNode* v = cur->first_variant;
 #line 204 "src/main.vl"
-                v->payload_type = mono_canon_type(m, v->payload_type);
+            for (int32_t it = 0; ((v != NULL)); it++) {
 #line 205 "src/main.vl"
-                FieldNode* cur_vf = v->first_field;
+                v->payload_type = mono_canon_type(m, v->payload_type);
 #line 206 "src/main.vl"
-                for (int32_t it = 0; ((cur_vf != NULL)); it++) {
+                FieldNode* cur_vf = v->first_field;
 #line 207 "src/main.vl"
-                    cur_vf->type_name = mono_canon_type(m, cur_vf->type_name);
+                for (int32_t it = 0; ((cur_vf != NULL)); it++) {
 #line 208 "src/main.vl"
+                    cur_vf->type_name = mono_canon_type(m, cur_vf->type_name);
+#line 209 "src/main.vl"
                     cur_vf = cur_vf->next;
                     __loop_cont_408: __attribute__((unused));
                 }
                 __loop_break_408: __attribute__((unused));
-#line 210 "src/main.vl"
+#line 211 "src/main.vl"
                 v = v->next;
                 __loop_cont_407: __attribute__((unused));
             }
             __loop_break_407: __attribute__((unused));
         } else
-#line 212 "src/main.vl"
-        if (((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN))) {
 #line 213 "src/main.vl"
-            ParamNode* cur_p = cur->first_param;
+        if (((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN))) {
 #line 214 "src/main.vl"
-            for (int32_t it = 0; ((cur_p != NULL)); it++) {
+            ParamNode* cur_p = cur->first_param;
 #line 215 "src/main.vl"
-                cur_p->type_name = mono_canon_type(m, cur_p->type_name);
+            for (int32_t it = 0; ((cur_p != NULL)); it++) {
 #line 216 "src/main.vl"
+                cur_p->type_name = mono_canon_type(m, cur_p->type_name);
+#line 217 "src/main.vl"
                 cur_p = cur_p->next;
                 __loop_cont_409: __attribute__((unused));
             }
             __loop_break_409: __attribute__((unused));
-#line 218 "src/main.vl"
-            cur->return_type = mono_canon_type(m, cur->return_type);
 #line 219 "src/main.vl"
+            cur->return_type = mono_canon_type(m, cur->return_type);
+#line 220 "src/main.vl"
             mono_alias_resolve_stmt(m, cur->body);
         }
-#line 221 "src/main.vl"
+#line 222 "src/main.vl"
         cur = cur->next;
         __loop_cont_404: __attribute__((unused));
     }
@@ -48269,6 +48415,117 @@ void emit_asm_stmt(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, int32_t i
     sb_append_str(sb, ");\n");
 }
 
+#line 238 "src/main.vl"
+bool emit_zone_builtin_call(StringBuilder* sb, SymbolTable* st, const char* name, ExprNode* expr) {
+#line 239 "src/main.vl"
+    if (((name != NULL && "zone_used" != NULL) ? (strcmp(name, "zone_used") == 0) : (name == "zone_used"))) {
+#line 240 "src/main.vl"
+        sb_append_str(sb, "velo_mem_used()");
+#line 241 "src/main.vl"
+        return true;
+    }
+#line 243 "src/main.vl"
+    if (((name != NULL && "zone_alloc" != NULL) ? (strcmp(name, "zone_alloc") != 0) : (name != "zone_alloc"))) {
+#line 243 "src/main.vl"
+        return false;
+    }
+#line 244 "src/main.vl"
+    if (((expr->first_arg != NULL) && (expr->first_arg->next == NULL))) {
+#line 245 "src/main.vl"
+        sb_append_str(sb, "((uint8_t*)velo_mem_alloc(1, (size_t)(");
+#line 246 "src/main.vl"
+        emit_c_expr(sb, st, expr->first_arg);
+#line 247 "src/main.vl"
+        sb_append_str(sb, ")))");
+#line 248 "src/main.vl"
+        return true;
+    }
+#line 250 "src/main.vl"
+    const char* elem_type = map_type_to_c(strip_pointer_prefix(infer_expr_type(st, expr->first_arg)));
+#line 251 "src/main.vl"
+    sb_append_str(sb, "((");
+#line 252 "src/main.vl"
+    sb_append_str(sb, elem_type);
+#line 253 "src/main.vl"
+    sb_append_str(sb, "*)velo_mem_alloc(sizeof(");
+#line 254 "src/main.vl"
+    sb_append_str(sb, elem_type);
+#line 255 "src/main.vl"
+    sb_append_str(sb, "), (size_t)(");
+#line 256 "src/main.vl"
+    emit_c_expr(sb, st, expr->first_arg->next);
+#line 257 "src/main.vl"
+    sb_append_str(sb, ")))");
+#line 258 "src/main.vl"
+    return true;
+}
+
+#line 264 "src/main.vl"
+bool emit_zone_enter_prologue(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, size_t zid, int32_t indent) {
+#line 265 "src/main.vl"
+    bool is_arena = false;
+#line 266 "src/main.vl"
+    if (((stmt->expr != NULL) && (stmt->val_expr != NULL))) {
+#line 267 "src/main.vl"
+        is_arena = true;
+#line 268 "src/main.vl"
+        sb_append_indent(sb, indent);
+#line 269 "src/main.vl"
+        sb_append_str(sb, "VeloZoneArena __zone_buf_");
+#line 270 "src/main.vl"
+        sb_append_int(sb, ((int32_t)(zid)));
+#line 271 "src/main.vl"
+        sb_append_str(sb, ";\n");
+#line 272 "src/main.vl"
+        sb_append_indent(sb, indent);
+#line 273 "src/main.vl"
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_");
+#line 274 "src/main.vl"
+        sb_append_int(sb, ((int32_t)(zid)));
+#line 275 "src/main.vl"
+        sb_append_str(sb, " = velo_zone_enter_buffer(&__zone_buf_");
+#line 276 "src/main.vl"
+        sb_append_int(sb, ((int32_t)(zid)));
+#line 277 "src/main.vl"
+        sb_append_str(sb, ", (void*)(");
+#line 278 "src/main.vl"
+        emit_c_expr(sb, st, stmt->expr);
+#line 279 "src/main.vl"
+        sb_append_str(sb, "), (size_t)(");
+#line 280 "src/main.vl"
+        emit_c_expr(sb, st, stmt->val_expr);
+#line 281 "src/main.vl"
+        sb_append_str(sb, "));\n");
+    } else
+#line 282 "src/main.vl"
+    if ((stmt->expr != NULL)) {
+#line 283 "src/main.vl"
+        const char* et = infer_expr_type(st, stmt->expr);
+#line 284 "src/main.vl"
+        sb_append_indent(sb, indent);
+#line 285 "src/main.vl"
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_");
+#line 286 "src/main.vl"
+        sb_append_int(sb, ((int32_t)(zid)));
+#line 287 "src/main.vl"
+        if ((((et != NULL && "@Allocator" != NULL) ? (strcmp(et, "@Allocator") == 0) : (et == "@Allocator")) || ((et != NULL && "Allocator" != NULL) ? (strcmp(et, "Allocator") == 0) : (et == "Allocator")))) {
+#line 288 "src/main.vl"
+            is_arena = true;
+#line 289 "src/main.vl"
+            sb_append_str(sb, " = velo_zone_enter_arena((VeloZoneArena*)(");
+        } else {
+#line 291 "src/main.vl"
+            sb_append_str(sb, " = velo_zone_enter((size_t)(");
+        }
+#line 293 "src/main.vl"
+        emit_c_expr(sb, st, stmt->expr);
+#line 294 "src/main.vl"
+        sb_append_str(sb, "));\n");
+    }
+#line 296 "src/main.vl"
+    return is_arena;
+}
+
 #line 50 "src/main.vl"
 DeferNode* push_block_scope(DeferNode** defers) {
 #line 51 "src/main.vl"
@@ -49108,253 +49365,224 @@ void emit_c_stmt(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, int32_t ind
 #line 315 "src/main.vl"
         sb_append_str(sb, "{\n");
 #line 316 "src/main.vl"
-        sb_append_indent(sb, (indent + 1));
+        bool is_arena = emit_zone_enter_prologue(sb, st, stmt, zid, (indent + 1));
 #line 317 "src/main.vl"
-        bool is_arena = false;
+        sb_append_indent(sb, (indent + 1));
 #line 318 "src/main.vl"
-        if ((stmt->expr != NULL)) {
-#line 319 "src/main.vl"
-            const char* et = infer_expr_type(st, stmt->expr);
-#line 320 "src/main.vl"
-            if ((((et != NULL && "@Allocator" != NULL) ? (strcmp(et, "@Allocator") == 0) : (et == "@Allocator")) || ((et != NULL && "Allocator" != NULL) ? (strcmp(et, "Allocator") == 0) : (et == "Allocator")))) {
-#line 321 "src/main.vl"
-                is_arena = true;
-#line 322 "src/main.vl"
-                sb_append_str(sb, "VeloZoneArena* __zone_prev_");
-#line 323 "src/main.vl"
-                sb_append_int(sb, ((int32_t)(zid)));
-#line 324 "src/main.vl"
-                sb_append_str(sb, " = velo_zone_enter_arena((VeloZoneArena*)(");
-            } else {
-#line 326 "src/main.vl"
-                sb_append_str(sb, "VeloZoneArena* __zone_prev_");
-#line 327 "src/main.vl"
-                sb_append_int(sb, ((int32_t)(zid)));
-#line 328 "src/main.vl"
-                sb_append_str(sb, " = velo_zone_enter((size_t)(");
-            }
-#line 330 "src/main.vl"
-            emit_c_expr(sb, st, stmt->expr);
-#line 330 "src/main.vl"
-            sb_append_str(sb, "));\n");
-#line 331 "src/main.vl"
-            sb_append_indent(sb, (indent + 1));
-        }
-#line 333 "src/main.vl"
         sb_append_str(sb, "size_t __zone_wm_");
-#line 334 "src/main.vl"
+#line 319 "src/main.vl"
         sb_append_int(sb, ((int32_t)(zid)));
-#line 335 "src/main.vl"
+#line 320 "src/main.vl"
         sb_append_str(sb, " = velo_zone_push();\n");
-#line 337 "src/main.vl"
+#line 322 "src/main.vl"
         DeferNode* zone_df_target = (*(defers));
-#line 337 "src/main.vl"
+#line 322 "src/main.vl"
         DeferNode* zd = ((DeferNode*)velo_mem_alloc(sizeof(DeferNode), (size_t)(1)));
-#line 338 "src/main.vl"
+#line 323 "src/main.vl"
         zd->is_zone = true;
-#line 338 "src/main.vl"
+#line 323 "src/main.vl"
         zd->is_loop = false;
-#line 338 "src/main.vl"
+#line 323 "src/main.vl"
         zd->is_block = false;
-#line 338 "src/main.vl"
+#line 323 "src/main.vl"
         zd->zone_id = zid;
-#line 338 "src/main.vl"
+#line 323 "src/main.vl"
         zd->loop_id = 0;
-#line 339 "src/main.vl"
+#line 324 "src/main.vl"
         zd->zone_has_expr = (stmt->expr != NULL);
-#line 339 "src/main.vl"
+#line 324 "src/main.vl"
         zd->zone_is_arena = is_arena;
-#line 339 "src/main.vl"
+#line 324 "src/main.vl"
         zd->stmt = NULL;
-#line 339 "src/main.vl"
+#line 324 "src/main.vl"
         zd->next = (*(defers));
-#line 339 "src/main.vl"
+#line 324 "src/main.vl"
         (*(defers)) = zd;
-#line 341 "src/main.vl"
+#line 326 "src/main.vl"
         emit_c_block_stmts(sb, st, stmt->body, (indent + 1), defers);
-#line 342 "src/main.vl"
+#line 327 "src/main.vl"
         DeferNode* df_cur = (*(defers));
-#line 343 "src/main.vl"
+#line 328 "src/main.vl"
         for (int32_t it = 0; ((df_cur != zone_df_target)); it++) {
-#line 343 "src/main.vl"
+#line 328 "src/main.vl"
             emit_c_cleanup(sb, st, df_cur, (indent + 1), defers);
-#line 343 "src/main.vl"
+#line 328 "src/main.vl"
             df_cur = df_cur->next;
             __loop_cont_494: __attribute__((unused));
         }
         __loop_break_494: __attribute__((unused));
-#line 344 "src/main.vl"
+#line 329 "src/main.vl"
         (*(defers)) = zone_df_target;
-#line 344 "src/main.vl"
+#line 329 "src/main.vl"
         sb_append_indent(sb, indent);
-#line 344 "src/main.vl"
+#line 329 "src/main.vl"
         sb_append_str(sb, "}\n");
-#line 344 "src/main.vl"
+#line 329 "src/main.vl"
         return;
     }
-#line 348 "src/main.vl"
+#line 333 "src/main.vl"
     if ((stmt->kind == STMT_DEFER)) {
-#line 349 "src/main.vl"
+#line 334 "src/main.vl"
         DeferNode* d = ((DeferNode*)velo_mem_alloc(sizeof(DeferNode), (size_t)(1)));
-#line 350 "src/main.vl"
+#line 335 "src/main.vl"
         d->is_zone = false;
-#line 350 "src/main.vl"
+#line 335 "src/main.vl"
         d->is_loop = false;
-#line 350 "src/main.vl"
+#line 335 "src/main.vl"
         d->is_block = false;
-#line 350 "src/main.vl"
+#line 335 "src/main.vl"
         d->stmt = stmt->deferred_stmt;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         d->zone_id = 0;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         d->loop_id = 0;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         d->zone_has_expr = false;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         d->zone_is_arena = false;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         d->next = (*(defers));
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         (*(defers)) = d;
-#line 351 "src/main.vl"
+#line 336 "src/main.vl"
         return;
     }
-#line 355 "src/main.vl"
+#line 340 "src/main.vl"
     if ((stmt->kind == STMT_RETURN)) {
-#line 355 "src/main.vl"
+#line 340 "src/main.vl"
         emit_return_stmt(sb, st, stmt, indent, defers);
-#line 355 "src/main.vl"
+#line 340 "src/main.vl"
         return;
     }
-#line 356 "src/main.vl"
+#line 341 "src/main.vl"
     if ((stmt->kind == STMT_FAIL)) {
-#line 356 "src/main.vl"
+#line 341 "src/main.vl"
         emit_fail_stmt(sb, st, stmt, indent, defers);
-#line 356 "src/main.vl"
+#line 341 "src/main.vl"
         return;
     }
-#line 359 "src/main.vl"
+#line 344 "src/main.vl"
     if ((stmt->kind == STMT_BREAK)) {
-#line 360 "src/main.vl"
+#line 345 "src/main.vl"
         DeferNode* cur_d = (*(defers));
-#line 360 "src/main.vl"
+#line 345 "src/main.vl"
         size_t target_loop_id = 0;
-#line 361 "src/main.vl"
+#line 346 "src/main.vl"
         for (int32_t it = 0; ((cur_d != NULL)); it++) {
-#line 362 "src/main.vl"
+#line 347 "src/main.vl"
             if (cur_d->is_loop) {
-#line 362 "src/main.vl"
+#line 347 "src/main.vl"
                 target_loop_id = cur_d->loop_id;
-#line 362 "src/main.vl"
+#line 347 "src/main.vl"
                 goto __loop_break_495;
             }
-#line 363 "src/main.vl"
+#line 348 "src/main.vl"
             emit_c_cleanup(sb, st, cur_d, indent, defers);
-#line 363 "src/main.vl"
+#line 348 "src/main.vl"
             cur_d = cur_d->next;
             __loop_cont_495: __attribute__((unused));
         }
         __loop_break_495: __attribute__((unused));
-#line 368 "src/main.vl"
+#line 353 "src/main.vl"
         if (velo_cmp_eq_u_s(target_loop_id, 0)) {
-#line 368 "src/main.vl"
+#line 353 "src/main.vl"
             report_error("internal", stmt->line, stmt->col, "internal compiler error: unbound break reached codegen");
-#line 368 "src/main.vl"
+#line 353 "src/main.vl"
             st->error_count += 1;
-#line 368 "src/main.vl"
+#line 353 "src/main.vl"
             return;
         }
-#line 369 "src/main.vl"
+#line 354 "src/main.vl"
         sb_append_indent(sb, indent);
-#line 369 "src/main.vl"
+#line 354 "src/main.vl"
         sb_append_str(sb, "goto __loop_break_");
-#line 369 "src/main.vl"
+#line 354 "src/main.vl"
         sb_append_int(sb, ((int32_t)(target_loop_id)));
-#line 369 "src/main.vl"
+#line 354 "src/main.vl"
         sb_append_str(sb, ";\n");
-#line 369 "src/main.vl"
+#line 354 "src/main.vl"
         return;
     }
-#line 373 "src/main.vl"
+#line 358 "src/main.vl"
     if ((stmt->kind == STMT_CONTINUE)) {
-#line 374 "src/main.vl"
+#line 359 "src/main.vl"
         DeferNode* cur_d = (*(defers));
-#line 374 "src/main.vl"
+#line 359 "src/main.vl"
         size_t target_loop_id = 0;
-#line 375 "src/main.vl"
+#line 360 "src/main.vl"
         for (int32_t it = 0; ((cur_d != NULL)); it++) {
-#line 376 "src/main.vl"
+#line 361 "src/main.vl"
             if (cur_d->is_loop) {
-#line 376 "src/main.vl"
+#line 361 "src/main.vl"
                 target_loop_id = cur_d->loop_id;
-#line 376 "src/main.vl"
+#line 361 "src/main.vl"
                 goto __loop_break_496;
             }
-#line 377 "src/main.vl"
+#line 362 "src/main.vl"
             emit_c_cleanup(sb, st, cur_d, indent, defers);
-#line 377 "src/main.vl"
+#line 362 "src/main.vl"
             cur_d = cur_d->next;
             __loop_cont_496: __attribute__((unused));
         }
         __loop_break_496: __attribute__((unused));
-#line 379 "src/main.vl"
+#line 364 "src/main.vl"
         if (velo_cmp_eq_u_s(target_loop_id, 0)) {
-#line 379 "src/main.vl"
+#line 364 "src/main.vl"
             report_error("internal", stmt->line, stmt->col, "internal compiler error: unbound continue reached codegen");
-#line 379 "src/main.vl"
+#line 364 "src/main.vl"
             st->error_count += 1;
-#line 379 "src/main.vl"
+#line 364 "src/main.vl"
             return;
         }
-#line 380 "src/main.vl"
+#line 365 "src/main.vl"
         sb_append_indent(sb, indent);
-#line 380 "src/main.vl"
+#line 365 "src/main.vl"
         sb_append_str(sb, "goto __loop_cont_");
-#line 380 "src/main.vl"
+#line 365 "src/main.vl"
         sb_append_int(sb, ((int32_t)(target_loop_id)));
-#line 380 "src/main.vl"
+#line 365 "src/main.vl"
         sb_append_str(sb, ";\n");
-#line 380 "src/main.vl"
+#line 365 "src/main.vl"
         return;
     }
-#line 384 "src/main.vl"
+#line 369 "src/main.vl"
     if ((stmt->kind == STMT_UNSAFE)) {
-#line 385 "src/main.vl"
+#line 370 "src/main.vl"
         st->current_unsafe_depth += 1;
-#line 385 "src/main.vl"
+#line 370 "src/main.vl"
         emit_c_stmt(sb, st, stmt->body, indent, defers);
-#line 385 "src/main.vl"
+#line 370 "src/main.vl"
         st->current_unsafe_depth -= 1;
-#line 385 "src/main.vl"
+#line 370 "src/main.vl"
         return;
     }
-#line 387 "src/main.vl"
+#line 372 "src/main.vl"
     if ((stmt->kind == STMT_ASM)) {
-#line 387 "src/main.vl"
+#line 372 "src/main.vl"
         emit_asm_stmt(sb, st, stmt, indent);
-#line 387 "src/main.vl"
+#line 372 "src/main.vl"
         return;
     }
-#line 388 "src/main.vl"
+#line 373 "src/main.vl"
     if ((stmt->kind == STMT_BLOCK)) {
-#line 389 "src/main.vl"
+#line 374 "src/main.vl"
         sb_append_indent(sb, indent);
-#line 389 "src/main.vl"
+#line 374 "src/main.vl"
         sb_append_str(sb, "{\n");
-#line 390 "src/main.vl"
+#line 375 "src/main.vl"
         emit_c_block_stmts(sb, st, stmt, (indent + 1), defers);
-#line 391 "src/main.vl"
+#line 376 "src/main.vl"
         sb_append_indent(sb, indent);
-#line 391 "src/main.vl"
+#line 376 "src/main.vl"
         sb_append_str(sb, "}\n");
-#line 391 "src/main.vl"
+#line 376 "src/main.vl"
         return;
     }
-#line 395 "src/main.vl"
+#line 380 "src/main.vl"
     if ((stmt->kind == STMT_MATCH)) {
-#line 395 "src/main.vl"
+#line 380 "src/main.vl"
         emit_match_stmt(sb, st, stmt, indent, defers);
-#line 395 "src/main.vl"
+#line 380 "src/main.vl"
         return;
     }
 }
@@ -50924,56 +51152,61 @@ void emit_call_expr(StringBuilder* sb, SymbolTable* st, ExprNode* expr) {
 #line 211 "src/main.vl"
         return;
     }
+#line 213 "src/main.vl"
+    if ((((expr->callee != NULL) && (expr->callee->kind == EXPR_IDENT)) && emit_zone_builtin_call(sb, st, expr->callee->str_val, expr))) {
 #line 214 "src/main.vl"
+        return;
+    }
+#line 217 "src/main.vl"
     if ((((expr->callee != NULL) && (expr->callee->kind == EXPR_IDENT)) && (((((expr->callee->str_val != NULL && "f32x4" != NULL) ? (strcmp(expr->callee->str_val, "f32x4") == 0) : (expr->callee->str_val == "f32x4")) || ((expr->callee->str_val != NULL && "f32x4_splat" != NULL) ? (strcmp(expr->callee->str_val, "f32x4_splat") == 0) : (expr->callee->str_val == "f32x4_splat"))) || ((expr->callee->str_val != NULL && "i32x4" != NULL) ? (strcmp(expr->callee->str_val, "i32x4") == 0) : (expr->callee->str_val == "i32x4"))) || ((expr->callee->str_val != NULL && "i32x4_splat" != NULL) ? (strcmp(expr->callee->str_val, "i32x4_splat") == 0) : (expr->callee->str_val == "i32x4_splat"))))) {
-#line 215 "src/main.vl"
+#line 218 "src/main.vl"
         sb_append_str(sb, "velo_");
-#line 215 "src/main.vl"
+#line 218 "src/main.vl"
         sb_append_str(sb, expr->callee->str_val);
-#line 215 "src/main.vl"
+#line 218 "src/main.vl"
         sb_append_char(sb, '(');
-#line 216 "src/main.vl"
+#line 219 "src/main.vl"
         ExprNode* cur_arg = expr->first_arg;
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
         for (int32_t it = 0; ((cur_arg != NULL)); it++) {
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
             emit_c_expr(sb, st, cur_arg);
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
             if ((cur_arg->next != NULL)) {
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
                 sb_append_str(sb, ", ");
             }
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
             cur_arg = cur_arg->next;
             __loop_cont_512: __attribute__((unused));
         }
         __loop_break_512: __attribute__((unused));
-#line 218 "src/main.vl"
+#line 221 "src/main.vl"
         sb_append_char(sb, ')');
-#line 218 "src/main.vl"
+#line 221 "src/main.vl"
         return;
     }
-#line 222 "src/main.vl"
-    emit_c_expr(sb, st, expr->callee);
-#line 223 "src/main.vl"
-    sb_append_char(sb, '(');
-#line 224 "src/main.vl"
-    ExprNode* cur_arg = expr->first_arg;
 #line 225 "src/main.vl"
-    for (int32_t it = 0; ((cur_arg != NULL)); it++) {
+    emit_c_expr(sb, st, expr->callee);
 #line 226 "src/main.vl"
-        emit_c_expr(sb, st, cur_arg);
+    sb_append_char(sb, '(');
 #line 227 "src/main.vl"
-        if ((cur_arg->next != NULL)) {
+    ExprNode* cur_arg = expr->first_arg;
 #line 228 "src/main.vl"
+    for (int32_t it = 0; ((cur_arg != NULL)); it++) {
+#line 229 "src/main.vl"
+        emit_c_expr(sb, st, cur_arg);
+#line 230 "src/main.vl"
+        if ((cur_arg->next != NULL)) {
+#line 231 "src/main.vl"
             sb_append_str(sb, ", ");
         }
-#line 230 "src/main.vl"
+#line 233 "src/main.vl"
         cur_arg = cur_arg->next;
         __loop_cont_513: __attribute__((unused));
     }
     __loop_break_513: __attribute__((unused));
-#line 232 "src/main.vl"
+#line 235 "src/main.vl"
     sb_append_char(sb, ')');
 }
 

@@ -111,6 +111,18 @@ act make_zone_stmt(body: @StmtNode, size: @ExprNode, line: i32, col: i32) -> @St
     mut node: @StmtNode = mem.alloc(@StmtNode, 1)
     node.kind = STMT_ZONE; node.body = body
     node.expr = size
+    node.val_expr = null
+    node.line = line
+    node.col = col
+    return node
+}
+
+// Creates a caller-buffer-backed memory arena zone statement: `zone(buf_ptr, size) { ... }`.
+act make_buffer_zone_stmt(body: @StmtNode, buf_expr: @ExprNode, size_expr: @ExprNode, line: i32, col: i32) -> @StmtNode {
+    mut node: @StmtNode = mem.alloc(@StmtNode, 1)
+    node.kind = STMT_ZONE; node.body = body
+    node.expr = buf_expr
+    node.val_expr = size_expr
     node.line = line
     node.col = col
     return node

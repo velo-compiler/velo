@@ -232,3 +232,66 @@ act emit_asm_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent:
     }
     sb_append_str(sb, ");\n")
 }
+
+// Lowers standalone `zone_alloc(...)` and `zone_used()` freestanding builtins onto
+// `velo_mem_alloc(...)` and `velo_mem_used()`.
+act emit_zone_builtin_call(sb: @StringBuilder, st: @SymbolTable, name: string, expr: @ExprNode) -> bool {
+    if name == "zone_used" {
+        sb_append_str(sb, "velo_mem_used()")
+        return true
+    }
+    if name != "zone_alloc" { return false }
+    if expr.first_arg != null and expr.first_arg.next == null {
+        sb_append_str(sb, "((uint8_t*)velo_mem_alloc(1, (size_t)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, ")))")
+        return true
+    }
+    let elem_type = map_type_to_c(strip_pointer_prefix(infer_expr_type(st, expr.first_arg)))
+    sb_append_str(sb, "((")
+    sb_append_str(sb, elem_type)
+    sb_append_str(sb, "*)velo_mem_alloc(sizeof(")
+    sb_append_str(sb, elem_type)
+    sb_append_str(sb, "), (size_t)(")
+    emit_c_expr(sb, st, expr.first_arg.next)
+    sb_append_str(sb, ")))")
+    return true
+}
+
+// Emits zone arena entry prologue (`zone { }`, `zone <bytes> { }`, `zone <arena> { }`,
+// or Task 86.6 `zone(buf_ptr, size) { }`). Returns true when an owned or buffer-backed
+// arena is entered (so cleanup emits `velo_zone_leave_arena` without freeing caller RAM).
+act emit_zone_enter_prologue(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, zid: usize, indent: i32) -> bool {
+    mut is_arena: bool = false
+    if stmt.expr != null and stmt.val_expr != null {
+        is_arena = true
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena __zone_buf_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, ";\n")
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, " = velo_zone_enter_buffer(&__zone_buf_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, ", (void*)(")
+        emit_c_expr(sb, st, stmt.expr)
+        sb_append_str(sb, "), (size_t)(")
+        emit_c_expr(sb, st, stmt.val_expr)
+        sb_append_str(sb, "));\n")
+    } else if stmt.expr != null {
+        let et = infer_expr_type(st, stmt.expr)
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_")
+        sb_append_int(sb, zid as i32)
+        if et == "@Allocator" or et == "Allocator" {
+            is_arena = true
+            sb_append_str(sb, " = velo_zone_enter_arena((VeloZoneArena*)(")
+        } else {
+            sb_append_str(sb, " = velo_zone_enter((size_t)(")
+        }
+        emit_c_expr(sb, st, stmt.expr)
+        sb_append_str(sb, "));\n")
+    }
+    return is_arena
+}

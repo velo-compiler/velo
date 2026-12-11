@@ -939,6 +939,26 @@ static inline VeloZoneArena* velo_zone_enter_arena(VeloZoneArena* a) {
     return prev;
 }
 
+static inline VeloZoneArena* velo_zone_enter_buffer(VeloZoneArena* a, void* buf, size_t cap) {
+    if (!a || !buf) {
+        fprintf(stderr, "Velo Fatal Error: Cannot enter null arena!\n");
+        exit(1);
+    }
+    if (cap == 0) {
+        fprintf(stderr, "Velo Fatal Error: Zone Arena capacity must be > 0!\n");
+        exit(1);
+    }
+    a->base = (uint8_t*)buf;
+    a->cap = cap;
+    a->offset = 0;
+    a->can_grow = 0;
+    a->chunks = NULL;
+    a->wm_heap = NULL;
+    a->wm_count = 0;
+    a->wm_cap = 0;
+    return velo_zone_enter_arena(a);
+}
+
 static inline void velo_zone_leave_arena(VeloZoneArena* prev) {
     g_velo_zone_tls_active = prev;
 }

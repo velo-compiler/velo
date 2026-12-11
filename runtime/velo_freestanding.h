@@ -395,6 +395,128 @@ static inline void* velo_freestanding_memset(void* dest, int val, size_t n) {
     return dest;
 }
 
+/* ============================================================================
+ * Static / Physical-Buffer Zone Arenas (Task 86.6: zero OS allocator)
+ * ============================================================================ */
+#define VELO_ZONE_WM_INLINE 32
+
+typedef struct VeloZoneWatermark {
+    size_t primary_offset;
+} VeloZoneWatermark;
+
+typedef struct VeloZoneArena {
+    uint8_t*          base;
+    size_t            cap;
+    size_t            offset;
+    size_t            wm_count;
+    VeloZoneWatermark wm_inline[VELO_ZONE_WM_INLINE];
+} VeloZoneArena;
+
+typedef VeloZoneArena* VeloAllocator;
+
+#if defined(__GNUC__) || defined(__clang__)
+__attribute__((weak))
+#endif
+VeloZoneArena* g_velo_fs_zone_active = NULL;
+
+static inline VeloZoneArena* velo_zone_active(void) {
+    if (!g_velo_fs_zone_active) {
+        velo_kernel_panic("no active buffer-backed zone arena");
+        return NULL;
+    }
+    return g_velo_fs_zone_active;
+}
+
+static inline VeloZoneArena* velo_zone_enter_arena(VeloZoneArena* a) {
+    if (!a) {
+        velo_kernel_panic("cannot enter null zone arena");
+        return NULL;
+    }
+    VeloZoneArena* prev = g_velo_fs_zone_active;
+    g_velo_fs_zone_active = a;
+    return prev;
+}
+
+static inline VeloZoneArena* velo_zone_enter_buffer(VeloZoneArena* a, void* buf, size_t cap) {
+    if (!a || !buf) {
+        velo_kernel_panic("zone buffer cannot be null");
+        return NULL;
+    }
+    if (cap == 0) {
+        velo_kernel_panic("zone buffer capacity must be > 0");
+        return NULL;
+    }
+    a->base = (uint8_t*)buf;
+    a->cap = cap;
+    a->offset = 0;
+    a->wm_count = 0;
+    return velo_zone_enter_arena(a);
+}
+
+static inline void velo_zone_leave_arena(VeloZoneArena* prev) {
+    g_velo_fs_zone_active = prev;
+}
+
+static inline size_t velo_zone_push(void) {
+    VeloZoneArena* z = velo_zone_active();
+    if (!z) return 0;
+    if (z->wm_count >= VELO_ZONE_WM_INLINE) {
+        velo_kernel_panic("freestanding zone watermark stack overflow");
+        return 0;
+    }
+    z->wm_inline[z->wm_count].primary_offset = z->offset;
+    z->wm_count++;
+    return z->wm_count;
+}
+
+static inline void velo_zone_pop(size_t watermark) {
+    VeloZoneArena* z = g_velo_fs_zone_active;
+    if (!z) return;
+    if (watermark > 0 && watermark <= z->wm_count) {
+        size_t idx = watermark - 1;
+        z->offset = z->wm_inline[idx].primary_offset;
+        z->wm_count = idx;
+    } else if (watermark > z->wm_count) {
+        velo_kernel_panic("invalid zone watermark pop");
+    }
+}
+
+static inline void* velo_alloc_with(VeloAllocator a, size_t size, size_t count) {
+    if (!a) {
+        velo_kernel_panic("no active buffer-backed zone arena");
+        return NULL;
+    }
+    size_t total = 0;
+    size_t aligned = 0;
+    if (!velo_checked_mul_usize(size, count, &total) || !velo_align_up_usize(total, 8, &aligned)) {
+        velo_kernel_panic("allocation size overflow");
+        return NULL;
+    }
+    if (a->offset > a->cap || aligned > a->cap - a->offset) {
+        velo_kernel_panic("buffer zone out of memory");
+        return NULL;
+    }
+    void* ptr = (void*)&a->base[a->offset];
+    a->offset += aligned;
+    velo_freestanding_memset(ptr, 0, aligned);
+    return ptr;
+}
+
+static inline void* velo_mem_alloc(size_t size, size_t count) {
+    VeloZoneArena* z = velo_zone_active();
+    if (!z) return NULL;
+    return velo_alloc_with(z, size, count);
+}
+
+static inline size_t velo_mem_used(void) {
+    if (!g_velo_fs_zone_active) return 0;
+    return g_velo_fs_zone_active->offset;
+}
+
+static inline size_t velo_alloc_used(VeloAllocator a) {
+    return a ? a->offset : 0;
+}
+
 /* Under -ffreestanding (__STDC_HOSTED__ == 0), map standard C99 string/memory
  * calls emitted by Velo codegen (strcmp, strlen, memcpy, memmove, memset) onto
  * our standalone freestanding helpers so kernels link cleanly with -nostdlib. */

@@ -271,6 +271,10 @@ act mono_subst_ident_in_stmt(s: @StmtNode, name: string, val: i64, line: i32, co
     if s.kind == STMT_ZONE {
         let b = mono_subst_ident_in_stmt(s.body, name, val, line, col); mut zs: @ExprNode = null
         if s.expr != null { zs = mono_subst_ident_in_expr(s.expr, name, val, line, col) }
+        if s.val_expr != null {
+            let zcap = mono_subst_ident_in_expr(s.val_expr, name, val, line, col)
+            return make_buffer_zone_stmt(b, zs, zcap, s.line, s.col)
+        }
         return make_zone_stmt(b, zs, s.line, s.col)
     }
     if s.kind == STMT_DEFER { return make_defer_stmt(mono_subst_ident_in_stmt(s.deferred_stmt, name, val, line, col), s.line, s.col) }
