@@ -25,6 +25,7 @@ PAYLOAD = [
     ("language-configuration.json", "extension/language-configuration.json"),
     ("pkg-language-configuration.json", "extension/pkg-language-configuration.json"),
     ("icon.png", "extension/icon.png"),
+    ("icons/velo.svg", "extension/icons/velo.svg"),
     ("js/extension.js", "extension/js/extension.js"),
     ("js/lsp_client.js", "extension/js/lsp_client.js"),
     ("_server/velo_lsp.py", "extension/_server/velo_lsp.py"),
@@ -41,6 +42,7 @@ CONTENT_TYPES = (
     '<Default Extension=".json" ContentType="application/json"/>'
     '<Default Extension=".md" ContentType="text/markdown"/>'
     '<Default Extension=".png" ContentType="image/png"/>'
+    '<Default Extension=".svg" ContentType="image/svg+xml"/>'
     '<Default Extension=".vsixmanifest" ContentType="text/xml"/>'
     '<Default Extension=".js" ContentType="application/javascript"/>'
     '<Default Extension=".py" ContentType="text/x-python"/></Types>'

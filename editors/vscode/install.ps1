@@ -27,12 +27,25 @@ if ($code -and (Test-Path $vsix)) {
     Write-Host "VS Code CLI install failed; falling back to folder copy." -ForegroundColor Yellow
 }
 
-# Path B: copy this source tree into a versioned extensions folder
-Write-Host "Copying to $dest" -ForegroundColor Cyan
-New-Item -ItemType Directory -Force -Path $dest | Out-Null
-Copy-Item -Recurse -Force (Join-Path $root "*") $dest
-# remove superseded versions of this extension so .obsolete state never accumulates
-Get-ChildItem "$env:USERPROFILE\.vscode\extensions" -Directory -Filter "velo.velo-lang-*" |
-    Where-Object { $_.FullName -ne $dest } |
-    Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-Write-Host "Done! Run 'Developer: Reload Window' in VS Code to activate." -ForegroundColor Green
+# Path B: copy this source tree into versioned extensions folders (.vscode and .antigravity-ide if present)
+$extRoots = @("$env:USERPROFILE\.vscode\extensions")
+if (Test-Path "$env:USERPROFILE\.antigravity-ide\extensions") {
+    $extRoots += "$env:USERPROFILE\.antigravity-ide\extensions"
+}
+foreach ($extRoot in $extRoots) {
+    $targetDir = Join-Path $extRoot "velo.velo-lang-$version"
+    Write-Host "Copying to $targetDir" -ForegroundColor Cyan
+    New-Item -ItemType Directory -Force -Path $targetDir | Out-Null
+    Copy-Item -Recurse -Force (Join-Path $root "*") $targetDir
+    # Also copy velo.svg into <extensions>/icons/velo.svg for Material Icon Theme custom association
+    $iconsDir = Join-Path $extRoot "icons"
+    New-Item -ItemType Directory -Force -Path $iconsDir | Out-Null
+    $svgSrc = Join-Path $root "icons\velo.svg"
+    if (Test-Path $svgSrc) {
+        Copy-Item -Force $svgSrc (Join-Path $iconsDir "velo.svg")
+    }
+    Get-ChildItem $extRoot -Directory -Filter "velo.velo-lang-*" |
+        Where-Object { $_.FullName -ne $targetDir } |
+        Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
+}
+Write-Host "Done! Run 'Developer: Reload Window' in VS Code / Antigravity IDE to activate." -ForegroundColor Green

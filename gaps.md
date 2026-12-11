@@ -3635,6 +3635,7 @@ test that tokenizes a fixture with both the grammar and the compiler lexer.
 - *Fix Applied:*
   - Added `*.vsix` to `.gitignore` and purged binary packages and scratch scripts (`editors/vscode/scratch_update.py`), leaving `editors/` clean and tracked with only source, grammars, tests, snippets, and documentation.
   - Authored `editors/README.md` indexing the VS Code extension architecture, configuration options (`velo.mode`, `velo.compilerPath`, `velo.lspServer`), manual/automated install instructions (`install.ps1`, `uninstall.ps1`), and testing workflows.
+  - Added official split-wing Velo file and extension icons (`editors/vscode/icons/velo.svg` and updated `editors/vscode/icon.png`), wired `"icon"` entries for `.vl` and `velo.pkg` languages in `editors/vscode/package.json`, included `.svg` assets in `editors/vscode/pack_vsix.py`, and updated `editors/vscode/install.ps1` to deploy icons for both VS Code and Antigravity IDE.
   - Enhanced `editors/vscode/install.ps1` to automatically build `velo-lang-<version>.vsix` on the fly via `pack_vsix.py` when installing with the VS Code CLI.
   - Extended `editors/vscode/syntaxes/velo.tmLanguage.json` with syntax definitions for `view` (`storage.modifier.view.velo`), `pact` (`storage.type.contract.pact.velo`), and `unsafe` (`keyword.control.unsafe.velo`), synchronizing `editors/vscode/_server/velo_analysis.py`, `velo/tokens.py`, and `editors/vscode/tests/match_spotcheck.js`.
   - Authored comprehensive fixture `tests/fixtures/grammar_conformance.vl` (verified clean via `velo check`).
