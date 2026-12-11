@@ -13,16 +13,30 @@ use "driver_cache.vl"
 // Builds a native executable from a Velo source file by compiling to C and invoking the C compiler backend.
 // Content-hashes the build cache: keys .velo_cache artifacts by SHA-256 of the fully resolved source closure,
 // compiler version, and flags (Task 79.3 / Security Invariant I79.2).
-act build_executable_mode(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool, is_freestanding: bool) -> bool {
+act build_executable_target_mode(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool, is_freestanding: bool, compile_only: bool, target_triple: string, linker_script: string) -> bool {
     let stem = path_stem_to_str(source_path)
-    mut cache_opt = opt_flags
-    if is_freestanding { cache_opt = "{opt_flags} --freestanding" }
+    mut cache_sb = create_sb(str.len(opt_flags) + 128)
+    sb_append_str(@cache_sb, opt_flags)
+    if is_freestanding { sb_append_str(@cache_sb, " --freestanding") }
+    if compile_only { sb_append_str(@cache_sb, " -c") }
+    if target_triple != null and str.len(target_triple) > 0 { sb_append_str(@cache_sb, " --target="); sb_append_str(@cache_sb, target_triple) }
+    if linker_script != null and str.len(linker_script) > 0 {
+        sb_append_str(@cache_sb, " -T "); sb_append_str(@cache_sb, linker_script)
+        if fs_exists(linker_script) {
+            let ld_txt = fs_read_to_str(linker_script)
+            if ld_txt != null { sb_append_char(@cache_sb, ':'); sb_append_str(@cache_sb, ld_txt) }
+        }
+    }
+    let cache_opt = sb_to_string(@cache_sb)
     let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
     if str.len(hash) == 0 {
         return false
     }
 
-    let cached_exe = make_cached_exe_path(stem, hash, false)
+    mut cached_exe = make_cached_exe_path(stem, hash, false)
+    if compile_only {
+        cached_exe = make_cached_obj_path(stem, hash)
+    }
     let cached_c = make_cached_c_path(stem, hash, false)
 
     mut out_path = output_exe
@@ -30,11 +44,15 @@ act build_executable_mode(source_path: string, output_exe: string, unsafe_index:
         mut out_sb = create_sb(128)
         sb_append_str(@out_sb, ".velo_cache/")
         sb_append_str(@out_sb, stem)
-        sb_append_str(@out_sb, ".exe")
+        if compile_only {
+            sb_append_str(@out_sb, ".o")
+        } else {
+            sb_append_str(@out_sb, ".exe")
+        }
         out_path = sb_to_string(@out_sb)
     }
 
-    // Cache hit: executable artifact already exists for this exact source closure and flag set
+    // Cache hit: artifact already exists for this exact source closure and flag set
     if fs_exists(cached_exe) {
         record_cache_action("cache_hit", stem, hash)
         if out_path != cached_exe {
@@ -56,7 +74,7 @@ act build_executable_mode(source_path: string, output_exe: string, unsafe_index:
 
     fs_write_str(cached_c, c_code)
 
-    let cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags)
+    let cmd = assemble_compiler_cmd_mode(cc, cached_c, cached_exe, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script)
     let res = os_system(cmd)
     if res != 0 {
         println_str("[Velo Error] {cc} compilation failed with exit code {res}")
@@ -76,6 +94,10 @@ act build_executable_mode(source_path: string, output_exe: string, unsafe_index:
     }
 
     return fs_exists(out_path)
+}
+
+act build_executable_mode(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool, is_freestanding: bool) -> bool {
+    return build_executable_target_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, false, "", "")
 }
 
 act build_executable_all_opts(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool) -> bool {

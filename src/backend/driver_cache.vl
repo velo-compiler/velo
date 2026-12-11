@@ -133,6 +133,18 @@ act make_cached_exe_path(stem: string, hash: string, is_test: bool) -> string {
     return sb_to_string(@sb)
 }
 
+// Builds the cached object file path keyed by stem and closure hash.
+act make_cached_obj_path(stem: string, hash: string) -> string {
+    ensure_cache_dir()
+    mut sb = create_sb(160)
+    sb_append_str(@sb, ".velo_cache/")
+    sb_append_str(@sb, stem)
+    sb_append_char(@sb, '_')
+    sb_append_str(@sb, hash)
+    sb_append_str(@sb, ".o")
+    return sb_to_string(@sb)
+}
+
 // Writes cache event to `.velo_cache/last_build.txt` for observability and tests.
 act record_cache_action(action: string, stem: string, hash: string) {
     ensure_cache_dir()

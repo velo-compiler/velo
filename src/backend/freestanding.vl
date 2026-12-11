@@ -1,6 +1,7 @@
 use std.str
 use "../common/diagnostics.vl"
 use "../common/intrinsics.vl"
+use "../common/string_builder.vl"
 
 // Checks whether a module import path targets Velo's hosted standard library.
 act freestanding_is_hosted_std(mod_path: string) -> bool {
@@ -25,4 +26,68 @@ act freestanding_allow_use(file_path: string, mod_path: string, line: i32, col: 
         return false
     }
     return true
+}
+
+// Validates a --cc backend name (built-in gcc/clang/cl or cross-compiler prefix).
+act is_supported_cc_backend(cc: string) -> bool {
+    if cc == null or str.len(cc) == 0 { return false }
+    if cc == "gcc" or cc == "cl" or cc == "clang" { return true }
+    if str.ends_with(cc, "-gcc") or str.ends_with(cc, "-clang") { return true }
+    if str.ends_with(cc, "/gcc") or str.ends_with(cc, "\\gcc") { return true }
+    if str.ends_with(cc, "/clang") or str.ends_with(cc, "\\clang") { return true }
+    return false
+}
+
+// Checks whether a --target triple consists solely of safe identifier characters.
+act is_cross_target_safe_triple(triple: string) -> bool {
+    if triple == null or str.len(triple) == 0 { return false }
+    let n = str.len(triple)
+    mut i: usize = 0
+    loop i < n {
+        let c = triple[i]
+        let ok = (c >= 'a' and c <= 'z') or (c >= 'A' and c <= 'Z') or (c >= '0' and c <= '9') or c == '-' or c == '_' or c == '.'
+        if not ok { return false }
+        i += 1
+    }
+    return true
+}
+
+// Appends target compiler command, optimization, freestanding, and -c mode flags.
+act append_cc_target_and_mode_flags(sb: @StringBuilder, actual_cc: string, opt_flags: string, is_freestanding: bool, compile_only: bool, target_triple: string) {
+    let has_target = target_triple != null and str.len(target_triple) > 0
+    if has_target and actual_cc == "gcc" {
+        sb_append_str(sb, target_triple)
+        sb_append_str(sb, "-gcc ")
+    } else if actual_cc == "clang" {
+        sb_append_str(sb, "clang ")
+        if has_target {
+            sb_append_str(sb, "--target=")
+            sb_append_str(sb, target_triple)
+            sb_append_char(sb, ' ')
+        }
+    } else {
+        sb_append_str(sb, actual_cc)
+        sb_append_char(sb, ' ')
+        if has_target and str.contains(actual_cc, "clang") {
+            sb_append_str(sb, "--target=")
+            sb_append_str(sb, target_triple)
+            sb_append_char(sb, ' ')
+        }
+    }
+    if opt_flags != null and str.len(opt_flags) > 0 {
+        sb_append_str(sb, opt_flags)
+        sb_append_char(sb, ' ')
+    } else {
+        sb_append_str(sb, "-O2 ")
+    }
+    sb_append_str(sb, "-fwrapv -std=c99 ")
+    if is_freestanding {
+        sb_append_str(sb, "-ffreestanding -fno-builtin ")
+        if not compile_only {
+            sb_append_str(sb, "-nostdlib ")
+        }
+    }
+    if compile_only {
+        sb_append_str(sb, "-c ")
+    }
 }

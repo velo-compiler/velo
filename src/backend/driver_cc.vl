@@ -3,6 +3,7 @@ use std.fs
 use sys.os
 use "../common/string_builder.vl"
 use "../common/utils.vl"
+use "freestanding.vl"
 
 // Probes known Visual Studio installations for vcvars64.bat.
 act find_vcvars() -> string {
@@ -198,7 +199,7 @@ act append_runtime_includes(sb: @StringBuilder, is_msvc: bool) {
 }
 
 // Assembles MSVC cl.exe compilation command.
-act assemble_msvc_compile_cmd(c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+act assemble_msvc_compile_cmd_mode(c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string, compile_only: bool) -> string {
     mut cmd_sb = create_sb(512)
     let vscmd_ver = os.get_env("VSCMD_VER")
     if vscmd_ver == null or str.len(vscmd_ver) == 0 {
@@ -239,6 +240,11 @@ act assemble_msvc_compile_cmd(c_file_path: string, out_exe_path: string, opt_fla
         sb_append_str(@cmd_sb, "/DVELO_UNSAFE_HEAP ")
     }
     sb_append_str(@cmd_sb, quote_path(path_to_native_str(c_file_path)))
+    if compile_only {
+        sb_append_str(@cmd_sb, " /c /Fo:")
+        sb_append_str(@cmd_sb, quote_path(path_to_native_str(out_exe_path)))
+        return sb_to_string(@cmd_sb)
+    }
     sb_append_str(@cmd_sb, " /Fe:")
     sb_append_str(@cmd_sb, quote_path(path_to_native_str(out_exe_path)))
     append_msvc_linker_flags(@cmd_sb, linker_flags, is_debug, is_profile)
@@ -250,8 +256,12 @@ act assemble_msvc_compile_cmd(c_file_path: string, out_exe_path: string, opt_fla
     return sb_to_string(@cmd_sb)
 }
 
+act assemble_msvc_compile_cmd(c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+    return assemble_msvc_compile_cmd_mode(c_file_path, out_exe_path, opt_flags, linker_flags, false)
+}
+
 // Assembles GCC or Clang compilation command.
-act assemble_gcc_compile_cmd(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+act assemble_gcc_compile_cmd_mode(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string, is_freestanding: bool, compile_only: bool, target_triple: string, linker_script: string) -> string {
     mut cmd_sb = create_sb(512)
     if fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
         sb_append_str(@cmd_sb, "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ")
@@ -263,18 +273,7 @@ act assemble_gcc_compile_cmd(cc: string, c_file_path: string, out_exe_path: stri
             actual_cc = "clang"
         }
     }
-    if actual_cc == "clang" {
-        sb_append_str(@cmd_sb, "clang ")
-    } else {
-        sb_append_str(@cmd_sb, "gcc ")
-    }
-    if opt_flags != null and str.len(opt_flags) > 0 {
-        sb_append_str(@cmd_sb, opt_flags)
-        sb_append_str(@cmd_sb, " ")
-    } else {
-        sb_append_str(@cmd_sb, "-O2 ")
-    }
-    sb_append_str(@cmd_sb, "-fwrapv -std=c99 ")
+    append_cc_target_and_mode_flags(@cmd_sb, actual_cc, opt_flags, is_freestanding, compile_only, target_triple)
     append_runtime_includes(@cmd_sb, false)
     sb_append_str(@cmd_sb, " ")
     let env_cflags = os.get_env("VELO_CFLAGS")
@@ -283,31 +282,47 @@ act assemble_gcc_compile_cmd(cc: string, c_file_path: string, out_exe_path: stri
         sb_append_str(@cmd_sb, " ")
     }
     sb_append_str(@cmd_sb, quote_path(path_to_native_str(c_file_path)))
-    if linker_flags != null and str.len(linker_flags) > 0 {
-        sb_append_str(@cmd_sb, " ")
-        sb_append_str(@cmd_sb, linker_flags)
-    }
-    let env_ldflags = os.get_env("VELO_LDFLAGS")
-    if str.len(env_ldflags) > 0 {
-        sb_append_str(@cmd_sb, " ")
-        sb_append_str(@cmd_sb, env_ldflags)
-    }
-    if fs_exists("C:/Windows") or fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
-        sb_append_str(@cmd_sb, " -lws2_32 -ladvapi32")
-    } else {
-        sb_append_str(@cmd_sb, " -lm -lpthread")
+    if not compile_only {
+        if linker_flags != null and str.len(linker_flags) > 0 {
+            sb_append_str(@cmd_sb, " ")
+            sb_append_str(@cmd_sb, linker_flags)
+        }
+        if linker_script != null and str.len(linker_script) > 0 {
+            sb_append_str(@cmd_sb, " -T ")
+            sb_append_str(@cmd_sb, quote_path(path_to_native_str(linker_script)))
+        }
+        let env_ldflags = os.get_env("VELO_LDFLAGS")
+        if str.len(env_ldflags) > 0 {
+            sb_append_str(@cmd_sb, " ")
+            sb_append_str(@cmd_sb, env_ldflags)
+        }
+        if not is_freestanding {
+            if fs_exists("C:/Windows") or fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
+                sb_append_str(@cmd_sb, " -lws2_32 -ladvapi32")
+            } else {
+                sb_append_str(@cmd_sb, " -lm -lpthread")
+            }
+        }
     }
     sb_append_str(@cmd_sb, " -o ")
     sb_append_str(@cmd_sb, quote_path(path_to_native_str(out_exe_path)))
     return sb_to_string(@cmd_sb)
 }
 
-// Assembles the C compiler invocation command for either GCC, Clang, or MSVC cl.
-act assemble_compiler_cmd(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+act assemble_gcc_compile_cmd(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+    return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "")
+}
+
+// Assembles the C compiler invocation command for either GCC, Clang, cross-GCC, or MSVC cl.
+act assemble_compiler_cmd_mode(cc: string, c_file_path: string, out_path: string, opt_flags: string, linker_flags: string, is_freestanding: bool, compile_only: bool, target_triple: string, linker_script: string) -> string {
     if cc == "cl" {
-        return assemble_msvc_compile_cmd(c_file_path, out_exe_path, opt_flags, linker_flags)
+        return assemble_msvc_compile_cmd_mode(c_file_path, out_path, opt_flags, linker_flags, compile_only)
     }
-    return assemble_gcc_compile_cmd(cc, c_file_path, out_exe_path, opt_flags, linker_flags)
+    return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_path, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script)
+}
+
+act assemble_compiler_cmd(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string) -> string {
+    return assemble_compiler_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "")
 }
 
 // Assembles executable runner command.

@@ -10,7 +10,7 @@ act print_usage() {
     println_str("Velo Programming Language Compiler (Self-Hosted v2.0)")
     println_str("Usage:")
     println_str("  velo run <source.vl> [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [-O<level>] [--no-line-directives] [--unsafe-heap] [--freestanding]")
-    println_str("  velo build <source.vl> [-o <bin>] [--verify-determinism] [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [--no-line-directives] [--unsafe-heap] [--freestanding]")
+    println_str("  velo build <source.vl> [-o <bin>] [-c] [--target <triple>] [-T <linker.ld>] [--verify-determinism] [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [--no-line-directives] [--unsafe-heap] [--freestanding]")
     println_str("  velo emit-c <source.vl> [-o <out.c>] [--no-line-directives] [--freestanding] Emit generated C99 code")
     println_str("  velo check <source.vl> [--json] [--color auto|always|never] [--freestanding]")
     println_str("  velo doc <source.vl> [-o <out>] [--json] Extract API documentation to Markdown or JSON")
@@ -85,6 +85,9 @@ act handle_run_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_di
             sb_append_str(@linker_sb, "-L")
             let raw_arg = copy_slice_to_string(arg, 2, str.len(arg) - 2)
             sb_append_str(@linker_sb, quote_path(path_to_native_str(raw_arg)))
+        } else if arg == "-c" or arg == "--target" or str.starts_with(arg, "--target=") or arg == "-T" or arg == "--linker-script" or str.starts_with(arg, "--linker-script=") {
+            println_str("[Velo Error] '{arg}' is only supported with 'velo build'")
+            return 1
         } else if arg != "--unsafe-shelf-index" and arg != "--unsafe-array-index" and arg != "--unsafe-index" and arg != "--unsafe-heap" and arg != "--no-line-directives" and arg != "--strict-safety" and arg != "--freestanding" and str.len(source_file) == 0 {
             source_file = arg
         }
@@ -94,7 +97,7 @@ act handle_run_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_di
         println_str("[Velo Error] 'run' requires a source file path")
         return 1
     }
-    if cc != "gcc" and cc != "cl" and cc != "clang" {
+    if not is_supported_cc_backend(cc) {
         println_str("[Velo Error] Unknown C compiler backend '{cc}'. Expected 'gcc', 'clang', or 'cl'.")
         return 1
     }
@@ -141,6 +144,9 @@ act handle_build_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_
     mut profile_mode: bool = false
     mut unsafe_heap: bool = false
     mut verify_determinism: bool = false
+    mut compile_only: bool = false
+    mut target_triple = ""
+    mut linker_script = ""
     mut opt_level = ""
     mut linker_sb = create_sb(256)
     mut i: i32 = 2
@@ -149,11 +155,25 @@ act handle_build_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_
         if arg == "--cc" and i + 1 < argc {
             cc = argv[i + 1]
             i += 1
-        } else if str.len(arg) > 5 and arg[0] == '-' and arg[1] == '-' and arg[2] == 'c' and arg[3] == 'c' and arg[4] == '=' {
+        } else if str.len(arg) > 5 and str.starts_with(arg, "--cc=") {
             cc = copy_slice_to_string(arg, 5, str.len(arg) - 5)
         } else if arg == "-o" and i + 1 < argc {
             output_exe = argv[i + 1]
             i += 1
+        } else if arg == "-c" {
+            compile_only = true
+        } else if arg == "--target" and i + 1 < argc {
+            target_triple = argv[i + 1]
+            i += 1
+        } else if str.len(arg) > 9 and str.starts_with(arg, "--target=") {
+            target_triple = copy_slice_to_string(arg, 9, str.len(arg) - 9)
+        } else if (arg == "-T" or arg == "--linker-script") and i + 1 < argc {
+            linker_script = argv[i + 1]
+            i += 1
+        } else if str.len(arg) > 2 and str.starts_with(arg, "-T") {
+            linker_script = copy_slice_to_string(arg, 2, str.len(arg) - 2)
+        } else if str.len(arg) > 16 and str.starts_with(arg, "--linker-script=") {
+            linker_script = copy_slice_to_string(arg, 16, str.len(arg) - 16)
         } else if arg == "--debug" {
             debug_mode = true
         } else if arg == "--release" {
@@ -187,8 +207,16 @@ act handle_build_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_
             sb_append_str(@linker_sb, "-L")
             let raw_arg = copy_slice_to_string(arg, 2, str.len(arg) - 2)
             sb_append_str(@linker_sb, quote_path(path_to_native_str(raw_arg)))
-        } else if arg != "--unsafe-shelf-index" and arg != "--unsafe-array-index" and arg != "--unsafe-index" and arg != "--unsafe-heap" and arg != "--no-line-directives" and arg != "--strict-safety" and arg != "--freestanding" and str.len(source_file) == 0 {
-            source_file = arg
+        } else if str.len(arg) > 4 and str.starts_with(arg, "-Wl,") {
+            if linker_sb.len > 0 { sb_append_char(@linker_sb, ' ') }
+            sb_append_str(@linker_sb, arg)
+        } else if arg != "--unsafe-shelf-index" and arg != "--unsafe-array-index" and arg != "--unsafe-index" and arg != "--unsafe-heap" and arg != "--no-line-directives" and arg != "--strict-safety" and arg != "--freestanding" {
+            if str.len(source_file) == 0 {
+                source_file = arg
+            } else if str.ends_with(arg, ".o") or str.ends_with(arg, ".a") or str.ends_with(arg, ".s") or str.ends_with(arg, ".S") {
+                if linker_sb.len > 0 { sb_append_char(@linker_sb, ' ') }
+                sb_append_str(@linker_sb, quote_path(path_to_native_str(arg)))
+            }
         }
         i += 1
     }
@@ -201,8 +229,20 @@ act handle_build_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_
         println_str("[Velo Error] 'build' requires a source file path")
         return 1
     }
-    if cc != "gcc" and cc != "cl" and cc != "clang" {
+    if not is_supported_cc_backend(cc) {
         println_str("[Velo Error] Unknown C compiler backend '{cc}'. Expected 'gcc', 'clang', or 'cl'.")
+        return 1
+    }
+    if str.len(target_triple) > 0 and not is_cross_target_safe_triple(target_triple) {
+        println_str("[Velo Error] Invalid target triple '{target_triple}'.")
+        return 1
+    }
+    if str.len(linker_script) > 0 and not fs_exists(linker_script) {
+        println_str("[Velo Error] Linker script does not exist: {linker_script}")
+        return 1
+    }
+    if cc == "cl" and (str.len(target_triple) > 0 or str.len(linker_script) > 0) {
+        println_str("[Velo Error] '--target' and '--linker-script' are not supported with '--cc cl'.")
         return 1
     }
     if (debug_mode and release_mode) or (debug_mode and profile_mode) or (release_mode and profile_mode) {
@@ -228,9 +268,13 @@ act handle_build_cmd_mode(argc: i32, argv: @string, unsafe_index: bool, no_line_
     }
     mut ok = false
     zone {
-        ok = build_executable_mode(source_file, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding)
+        ok = build_executable_target_mode(source_file, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, compile_only, target_triple, linker_script)
         if ok {
-            println_str("[Velo] Successfully built binary!")
+            if compile_only {
+                println_str("[Velo] Successfully compiled object file!")
+            } else {
+                println_str("[Velo] Successfully built binary!")
+            }
         } else {
             println_str("[Velo Error] Build failed.")
         }

@@ -3878,7 +3878,18 @@ Velo currently targets hosted OS environments exclusively (Windows Tier 1; Linux
   - `tests/test_freestanding_header.py`: 6 passed (byte-for-byte header sync, strict C99 include & hosted-symbol audit, `-O0`/`-O2 -std=c99 -ffreestanding -nostdlib -fno-builtin -Wall -Wextra -Werror` compilation with `nm -u` cleanliness, weak `velo_kernel_panic` symbol link override, compiling `emit-c --freestanding` Velo kernel output with `-ffreestanding -Werror`, and runtime overflow/slice/panic edge cases).
   - `tests -q -m fast` (`56 passed, 1 xfailed`), `tests/test_website_assets.py` (5 passed), `tests/test_roadmap_generator.py`, and `tests/test_residual_limitations.py` all passed.
 
-**86.3** Add object-only (`-c`), custom C compiler target (`--target`), linker script (`-T` / `--linker-script`), and `-ffreestanding -nostdlib` driver support in `src/backend/driver_cc.vl` and `src/backend/driver_run.vl` so Velo kernel `.o` artifacts link cleanly alongside `boot.S` and `linker.ld` using `x86_64-elf-gcc` or `clang --target=x86_64-unknown-none-elf`.
+**86.3 [COMPLETED] ✅** Add object-only (`-c`), custom C compiler target (`--target`), linker script (`-T` / `--linker-script`), and `-ffreestanding -nostdlib` driver support in `src/backend/driver_cc.vl` and `src/backend/driver_run.vl` so Velo kernel `.o` artifacts link cleanly alongside `boot.S` and `linker.ld` using `x86_64-elf-gcc` or `clang --target=x86_64-unknown-none-elf`.
+
+- *Former Defect:*
+  `velo build` could only invoke host `gcc`, `clang`, or `cl` to emit linked executables with hosted OS libraries (`-lws2_32 -ladvapi32` / `-lm -lpthread`), rejected cross-compiler `--cc` prefixes, and had no `-c`, `--target <triple>`, `-T` / `--linker-script <path>`, or `-ffreestanding -fno-builtin -nostdlib` flags.
+- *Fix Applied:*
+  - Added `is_supported_cc_backend`, `is_cross_target_safe_triple`, and `append_cc_target_and_mode_flags` in `src/backend/freestanding.vl` supporting `<triple>-gcc`, `clang --target=<triple>`, `-c`, `-ffreestanding -fno-builtin`, and `-nostdlib` (link phase only, avoiding `-Wunused-command-line-argument` under Clang `-c -Werror`).
+  - Updated `src/backend/driver_cc.vl`, `src/backend/driver_cache.vl`, `src/backend/driver_run.vl`, and `src/cli_cmd.vl` with `-c` (cached `.o` output in `make_cached_obj_path`), `--target` / `--target=`, `-T` / `--linker-script`, extra `.o`/`.a`/`.s`/`.S` / `-Wl,...` inputs, cache invalidation on `linker_script` content changes, hosted-lib omission in `--freestanding`, and CLI validation errors.
+- *Residual Limitation:*
+  Hardware MMIO `volatile` accesses (Task 86.4), inline `asm(...)` statements (Task 86.5), and buffer-backed `zone` arenas (Task 86.6) are not yet in the language, so kernel interrupt/port-IO instructions still rely on external `.S`/`.c` helpers or Task 86.4–86.7 additions.
+- *Verification:*
+  - `tests/test_freestanding_driver.py`: 6 passed (real `gcc -c --freestanding`, `nm -u` cleanliness, cache isolation across `-c`/hosted/freestanding, mock `riscv64-mock-gcc` and `clang` target/linker-script argv checks, real `x86_64-elf-gcc` ELF64 object compile and `boot.s` + `linker.ld` kernel ELF link verified by `\x7fELF` header, and validation errors).
+  - Self-hosted bootstrap rebuilt (`Gen2 == Gen3` SHA-256 `e9373288625ba685835268c44e6a4fe4197b5368ba65cbbb20662716c6d20587`), `bootstrap.c` and `website/public/bootstrap.c` updated, `scripts/check_formatting.py --changed` and `scripts/count_lines.py` (`<= 400` lines) passed, 75 targeted tests and fast lane (`56 passed, 1 xfailed`) passed.
 
 **86.4** Add `volatile` MMIO access support (`volatile` pointer/variable modifier or `mem.volatile_read` / `mem.volatile_write` compiler intrinsics in `src/analysis/` + `src/backend/intrinsic_emitter.vl`) lowering to C99 `volatile` pointer reads/writes so hardware register polling loops (VGA, UART, APIC) are never optimized out under `-O2`/`-O3`.
 
