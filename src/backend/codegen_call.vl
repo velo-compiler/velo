@@ -118,6 +118,7 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
                 }
                 if member == "create_arena" { sb_append_str(sb, "velo_mem_create_arena((size_t)("); emit_c_expr(sb, st, expr.first_arg); sb_append_str(sb, "))"); return }
                 if member == "destroy_arena" { sb_append_str(sb, "velo_mem_destroy_arena((VeloZoneArena*)("); emit_c_expr(sb, st, expr.first_arg); sb_append_str(sb, "))"); return }
+                if member == "volatile_read" or member == "volatile_write" { emit_volatile_mmio_call(sb, st, member, expr); return }
                 // Phase 64.4 defense in depth: the checker owns the closed set
                 // (Task 64.2), so reaching here with any other member means a
                 // lowering path bypassed semantic analysis. Fail as an internal
@@ -205,6 +206,9 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
 
     if expr.callee != null and expr.callee.kind == EXPR_IDENT and is_reflect_builtin(expr.callee.str_val) {
         emit_reflect_call(sb, st, expr); return
+    }
+    if expr.callee != null and expr.callee.kind == EXPR_IDENT and emit_volatile_mmio_call(sb, st, expr.callee.str_val, expr) {
+        return
     }
 
     if expr.callee != null and expr.callee.kind == EXPR_IDENT and (expr.callee.str_val == "f32x4" or expr.callee.str_val == "f32x4_splat" or expr.callee.str_val == "i32x4" or expr.callee.str_val == "i32x4_splat") {

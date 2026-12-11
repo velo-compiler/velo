@@ -142,3 +142,41 @@ act emit_intrinsic_call(sb: @StringBuilder, st: @SymbolTable, ns: string, member
 
     return false
 }
+
+// Lowers `volatile_read(ptr)` and `volatile_write(ptr, val)` (plus `mem.volatile_*`)
+// onto C99 `(*(T volatile*)(ptr))` reads and writes so hardware MMIO polling
+// loops and register writes are never optimized away under -O2/-O3.
+act emit_volatile_mmio_call(sb: @StringBuilder, st: @SymbolTable, member: string, expr: @ExprNode) -> bool {
+    if member != "volatile_read" and member != "volatile_write" { return false }
+    if expr.first_arg == null { return false }
+    let ptr_ty = infer_expr_type(st, expr.first_arg)
+    let elem_ty = strip_pointer_prefix(ptr_ty)
+    let c_elem = map_type_to_c(elem_ty)
+    if member == "volatile_read" {
+        sb_append_str(sb, "(*(")
+        sb_append_str(sb, c_elem)
+        sb_append_str(sb, " volatile*)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, "))")
+        return true
+    }
+    sb_append_str(sb, "(*(")
+    sb_append_str(sb, c_elem)
+    sb_append_str(sb, " volatile*)(")
+    emit_c_expr(sb, st, expr.first_arg)
+    sb_append_str(sb, ") = ")
+    let is_composite = find_struct(st, elem_ty) != null or find_kind(st, elem_ty) != null
+    if not is_composite {
+        sb_append_char(sb, '(')
+        sb_append_str(sb, c_elem)
+        sb_append_str(sb, ")(")
+        if expr.first_arg.next != null { emit_c_expr(sb, st, expr.first_arg.next) }
+        sb_append_char(sb, ')')
+    } else {
+        sb_append_char(sb, '(')
+        if expr.first_arg.next != null { emit_c_expr(sb, st, expr.first_arg.next) }
+        sb_append_char(sb, ')')
+    }
+    sb_append_char(sb, ')')
+    return true
+}

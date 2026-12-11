@@ -26,7 +26,7 @@ use "../frontend/token.vl"
 // src/backend/codegen_call.vl can lower. Order is the ladder's dispatch order
 // so the diagnostic stays stable.
 act mem_valid_members() -> string {
-    return "alloc, heap_alloc, free, realloc, copy, move, set, overlaps, used, heap_used, current, alloc_with, create_arena, destroy_arena"
+    return "alloc, heap_alloc, free, realloc, copy, move, set, overlaps, used, heap_used, current, alloc_with, create_arena, destroy_arena, volatile_read, volatile_write"
 }
 
 act mem_is_known_member(member: string) -> bool {
@@ -34,6 +34,7 @@ act mem_is_known_member(member: string) -> bool {
     if member == "copy" or member == "move" or member == "set" or member == "overlaps" { return true }
     if member == "used" or member == "heap_used" or member == "current" { return true }
     if member == "alloc_with" or member == "create_arena" or member == "destroy_arena" { return true }
+    if member == "volatile_read" or member == "volatile_write" { return true }
     return false
 }
 
@@ -232,4 +233,104 @@ act check_mem_call(st: @SymbolTable, expr: @ExprNode, member: string) -> bool {
         return false
     }
     return true
+}
+
+// Identifies bare-metal standalone MMIO intrinsics usable without `use sys.mem`.
+act is_mmio_builtin(name: string) -> bool {
+    return name == "volatile_read" or name == "volatile_write"
+}
+
+// Reports a prefixed MMIO diagnostic (`mem.volatile_*` or `volatile_*`).
+act mmio_report(st: @SymbolTable, expr: @ExprNode, prefix: string, member: string, suffix: string) -> string {
+    let msb = create_sb(192)
+    sb_append_str(@msb, prefix); sb_append_str(@msb, member); sb_append_str(@msb, suffix)
+    report_error("semantic", expr.line, expr.col, sb_to_string(@msb)); st.error_count += 1
+    return "unknown"
+}
+
+// Type-checks `volatile_read(ptr)` and `volatile_write(ptr, val)` (Task 86.4).
+act check_volatile_mmio(st: @SymbolTable, expr: @ExprNode, prefix: string, member: string) -> string {
+    mut want: usize = 2
+    mut sig = ": (pointer, value)"
+    if member == "volatile_read" {
+        want = 1
+        sig = ": (pointer)"
+    }
+    if expr.arg_count != want {
+        let msb = create_sb(192)
+        sb_append_str(@msb, prefix); sb_append_str(@msb, member); sb_append_str(@msb, " expects exactly ")
+        sb_append_int(@msb, want as i32)
+        if want == 1 { sb_append_str(@msb, " argument") } else { sb_append_str(@msb, " arguments") }
+        sb_append_str(@msb, sig)
+        report_error("semantic", expr.line, expr.col, sb_to_string(@msb)); st.error_count += 1
+        if member == "volatile_read" { return "unknown" }
+        return "void"
+    }
+    let ptr_ty = infer_expr_type(st, expr.first_arg)
+    if ptr_ty == "unknown" {
+        if member == "volatile_read" { return "unknown" }
+        return "void"
+    }
+    if not mem_is_ptrty(ptr_ty) {
+        let got_msg = mmio_report(st, expr, prefix, member, " expects a typed @Type pointer argument")
+        if member == "volatile_read" { return got_msg }
+        return "void"
+    }
+    if ptr_ty == "@void" {
+        let void_msg = mmio_report(st, expr, prefix, member, " cannot access an untyped @void / null pointer")
+        if member == "volatile_read" { return void_msg }
+        return "void"
+    }
+    if st.strict_safety and st.current_unsafe_depth <= 0 {
+        diag("VELO-E0020", expr.line, expr.col); st.error_count += 1
+    }
+    let elem_ty = strip_pointer_prefix(ptr_ty)
+    if member == "volatile_read" {
+        return elem_ty
+    }
+    let val_expr = expr.first_arg.next
+    if val_expr.kind == EXPR_VARIANT and (val_expr.type_name == null or str.len(val_expr.type_name) == 0) {
+        val_expr.type_name = elem_ty
+    }
+    let adapt_ok = try_adapt_int_literal(st, elem_ty, val_expr, val_expr.line, val_expr.col)
+    let val_ty = infer_expr_type(st, val_expr)
+    if not types_are_compatible(elem_ty, val_ty) {
+        if not adapt_ok {
+        } else if is_int_type(elem_ty) and is_int_type(val_ty) {
+            report_error("semantic", val_expr.line, val_expr.col, int_conversion_error_msg(elem_ty, val_ty)); st.error_count += 1
+        } else if is_float_type(elem_ty) and is_float_type(val_ty) {
+            report_error("semantic", val_expr.line, val_expr.col, float_conversion_error_msg(elem_ty, val_ty)); st.error_count += 1
+        } else if val_ty != "unknown" or st.error_count == 0 {
+            report_error("semantic", val_expr.line, val_expr.col, "Type mismatch in volatile_write value"); st.error_count += 1
+        }
+    }
+    return "void"
+}
+
+// Type-checks top-level standalone `volatile_read` / `volatile_write` intrinsics.
+act check_mmio_builtin(st: @SymbolTable, expr: @ExprNode) -> string {
+    return check_volatile_mmio(st, expr, "", expr.callee.str_val)
+}
+
+// Type-checks `mem.<member>(...)` and returns its resolved Velo type string.
+act check_mem_call_ret(st: @SymbolTable, expr: @ExprNode, member: string) -> string {
+    if member == "volatile_read" or member == "volatile_write" {
+        return check_volatile_mmio(st, expr, "mem.", member)
+    }
+    if not check_mem_call(st, expr, member) { return "unknown" }
+    if member == "alloc" or member == "heap_alloc" {
+        if expr.first_arg != null {
+            if expr.first_arg.next == null { return "@u8" }
+            return infer_expr_type(st, expr.first_arg)
+        }
+    }
+    if member == "used" or member == "heap_used" { return "usize" }
+    if member == "current" or member == "create_arena" { return "@Allocator" }
+    if member == "destroy_arena" { return "void" }
+    if member == "alloc_with" or member == "realloc" {
+        if expr.first_arg != null and expr.first_arg.next != null { return infer_expr_type(st, expr.first_arg.next) }
+        return "unknown"
+    }
+    if member == "overlaps" { return "bool" }
+    return "void"
 }
