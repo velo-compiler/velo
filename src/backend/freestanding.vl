@@ -1,0 +1,28 @@
+use std.str
+use "../common/diagnostics.vl"
+use "../common/intrinsics.vl"
+
+// Checks whether a module import path targets Velo's hosted standard library.
+act freestanding_is_hosted_std(mod_path: string) -> bool {
+    if mod_path == null { return false }
+    if mod_path == "std" { return true }
+    if str.starts_with(mod_path, "std.") { return true }
+    if str.starts_with(mod_path, "std/") { return true }
+    return false
+}
+
+// Validates a `use` declaration under `--freestanding` mode.
+// Hosted `std.*` modules and hosted `sys.*` intrinsic namespaces are rejected
+// cleanly; local relative `.vl` modules remain permitted.
+act freestanding_allow_use(file_path: string, mod_path: string, line: i32, col: i32) -> bool {
+    if mod_path == null { return true }
+    if freestanding_is_hosted_std(mod_path) {
+        report_error(file_path, line, col, "hosted standard library import '{mod_path}' is not supported in --freestanding mode")
+        return false
+    }
+    if is_intrinsic_namespace(mod_path) {
+        report_error(file_path, line, col, "hosted intrinsic namespace '{mod_path}' is not supported in --freestanding mode")
+        return false
+    }
+    return true
+}

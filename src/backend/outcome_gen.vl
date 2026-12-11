@@ -355,7 +355,7 @@ act emit_return_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, inde
         cur_d = cur_d.next
     }
     sb_append_indent(sb, indent)
-    if st.current_func_name == "main" and stmt.val_expr == null {
+    if st.current_func_name == "main" and not st.is_freestanding and stmt.val_expr == null {
         sb_append_str(sb, "return 0;\n")
     } else {
         sb_append_str(sb, "return;\n")

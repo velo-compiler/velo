@@ -3850,7 +3850,19 @@ Velo currently targets hosted OS environments exclusively (Windows Tier 1; Linux
 
 ## Tasks
 
-**86.1** Add `--freestanding` CLI flag and codegen mode (`src/cli_cmd.vl`, `src/backend/driver.vl`, `src/backend/codegen_c.vl`): emit `#include "velo_freestanding.h"` instead of `"velo_runtime.h"`, omit the hosted `int main(int argc, char** argv)` wrapper when compiling a kernel entry (`kmain` / `#export` / `extern` functions), and gate hosted stdlib imports cleanly with diagnostics when freestanding mode is active.
+**86.1 [COMPLETED] ✅** Add `--freestanding` CLI flag and codegen mode (`src/cli_cmd.vl`, `src/backend/driver.vl`, `src/backend/codegen_c.vl`): emit `#include "velo_freestanding.h"` instead of `"velo_runtime.h"`, omit the hosted `int main(int argc, char** argv)` wrapper when compiling a kernel entry (`kmain` / `#export` / `extern` functions), and gate hosted stdlib imports cleanly with diagnostics when freestanding mode is active.
+
+- *Former Defect:*
+  The CLI (`main.vl`, `cli_cmd.vl`) had no `--freestanding` mode; `driver.vl` resolved hosted `std.*`/`sys.*` imports without restriction, and `codegen_c.vl` / `outcome_gen.vl` unconditionally emitted `#include "velo_runtime.h"` and wrapped `main` in `int main(int argc, char** argv)` with `g_velo_os_argc`/`g_velo_os_argv`.
+- *Fix Applied:*
+  - Created `src/backend/freestanding.vl` defining `freestanding_is_hosted_std` and `freestanding_allow_use` to reject direct and transitive `std.*` and hosted `sys.*` imports with diagnostics in `--freestanding` mode while permitting relative `.vl` helper modules.
+  - Added `is_freestanding: bool` to `SymbolTable` (`src/analysis/symbol_table.vl`) and `CompilerDriver` (`src/backend/driver.vl`), propagating the flag through `main.vl`, `cli_cmd.vl`, `check.vl`, `driver_run.vl`, and `driver.vl`.
+  - Updated `src/backend/codegen_c.vl` and `src/backend/outcome_gen.vl` so `st.is_freestanding` emits `#include "velo_freestanding.h"` and omits the hosted `int main(int argc, char** argv)` signature, `g_velo_os_argc`/`argv` bindings, and implicit `return 0;` tail.
+- *Residual Limitation:*
+  `runtime/velo_freestanding.h` (Task 86.2) and cross-compiler object/linker driver flags (`-c`, `--target`, `-T`, `-ffreestanding -nostdlib` in Task 86.3) are not implemented yet, so `velo build --freestanding` / `run --freestanding` C linking waits on Tasks 86.2–86.3 while `emit-c --freestanding` and `check --freestanding` are fully operational.
+- *Verification:*
+  - `tests/test_freestanding_mode.py`: 16 passed (verifying `emit-c --freestanding`, `check [--json] --freestanding`, hosted `std.*`/`sys.*` direct + transitive rejection, relative module imports, and unchanged hosted output).
+  - Self-hosted bootstrap rebuilt (`Gen2 == Gen3` SHA-256 `388f9855d398d38c14d6b204b72121a3f6c10775147596002c3d4f6146660828`), `bootstrap.c` and `website/public/` updated, `scripts/check_formatting.py --changed` and `scripts/count_lines.py` (`<= 400` lines) passed, `tests -q -m fast` (`56 passed, 1 xfailed`) and 74 targeted tests passed.
 
 **86.2** Create `runtime/velo_freestanding.h` (synced with `velo/runtime/velo_freestanding.h`) using strictly freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), providing minimal safe arithmetic/bounds/slice helpers and a weak/overrideable `velo_kernel_panic` hook with zero `<stdio.h>`, `<stdlib.h>`, or OS syscall dependencies.
 

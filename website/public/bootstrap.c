@@ -598,6 +598,7 @@ struct SymbolTable {
     int32_t check_depth;
     const char* current_file;
     bool is_codegen;
+    bool is_freestanding;
     StmtNode* first_use;
 };
 
@@ -683,6 +684,7 @@ struct CompilerDriver {
     StmtNode* first_decl;
     StmtNode* last_decl;
     size_t total_decls;
+    bool is_freestanding;
 };
 
 struct JsonToken {
@@ -2669,9 +2671,11 @@ const char* make_cached_c_path(const char* stem, const char* hash, bool is_test)
 const char* make_cached_exe_path(const char* stem, const char* hash, bool is_test);
 void record_cache_action(const char* action, const char* stem, const char* hash);
 int32_t os_system(const char* cmd);
+bool build_executable_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding);
 bool build_executable_all_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety);
 bool build_executable_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives);
 bool build_executable(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc);
+int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding);
 int32_t run_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety);
 int32_t run_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives);
 int32_t run_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc);
@@ -2694,6 +2698,8 @@ const char* existing_variant_path(const char* neutral_path, const char* platform
 bool foreign_variant_exists(const char* neutral_path, const char* platform);
 const char* foreign_variant_name(const char* neutral_path, const char* platform);
 bool file_or_variant_exists(const char* path);
+bool freestanding_is_hosted_std(const char* mod_path);
+bool freestanding_allow_use(const char* file_path, const char* mod_path, int32_t line, int32_t col);
 void init_driver(CompilerDriver* d);
 bool is_file_visited(CompilerDriver* d, const char* path);
 void mark_file_visited(CompilerDriver* d, const char* path);
@@ -2707,12 +2713,13 @@ const char* resolve_std_module_path(const char* dir, const char* mod_path);
 void load_file_and_deps_ex(CompilerDriver* d, const char* raw_path, bool is_std);
 void load_file_and_deps(CompilerDriver* d, const char* raw_path);
 ProgramNode* resolve_and_parse(CompilerDriver* d, const char* file_path);
-const char* compile_source_to_c_all_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives, bool strict_safety);
+const char* compile_source_to_c_all_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives, bool strict_safety, bool is_freestanding);
 const char* compile_source_to_c_test_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives);
 const char* compile_source_to_c_test(const char* source_path, bool unsafe_index, bool is_test);
 const char* compile_source_to_c(const char* source_path, bool unsafe_index);
 const char* compile_source_to_c_opts(const char* source_path, bool unsafe_index, bool no_line_directives);
 const char* compile_source_to_c_strict(const char* source_path, bool unsafe_index, bool no_line_directives, bool strict_safety);
+const char* compile_source_to_c_mode(const char* source_path, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding);
 void check_bootstrap_budget_content(const char* path, const char* content);
 void check_bootstrap_budget(const char* path);
 int32_t verify_build_determinism(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety);
@@ -2731,8 +2738,10 @@ bool check_is_noise(const char* line_text);
 int32_t check_count_errors(const char* captured);
 const char* check_build_json(const char* captured, const char* src_path, bool ok);
 void check_print_minimal_json(const char* src_path, const char* message);
+int32_t run_check_json_mode(const char* src_path, bool unsafe_index, bool strict_safety, bool is_freestanding);
 int32_t run_check_json_opts(const char* src_path, bool unsafe_index, bool strict_safety);
 int32_t run_check_json(const char* src_path, bool unsafe_index);
+bool run_check_pretty_mode(const char* src_path, bool unsafe_index, bool strict_safety, bool is_freestanding);
 bool run_check_pretty_opts(const char* src_path, bool unsafe_index, bool strict_safety);
 bool run_check_pretty(const char* src_path, bool unsafe_index);
 int32_t hex_digit_val(uint8_t b);
@@ -2908,8 +2917,10 @@ const char* resolve_manifest_path(const char* input_path);
 const char* resolve_default_output_exe(const char* m_dir, const char* pkg_name);
 int32_t handle_pkg_command(int32_t argc, const char** argv, bool unsafe_index);
 void print_usage(void);
+int32_t handle_run_cmd_mode(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding);
 int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety);
 int32_t handle_run_cmd(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives);
+int32_t handle_build_cmd_mode(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding);
 int32_t handle_build_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety);
 int32_t handle_build_cmd(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives);
 int32_t read_lsp_line(BufferedReader* r, uint8_t* out_buf, size_t max_len);
@@ -21127,456 +21138,458 @@ Symbol* resolve_variable(SymbolTable* st, const char* name) {
     return scope_lookup(st->current_scope, name);
 }
 
-#line 151 "src/main.vl"
+#line 152 "src/main.vl"
 void init_symbol_table(SymbolTable* st) {
-#line 152 "src/main.vl"
+#line 153 "src/main.vl"
     st->first_struct = NULL;
-#line 152 "src/main.vl"
+#line 153 "src/main.vl"
     st->struct_count = 0;
-#line 152 "src/main.vl"
+#line 153 "src/main.vl"
     st->first_kind = NULL;
-#line 152 "src/main.vl"
+#line 153 "src/main.vl"
     st->kind_count = 0;
-#line 153 "src/main.vl"
+#line 154 "src/main.vl"
     st->first_pact = NULL;
-#line 153 "src/main.vl"
+#line 154 "src/main.vl"
     st->pact_count = 0;
-#line 154 "src/main.vl"
+#line 155 "src/main.vl"
     st->first_function = NULL;
-#line 154 "src/main.vl"
+#line 155 "src/main.vl"
     st->function_count = 0;
-#line 155 "src/main.vl"
+#line 156 "src/main.vl"
     st->global_scope = create_scope(NULL);
-#line 155 "src/main.vl"
+#line 156 "src/main.vl"
     st->current_scope = st->global_scope;
-#line 155 "src/main.vl"
+#line 156 "src/main.vl"
     st->error_count = 0;
-#line 155 "src/main.vl"
+#line 156 "src/main.vl"
     st->has_operator_overloads = false;
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->fresh_counter = 0;
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->unsafe_shelf_index = false;
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->unsafe_array_index = false;
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->is_test = false;
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->source_file = "";
-#line 156 "src/main.vl"
+#line 157 "src/main.vl"
     st->no_line_directives = false;
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
     st->zone_counter = 0;
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
     st->current_func_ret_type = "";
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
     st->current_func_name = "";
-#line 157 "src/main.vl"
+#line 158 "src/main.vl"
     st->current_zone_depth = 0;
-#line 158 "src/main.vl"
+#line 159 "src/main.vl"
     st->strict_safety = false;
-#line 158 "src/main.vl"
+#line 159 "src/main.vl"
     st->current_unsafe_depth = 0;
-#line 159 "src/main.vl"
-    st->current_loop_depth = 0;
-#line 159 "src/main.vl"
-    st->check_depth = 0;
-#line 159 "src/main.vl"
-    st->current_file = "";
-#line 159 "src/main.vl"
-    st->is_codegen = false;
 #line 160 "src/main.vl"
+    st->current_loop_depth = 0;
+#line 160 "src/main.vl"
+    st->check_depth = 0;
+#line 160 "src/main.vl"
+    st->current_file = "";
+#line 160 "src/main.vl"
+    st->is_codegen = false;
+#line 161 "src/main.vl"
+    st->is_freestanding = false;
+#line 162 "src/main.vl"
     st->first_use = NULL;
 }
 
-#line 164 "src/main.vl"
-StructSym* register_struct(SymbolTable* st, const char* name, int32_t line, int32_t col) {
-#line 165 "src/main.vl"
-    StructSym* s = ((StructSym*)velo_mem_alloc(sizeof(StructSym), (size_t)(1)));
 #line 166 "src/main.vl"
-    s->name = name;
+StructSym* register_struct(SymbolTable* st, const char* name, int32_t line, int32_t col) {
 #line 167 "src/main.vl"
-    s->first_field = NULL;
+    StructSym* s = ((StructSym*)velo_mem_alloc(sizeof(StructSym), (size_t)(1)));
 #line 168 "src/main.vl"
-    s->field_count = 0;
+    s->name = name;
 #line 169 "src/main.vl"
-    s->line = line;
+    s->first_field = NULL;
 #line 170 "src/main.vl"
-    s->col = col;
+    s->field_count = 0;
 #line 171 "src/main.vl"
-    s->next = st->first_struct;
+    s->line = line;
+#line 172 "src/main.vl"
+    s->col = col;
 #line 173 "src/main.vl"
-    st->first_struct = s;
-#line 174 "src/main.vl"
-    st->struct_count += 1;
+    s->next = st->first_struct;
 #line 175 "src/main.vl"
+    st->first_struct = s;
+#line 176 "src/main.vl"
+    st->struct_count += 1;
+#line 177 "src/main.vl"
     return s;
 }
 
-#line 179 "src/main.vl"
-bool struct_add_field(StructSym* st_sym, const char* fname, const char* ftype, bool has_default, ExprNode* default_value, int32_t line, int32_t col) {
-#line 180 "src/main.vl"
-    StructFieldSym* f = ((StructFieldSym*)velo_mem_alloc(sizeof(StructFieldSym), (size_t)(1)));
 #line 181 "src/main.vl"
-    f->name = fname;
+bool struct_add_field(StructSym* st_sym, const char* fname, const char* ftype, bool has_default, ExprNode* default_value, int32_t line, int32_t col) {
 #line 182 "src/main.vl"
-    f->type_name = ftype;
+    StructFieldSym* f = ((StructFieldSym*)velo_mem_alloc(sizeof(StructFieldSym), (size_t)(1)));
 #line 183 "src/main.vl"
-    f->has_default = has_default;
+    f->name = fname;
 #line 184 "src/main.vl"
-    f->default_value = default_value;
+    f->type_name = ftype;
 #line 185 "src/main.vl"
-    f->line = line;
+    f->has_default = has_default;
 #line 186 "src/main.vl"
-    f->col = col;
+    f->default_value = default_value;
 #line 187 "src/main.vl"
-    f->next = NULL;
+    f->line = line;
+#line 188 "src/main.vl"
+    f->col = col;
 #line 189 "src/main.vl"
+    f->next = NULL;
+#line 191 "src/main.vl"
     if ((st_sym->first_field == NULL)) {
-#line 190 "src/main.vl"
+#line 192 "src/main.vl"
         st_sym->first_field = f;
     } else {
-#line 192 "src/main.vl"
-        StructFieldSym* cur = st_sym->first_field;
-#line 193 "src/main.vl"
-        for (int32_t it = 0; ((cur->next != NULL)); it++) {
 #line 194 "src/main.vl"
+        StructFieldSym* cur = st_sym->first_field;
+#line 195 "src/main.vl"
+        for (int32_t it = 0; ((cur->next != NULL)); it++) {
+#line 196 "src/main.vl"
             cur = cur->next;
             __loop_cont_226: __attribute__((unused));
         }
         __loop_break_226: __attribute__((unused));
-#line 196 "src/main.vl"
+#line 198 "src/main.vl"
         cur->next = f;
     }
-#line 198 "src/main.vl"
+#line 200 "src/main.vl"
     st_sym->field_count += 1;
-#line 199 "src/main.vl"
+#line 201 "src/main.vl"
     return true;
 }
 
-#line 203 "src/main.vl"
-StructSym* find_struct(SymbolTable* st, const char* name) {
-#line 204 "src/main.vl"
-    StructSym* cur = st->first_struct;
 #line 205 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
+StructSym* find_struct(SymbolTable* st, const char* name) {
 #line 206 "src/main.vl"
-        if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
+    StructSym* cur = st->first_struct;
 #line 207 "src/main.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 208 "src/main.vl"
+        if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
+#line 209 "src/main.vl"
             return cur;
         }
-#line 209 "src/main.vl"
+#line 211 "src/main.vl"
         cur = cur->next;
         __loop_cont_227: __attribute__((unused));
     }
     __loop_break_227: __attribute__((unused));
-#line 211 "src/main.vl"
+#line 213 "src/main.vl"
     return NULL;
 }
 
-#line 215 "src/main.vl"
+#line 217 "src/main.vl"
 StructFieldSym* find_struct_field(StructSym* st_sym, const char* fname) {
-#line 216 "src/main.vl"
+#line 218 "src/main.vl"
     if ((st_sym == NULL)) {
-#line 216 "src/main.vl"
+#line 218 "src/main.vl"
         return NULL;
     }
-#line 217 "src/main.vl"
-    StructFieldSym* cur = st_sym->first_field;
-#line 218 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 219 "src/main.vl"
-        if (((cur->name != NULL && fname != NULL) ? (strcmp(cur->name, fname) == 0) : (cur->name == fname))) {
+    StructFieldSym* cur = st_sym->first_field;
 #line 220 "src/main.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 221 "src/main.vl"
+        if (((cur->name != NULL && fname != NULL) ? (strcmp(cur->name, fname) == 0) : (cur->name == fname))) {
+#line 222 "src/main.vl"
             return cur;
         }
-#line 222 "src/main.vl"
+#line 224 "src/main.vl"
         cur = cur->next;
         __loop_cont_228: __attribute__((unused));
     }
     __loop_break_228: __attribute__((unused));
-#line 224 "src/main.vl"
+#line 226 "src/main.vl"
     return NULL;
 }
 
-#line 228 "src/main.vl"
-FunctionSym* register_function(SymbolTable* st, const char* name, const char* ret_type, bool is_extern, int32_t line, int32_t col) {
-#line 229 "src/main.vl"
-    FunctionSym* fn_sym = ((FunctionSym*)velo_mem_alloc(sizeof(FunctionSym), (size_t)(1)));
 #line 230 "src/main.vl"
-    fn_sym->name = name;
+FunctionSym* register_function(SymbolTable* st, const char* name, const char* ret_type, bool is_extern, int32_t line, int32_t col) {
 #line 231 "src/main.vl"
-    fn_sym->return_type = ret_type;
+    FunctionSym* fn_sym = ((FunctionSym*)velo_mem_alloc(sizeof(FunctionSym), (size_t)(1)));
 #line 232 "src/main.vl"
-    fn_sym->first_param = NULL;
+    fn_sym->name = name;
 #line 233 "src/main.vl"
-    fn_sym->param_count = 0;
+    fn_sym->return_type = ret_type;
 #line 234 "src/main.vl"
-    fn_sym->is_extern = is_extern;
+    fn_sym->first_param = NULL;
 #line 235 "src/main.vl"
-    fn_sym->line = line;
+    fn_sym->param_count = 0;
 #line 236 "src/main.vl"
-    fn_sym->col = col;
+    fn_sym->is_extern = is_extern;
 #line 237 "src/main.vl"
-    fn_sym->next = st->first_function;
+    fn_sym->line = line;
+#line 238 "src/main.vl"
+    fn_sym->col = col;
 #line 239 "src/main.vl"
-    st->first_function = fn_sym;
-#line 240 "src/main.vl"
-    st->function_count += 1;
+    fn_sym->next = st->first_function;
 #line 241 "src/main.vl"
-    if (((((((((((name != NULL) && velo_cmp_ge_u_s(((usize)strlen(name)), 8)) && velo_cmp_eq_u_s(name[0], 'v')) && velo_cmp_eq_u_s(name[1], 'e')) && velo_cmp_eq_u_s(name[2], 'l')) && velo_cmp_eq_u_s(name[3], 'o')) && velo_cmp_eq_u_s(name[4], '_')) && velo_cmp_eq_u_s(name[5], 'o')) && velo_cmp_eq_u_s(name[6], 'p')) && velo_cmp_eq_u_s(name[7], '_'))) {
+    st->first_function = fn_sym;
 #line 242 "src/main.vl"
+    st->function_count += 1;
+#line 243 "src/main.vl"
+    if (((((((((((name != NULL) && velo_cmp_ge_u_s(((usize)strlen(name)), 8)) && velo_cmp_eq_u_s(name[0], 'v')) && velo_cmp_eq_u_s(name[1], 'e')) && velo_cmp_eq_u_s(name[2], 'l')) && velo_cmp_eq_u_s(name[3], 'o')) && velo_cmp_eq_u_s(name[4], '_')) && velo_cmp_eq_u_s(name[5], 'o')) && velo_cmp_eq_u_s(name[6], 'p')) && velo_cmp_eq_u_s(name[7], '_'))) {
+#line 244 "src/main.vl"
         st->has_operator_overloads = true;
     }
-#line 244 "src/main.vl"
+#line 246 "src/main.vl"
     return fn_sym;
 }
 
-#line 248 "src/main.vl"
-bool function_add_param(FunctionSym* fn_sym, const char* pname, const char* ptype) {
-#line 249 "src/main.vl"
-    ParamSym* p = ((ParamSym*)velo_mem_alloc(sizeof(ParamSym), (size_t)(1)));
 #line 250 "src/main.vl"
-    p->name = pname;
+bool function_add_param(FunctionSym* fn_sym, const char* pname, const char* ptype) {
 #line 251 "src/main.vl"
-    p->type_name = ptype;
+    ParamSym* p = ((ParamSym*)velo_mem_alloc(sizeof(ParamSym), (size_t)(1)));
 #line 252 "src/main.vl"
-    p->next = NULL;
+    p->name = pname;
+#line 253 "src/main.vl"
+    p->type_name = ptype;
 #line 254 "src/main.vl"
+    p->next = NULL;
+#line 256 "src/main.vl"
     if ((fn_sym->first_param == NULL)) {
-#line 255 "src/main.vl"
+#line 257 "src/main.vl"
         fn_sym->first_param = p;
     } else {
-#line 257 "src/main.vl"
-        ParamSym* cur = fn_sym->first_param;
-#line 258 "src/main.vl"
-        for (int32_t it = 0; ((cur->next != NULL)); it++) {
 #line 259 "src/main.vl"
+        ParamSym* cur = fn_sym->first_param;
+#line 260 "src/main.vl"
+        for (int32_t it = 0; ((cur->next != NULL)); it++) {
+#line 261 "src/main.vl"
             cur = cur->next;
             __loop_cont_229: __attribute__((unused));
         }
         __loop_break_229: __attribute__((unused));
-#line 261 "src/main.vl"
+#line 263 "src/main.vl"
         cur->next = p;
     }
-#line 263 "src/main.vl"
+#line 265 "src/main.vl"
     fn_sym->param_count += 1;
-#line 264 "src/main.vl"
+#line 266 "src/main.vl"
     return true;
 }
 
-#line 268 "src/main.vl"
-FunctionSym* find_function(SymbolTable* st, const char* name) {
-#line 269 "src/main.vl"
-    FunctionSym* cur = st->first_function;
 #line 270 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
+FunctionSym* find_function(SymbolTable* st, const char* name) {
 #line 271 "src/main.vl"
-        if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
+    FunctionSym* cur = st->first_function;
 #line 272 "src/main.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 273 "src/main.vl"
+        if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
+#line 274 "src/main.vl"
             return cur;
         }
-#line 274 "src/main.vl"
+#line 276 "src/main.vl"
         cur = cur->next;
         __loop_cont_230: __attribute__((unused));
     }
     __loop_break_230: __attribute__((unused));
-#line 276 "src/main.vl"
+#line 278 "src/main.vl"
     return NULL;
 }
 
-#line 280 "src/main.vl"
-KindSym* register_kind(SymbolTable* st, const char* name, bool is_tagged_union, int32_t line, int32_t col) {
-#line 281 "src/main.vl"
-    KindSym* k = ((KindSym*)velo_mem_alloc(sizeof(KindSym), (size_t)(1)));
 #line 282 "src/main.vl"
-    k->name = name;
+KindSym* register_kind(SymbolTable* st, const char* name, bool is_tagged_union, int32_t line, int32_t col) {
 #line 283 "src/main.vl"
-    k->first_variant = NULL;
+    KindSym* k = ((KindSym*)velo_mem_alloc(sizeof(KindSym), (size_t)(1)));
 #line 284 "src/main.vl"
-    k->variant_count = 0;
+    k->name = name;
 #line 285 "src/main.vl"
-    k->is_tagged_union = is_tagged_union;
+    k->first_variant = NULL;
 #line 286 "src/main.vl"
-    k->line = line;
+    k->variant_count = 0;
 #line 287 "src/main.vl"
-    k->col = col;
+    k->is_tagged_union = is_tagged_union;
 #line 288 "src/main.vl"
-    k->next = st->first_kind;
+    k->line = line;
 #line 289 "src/main.vl"
-    st->first_kind = k;
+    k->col = col;
 #line 290 "src/main.vl"
-    st->kind_count += 1;
+    k->next = st->first_kind;
 #line 291 "src/main.vl"
+    st->first_kind = k;
+#line 292 "src/main.vl"
+    st->kind_count += 1;
+#line 293 "src/main.vl"
     return k;
 }
 
-#line 295 "src/main.vl"
-bool kind_add_variant(KindSym* k_sym, const char* name, int32_t disc, bool has_disc, const char* ptype, StructFieldSym* f_field, size_t f_count, int32_t line, int32_t col) {
-#line 296 "src/main.vl"
-    VariantSym* v = ((VariantSym*)velo_mem_alloc(sizeof(VariantSym), (size_t)(1)));
 #line 297 "src/main.vl"
-    v->name = name;
+bool kind_add_variant(KindSym* k_sym, const char* name, int32_t disc, bool has_disc, const char* ptype, StructFieldSym* f_field, size_t f_count, int32_t line, int32_t col) {
 #line 298 "src/main.vl"
-    v->discriminant = disc;
+    VariantSym* v = ((VariantSym*)velo_mem_alloc(sizeof(VariantSym), (size_t)(1)));
 #line 299 "src/main.vl"
-    v->has_discriminant = has_disc;
+    v->name = name;
 #line 300 "src/main.vl"
-    v->payload_type = ptype;
+    v->discriminant = disc;
 #line 301 "src/main.vl"
-    v->first_field = f_field;
+    v->has_discriminant = has_disc;
 #line 302 "src/main.vl"
-    v->field_count = f_count;
+    v->payload_type = ptype;
 #line 303 "src/main.vl"
-    v->line = line;
+    v->first_field = f_field;
 #line 304 "src/main.vl"
-    v->col = col;
+    v->field_count = f_count;
 #line 305 "src/main.vl"
-    v->next = NULL;
+    v->line = line;
+#line 306 "src/main.vl"
+    v->col = col;
 #line 307 "src/main.vl"
+    v->next = NULL;
+#line 309 "src/main.vl"
     if ((k_sym->first_variant == NULL)) {
-#line 308 "src/main.vl"
+#line 310 "src/main.vl"
         k_sym->first_variant = v;
     } else {
-#line 310 "src/main.vl"
+#line 312 "src/main.vl"
         VariantSym* cur = k_sym->first_variant;
-#line 311 "src/main.vl"
+#line 313 "src/main.vl"
         for (int32_t it = 0; ((cur->next != NULL)); it++) {
-#line 311 "src/main.vl"
+#line 313 "src/main.vl"
             cur = cur->next;
             __loop_cont_231: __attribute__((unused));
         }
         __loop_break_231: __attribute__((unused));
-#line 312 "src/main.vl"
+#line 314 "src/main.vl"
         cur->next = v;
     }
-#line 314 "src/main.vl"
+#line 316 "src/main.vl"
     k_sym->variant_count += 1;
-#line 315 "src/main.vl"
+#line 317 "src/main.vl"
     return true;
 }
 
-#line 319 "src/main.vl"
+#line 321 "src/main.vl"
 KindSym* find_kind(SymbolTable* st, const char* name) {
-#line 320 "src/main.vl"
+#line 322 "src/main.vl"
     if (((st == NULL) || (name == NULL))) {
-#line 320 "src/main.vl"
+#line 322 "src/main.vl"
         return NULL;
     }
-#line 321 "src/main.vl"
+#line 323 "src/main.vl"
     KindSym* cur = st->first_kind;
-#line 322 "src/main.vl"
+#line 324 "src/main.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 323 "src/main.vl"
+#line 325 "src/main.vl"
         if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
-#line 323 "src/main.vl"
+#line 325 "src/main.vl"
             return cur;
         }
-#line 324 "src/main.vl"
+#line 326 "src/main.vl"
         cur = cur->next;
         __loop_cont_232: __attribute__((unused));
     }
     __loop_break_232: __attribute__((unused));
-#line 326 "src/main.vl"
+#line 328 "src/main.vl"
     return NULL;
 }
 
-#line 330 "src/main.vl"
+#line 332 "src/main.vl"
 VariantSym* find_variant(KindSym* k_sym, const char* vname) {
-#line 331 "src/main.vl"
+#line 333 "src/main.vl"
     if (((k_sym == NULL) || (vname == NULL))) {
-#line 331 "src/main.vl"
+#line 333 "src/main.vl"
         return NULL;
     }
-#line 332 "src/main.vl"
+#line 334 "src/main.vl"
     VariantSym* cur = k_sym->first_variant;
-#line 333 "src/main.vl"
+#line 335 "src/main.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 334 "src/main.vl"
+#line 336 "src/main.vl"
         if (((cur->name != NULL && vname != NULL) ? (strcmp(cur->name, vname) == 0) : (cur->name == vname))) {
-#line 334 "src/main.vl"
+#line 336 "src/main.vl"
             return cur;
         }
-#line 335 "src/main.vl"
+#line 337 "src/main.vl"
         cur = cur->next;
         __loop_cont_233: __attribute__((unused));
     }
     __loop_break_233: __attribute__((unused));
-#line 337 "src/main.vl"
+#line 339 "src/main.vl"
     return NULL;
 }
 
-#line 341 "src/main.vl"
+#line 343 "src/main.vl"
 KindSym* find_kind_by_variant(SymbolTable* st, const char* vname) {
-#line 342 "src/main.vl"
+#line 344 "src/main.vl"
     if (((st == NULL) || (vname == NULL))) {
-#line 342 "src/main.vl"
+#line 344 "src/main.vl"
         return NULL;
     }
-#line 343 "src/main.vl"
+#line 345 "src/main.vl"
     KindSym* cur_k = st->first_kind;
-#line 344 "src/main.vl"
+#line 346 "src/main.vl"
     for (int32_t it = 0; ((cur_k != NULL)); it++) {
-#line 345 "src/main.vl"
+#line 347 "src/main.vl"
         if ((find_variant(cur_k, vname) != NULL)) {
-#line 345 "src/main.vl"
+#line 347 "src/main.vl"
             return cur_k;
         }
-#line 346 "src/main.vl"
+#line 348 "src/main.vl"
         cur_k = cur_k->next;
         __loop_cont_234: __attribute__((unused));
     }
     __loop_break_234: __attribute__((unused));
-#line 348 "src/main.vl"
+#line 350 "src/main.vl"
     return NULL;
 }
 
-#line 352 "src/main.vl"
-PactSym* register_pact(SymbolTable* st, const char* name, StmtNode* first_method, size_t count, int32_t line, int32_t col) {
-#line 353 "src/main.vl"
-    PactSym* p = ((PactSym*)velo_mem_alloc(sizeof(PactSym), (size_t)(1)));
 #line 354 "src/main.vl"
-    p->name = name;
+PactSym* register_pact(SymbolTable* st, const char* name, StmtNode* first_method, size_t count, int32_t line, int32_t col) {
 #line 355 "src/main.vl"
-    p->first_method = first_method;
+    PactSym* p = ((PactSym*)velo_mem_alloc(sizeof(PactSym), (size_t)(1)));
 #line 356 "src/main.vl"
-    p->method_count = count;
+    p->name = name;
 #line 357 "src/main.vl"
-    p->line = line;
+    p->first_method = first_method;
 #line 358 "src/main.vl"
-    p->col = col;
+    p->method_count = count;
 #line 359 "src/main.vl"
-    p->next = st->first_pact;
+    p->line = line;
 #line 360 "src/main.vl"
-    st->first_pact = p;
+    p->col = col;
 #line 361 "src/main.vl"
-    st->pact_count += 1;
+    p->next = st->first_pact;
 #line 362 "src/main.vl"
+    st->first_pact = p;
+#line 363 "src/main.vl"
+    st->pact_count += 1;
+#line 364 "src/main.vl"
     return p;
 }
 
-#line 366 "src/main.vl"
+#line 368 "src/main.vl"
 PactSym* find_pact(SymbolTable* st, const char* name) {
-#line 367 "src/main.vl"
+#line 369 "src/main.vl"
     if (((st == NULL) || (name == NULL))) {
-#line 367 "src/main.vl"
+#line 369 "src/main.vl"
         return NULL;
     }
-#line 368 "src/main.vl"
+#line 370 "src/main.vl"
     PactSym* cur = st->first_pact;
-#line 369 "src/main.vl"
+#line 371 "src/main.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 370 "src/main.vl"
+#line 372 "src/main.vl"
         if (((cur->name != NULL && name != NULL) ? (strcmp(cur->name, name) == 0) : (cur->name == name))) {
-#line 370 "src/main.vl"
+#line 372 "src/main.vl"
             return cur;
         }
-#line 371 "src/main.vl"
+#line 373 "src/main.vl"
         cur = cur->next;
         __loop_cont_235: __attribute__((unused));
     }
     __loop_break_235: __attribute__((unused));
-#line 373 "src/main.vl"
+#line 375 "src/main.vl"
     return NULL;
 }
 
@@ -45111,7 +45124,7 @@ void emit_return_stmt(StringBuilder* sb, SymbolTable* st, StmtNode* stmt, int32_
 #line 357 "src/main.vl"
     sb_append_indent(sb, indent);
 #line 358 "src/main.vl"
-    if ((((st->current_func_name != NULL && "main" != NULL) ? (strcmp(st->current_func_name, "main") == 0) : (st->current_func_name == "main")) && (stmt->val_expr == NULL))) {
+    if (((((st->current_func_name != NULL && "main" != NULL) ? (strcmp(st->current_func_name, "main") == 0) : (st->current_func_name == "main")) && (!st->is_freestanding)) && (stmt->val_expr == NULL))) {
 #line 359 "src/main.vl"
         sb_append_str(sb, "return 0;\n");
     } else {
@@ -52383,156 +52396,162 @@ const char* emit_translation_unit(SymbolTable* st, ProgramNode* prog) {
 #line 24 "src/main.vl"
     sb_append_line((&(sb)), "/* Generated by Velo Stage 2 Self-Hosted Compiler */", 0);
 #line 25 "src/main.vl"
-    sb_append_line((&(sb)), "#include \"velo_runtime.h\"", 0);
+    if (st->is_freestanding) {
 #line 26 "src/main.vl"
+        sb_append_line((&(sb)), "#include \"velo_freestanding.h\"", 0);
+    } else {
+#line 28 "src/main.vl"
+        sb_append_line((&(sb)), "#include \"velo_runtime.h\"", 0);
+    }
+#line 30 "src/main.vl"
     sb_append_line((&(sb)), "", 0);
-#line 29 "src/main.vl"
+#line 33 "src/main.vl"
     emit_type_declarations((&(sb)), st, prog);
-#line 32 "src/main.vl"
+#line 36 "src/main.vl"
     if (st->is_test) {
-#line 32 "src/main.vl"
+#line 36 "src/main.vl"
         emit_test_prototypes((&(sb)), prog);
     }
-#line 33 "src/main.vl"
+#line 37 "src/main.vl"
     StmtNode* cur = prog->first_decl;
-#line 34 "src/main.vl"
+#line 38 "src/main.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 35 "src/main.vl"
-        if (((cur->kind == DECL_FUNCTION) && ((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") != 0) : (cur->name != "main")))) {
-#line 36 "src/main.vl"
+#line 39 "src/main.vl"
+        if (((cur->kind == DECL_FUNCTION) && (st->is_freestanding || ((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") != 0) : (cur->name != "main"))))) {
+#line 40 "src/main.vl"
             if (is_anon_act_name(cur->name)) {
-#line 36 "src/main.vl"
+#line 40 "src/main.vl"
                 sb_append_str((&(sb)), "static ");
             }
-#line 37 "src/main.vl"
+#line 41 "src/main.vl"
             emit_type_str_then_space((&(sb)), cur->return_type);
-#line 37 "src/main.vl"
+#line 41 "src/main.vl"
             sb_append_str((&(sb)), cur->name);
-#line 38 "src/main.vl"
+#line 42 "src/main.vl"
             emit_param_list((&(sb)), cur->first_param, cur->param_count);
-#line 38 "src/main.vl"
+#line 42 "src/main.vl"
             sb_append_str((&(sb)), ";\n");
         }
-#line 40 "src/main.vl"
+#line 44 "src/main.vl"
         cur = cur->next;
         __loop_cont_534: __attribute__((unused));
     }
     __loop_break_534: __attribute__((unused));
-#line 42 "src/main.vl"
-    sb_append_line((&(sb)), "", 0);
-#line 45 "src/main.vl"
-    cur = prog->first_decl;
 #line 46 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 47 "src/main.vl"
-        if ((cur->kind == DECL_FUNCTION)) {
-#line 48 "src/main.vl"
-            st->current_file = cur->file_path;
+    sb_append_line((&(sb)), "", 0);
 #line 49 "src/main.vl"
-            emit_line_directive((&(sb)), st, cur->line);
+    cur = prog->first_decl;
 #line 50 "src/main.vl"
-            if (((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") == 0) : (cur->name == "main"))) {
+    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 51 "src/main.vl"
+        if ((cur->kind == DECL_FUNCTION)) {
+#line 52 "src/main.vl"
+            st->current_file = cur->file_path;
+#line 53 "src/main.vl"
+            emit_line_directive((&(sb)), st, cur->line);
+#line 54 "src/main.vl"
+            if ((((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") == 0) : (cur->name == "main")) && (!st->is_freestanding))) {
+#line 55 "src/main.vl"
                 if (st->is_test) {
-#line 51 "src/main.vl"
+#line 55 "src/main.vl"
                     sb_append_str((&(sb)), "static int _velo_user_main(int argc, char** argv) {\n");
                 } else {
-#line 51 "src/main.vl"
+#line 55 "src/main.vl"
                     sb_append_str((&(sb)), "int main(int argc, char** argv) {\n");
                 }
-#line 52 "src/main.vl"
+#line 56 "src/main.vl"
                 sb_append_str((&(sb)), "g_velo_os_argc = argc;\n");
-#line 52 "src/main.vl"
+#line 56 "src/main.vl"
                 sb_append_str((&(sb)), "g_velo_os_argv = argv;\n");
-#line 53 "src/main.vl"
+#line 57 "src/main.vl"
                 st->current_func_ret_type = "i32";
-#line 54 "src/main.vl"
+#line 58 "src/main.vl"
                 st->current_func_name = cur->name;
-#line 55 "src/main.vl"
+#line 59 "src/main.vl"
                 st->zone_counter = 0;
             } else {
-#line 57 "src/main.vl"
+#line 61 "src/main.vl"
                 if (is_anon_act_name(cur->name)) {
-#line 57 "src/main.vl"
+#line 61 "src/main.vl"
                     sb_append_str((&(sb)), "static ");
                 }
-#line 58 "src/main.vl"
-                emit_type_str_then_space((&(sb)), cur->return_type);
-#line 58 "src/main.vl"
-                sb_append_str((&(sb)), cur->name);
-#line 59 "src/main.vl"
-                emit_param_list((&(sb)), cur->first_param, cur->param_count);
-#line 59 "src/main.vl"
-                sb_append_str((&(sb)), " {\n");
-#line 60 "src/main.vl"
-                st->current_func_ret_type = cur->return_type;
-#line 61 "src/main.vl"
-                st->current_func_name = cur->name;
 #line 62 "src/main.vl"
+                emit_type_str_then_space((&(sb)), cur->return_type);
+#line 62 "src/main.vl"
+                sb_append_str((&(sb)), cur->name);
+#line 63 "src/main.vl"
+                emit_param_list((&(sb)), cur->first_param, cur->param_count);
+#line 63 "src/main.vl"
+                sb_append_str((&(sb)), " {\n");
+#line 64 "src/main.vl"
+                st->current_func_ret_type = cur->return_type;
+#line 65 "src/main.vl"
+                st->current_func_name = cur->name;
+#line 66 "src/main.vl"
                 st->zone_counter = 0;
             }
-#line 65 "src/main.vl"
-            enter_scope(st);
-#line 66 "src/main.vl"
-            ParamNode* cur_param = cur->first_param;
-#line 67 "src/main.vl"
-            for (int32_t it = 0; ((cur_param != NULL)); it++) {
-#line 68 "src/main.vl"
-                define_parameter(st, cur_param->name, cur_param->type_name, cur_param->line, cur_param->col);
 #line 69 "src/main.vl"
+            enter_scope(st);
+#line 70 "src/main.vl"
+            ParamNode* cur_param = cur->first_param;
+#line 71 "src/main.vl"
+            for (int32_t it = 0; ((cur_param != NULL)); it++) {
+#line 72 "src/main.vl"
+                define_parameter(st, cur_param->name, cur_param->type_name, cur_param->line, cur_param->col);
+#line 73 "src/main.vl"
                 cur_param = cur_param->next;
                 __loop_cont_536: __attribute__((unused));
             }
             __loop_break_536: __attribute__((unused));
-#line 72 "src/main.vl"
+#line 76 "src/main.vl"
             bool prev_strict = st->strict_safety;
-#line 73 "src/main.vl"
+#line 77 "src/main.vl"
             if (((cur->module_path != NULL) && ((cur->module_path != NULL && "std" != NULL) ? (strcmp(cur->module_path, "std") == 0) : (cur->module_path == "std")))) {
-#line 73 "src/main.vl"
+#line 77 "src/main.vl"
                 st->strict_safety = false;
             }
-#line 74 "src/main.vl"
-            DeferNode* defers = NULL;
-#line 75 "src/main.vl"
-            emit_c_block_stmts((&(sb)), st, cur->body, 1, (&(defers)));
-#line 76 "src/main.vl"
-            st->strict_safety = prev_strict;
 #line 78 "src/main.vl"
-            DeferNode* cur_d = defers;
+            DeferNode* defers = NULL;
 #line 79 "src/main.vl"
-            for (int32_t it = 0; ((cur_d != NULL)); it++) {
+            emit_c_block_stmts((&(sb)), st, cur->body, 1, (&(defers)));
 #line 80 "src/main.vl"
+            st->strict_safety = prev_strict;
+#line 82 "src/main.vl"
+            DeferNode* cur_d = defers;
+#line 83 "src/main.vl"
+            for (int32_t it = 0; ((cur_d != NULL)); it++) {
+#line 84 "src/main.vl"
                 emit_c_cleanup((&(sb)), st, cur_d, 1, (&(defers)));
-#line 81 "src/main.vl"
+#line 85 "src/main.vl"
                 cur_d = cur_d->next;
                 __loop_cont_537: __attribute__((unused));
             }
             __loop_break_537: __attribute__((unused));
-#line 84 "src/main.vl"
-            if (((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") == 0) : (cur->name == "main"))) {
-#line 84 "src/main.vl"
+#line 88 "src/main.vl"
+            if ((((cur->name != NULL && "main" != NULL) ? (strcmp(cur->name, "main") == 0) : (cur->name == "main")) && (!st->is_freestanding))) {
+#line 88 "src/main.vl"
                 sb_append_indent((&(sb)), 1);
-#line 84 "src/main.vl"
+#line 88 "src/main.vl"
                 sb_append_str((&(sb)), "return 0;\n");
             }
-#line 85 "src/main.vl"
+#line 89 "src/main.vl"
             exit_scope(st);
-#line 86 "src/main.vl"
+#line 90 "src/main.vl"
             sb_append_str((&(sb)), "}\n\n");
         }
-#line 88 "src/main.vl"
+#line 92 "src/main.vl"
         cur = cur->next;
         __loop_cont_535: __attribute__((unused));
     }
     __loop_break_535: __attribute__((unused));
-#line 91 "src/main.vl"
+#line 95 "src/main.vl"
     if (st->is_test) {
-#line 92 "src/main.vl"
+#line 96 "src/main.vl"
         emit_test_functions((&(sb)), st, prog);
-#line 93 "src/main.vl"
+#line 97 "src/main.vl"
         emit_test_harness_main((&(sb)), prog);
     }
-#line 96 "src/main.vl"
+#line 100 "src/main.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -58848,323 +58867,349 @@ int32_t os_system(const char* cmd) {
 }
 
 #line 16 "src/main.vl"
-bool build_executable_all_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
+bool build_executable_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
 #line 17 "src/main.vl"
     const char* stem = path_stem_to_str(source_path);
 #line 18 "src/main.vl"
-    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false);
+    const char* cache_opt = opt_flags;
 #line 19 "src/main.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+    if (is_freestanding) {
+#line 19 "src/main.vl"
+        cache_opt = velo_str_format("%s --freestanding", (const char*)(opt_flags));
+    }
 #line 20 "src/main.vl"
+    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false);
+#line 21 "src/main.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+#line 22 "src/main.vl"
         return false;
     }
-#line 23 "src/main.vl"
+#line 25 "src/main.vl"
     const char* cached_exe = make_cached_exe_path(stem, hash, false);
-#line 24 "src/main.vl"
-    const char* cached_c = make_cached_c_path(stem, hash, false);
 #line 26 "src/main.vl"
-    const char* out_path = output_exe;
-#line 27 "src/main.vl"
-    if (((out_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(out_path)), 0))) {
+    const char* cached_c = make_cached_c_path(stem, hash, false);
 #line 28 "src/main.vl"
-        StringBuilder out_sb = create_sb(128);
+    const char* out_path = output_exe;
 #line 29 "src/main.vl"
-        sb_append_str((&(out_sb)), ".velo_cache/");
+    if (((out_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(out_path)), 0))) {
 #line 30 "src/main.vl"
-        sb_append_str((&(out_sb)), stem);
+        StringBuilder out_sb = create_sb(128);
 #line 31 "src/main.vl"
-        sb_append_str((&(out_sb)), ".exe");
+        sb_append_str((&(out_sb)), ".velo_cache/");
 #line 32 "src/main.vl"
+        sb_append_str((&(out_sb)), stem);
+#line 33 "src/main.vl"
+        sb_append_str((&(out_sb)), ".exe");
+#line 34 "src/main.vl"
         out_path = sb_to_string((&(out_sb)));
     }
-#line 36 "src/main.vl"
-    if (fs_exists(cached_exe)) {
-#line 37 "src/main.vl"
-        record_cache_action("cache_hit", stem, hash);
 #line 38 "src/main.vl"
-        if (((out_path != NULL && cached_exe != NULL) ? (strcmp(out_path, cached_exe) != 0) : (out_path != cached_exe))) {
+    if (fs_exists(cached_exe)) {
 #line 39 "src/main.vl"
-            const char* out_dir = path_dirname_to_str(out_path);
+        record_cache_action("cache_hit", stem, hash);
 #line 40 "src/main.vl"
-            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+        if (((out_path != NULL && cached_exe != NULL) ? (strcmp(out_path, cached_exe) != 0) : (out_path != cached_exe))) {
 #line 41 "src/main.vl"
+            const char* out_dir = path_dirname_to_str(out_path);
+#line 42 "src/main.vl"
+            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 43 "src/main.vl"
                 fs_create_dir_all(out_dir);
             }
-#line 43 "src/main.vl"
+#line 45 "src/main.vl"
             fs_copy_file_str(cached_exe, out_path, true);
         }
-#line 45 "src/main.vl"
+#line 47 "src/main.vl"
         return true;
     }
-#line 49 "src/main.vl"
-    record_cache_action("recompile", stem, hash);
-#line 50 "src/main.vl"
-    const char* c_code = compile_source_to_c_strict(source_path, unsafe_index, no_line_directives, strict_safety);
 #line 51 "src/main.vl"
-    if ((c_code == NULL)) {
+    record_cache_action("recompile", stem, hash);
 #line 52 "src/main.vl"
+    const char* c_code = compile_source_to_c_mode(source_path, unsafe_index, no_line_directives, strict_safety, is_freestanding);
+#line 53 "src/main.vl"
+    if ((c_code == NULL)) {
+#line 54 "src/main.vl"
         return false;
     }
-#line 55 "src/main.vl"
-    fs_write_str(cached_c, c_code);
 #line 57 "src/main.vl"
-    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
-#line 58 "src/main.vl"
-    int32_t res = os_system(cmd);
+    fs_write_str(cached_c, c_code);
 #line 59 "src/main.vl"
-    if ((res != 0)) {
+    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
 #line 60 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+    int32_t res = os_system(cmd);
 #line 61 "src/main.vl"
+    if ((res != 0)) {
+#line 62 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 63 "src/main.vl"
         return false;
     }
-#line 64 "src/main.vl"
+#line 66 "src/main.vl"
     if ((!fs_exists(cached_exe))) {
-#line 65 "src/main.vl"
+#line 67 "src/main.vl"
         return false;
     }
-#line 68 "src/main.vl"
-    if (((out_path != NULL && cached_exe != NULL) ? (strcmp(out_path, cached_exe) != 0) : (out_path != cached_exe))) {
-#line 69 "src/main.vl"
-        const char* out_dir = path_dirname_to_str(out_path);
 #line 70 "src/main.vl"
-        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+    if (((out_path != NULL && cached_exe != NULL) ? (strcmp(out_path, cached_exe) != 0) : (out_path != cached_exe))) {
 #line 71 "src/main.vl"
+        const char* out_dir = path_dirname_to_str(out_path);
+#line 72 "src/main.vl"
+        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 73 "src/main.vl"
             fs_create_dir_all(out_dir);
         }
-#line 73 "src/main.vl"
+#line 75 "src/main.vl"
         fs_copy_file_str(cached_exe, out_path, true);
     }
-#line 76 "src/main.vl"
+#line 78 "src/main.vl"
     return fs_exists(out_path);
 }
 
-#line 79 "src/main.vl"
+#line 81 "src/main.vl"
+bool build_executable_all_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
+#line 82 "src/main.vl"
+    return build_executable_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
+}
+
+#line 85 "src/main.vl"
 bool build_executable_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 80 "src/main.vl"
+#line 86 "src/main.vl"
     return build_executable_all_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 83 "src/main.vl"
+#line 89 "src/main.vl"
 bool build_executable(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 84 "src/main.vl"
+#line 90 "src/main.vl"
     return build_executable_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 88 "src/main.vl"
-int32_t run_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
-#line 89 "src/main.vl"
+#line 94 "src/main.vl"
+int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
+#line 95 "src/main.vl"
     const char* stem = path_stem_to_str(source_path);
-#line 90 "src/main.vl"
-    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false);
-#line 91 "src/main.vl"
+#line 96 "src/main.vl"
+    const char* cache_opt = opt_flags;
+#line 97 "src/main.vl"
+    if (is_freestanding) {
+#line 97 "src/main.vl"
+        cache_opt = velo_str_format("%s --freestanding", (const char*)(opt_flags));
+    }
+#line 98 "src/main.vl"
+    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false);
+#line 99 "src/main.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
-#line 92 "src/main.vl"
+#line 100 "src/main.vl"
         return 1;
     }
-#line 95 "src/main.vl"
+#line 103 "src/main.vl"
     const char* cached_exe = make_cached_exe_path(stem, hash, false);
-#line 96 "src/main.vl"
+#line 104 "src/main.vl"
     if (fs_exists(cached_exe)) {
-#line 97 "src/main.vl"
+#line 105 "src/main.vl"
         record_cache_action("cache_hit", stem, hash);
-#line 98 "src/main.vl"
+#line 106 "src/main.vl"
         const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
-#line 99 "src/main.vl"
+#line 107 "src/main.vl"
         return os_system(run_cmd);
     }
-#line 102 "src/main.vl"
-    bool ok = build_executable_all_opts(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety);
-#line 103 "src/main.vl"
+#line 110 "src/main.vl"
+    bool ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
+#line 111 "src/main.vl"
     if ((!ok)) {
-#line 104 "src/main.vl"
+#line 112 "src/main.vl"
         return 1;
     }
-#line 107 "src/main.vl"
+#line 115 "src/main.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
-#line 108 "src/main.vl"
+#line 116 "src/main.vl"
     return os_system(run_cmd);
 }
 
-#line 111 "src/main.vl"
+#line 119 "src/main.vl"
+int32_t run_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
+#line 120 "src/main.vl"
+    return run_source_file_mode(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
+}
+
+#line 123 "src/main.vl"
 int32_t run_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 112 "src/main.vl"
+#line 124 "src/main.vl"
     return run_source_file_all_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 115 "src/main.vl"
+#line 127 "src/main.vl"
 int32_t run_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 116 "src/main.vl"
+#line 128 "src/main.vl"
     return run_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 120 "src/main.vl"
+#line 132 "src/main.vl"
 int32_t test_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 121 "src/main.vl"
+#line 133 "src/main.vl"
     const char* stem = path_stem_to_str(source_path);
-#line 122 "src/main.vl"
+#line 134 "src/main.vl"
     const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, false, true);
-#line 123 "src/main.vl"
+#line 135 "src/main.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
-#line 124 "src/main.vl"
+#line 136 "src/main.vl"
         return 1;
     }
-#line 127 "src/main.vl"
+#line 139 "src/main.vl"
     const char* cached_exe = make_cached_exe_path(stem, hash, true);
-#line 128 "src/main.vl"
+#line 140 "src/main.vl"
     const char* cached_c = make_cached_c_path(stem, hash, true);
-#line 130 "src/main.vl"
+#line 142 "src/main.vl"
     if (fs_exists(cached_exe)) {
-#line 131 "src/main.vl"
+#line 143 "src/main.vl"
         record_cache_action("cache_hit", stem, hash);
-#line 132 "src/main.vl"
+#line 144 "src/main.vl"
         StringBuilder extra_sb = create_sb(64);
-#line 133 "src/main.vl"
+#line 145 "src/main.vl"
         if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
-#line 134 "src/main.vl"
+#line 146 "src/main.vl"
             sb_append_str((&(extra_sb)), "--filter ");
-#line 135 "src/main.vl"
+#line 147 "src/main.vl"
             sb_append_str((&(extra_sb)), filter_arg);
         }
-#line 137 "src/main.vl"
+#line 149 "src/main.vl"
         const char* run_cmd = assemble_runner_cmd(cc, cached_exe, sb_to_string((&(extra_sb))));
-#line 138 "src/main.vl"
+#line 150 "src/main.vl"
         return os_system(run_cmd);
     }
-#line 141 "src/main.vl"
+#line 153 "src/main.vl"
     record_cache_action("recompile", stem, hash);
-#line 142 "src/main.vl"
-    const char* c_code = compile_source_to_c_test_opts(source_path, unsafe_index, true, no_line_directives);
-#line 143 "src/main.vl"
-    if ((c_code == NULL)) {
-#line 143 "src/main.vl"
-        return 1;
-    }
-#line 145 "src/main.vl"
-    fs_write_str(cached_c, c_code);
-#line 147 "src/main.vl"
-    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
-#line 148 "src/main.vl"
-    int32_t res = os_system(cmd);
-#line 149 "src/main.vl"
-    if ((res != 0)) {
-#line 150 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
-#line 151 "src/main.vl"
-        return 1;
-    }
 #line 154 "src/main.vl"
-    StringBuilder extra_sb = create_sb(64);
+    const char* c_code = compile_source_to_c_test_opts(source_path, unsafe_index, true, no_line_directives);
 #line 155 "src/main.vl"
-    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
-#line 156 "src/main.vl"
-        sb_append_str((&(extra_sb)), "--filter ");
+    if ((c_code == NULL)) {
+#line 155 "src/main.vl"
+        return 1;
+    }
 #line 157 "src/main.vl"
+    fs_write_str(cached_c, c_code);
+#line 159 "src/main.vl"
+    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
+#line 160 "src/main.vl"
+    int32_t res = os_system(cmd);
+#line 161 "src/main.vl"
+    if ((res != 0)) {
+#line 162 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 163 "src/main.vl"
+        return 1;
+    }
+#line 166 "src/main.vl"
+    StringBuilder extra_sb = create_sb(64);
+#line 167 "src/main.vl"
+    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
+#line 168 "src/main.vl"
+        sb_append_str((&(extra_sb)), "--filter ");
+#line 169 "src/main.vl"
         sb_append_str((&(extra_sb)), filter_arg);
     }
-#line 159 "src/main.vl"
+#line 171 "src/main.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, sb_to_string((&(extra_sb))));
-#line 160 "src/main.vl"
+#line 172 "src/main.vl"
     return os_system(run_cmd);
 }
 
-#line 163 "src/main.vl"
+#line 175 "src/main.vl"
 int32_t test_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 164 "src/main.vl"
+#line 176 "src/main.vl"
     return test_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 
-#line 168 "src/main.vl"
+#line 180 "src/main.vl"
 int32_t test_target_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 169 "src/main.vl"
+#line 181 "src/main.vl"
     if (fs_is_file(target_path)) {
-#line 170 "src/main.vl"
+#line 182 "src/main.vl"
         return test_source_file_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives);
     }
-#line 172 "src/main.vl"
-    if (fs_is_dir(target_path)) {
-#line 173 "src/main.vl"
-        DirIterator iter = fs_dir_open(target_path);
-#line 174 "src/main.vl"
-        int32_t overall = 0;
-#line 175 "src/main.vl"
-        bool found = false;
-#line 176 "src/main.vl"
-        if (iter.has_current) {
-#line 177 "src/main.vl"
-            bool has_more = true;
-#line 178 "src/main.vl"
-            for (int32_t it = 0; (has_more); it++) {
-#line 179 "src/main.vl"
-                DirEntry* e = fs_dir_entry((&(iter)));
-#line 180 "src/main.vl"
-                if (entry_is_file(e)) {
-#line 181 "src/main.vl"
-                    uint8_t* entry_ptr = entry_name_cstr(e);
-#line 182 "src/main.vl"
-                    const char* entry = ((const char*)(entry_ptr));
-#line 183 "src/main.vl"
-                    size_t elen = ((usize)strlen(entry));
 #line 184 "src/main.vl"
-                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
+    if (fs_is_dir(target_path)) {
 #line 185 "src/main.vl"
-                        StringBuilder path_sb = create_sb(256);
+        DirIterator iter = fs_dir_open(target_path);
 #line 186 "src/main.vl"
-                        sb_append_str((&(path_sb)), target_path);
-#line 186 "src/main.vl"
-                        sb_append_char((&(path_sb)), '/');
-#line 186 "src/main.vl"
-                        sb_append_str((&(path_sb)), entry);
+        int32_t overall = 0;
 #line 187 "src/main.vl"
-                        const char* full_path = sb_to_string((&(path_sb)));
+        bool found = false;
 #line 188 "src/main.vl"
-                        const char* content = fs_read_to_str(full_path);
+        if (iter.has_current) {
 #line 189 "src/main.vl"
-                        if ((content != NULL)) {
+            bool has_more = true;
 #line 190 "src/main.vl"
-                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+            for (int32_t it = 0; (has_more); it++) {
 #line 191 "src/main.vl"
-                                found = true;
+                DirEntry* e = fs_dir_entry((&(iter)));
 #line 192 "src/main.vl"
+                if (entry_is_file(e)) {
+#line 193 "src/main.vl"
+                    uint8_t* entry_ptr = entry_name_cstr(e);
+#line 194 "src/main.vl"
+                    const char* entry = ((const char*)(entry_ptr));
+#line 195 "src/main.vl"
+                    size_t elen = ((usize)strlen(entry));
+#line 196 "src/main.vl"
+                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
+#line 197 "src/main.vl"
+                        StringBuilder path_sb = create_sb(256);
+#line 198 "src/main.vl"
+                        sb_append_str((&(path_sb)), target_path);
+#line 198 "src/main.vl"
+                        sb_append_char((&(path_sb)), '/');
+#line 198 "src/main.vl"
+                        sb_append_str((&(path_sb)), entry);
+#line 199 "src/main.vl"
+                        const char* full_path = sb_to_string((&(path_sb)));
+#line 200 "src/main.vl"
+                        const char* content = fs_read_to_str(full_path);
+#line 201 "src/main.vl"
+                        if ((content != NULL)) {
+#line 202 "src/main.vl"
+                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+#line 203 "src/main.vl"
+                                found = true;
+#line 204 "src/main.vl"
                                 int32_t rc = test_source_file_opts(full_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives);
-#line 193 "src/main.vl"
+#line 205 "src/main.vl"
                                 if ((rc != 0)) {
-#line 193 "src/main.vl"
+#line 205 "src/main.vl"
                                     overall = rc;
                                 }
                             }
-#line 195 "src/main.vl"
+#line 207 "src/main.vl"
                             heap_free_str(content);
                         }
                     }
                 }
-#line 199 "src/main.vl"
+#line 211 "src/main.vl"
                 has_more = fs_dir_next((&(iter)));
                 __loop_cont_658: __attribute__((unused));
             }
             __loop_break_658: __attribute__((unused));
         }
-#line 202 "src/main.vl"
+#line 214 "src/main.vl"
         fs_dir_close((&(iter)));
-#line 203 "src/main.vl"
+#line 215 "src/main.vl"
         if ((!found)) {
-#line 203 "src/main.vl"
+#line 215 "src/main.vl"
             println_str("No test files found in directory.");
-#line 203 "src/main.vl"
+#line 215 "src/main.vl"
             return 0;
         }
-#line 204 "src/main.vl"
+#line 216 "src/main.vl"
         return overall;
     }
-#line 206 "src/main.vl"
+#line 218 "src/main.vl"
     println_str(velo_str_format("[Velo Error] Target path not found: %s", (const char*)(target_path)));
-#line 207 "src/main.vl"
+#line 219 "src/main.vl"
     return 1;
 }
 
-#line 210 "src/main.vl"
+#line 222 "src/main.vl"
 int32_t test_target(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 211 "src/main.vl"
+#line 223 "src/main.vl"
     return test_target_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 
@@ -59486,607 +59531,675 @@ bool file_or_variant_exists(const char* path) {
     return foreign_variant_exists(path, platform);
 }
 
-#line 52 "src/main.vl"
-void init_driver(CompilerDriver* d) {
-#line 53 "src/main.vl"
-    d->first_visited = NULL;
+#line 6 "src/main.vl"
+bool freestanding_is_hosted_std(const char* mod_path) {
+#line 7 "src/main.vl"
+    if ((mod_path == NULL)) {
+#line 7 "src/main.vl"
+        return false;
+    }
+#line 8 "src/main.vl"
+    if (((mod_path != NULL && "std" != NULL) ? (strcmp(mod_path, "std") == 0) : (mod_path == "std"))) {
+#line 8 "src/main.vl"
+        return true;
+    }
+#line 9 "src/main.vl"
+    if (velo_str_starts_with(mod_path, "std.")) {
+#line 9 "src/main.vl"
+        return true;
+    }
+#line 10 "src/main.vl"
+    if (velo_str_starts_with(mod_path, "std/")) {
+#line 10 "src/main.vl"
+        return true;
+    }
+#line 11 "src/main.vl"
+    return false;
+}
+
+#line 17 "src/main.vl"
+bool freestanding_allow_use(const char* file_path, const char* mod_path, int32_t line, int32_t col) {
+#line 18 "src/main.vl"
+    if ((mod_path == NULL)) {
+#line 18 "src/main.vl"
+        return true;
+    }
+#line 19 "src/main.vl"
+    if (freestanding_is_hosted_std(mod_path)) {
+#line 20 "src/main.vl"
+        report_error(file_path, line, col, velo_str_format("hosted standard library import '%s' is not supported in --freestanding mode", (const char*)(mod_path)));
+#line 21 "src/main.vl"
+        return false;
+    }
+#line 23 "src/main.vl"
+    if (is_intrinsic_namespace(mod_path)) {
+#line 24 "src/main.vl"
+        report_error(file_path, line, col, velo_str_format("hosted intrinsic namespace '%s' is not supported in --freestanding mode", (const char*)(mod_path)));
+#line 25 "src/main.vl"
+        return false;
+    }
+#line 27 "src/main.vl"
+    return true;
+}
+
 #line 54 "src/main.vl"
-    d->error_count = 0;
+void init_driver(CompilerDriver* d) {
 #line 55 "src/main.vl"
-    d->first_decl = NULL;
+    d->first_visited = NULL;
 #line 56 "src/main.vl"
-    d->last_decl = NULL;
+    d->error_count = 0;
 #line 57 "src/main.vl"
-    d->total_decls = 0;
+    d->first_decl = NULL;
 #line 58 "src/main.vl"
+    d->last_decl = NULL;
+#line 59 "src/main.vl"
+    d->total_decls = 0;
+#line 60 "src/main.vl"
+    d->is_freestanding = false;
+#line 61 "src/main.vl"
     reset_diagnostic_counts();
 }
 
-#line 62 "src/main.vl"
-bool is_file_visited(CompilerDriver* d, const char* path) {
-#line 63 "src/main.vl"
-    VisitedFile* cur = d->first_visited;
-#line 64 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 65 "src/main.vl"
-        if (((cur->path != NULL && path != NULL) ? (strcmp(cur->path, path) == 0) : (cur->path == path))) {
+bool is_file_visited(CompilerDriver* d, const char* path) {
 #line 66 "src/main.vl"
+    VisitedFile* cur = d->first_visited;
+#line 67 "src/main.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 68 "src/main.vl"
+        if (((cur->path != NULL && path != NULL) ? (strcmp(cur->path, path) == 0) : (cur->path == path))) {
+#line 69 "src/main.vl"
             return true;
         }
-#line 68 "src/main.vl"
+#line 71 "src/main.vl"
         cur = cur->next;
         __loop_cont_663: __attribute__((unused));
     }
     __loop_break_663: __attribute__((unused));
-#line 70 "src/main.vl"
+#line 73 "src/main.vl"
     return false;
 }
 
-#line 74 "src/main.vl"
-void mark_file_visited(CompilerDriver* d, const char* path) {
-#line 75 "src/main.vl"
-    VisitedFile* vf = ((VisitedFile*)velo_mem_alloc(sizeof(VisitedFile), (size_t)(1)));
-#line 76 "src/main.vl"
-    vf->path = path;
 #line 77 "src/main.vl"
-    vf->next = d->first_visited;
+void mark_file_visited(CompilerDriver* d, const char* path) {
 #line 78 "src/main.vl"
+    VisitedFile* vf = ((VisitedFile*)velo_mem_alloc(sizeof(VisitedFile), (size_t)(1)));
+#line 79 "src/main.vl"
+    vf->path = path;
+#line 80 "src/main.vl"
+    vf->next = d->first_visited;
+#line 81 "src/main.vl"
     d->first_visited = vf;
 }
 
-#line 84 "src/main.vl"
+#line 87 "src/main.vl"
 bool is_windows_platform(void) {
-#line 85 "src/main.vl"
+#line 88 "src/main.vl"
     return velo_str_eq(target_platform(), PLATFORM_WINDOWS);
 }
 
-#line 89 "src/main.vl"
+#line 92 "src/main.vl"
 bool should_skip_platform_file(const char* path) {
-#line 90 "src/main.vl"
+#line 93 "src/main.vl"
     if ((path == NULL)) {
-#line 90 "src/main.vl"
+#line 93 "src/main.vl"
         return false;
     }
-#line 91 "src/main.vl"
+#line 94 "src/main.vl"
     return is_foreign_variant(path, target_platform());
 }
 
-#line 107 "src/main.vl"
+#line 110 "src/main.vl"
 const char* resolve_platform_source_path(const char* path) {
-#line 108 "src/main.vl"
+#line 111 "src/main.vl"
     if ((path == NULL)) {
-#line 108 "src/main.vl"
+#line 111 "src/main.vl"
         return NULL;
     }
-#line 109 "src/main.vl"
+#line 112 "src/main.vl"
     if (is_platform_variant(path)) {
-#line 109 "src/main.vl"
+#line 112 "src/main.vl"
         return path;
     }
-#line 110 "src/main.vl"
+#line 113 "src/main.vl"
     const char* platform = target_platform();
-#line 111 "src/main.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(platform)), 0)) {
-#line 111 "src/main.vl"
-        return path;
-    }
-#line 112 "src/main.vl"
-    if (fs_exists(path)) {
-#line 112 "src/main.vl"
-        return path;
-    }
 #line 114 "src/main.vl"
-    const char* variant = existing_variant_path(path, platform);
+    if (velo_cmp_eq_u_s(((usize)strlen(platform)), 0)) {
+#line 114 "src/main.vl"
+        return path;
+    }
 #line 115 "src/main.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(variant)), 0)) {
+    if (fs_exists(path)) {
 #line 115 "src/main.vl"
-        return variant;
+        return path;
     }
 #line 117 "src/main.vl"
-    if (foreign_variant_exists(path, platform)) {
+    const char* variant = existing_variant_path(path, platform);
 #line 118 "src/main.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(variant)), 0)) {
+#line 118 "src/main.vl"
+        return variant;
+    }
+#line 120 "src/main.vl"
+    if (foreign_variant_exists(path, platform)) {
+#line 121 "src/main.vl"
         const char* other = foreign_variant_name(path, platform);
-#line 119 "src/main.vl"
+#line 122 "src/main.vl"
         println_str(velo_str_format("[Velo Error] %s has no implementation for platform '%s' (only %s exists); this module cannot be built for the current target.", (const char*)(path), (const char*)(platform), (const char*)(other)));
     }
-#line 121 "src/main.vl"
+#line 124 "src/main.vl"
     return path;
 }
 
-#line 125 "src/main.vl"
+#line 128 "src/main.vl"
 bool is_std_module(const char* mod_path) {
-#line 126 "src/main.vl"
-    if ((mod_path == NULL)) {
-#line 126 "src/main.vl"
-        return false;
-    }
-#line 127 "src/main.vl"
-    size_t len = ((usize)strlen(mod_path));
-#line 128 "src/main.vl"
-    if (velo_cmp_lt_u_s(len, 5)) {
-#line 128 "src/main.vl"
-        return false;
-    }
 #line 129 "src/main.vl"
+    if ((mod_path == NULL)) {
+#line 129 "src/main.vl"
+        return false;
+    }
+#line 130 "src/main.vl"
+    size_t len = ((usize)strlen(mod_path));
+#line 131 "src/main.vl"
+    if (velo_cmp_lt_u_s(len, 5)) {
+#line 131 "src/main.vl"
+        return false;
+    }
+#line 132 "src/main.vl"
     return (((velo_cmp_eq_u_s(mod_path[0], 's') && velo_cmp_eq_u_s(mod_path[1], 't')) && velo_cmp_eq_u_s(mod_path[2], 'd')) && velo_cmp_eq_u_s(mod_path[3], '.'));
 }
 
-#line 133 "src/main.vl"
+#line 136 "src/main.vl"
 const char* std_module_to_rel_path(const char* mod_path) {
-#line 134 "src/main.vl"
+#line 137 "src/main.vl"
     if ((mod_path == NULL)) {
-#line 134 "src/main.vl"
+#line 137 "src/main.vl"
         return NULL;
     }
-#line 135 "src/main.vl"
-    size_t plen = ((usize)strlen(mod_path));
-#line 136 "src/main.vl"
-    uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((plen + 4))));
-#line 137 "src/main.vl"
-    size_t i = 0;
 #line 138 "src/main.vl"
-    for (int32_t it = 0; ((i < plen)); it++) {
+    size_t plen = ((usize)strlen(mod_path));
 #line 139 "src/main.vl"
-        uint8_t c = mod_path[i];
+    uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((plen + 4))));
 #line 140 "src/main.vl"
-        if (velo_cmp_eq_u_s(c, '.')) {
+    size_t i = 0;
 #line 141 "src/main.vl"
+    for (int32_t it = 0; ((i < plen)); it++) {
+#line 142 "src/main.vl"
+        uint8_t c = mod_path[i];
+#line 143 "src/main.vl"
+        if (velo_cmp_eq_u_s(c, '.')) {
+#line 144 "src/main.vl"
             buf[i] = '/';
         } else {
-#line 143 "src/main.vl"
+#line 146 "src/main.vl"
             buf[i] = c;
         }
-#line 145 "src/main.vl"
+#line 148 "src/main.vl"
         i += 1;
         __loop_cont_664: __attribute__((unused));
     }
     __loop_break_664: __attribute__((unused));
-#line 147 "src/main.vl"
-    buf[plen] = '.';
-#line 148 "src/main.vl"
-    buf[(plen + 1)] = 'v';
-#line 149 "src/main.vl"
-    buf[(plen + 2)] = 'l';
 #line 150 "src/main.vl"
-    buf[(plen + 3)] = ((uint8_t)(0));
+    buf[plen] = '.';
 #line 151 "src/main.vl"
+    buf[(plen + 1)] = 'v';
+#line 152 "src/main.vl"
+    buf[(plen + 2)] = 'l';
+#line 153 "src/main.vl"
+    buf[(plen + 3)] = ((uint8_t)(0));
+#line 154 "src/main.vl"
     return ((const char*)(buf));
 }
 
-#line 155 "src/main.vl"
+#line 158 "src/main.vl"
 const char* resolve_binary_relative_std(const char* rel_file) {
-#line 156 "src/main.vl"
+#line 159 "src/main.vl"
     const char* exe = velo_host_exe_path();
-#line 157 "src/main.vl"
+#line 160 "src/main.vl"
     if (((exe == NULL) || velo_cmp_eq_u_s(((usize)strlen(exe)), 0))) {
-#line 157 "src/main.vl"
+#line 160 "src/main.vl"
         return "";
     }
-#line 158 "src/main.vl"
-    const char* cur_dir = path_dirname_to_str(exe);
-#line 159 "src/main.vl"
-    size_t hops = 0;
-#line 160 "src/main.vl"
-    for (int32_t it = 0; (((velo_cmp_lt_u_s(hops, 3) && (cur_dir != NULL)) && velo_cmp_gt_u_s(((usize)strlen(cur_dir)), 0))); it++) {
 #line 161 "src/main.vl"
+    const char* cur_dir = path_dirname_to_str(exe);
+#line 162 "src/main.vl"
+    size_t hops = 0;
+#line 163 "src/main.vl"
+    for (int32_t it = 0; (((velo_cmp_lt_u_s(hops, 3) && (cur_dir != NULL)) && velo_cmp_gt_u_s(((usize)strlen(cur_dir)), 0))); it++) {
+#line 164 "src/main.vl"
         const char* cand = path_join_str(cur_dir, rel_file);
-#line 162 "src/main.vl"
+#line 165 "src/main.vl"
         if (file_or_variant_exists(cand)) {
-#line 162 "src/main.vl"
+#line 165 "src/main.vl"
             return cand;
         }
-#line 163 "src/main.vl"
+#line 166 "src/main.vl"
         cur_dir = path_dirname_to_str(cur_dir);
-#line 164 "src/main.vl"
+#line 167 "src/main.vl"
         hops += 1;
         __loop_cont_665: __attribute__((unused));
     }
     __loop_break_665: __attribute__((unused));
-#line 166 "src/main.vl"
+#line 169 "src/main.vl"
     return "";
 }
 
-#line 170 "src/main.vl"
+#line 173 "src/main.vl"
 const char* resolve_std_module_path(const char* dir, const char* mod_path) {
-#line 171 "src/main.vl"
+#line 174 "src/main.vl"
     const char* rel_file = std_module_to_rel_path(mod_path);
-#line 172 "src/main.vl"
+#line 175 "src/main.vl"
     const char* p1 = path_join_str(dir, rel_file);
-#line 173 "src/main.vl"
+#line 176 "src/main.vl"
     if (file_or_variant_exists(p1)) {
-#line 173 "src/main.vl"
+#line 176 "src/main.vl"
         return p1;
     }
-#line 175 "src/main.vl"
+#line 178 "src/main.vl"
     const char* p2 = path_join_str(dir, path_join_str("..", rel_file));
-#line 176 "src/main.vl"
+#line 179 "src/main.vl"
     if (file_or_variant_exists(p2)) {
-#line 176 "src/main.vl"
+#line 179 "src/main.vl"
         return p2;
     }
-#line 178 "src/main.vl"
+#line 181 "src/main.vl"
     const char* p3 = path_join_str(dir, path_join_str("../..", rel_file));
-#line 179 "src/main.vl"
+#line 182 "src/main.vl"
     if (file_or_variant_exists(p3)) {
-#line 179 "src/main.vl"
+#line 182 "src/main.vl"
         return p3;
     }
-#line 181 "src/main.vl"
+#line 184 "src/main.vl"
     if (file_or_variant_exists(rel_file)) {
-#line 181 "src/main.vl"
+#line 184 "src/main.vl"
         return path_normalize_str(rel_file);
     }
-#line 184 "src/main.vl"
+#line 187 "src/main.vl"
     const char* env_std = velo_host_getenv("VELO_STD");
-#line 185 "src/main.vl"
+#line 188 "src/main.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(env_std)), 0)) {
-#line 186 "src/main.vl"
+#line 189 "src/main.vl"
         const char* p_env1 = path_join_str(env_std, rel_file);
-#line 187 "src/main.vl"
+#line 190 "src/main.vl"
         if (file_or_variant_exists(p_env1)) {
-#line 187 "src/main.vl"
+#line 190 "src/main.vl"
             return p_env1;
         }
-#line 188 "src/main.vl"
+#line 191 "src/main.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(rel_file)), 4)) {
-#line 189 "src/main.vl"
+#line 192 "src/main.vl"
             const char* sub = copy_slice_to_string(rel_file, 4, (((usize)strlen(rel_file)) - 4));
-#line 190 "src/main.vl"
+#line 193 "src/main.vl"
             const char* p_env2 = path_join_str(env_std, sub);
-#line 191 "src/main.vl"
+#line 194 "src/main.vl"
             if (file_or_variant_exists(p_env2)) {
-#line 191 "src/main.vl"
+#line 194 "src/main.vl"
                 return p_env2;
             }
         }
     }
-#line 196 "src/main.vl"
+#line 199 "src/main.vl"
     const char* p_bin = resolve_binary_relative_std(rel_file);
-#line 197 "src/main.vl"
+#line 200 "src/main.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(p_bin)), 0)) {
-#line 197 "src/main.vl"
+#line 200 "src/main.vl"
         return p_bin;
     }
-#line 200 "src/main.vl"
+#line 203 "src/main.vl"
     const char* env_home = velo_host_getenv("VELO_HOME");
-#line 201 "src/main.vl"
+#line 204 "src/main.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(env_home)), 0)) {
-#line 202 "src/main.vl"
+#line 205 "src/main.vl"
         const char* p_home = path_join_str(env_home, rel_file);
-#line 203 "src/main.vl"
+#line 206 "src/main.vl"
         if (fs_exists(p_home)) {
-#line 203 "src/main.vl"
+#line 206 "src/main.vl"
             return p_home;
         }
     }
-#line 207 "src/main.vl"
+#line 210 "src/main.vl"
     const char* u_prof = velo_host_getenv("USERPROFILE");
-#line 208 "src/main.vl"
+#line 211 "src/main.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(u_prof)), 0)) {
-#line 209 "src/main.vl"
+#line 212 "src/main.vl"
         const char* pu = path_join_str(u_prof, path_join_str(".velo", rel_file));
-#line 210 "src/main.vl"
+#line 213 "src/main.vl"
         if (fs_exists(pu)) {
-#line 210 "src/main.vl"
+#line 213 "src/main.vl"
             return pu;
         }
     }
-#line 214 "src/main.vl"
+#line 217 "src/main.vl"
     const char* h_prof = velo_host_getenv("HOME");
-#line 215 "src/main.vl"
+#line 218 "src/main.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(h_prof)), 0)) {
-#line 216 "src/main.vl"
+#line 219 "src/main.vl"
         const char* ph = path_join_str(h_prof, path_join_str(".velo", rel_file));
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
         if (fs_exists(ph)) {
-#line 217 "src/main.vl"
+#line 220 "src/main.vl"
             return ph;
         }
     }
-#line 221 "src/main.vl"
+#line 224 "src/main.vl"
     const char* p_sys1 = path_join_str("/usr/local/share/velo", rel_file);
-#line 222 "src/main.vl"
+#line 225 "src/main.vl"
     if (fs_exists(p_sys1)) {
-#line 222 "src/main.vl"
+#line 225 "src/main.vl"
         return p_sys1;
     }
-#line 223 "src/main.vl"
+#line 226 "src/main.vl"
     const char* p_sys2 = path_join_str("/usr/share/velo", rel_file);
-#line 224 "src/main.vl"
+#line 227 "src/main.vl"
     if (fs_exists(p_sys2)) {
-#line 224 "src/main.vl"
+#line 227 "src/main.vl"
         return p_sys2;
     }
-#line 226 "src/main.vl"
+#line 229 "src/main.vl"
     return p1;
 }
 
-#line 230 "src/main.vl"
+#line 233 "src/main.vl"
 void load_file_and_deps_ex(CompilerDriver* d, const char* raw_path, bool is_std) {
-#line 231 "src/main.vl"
-    if (should_skip_platform_file(raw_path)) {
-#line 232 "src/main.vl"
-        return;
-    }
 #line 234 "src/main.vl"
-    const char* target_path = resolve_platform_source_path(raw_path);
+    if (should_skip_platform_file(raw_path)) {
 #line 235 "src/main.vl"
-    const char* file_path = path_normalize_str(target_path);
-#line 236 "src/main.vl"
-    if (is_file_visited(d, file_path)) {
+        return;
+    }
 #line 237 "src/main.vl"
-        return;
-    }
+    const char* target_path = resolve_platform_source_path(raw_path);
+#line 238 "src/main.vl"
+    const char* file_path = path_normalize_str(target_path);
 #line 239 "src/main.vl"
-    mark_file_visited(d, file_path);
-#line 241 "src/main.vl"
-    if ((!fs_exists(file_path))) {
+    if (is_file_visited(d, file_path)) {
+#line 240 "src/main.vl"
+        return;
+    }
 #line 242 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] Source file does not exist: %s", (const char*)(file_path)));
-#line 243 "src/main.vl"
-        d->error_count += 1;
+    mark_file_visited(d, file_path);
 #line 244 "src/main.vl"
-        return;
-    }
+    if ((!fs_exists(file_path))) {
+#line 245 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] Source file does not exist: %s", (const char*)(file_path)));
+#line 246 "src/main.vl"
+        d->error_count += 1;
 #line 247 "src/main.vl"
-    const char* source = fs_read_to_str(file_path);
-#line 248 "src/main.vl"
-    if ((source == NULL)) {
-#line 249 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] Failed to read source file: %s", (const char*)(file_path)));
-#line 250 "src/main.vl"
-        d->error_count += 1;
-#line 251 "src/main.vl"
         return;
     }
-#line 255 "src/main.vl"
-    size_t slen = ((usize)strlen(source));
-#line 256 "src/main.vl"
-    if (velo_cmp_gt_u_s(slen, 16777216)) {
-#line 257 "src/main.vl"
-        report_error(file_path, 1, 1, "[VELO-E0022] Resource limit exceeded: source file exceeds maximum size of 16 MB");
-#line 258 "src/main.vl"
-        d->error_count += 1;
-#line 258 "src/main.vl"
+#line 250 "src/main.vl"
+    const char* source = fs_read_to_str(file_path);
+#line 251 "src/main.vl"
+    if ((source == NULL)) {
+#line 252 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] Failed to read source file: %s", (const char*)(file_path)));
 #line 253 "src/main.vl"
+        d->error_count += 1;
+#line 254 "src/main.vl"
+        return;
+    }
+#line 258 "src/main.vl"
+    size_t slen = ((usize)strlen(source));
+#line 259 "src/main.vl"
+    if (velo_cmp_gt_u_s(slen, 16777216)) {
+#line 260 "src/main.vl"
+        report_error(file_path, 1, 1, "[VELO-E0022] Resource limit exceeded: source file exceeds maximum size of 16 MB");
+#line 261 "src/main.vl"
+        d->error_count += 1;
+#line 261 "src/main.vl"
+#line 256 "src/main.vl"
         heap_free_str(source);
         return;
     }
-#line 260 "src/main.vl"
+#line 263 "src/main.vl"
     size_t cap = (slen + 2);
-#line 261 "src/main.vl"
+#line 264 "src/main.vl"
     if (velo_cmp_gt_u_s(cap, 500000)) {
-#line 261 "src/main.vl"
+#line 264 "src/main.vl"
         cap = 500000;
     }
-#line 262 "src/main.vl"
+#line 265 "src/main.vl"
     Lexer lex = create_lexer(source, slen, cap);
-#line 263 "src/main.vl"
+#line 266 "src/main.vl"
     lex.file_path = file_path;
-#line 264 "src/main.vl"
+#line 267 "src/main.vl"
     tokenize((&(lex)));
-#line 265 "src/main.vl"
+#line 268 "src/main.vl"
     if (lex.had_error) {
-#line 265 "src/main.vl"
+#line 268 "src/main.vl"
         d->error_count += 1;
     }
-#line 267 "src/main.vl"
-    if (velo_cmp_gt_u_s(lex.dropped_count, 0)) {
-#line 268 "src/main.vl"
-        report_error(file_path, 1, 1, "[VELO-E0022] Resource limit exceeded: token count exceeds limit of 500,000 tokens");
-#line 269 "src/main.vl"
-        d->error_count += 1;
 #line 270 "src/main.vl"
-#line 253 "src/main.vl"
+    if (velo_cmp_gt_u_s(lex.dropped_count, 0)) {
+#line 271 "src/main.vl"
+        report_error(file_path, 1, 1, "[VELO-E0022] Resource limit exceeded: token count exceeds limit of 500,000 tokens");
+#line 272 "src/main.vl"
+        d->error_count += 1;
+#line 273 "src/main.vl"
+#line 256 "src/main.vl"
         heap_free_str(source);
         return;
     }
-#line 273 "src/main.vl"
-    Parser p;
-#line 274 "src/main.vl"
-    init_parser((&(p)), file_path, source, lex.tokens, lex.token_count);
-#line 275 "src/main.vl"
-    ProgramNode* prog = parse_program((&(p)));
 #line 276 "src/main.vl"
-    if (p.had_error) {
+    Parser p;
 #line 277 "src/main.vl"
+    init_parser((&(p)), file_path, source, lex.tokens, lex.token_count);
+#line 278 "src/main.vl"
+    ProgramNode* prog = parse_program((&(p)));
+#line 279 "src/main.vl"
+    if (p.had_error) {
+#line 280 "src/main.vl"
         d->error_count += 1;
     }
-#line 280 "src/main.vl"
-    const char* dir = path_dirname_to_str(file_path);
 #line 283 "src/main.vl"
-    StmtNode* cur = prog->first_decl;
-#line 284 "src/main.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 285 "src/main.vl"
-        if ((cur->kind == DECL_USE)) {
+    const char* dir = path_dirname_to_str(file_path);
 #line 286 "src/main.vl"
-            const char* mod_path = cur->module_path;
+    StmtNode* cur = prog->first_decl;
 #line 287 "src/main.vl"
-            if ((!is_intrinsic_namespace(mod_path))) {
+    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 288 "src/main.vl"
-                const char* resolved_path = path_join_str(dir, mod_path);
+        if ((cur->kind == DECL_USE)) {
 #line 289 "src/main.vl"
-                bool child_is_std = is_std;
+            const char* mod_path = cur->module_path;
 #line 290 "src/main.vl"
-                if (is_std_module(mod_path)) {
+            if ((d->is_freestanding && (!freestanding_allow_use(file_path, mod_path, cur->line, cur->col)))) {
 #line 291 "src/main.vl"
-                    resolved_path = resolve_std_module_path(dir, mod_path);
+                d->error_count += 1;
+            } else
 #line 292 "src/main.vl"
+            if ((!is_intrinsic_namespace(mod_path))) {
+#line 293 "src/main.vl"
+                const char* resolved_path = path_join_str(dir, mod_path);
+#line 294 "src/main.vl"
+                bool child_is_std = is_std;
+#line 295 "src/main.vl"
+                if (is_std_module(mod_path)) {
+#line 296 "src/main.vl"
+                    resolved_path = resolve_std_module_path(dir, mod_path);
+#line 297 "src/main.vl"
                     child_is_std = true;
                 }
-#line 294 "src/main.vl"
+#line 299 "src/main.vl"
                 cur->resolved_path = resolved_path;
-#line 295 "src/main.vl"
+#line 300 "src/main.vl"
                 load_file_and_deps_ex(d, resolved_path, child_is_std);
             }
         }
-#line 298 "src/main.vl"
+#line 303 "src/main.vl"
         cur = cur->next;
         __loop_cont_666: __attribute__((unused));
     }
     __loop_break_666: __attribute__((unused));
-#line 302 "src/main.vl"
-    StmtNode* decl = prog->first_decl;
-#line 303 "src/main.vl"
-    for (int32_t it = 0; ((decl != NULL)); it++) {
-#line 304 "src/main.vl"
-        StmtNode* nxt = decl->next;
-#line 305 "src/main.vl"
-        decl->next = NULL;
 #line 307 "src/main.vl"
-        bool skip = false;
+    StmtNode* decl = prog->first_decl;
 #line 308 "src/main.vl"
-        if (((decl->kind == DECL_USE) && is_intrinsic_namespace(decl->module_path))) {
+    for (int32_t it = 0; ((decl != NULL)); it++) {
 #line 309 "src/main.vl"
+        StmtNode* nxt = decl->next;
+#line 310 "src/main.vl"
+        decl->next = NULL;
+#line 312 "src/main.vl"
+        bool skip = false;
+#line 313 "src/main.vl"
+        if (((decl->kind == DECL_USE) && is_intrinsic_namespace(decl->module_path))) {
+#line 314 "src/main.vl"
             skip = true;
         }
-#line 312 "src/main.vl"
+#line 317 "src/main.vl"
         if ((!skip)) {
-#line 313 "src/main.vl"
+#line 318 "src/main.vl"
             if ((is_std && (decl->kind != DECL_USE))) {
-#line 313 "src/main.vl"
+#line 318 "src/main.vl"
                 decl->module_path = "std";
             }
-#line 314 "src/main.vl"
+#line 319 "src/main.vl"
             if ((d->first_decl == NULL)) {
-#line 315 "src/main.vl"
+#line 320 "src/main.vl"
                 d->first_decl = decl;
-#line 316 "src/main.vl"
+#line 321 "src/main.vl"
                 d->last_decl = decl;
             } else {
-#line 318 "src/main.vl"
+#line 323 "src/main.vl"
                 d->last_decl->next = decl;
-#line 319 "src/main.vl"
+#line 324 "src/main.vl"
                 d->last_decl = decl;
             }
-#line 321 "src/main.vl"
+#line 326 "src/main.vl"
             d->total_decls += 1;
         }
-#line 324 "src/main.vl"
+#line 329 "src/main.vl"
         decl = nxt;
         __loop_cont_667: __attribute__((unused));
     }
     __loop_break_667: __attribute__((unused));
-#line 253 "src/main.vl"
+#line 256 "src/main.vl"
     heap_free_str(source);
 }
 
-#line 328 "src/main.vl"
+#line 333 "src/main.vl"
 void load_file_and_deps(CompilerDriver* d, const char* raw_path) {
-#line 328 "src/main.vl"
+#line 333 "src/main.vl"
     load_file_and_deps_ex(d, raw_path, false);
 }
 
-#line 331 "src/main.vl"
-ProgramNode* resolve_and_parse(CompilerDriver* d, const char* file_path) {
-#line 332 "src/main.vl"
-    load_file_and_deps_ex(d, file_path, false);
-#line 333 "src/main.vl"
-    if (velo_cmp_gt_u_s(d->error_count, 0)) {
-#line 333 "src/main.vl"
-        return NULL;
-    }
-#line 334 "src/main.vl"
-    if ((d->first_decl == NULL)) {
-#line 335 "src/main.vl"
-        report_error(file_path, 1, 1, "Source file contains no declarations");
 #line 336 "src/main.vl"
-        d->error_count += 1;
+ProgramNode* resolve_and_parse(CompilerDriver* d, const char* file_path) {
 #line 337 "src/main.vl"
+    load_file_and_deps_ex(d, file_path, false);
+#line 338 "src/main.vl"
+    if (velo_cmp_gt_u_s(d->error_count, 0)) {
+#line 338 "src/main.vl"
         return NULL;
     }
 #line 339 "src/main.vl"
-    ProgramNode* prog = ((ProgramNode*)velo_mem_alloc(sizeof(ProgramNode), (size_t)(1)));
+    if ((d->first_decl == NULL)) {
 #line 340 "src/main.vl"
-    prog->first_decl = d->first_decl;
+        report_error(file_path, 1, 1, "Source file contains no declarations");
 #line 341 "src/main.vl"
-    prog->decl_count = d->total_decls;
+        d->error_count += 1;
 #line 342 "src/main.vl"
+        return NULL;
+    }
+#line 344 "src/main.vl"
+    ProgramNode* prog = ((ProgramNode*)velo_mem_alloc(sizeof(ProgramNode), (size_t)(1)));
+#line 345 "src/main.vl"
+    prog->first_decl = d->first_decl;
+#line 346 "src/main.vl"
+    prog->decl_count = d->total_decls;
+#line 347 "src/main.vl"
     return prog;
 }
 
-#line 349 "src/main.vl"
-const char* compile_source_to_c_all_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives, bool strict_safety) {
-#line 350 "src/main.vl"
-    CompilerDriver d;
-#line 351 "src/main.vl"
-    init_driver((&(d)));
-#line 353 "src/main.vl"
-    ProgramNode* raw_prog = resolve_and_parse((&(d)), source_path);
 #line 354 "src/main.vl"
-    if (((raw_prog == NULL) || velo_cmp_gt_u_s(d.error_count, 0))) {
+const char* compile_source_to_c_all_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives, bool strict_safety, bool is_freestanding) {
 #line 355 "src/main.vl"
-        return NULL;
-    }
-#line 358 "src/main.vl"
-    ProgramNode* prog = monomorphize_program(raw_prog);
+    CompilerDriver d;
+#line 356 "src/main.vl"
+    init_driver((&(d)));
+#line 357 "src/main.vl"
+    d.is_freestanding = is_freestanding;
+#line 359 "src/main.vl"
+    ProgramNode* raw_prog = resolve_and_parse((&(d)), source_path);
 #line 360 "src/main.vl"
-    SymbolTable st;
+    if (((raw_prog == NULL) || velo_cmp_gt_u_s(d.error_count, 0))) {
 #line 361 "src/main.vl"
-    init_symbol_table((&(st)));
-#line 362 "src/main.vl"
-    st.unsafe_shelf_index = unsafe_index;
-#line 362 "src/main.vl"
-    st.unsafe_array_index = unsafe_index;
-#line 363 "src/main.vl"
-    st.is_test = is_test;
+        return NULL;
+    }
 #line 364 "src/main.vl"
-    st.no_line_directives = no_line_directives;
-#line 365 "src/main.vl"
-    st.strict_safety = strict_safety;
+    ProgramNode* prog = monomorphize_program(raw_prog);
 #line 366 "src/main.vl"
-    st.source_file = source_path;
+    SymbolTable st;
+#line 367 "src/main.vl"
+    init_symbol_table((&(st)));
 #line 368 "src/main.vl"
-    bool sem_ok = check_program((&(st)), prog);
+    st.unsafe_shelf_index = unsafe_index;
+#line 368 "src/main.vl"
+    st.unsafe_array_index = unsafe_index;
 #line 369 "src/main.vl"
-    if (((!sem_ok) || velo_cmp_gt_u_s(st.error_count, 0))) {
+    st.is_test = is_test;
 #line 370 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] Semantic analysis failed with %llu errors.", (unsigned long long)(st.error_count)));
+    st.no_line_directives = no_line_directives;
 #line 371 "src/main.vl"
-        return NULL;
-    }
+    st.strict_safety = strict_safety;
+#line 372 "src/main.vl"
+    st.is_freestanding = is_freestanding;
+#line 373 "src/main.vl"
+    st.source_file = source_path;
+#line 375 "src/main.vl"
+    bool sem_ok = check_program((&(st)), prog);
+#line 376 "src/main.vl"
+    if (((!sem_ok) || velo_cmp_gt_u_s(st.error_count, 0))) {
+#line 377 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] Semantic analysis failed with %llu errors.", (unsigned long long)(st.error_count)));
 #line 378 "src/main.vl"
-    const char* c_out = emit_translation_unit((&(st)), prog);
-#line 379 "src/main.vl"
-    if (velo_cmp_gt_u_s(st.error_count, 0)) {
-#line 380 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] Code generation failed with %llu errors.", (unsigned long long)(st.error_count)));
-#line 381 "src/main.vl"
         return NULL;
     }
-#line 383 "src/main.vl"
+#line 385 "src/main.vl"
+    const char* c_out = emit_translation_unit((&(st)), prog);
+#line 386 "src/main.vl"
+    if (velo_cmp_gt_u_s(st.error_count, 0)) {
+#line 387 "src/main.vl"
+        println_str(velo_str_format("[Velo Error] Code generation failed with %llu errors.", (unsigned long long)(st.error_count)));
+#line 388 "src/main.vl"
+        return NULL;
+    }
+#line 390 "src/main.vl"
     return c_out;
 }
 
-#line 386 "src/main.vl"
+#line 393 "src/main.vl"
 const char* compile_source_to_c_test_opts(const char* source_path, bool unsafe_index, bool is_test, bool no_line_directives) {
-#line 386 "src/main.vl"
-    return compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, false);
+#line 393 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, false, false);
 }
 
-#line 387 "src/main.vl"
+#line 394 "src/main.vl"
 const char* compile_source_to_c_test(const char* source_path, bool unsafe_index, bool is_test) {
-#line 387 "src/main.vl"
-    return compile_source_to_c_all_opts(source_path, unsafe_index, is_test, false, false);
+#line 394 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, is_test, false, false, false);
 }
 
-#line 388 "src/main.vl"
+#line 395 "src/main.vl"
 const char* compile_source_to_c(const char* source_path, bool unsafe_index) {
-#line 388 "src/main.vl"
-    return compile_source_to_c_all_opts(source_path, unsafe_index, false, false, false);
+#line 395 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, false, false, false, false);
 }
 
-#line 389 "src/main.vl"
+#line 396 "src/main.vl"
 const char* compile_source_to_c_opts(const char* source_path, bool unsafe_index, bool no_line_directives) {
-#line 389 "src/main.vl"
-    return compile_source_to_c_all_opts(source_path, unsafe_index, false, no_line_directives, false);
+#line 396 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, false, no_line_directives, false, false);
 }
 
-#line 390 "src/main.vl"
+#line 397 "src/main.vl"
 const char* compile_source_to_c_strict(const char* source_path, bool unsafe_index, bool no_line_directives, bool strict_safety) {
-#line 390 "src/main.vl"
-    return compile_source_to_c_all_opts(source_path, unsafe_index, false, no_line_directives, strict_safety);
+#line 397 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, false, no_line_directives, strict_safety, false);
+}
+
+#line 398 "src/main.vl"
+const char* compile_source_to_c_mode(const char* source_path, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding) {
+#line 398 "src/main.vl"
+    return compile_source_to_c_all_opts(source_path, unsafe_index, false, no_line_directives, strict_safety, is_freestanding);
 }
 
 #line 14 "src/main.vl"
@@ -61245,7 +61358,7 @@ void check_print_minimal_json(const char* src_path, const char* message) {
 }
 
 #line 314 "src/main.vl"
-int32_t run_check_json_opts(const char* src_path, bool unsafe_index, bool strict_safety) {
+int32_t run_check_json_mode(const char* src_path, bool unsafe_index, bool strict_safety, bool is_freestanding) {
 #line 315 "src/main.vl"
     const char* tmp = check_capture_path();
 #line 316 "src/main.vl"
@@ -61256,7 +61369,7 @@ int32_t run_check_json_opts(const char* src_path, bool unsafe_index, bool strict
         return 1;
     }
 #line 324 "src/main.vl"
-    const char* c_code = compile_source_to_c_strict(src_path, unsafe_index, false, strict_safety);
+    const char* c_code = compile_source_to_c_mode(src_path, unsafe_index, false, strict_safety, is_freestanding);
 #line 325 "src/main.vl"
     bool ok = (c_code != NULL);
 #line 326 "src/main.vl"
@@ -61314,53 +61427,65 @@ int32_t run_check_json_opts(const char* src_path, bool unsafe_index, bool strict
 }
 
 #line 351 "src/main.vl"
-int32_t run_check_json(const char* src_path, bool unsafe_index) {
+int32_t run_check_json_opts(const char* src_path, bool unsafe_index, bool strict_safety) {
 #line 352 "src/main.vl"
+    return run_check_json_mode(src_path, unsafe_index, strict_safety, false);
+}
+
+#line 355 "src/main.vl"
+int32_t run_check_json(const char* src_path, bool unsafe_index) {
+#line 356 "src/main.vl"
     return run_check_json_opts(src_path, unsafe_index, false);
 }
 
-#line 358 "src/main.vl"
-bool run_check_pretty_opts(const char* src_path, bool unsafe_index, bool strict_safety) {
-#line 359 "src/main.vl"
-    const char* tmp = check_capture_path();
-#line 360 "src/main.vl"
-    if ((velo_capture_begin(tmp) != 0)) {
 #line 362 "src/main.vl"
-        const char* c_code = compile_source_to_c_strict(src_path, unsafe_index, false, strict_safety);
+bool run_check_pretty_mode(const char* src_path, bool unsafe_index, bool strict_safety, bool is_freestanding) {
 #line 363 "src/main.vl"
+    const char* tmp = check_capture_path();
+#line 364 "src/main.vl"
+    if ((velo_capture_begin(tmp) != 0)) {
+#line 366 "src/main.vl"
+        const char* c_code = compile_source_to_c_mode(src_path, unsafe_index, false, strict_safety, is_freestanding);
+#line 367 "src/main.vl"
         return (c_code != NULL);
     }
-#line 365 "src/main.vl"
-    const char* c_code = compile_source_to_c_strict(src_path, unsafe_index, false, strict_safety);
-#line 366 "src/main.vl"
-    bool ok = (c_code != NULL);
-#line 367 "src/main.vl"
-    velo_capture_end();
-#line 368 "src/main.vl"
-    io_print_cleanup();
+#line 369 "src/main.vl"
+    const char* c_code = compile_source_to_c_mode(src_path, unsafe_index, false, strict_safety, is_freestanding);
 #line 370 "src/main.vl"
-    const char* captured = fs_read_to_str(tmp);
+    bool ok = (c_code != NULL);
 #line 371 "src/main.vl"
-    fs_remove_file_str(tmp);
+    velo_capture_end();
 #line 372 "src/main.vl"
+    io_print_cleanup();
+#line 374 "src/main.vl"
+    const char* captured = fs_read_to_str(tmp);
+#line 375 "src/main.vl"
+    fs_remove_file_str(tmp);
+#line 376 "src/main.vl"
     if ((captured == NULL)) {
-#line 373 "src/main.vl"
+#line 377 "src/main.vl"
         return ok;
     }
-#line 376 "src/main.vl"
+#line 380 "src/main.vl"
     recon_emit_pretty(captured, src_path);
-#line 377 "src/main.vl"
+#line 381 "src/main.vl"
     {
         bool __ret_val = (ok && (check_count_errors(captured) == 0));
-#line 375 "src/main.vl"
+#line 379 "src/main.vl"
         heap_free_str(captured);
         return __ret_val;
     }
 }
 
-#line 380 "src/main.vl"
+#line 384 "src/main.vl"
+bool run_check_pretty_opts(const char* src_path, bool unsafe_index, bool strict_safety) {
+#line 385 "src/main.vl"
+    return run_check_pretty_mode(src_path, unsafe_index, strict_safety, false);
+}
+
+#line 388 "src/main.vl"
 bool run_check_pretty(const char* src_path, bool unsafe_index) {
-#line 381 "src/main.vl"
+#line 389 "src/main.vl"
     return run_check_pretty_opts(src_path, unsafe_index, false);
 }
 
@@ -68693,13 +68818,13 @@ void print_usage(void) {
 #line 11 "src/main.vl"
     println_str("Usage:");
 #line 12 "src/main.vl"
-    println_str("  velo run <source.vl> [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [-O<level>] [--no-line-directives] [--unsafe-heap]");
+    println_str("  velo run <source.vl> [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [-O<level>] [--no-line-directives] [--unsafe-heap] [--freestanding]");
 #line 13 "src/main.vl"
-    println_str("  velo build <source.vl> [-o <bin>] [--verify-determinism] [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [--no-line-directives] [--unsafe-heap]");
+    println_str("  velo build <source.vl> [-o <bin>] [--verify-determinism] [--cc gcc|clang|cl] [-l<lib>] [-L<dir>] [--debug|--release|--profile] [--no-line-directives] [--unsafe-heap] [--freestanding]");
 #line 14 "src/main.vl"
-    println_str("  velo emit-c <source.vl> [-o <out.c>] [--no-line-directives] Emit generated C99 code");
+    println_str("  velo emit-c <source.vl> [-o <out.c>] [--no-line-directives] [--freestanding] Emit generated C99 code");
 #line 15 "src/main.vl"
-    println_str("  velo check <source.vl> [--json] [--color auto|always|never]");
+    println_str("  velo check <source.vl> [--json] [--color auto|always|never] [--freestanding]");
 #line 16 "src/main.vl"
     println_str("  velo doc <source.vl> [-o <out>] [--json] Extract API documentation to Markdown or JSON");
 #line 17 "src/main.vl"
@@ -68737,7 +68862,7 @@ void print_usage(void) {
 }
 
 #line 36 "src/main.vl"
-int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety) {
+int32_t handle_run_cmd_mode(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding) {
 #line 37 "src/main.vl"
     if ((argc < 3)) {
 #line 38 "src/main.vl"
@@ -68864,7 +68989,7 @@ int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, 
             sb_append_str((&(linker_sb)), quote_path(path_to_native_str(raw_arg)));
         } else
 #line 88 "src/main.vl"
-        if (((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
+        if ((((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && ((arg != NULL && "--freestanding" != NULL) ? (strcmp(arg, "--freestanding") != 0) : (arg != "--freestanding"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
 #line 89 "src/main.vl"
             source_file = arg;
         }
@@ -68926,7 +69051,7 @@ int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, 
     {
         size_t __zone_wm_1 = velo_zone_push();
 #line 117 "src/main.vl"
-        exit_code = run_source_file_all_opts(source_file, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety);
+        exit_code = run_source_file_mode(source_file, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
         velo_zone_pop(__zone_wm_1);
     }
 #line 119 "src/main.vl"
@@ -68934,262 +69059,274 @@ int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, 
 }
 
 #line 122 "src/main.vl"
-int32_t handle_run_cmd(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives) {
+int32_t handle_run_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety) {
 #line 123 "src/main.vl"
+    return handle_run_cmd_mode(argc, argv, unsafe_index, no_line_directives, strict_safety, false);
+}
+
+#line 126 "src/main.vl"
+int32_t handle_run_cmd(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives) {
+#line 127 "src/main.vl"
     return handle_run_cmd_opts(argc, argv, unsafe_index, no_line_directives, false);
 }
 
-#line 127 "src/main.vl"
-int32_t handle_build_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety) {
-#line 128 "src/main.vl"
+#line 131 "src/main.vl"
+int32_t handle_build_cmd_mode(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_freestanding) {
+#line 132 "src/main.vl"
     if ((argc < 3)) {
-#line 129 "src/main.vl"
+#line 133 "src/main.vl"
         println_str("[Velo Error] 'build' requires a source file path");
-#line 130 "src/main.vl"
+#line 134 "src/main.vl"
         return 1;
     }
-#line 132 "src/main.vl"
-    const char* source_file = "";
-#line 133 "src/main.vl"
-    const char* output_exe = "";
-#line 134 "src/main.vl"
-    const char* cc = "gcc";
-#line 135 "src/main.vl"
-    bool debug_mode = false;
 #line 136 "src/main.vl"
-    bool release_mode = false;
+    const char* source_file = "";
 #line 137 "src/main.vl"
-    bool profile_mode = false;
+    const char* output_exe = "";
 #line 138 "src/main.vl"
-    bool unsafe_heap = false;
+    const char* cc = "gcc";
 #line 139 "src/main.vl"
-    bool verify_determinism = false;
+    bool debug_mode = false;
 #line 140 "src/main.vl"
-    const char* opt_level = "";
+    bool release_mode = false;
 #line 141 "src/main.vl"
-    StringBuilder linker_sb = create_sb(256);
+    bool profile_mode = false;
 #line 142 "src/main.vl"
-    int32_t i = 2;
+    bool unsafe_heap = false;
 #line 143 "src/main.vl"
-    for (int32_t it = 0; ((i < argc)); it++) {
+    bool verify_determinism = false;
 #line 144 "src/main.vl"
-        const char* arg = argv[i];
+    const char* opt_level = "";
 #line 145 "src/main.vl"
-        if ((((arg != NULL && "--cc" != NULL) ? (strcmp(arg, "--cc") == 0) : (arg == "--cc")) && ((i + 1) < argc))) {
+    StringBuilder linker_sb = create_sb(256);
 #line 146 "src/main.vl"
-            cc = argv[(i + 1)];
+    int32_t i = 2;
 #line 147 "src/main.vl"
+    for (int32_t it = 0; ((i < argc)); it++) {
+#line 148 "src/main.vl"
+        const char* arg = argv[i];
+#line 149 "src/main.vl"
+        if ((((arg != NULL && "--cc" != NULL) ? (strcmp(arg, "--cc") == 0) : (arg == "--cc")) && ((i + 1) < argc))) {
+#line 150 "src/main.vl"
+            cc = argv[(i + 1)];
+#line 151 "src/main.vl"
             i += 1;
         } else
-#line 148 "src/main.vl"
+#line 152 "src/main.vl"
         if ((((((velo_cmp_gt_u_s(((usize)strlen(arg)), 5) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], '-')) && velo_cmp_eq_u_s(arg[2], 'c')) && velo_cmp_eq_u_s(arg[3], 'c')) && velo_cmp_eq_u_s(arg[4], '='))) {
-#line 149 "src/main.vl"
+#line 153 "src/main.vl"
             cc = copy_slice_to_string(arg, 5, (((usize)strlen(arg)) - 5));
         } else
-#line 150 "src/main.vl"
-        if ((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) && ((i + 1) < argc))) {
-#line 151 "src/main.vl"
-            output_exe = argv[(i + 1)];
-#line 152 "src/main.vl"
-            i += 1;
-        } else
-#line 153 "src/main.vl"
-        if (((arg != NULL && "--debug" != NULL) ? (strcmp(arg, "--debug") == 0) : (arg == "--debug"))) {
 #line 154 "src/main.vl"
-            debug_mode = true;
-        } else
+        if ((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) && ((i + 1) < argc))) {
 #line 155 "src/main.vl"
-        if (((arg != NULL && "--release" != NULL) ? (strcmp(arg, "--release") == 0) : (arg == "--release"))) {
+            output_exe = argv[(i + 1)];
 #line 156 "src/main.vl"
-            release_mode = true;
+            i += 1;
         } else
 #line 157 "src/main.vl"
-        if (((arg != NULL && "--profile" != NULL) ? (strcmp(arg, "--profile") == 0) : (arg == "--profile"))) {
+        if (((arg != NULL && "--debug" != NULL) ? (strcmp(arg, "--debug") == 0) : (arg == "--debug"))) {
 #line 158 "src/main.vl"
-            profile_mode = true;
+            debug_mode = true;
         } else
 #line 159 "src/main.vl"
-        if (((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") == 0) : (arg == "--unsafe-heap"))) {
+        if (((arg != NULL && "--release" != NULL) ? (strcmp(arg, "--release") == 0) : (arg == "--release"))) {
 #line 160 "src/main.vl"
-            unsafe_heap = true;
+            release_mode = true;
         } else
 #line 161 "src/main.vl"
-        if (((arg != NULL && "--verify-determinism" != NULL) ? (strcmp(arg, "--verify-determinism") == 0) : (arg == "--verify-determinism"))) {
+        if (((arg != NULL && "--profile" != NULL) ? (strcmp(arg, "--profile") == 0) : (arg == "--profile"))) {
 #line 162 "src/main.vl"
-            verify_determinism = true;
+            profile_mode = true;
         } else
 #line 163 "src/main.vl"
-        if ((((arg != NULL && "-O" != NULL) ? (strcmp(arg, "-O") == 0) : (arg == "-O")) && ((i + 1) < argc))) {
+        if (((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") == 0) : (arg == "--unsafe-heap"))) {
 #line 164 "src/main.vl"
-            opt_level = argv[(i + 1)];
+            unsafe_heap = true;
+        } else
 #line 165 "src/main.vl"
+        if (((arg != NULL && "--verify-determinism" != NULL) ? (strcmp(arg, "--verify-determinism") == 0) : (arg == "--verify-determinism"))) {
+#line 166 "src/main.vl"
+            verify_determinism = true;
+        } else
+#line 167 "src/main.vl"
+        if ((((arg != NULL && "-O" != NULL) ? (strcmp(arg, "-O") == 0) : (arg == "-O")) && ((i + 1) < argc))) {
+#line 168 "src/main.vl"
+            opt_level = argv[(i + 1)];
+#line 169 "src/main.vl"
             i += 1;
         } else
-#line 166 "src/main.vl"
+#line 170 "src/main.vl"
         if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'O'))) {
-#line 167 "src/main.vl"
+#line 171 "src/main.vl"
             opt_level = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
         } else
-#line 168 "src/main.vl"
+#line 172 "src/main.vl"
         if ((((arg != NULL && "-l" != NULL) ? (strcmp(arg, "-l") == 0) : (arg == "-l")) && ((i + 1) < argc))) {
-#line 169 "src/main.vl"
+#line 173 "src/main.vl"
             if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 169 "src/main.vl"
+#line 173 "src/main.vl"
                 sb_append_char((&(linker_sb)), ' ');
             }
-#line 170 "src/main.vl"
+#line 174 "src/main.vl"
             sb_append_str((&(linker_sb)), "-l");
-#line 171 "src/main.vl"
+#line 175 "src/main.vl"
             sb_append_str((&(linker_sb)), argv[(i + 1)]);
-#line 172 "src/main.vl"
+#line 176 "src/main.vl"
             i += 1;
         } else
-#line 173 "src/main.vl"
+#line 177 "src/main.vl"
         if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'l'))) {
-#line 174 "src/main.vl"
+#line 178 "src/main.vl"
             if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 174 "src/main.vl"
+#line 178 "src/main.vl"
                 sb_append_char((&(linker_sb)), ' ');
             }
-#line 175 "src/main.vl"
+#line 179 "src/main.vl"
             sb_append_str((&(linker_sb)), arg);
         } else
-#line 176 "src/main.vl"
+#line 180 "src/main.vl"
         if ((((arg != NULL && "-L" != NULL) ? (strcmp(arg, "-L") == 0) : (arg == "-L")) && ((i + 1) < argc))) {
-#line 177 "src/main.vl"
+#line 181 "src/main.vl"
             if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 177 "src/main.vl"
+#line 181 "src/main.vl"
                 sb_append_char((&(linker_sb)), ' ');
             }
-#line 178 "src/main.vl"
+#line 182 "src/main.vl"
             sb_append_str((&(linker_sb)), "-L");
-#line 179 "src/main.vl"
+#line 183 "src/main.vl"
             sb_append_str((&(linker_sb)), quote_path(path_to_native_str(argv[(i + 1)])));
-#line 180 "src/main.vl"
+#line 184 "src/main.vl"
             i += 1;
         } else
-#line 181 "src/main.vl"
+#line 185 "src/main.vl"
         if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'L'))) {
-#line 182 "src/main.vl"
+#line 186 "src/main.vl"
             if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 182 "src/main.vl"
+#line 186 "src/main.vl"
                 sb_append_char((&(linker_sb)), ' ');
             }
-#line 183 "src/main.vl"
+#line 187 "src/main.vl"
             sb_append_str((&(linker_sb)), "-L");
-#line 184 "src/main.vl"
+#line 188 "src/main.vl"
             const char* raw_arg = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
-#line 185 "src/main.vl"
+#line 189 "src/main.vl"
             sb_append_str((&(linker_sb)), quote_path(path_to_native_str(raw_arg)));
         } else
-#line 186 "src/main.vl"
-        if (((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
-#line 187 "src/main.vl"
+#line 190 "src/main.vl"
+        if ((((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && ((arg != NULL && "--freestanding" != NULL) ? (strcmp(arg, "--freestanding") != 0) : (arg != "--freestanding"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
+#line 191 "src/main.vl"
             source_file = arg;
         }
-#line 189 "src/main.vl"
+#line 193 "src/main.vl"
         i += 1;
         __loop_cont_771: __attribute__((unused));
     }
     __loop_break_771: __attribute__((unused));
-#line 191 "src/main.vl"
+#line 195 "src/main.vl"
     if ((verify_determinism && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
-#line 192 "src/main.vl"
+#line 196 "src/main.vl"
         if (fs_exists("src/main.vl")) {
-#line 193 "src/main.vl"
+#line 197 "src/main.vl"
             source_file = "src/main.vl";
         }
     }
-#line 196 "src/main.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
-#line 197 "src/main.vl"
-        println_str("[Velo Error] 'build' requires a source file path");
-#line 198 "src/main.vl"
-        return 1;
-    }
 #line 200 "src/main.vl"
-    if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
+    if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
 #line 201 "src/main.vl"
-        println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
+        println_str("[Velo Error] 'build' requires a source file path");
 #line 202 "src/main.vl"
         return 1;
     }
 #line 204 "src/main.vl"
-    if ((((debug_mode && release_mode) || (debug_mode && profile_mode)) || (release_mode && profile_mode))) {
+    if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
 #line 205 "src/main.vl"
-        println_str("[Velo Error] Cannot combine conflicting build modes (--debug, --release, --profile)");
+        println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
 #line 206 "src/main.vl"
         return 1;
     }
 #line 208 "src/main.vl"
-    const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
+    if ((((debug_mode && release_mode) || (debug_mode && profile_mode)) || (release_mode && profile_mode))) {
 #line 209 "src/main.vl"
-    if (profile_mode) {
+        println_str("[Velo Error] Cannot combine conflicting build modes (--debug, --release, --profile)");
 #line 210 "src/main.vl"
+        return 1;
+    }
+#line 212 "src/main.vl"
+    const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
+#line 213 "src/main.vl"
+    if (profile_mode) {
+#line 214 "src/main.vl"
         StringBuilder p_sb = create_sb((((usize)strlen(opt_flags)) + 16));
-#line 211 "src/main.vl"
+#line 215 "src/main.vl"
         sb_append_str((&(p_sb)), opt_flags);
-#line 211 "src/main.vl"
+#line 215 "src/main.vl"
         sb_append_str((&(p_sb)), " -pg");
-#line 211 "src/main.vl"
+#line 215 "src/main.vl"
         opt_flags = sb_to_string((&(p_sb)));
     }
-#line 213 "src/main.vl"
+#line 217 "src/main.vl"
     if (unsafe_heap) {
-#line 214 "src/main.vl"
+#line 218 "src/main.vl"
         StringBuilder u_sb = create_sb((((usize)strlen(opt_flags)) + 32));
-#line 215 "src/main.vl"
+#line 219 "src/main.vl"
         sb_append_str((&(u_sb)), opt_flags);
-#line 215 "src/main.vl"
+#line 219 "src/main.vl"
         sb_append_str((&(u_sb)), " -DVELO_UNSAFE_HEAP");
-#line 215 "src/main.vl"
+#line 219 "src/main.vl"
         opt_flags = sb_to_string((&(u_sb)));
     }
-#line 217 "src/main.vl"
+#line 221 "src/main.vl"
     const char* linker_flags = sb_to_string((&(linker_sb)));
-#line 218 "src/main.vl"
+#line 222 "src/main.vl"
     if (verify_determinism) {
-#line 219 "src/main.vl"
+#line 223 "src/main.vl"
         int32_t det_rc = 0;
-#line 220 "src/main.vl"
+#line 224 "src/main.vl"
         {
             size_t __zone_wm_1 = velo_zone_push();
-#line 221 "src/main.vl"
+#line 225 "src/main.vl"
             det_rc = verify_build_determinism(source_file, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety);
             velo_zone_pop(__zone_wm_1);
         }
-#line 223 "src/main.vl"
+#line 227 "src/main.vl"
         return det_rc;
     }
-#line 225 "src/main.vl"
+#line 229 "src/main.vl"
     bool ok = false;
-#line 226 "src/main.vl"
+#line 230 "src/main.vl"
     {
         size_t __zone_wm_2 = velo_zone_push();
-#line 227 "src/main.vl"
-        ok = build_executable_all_opts(source_file, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety);
-#line 228 "src/main.vl"
+#line 231 "src/main.vl"
+        ok = build_executable_mode(source_file, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
+#line 232 "src/main.vl"
         if (ok) {
-#line 229 "src/main.vl"
+#line 233 "src/main.vl"
             println_str("[Velo] Successfully built binary!");
         } else {
-#line 231 "src/main.vl"
+#line 235 "src/main.vl"
             println_str("[Velo Error] Build failed.");
         }
         velo_zone_pop(__zone_wm_2);
     }
-#line 234 "src/main.vl"
+#line 238 "src/main.vl"
     if (ok) {
-#line 235 "src/main.vl"
+#line 239 "src/main.vl"
         return 0;
     }
-#line 237 "src/main.vl"
+#line 241 "src/main.vl"
     return 1;
 }
 
-#line 240 "src/main.vl"
+#line 244 "src/main.vl"
+int32_t handle_build_cmd_opts(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives, bool strict_safety) {
+#line 245 "src/main.vl"
+    return handle_build_cmd_mode(argc, argv, unsafe_index, no_line_directives, strict_safety, false);
+}
+
+#line 248 "src/main.vl"
 int32_t handle_build_cmd(int32_t argc, const char** argv, bool unsafe_index, bool no_line_directives) {
-#line 241 "src/main.vl"
+#line 249 "src/main.vl"
     return handle_build_cmd_opts(argc, argv, unsafe_index, no_line_directives, false);
 }
 
@@ -76561,170 +76698,177 @@ g_velo_os_argv = argv;
 #line 29 "src/main.vl"
     bool strict_safety = false;
 #line 30 "src/main.vl"
-    int32_t si = 2;
+    bool is_freestanding = false;
 #line 31 "src/main.vl"
+    int32_t si = 2;
+#line 32 "src/main.vl"
     for (int32_t it = 0; ((si < argc)); it++) {
-#line 32 "src/main.vl"
+#line 33 "src/main.vl"
         if (((((argv[si] != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(argv[si], "--unsafe-shelf-index") == 0) : (argv[si] == "--unsafe-shelf-index")) || ((argv[si] != NULL && "--unsafe-array-index" != NULL) ? (strcmp(argv[si], "--unsafe-array-index") == 0) : (argv[si] == "--unsafe-array-index"))) || ((argv[si] != NULL && "--unsafe-index" != NULL) ? (strcmp(argv[si], "--unsafe-index") == 0) : (argv[si] == "--unsafe-index")))) {
-#line 32 "src/main.vl"
+#line 33 "src/main.vl"
             unsafe_index = true;
         }
-#line 33 "src/main.vl"
+#line 34 "src/main.vl"
         if (((argv[si] != NULL && "--unsafe-heap" != NULL) ? (strcmp(argv[si], "--unsafe-heap") == 0) : (argv[si] == "--unsafe-heap"))) {
-#line 33 "src/main.vl"
+#line 34 "src/main.vl"
             unsafe_heap = true;
         }
-#line 34 "src/main.vl"
+#line 35 "src/main.vl"
         if (((argv[si] != NULL && "--no-line-directives" != NULL) ? (strcmp(argv[si], "--no-line-directives") == 0) : (argv[si] == "--no-line-directives"))) {
-#line 34 "src/main.vl"
+#line 35 "src/main.vl"
             no_line_directives = true;
         }
-#line 35 "src/main.vl"
+#line 36 "src/main.vl"
         if (((argv[si] != NULL && "--strict-safety" != NULL) ? (strcmp(argv[si], "--strict-safety") == 0) : (argv[si] == "--strict-safety"))) {
-#line 35 "src/main.vl"
+#line 36 "src/main.vl"
             strict_safety = true;
         }
-#line 36 "src/main.vl"
+#line 37 "src/main.vl"
+        if (((argv[si] != NULL && "--freestanding" != NULL) ? (strcmp(argv[si], "--freestanding") == 0) : (argv[si] == "--freestanding"))) {
+#line 37 "src/main.vl"
+            is_freestanding = true;
+        }
+#line 38 "src/main.vl"
         si += 1;
         __loop_cont_893: __attribute__((unused));
     }
     __loop_break_893: __attribute__((unused));
-#line 39 "src/main.vl"
-    if ((((cmd != NULL && "version" != NULL) ? (strcmp(cmd, "version") == 0) : (cmd == "version")) || ((cmd != NULL && "--version" != NULL) ? (strcmp(cmd, "--version") == 0) : (cmd == "--version")))) {
-#line 40 "src/main.vl"
-        println_str(velo_str_format("Velo v%s (%s)", (const char*)(VELO_VERSION), (const char*)(VELO_VERSION_LABEL)));
 #line 41 "src/main.vl"
-        println_str(velo_str_format("Target: %s", (const char*)(VELO_TARGET_LABEL)));
+    if ((((cmd != NULL && "version" != NULL) ? (strcmp(cmd, "version") == 0) : (cmd == "version")) || ((cmd != NULL && "--version" != NULL) ? (strcmp(cmd, "--version") == 0) : (cmd == "--version")))) {
 #line 42 "src/main.vl"
+        println_str(velo_str_format("Velo v%s (%s)", (const char*)(VELO_VERSION), (const char*)(VELO_VERSION_LABEL)));
+#line 43 "src/main.vl"
+        println_str(velo_str_format("Target: %s", (const char*)(VELO_TARGET_LABEL)));
+#line 44 "src/main.vl"
         return 0;
     }
-#line 45 "src/main.vl"
-    if ((((cmd != NULL && "help" != NULL) ? (strcmp(cmd, "help") == 0) : (cmd == "help")) || ((cmd != NULL && "--help" != NULL) ? (strcmp(cmd, "--help") == 0) : (cmd == "--help")))) {
-#line 46 "src/main.vl"
-        print_usage();
 #line 47 "src/main.vl"
+    if ((((cmd != NULL && "help" != NULL) ? (strcmp(cmd, "help") == 0) : (cmd == "help")) || ((cmd != NULL && "--help" != NULL) ? (strcmp(cmd, "--help") == 0) : (cmd == "--help")))) {
+#line 48 "src/main.vl"
+        print_usage();
+#line 49 "src/main.vl"
         return 0;
     }
-#line 50 "src/main.vl"
-    if ((((cmd != NULL && "explain" != NULL) ? (strcmp(cmd, "explain") == 0) : (cmd == "explain")) || ((cmd != NULL && "--explain" != NULL) ? (strcmp(cmd, "--explain") == 0) : (cmd == "--explain")))) {
-#line 51 "src/main.vl"
-        if ((argc < 3)) {
 #line 52 "src/main.vl"
-            println_str("Usage: velo explain <VELO-E####>");
+    if ((((cmd != NULL && "explain" != NULL) ? (strcmp(cmd, "explain") == 0) : (cmd == "explain")) || ((cmd != NULL && "--explain" != NULL) ? (strcmp(cmd, "--explain") == 0) : (cmd == "--explain")))) {
 #line 53 "src/main.vl"
+        if ((argc < 3)) {
+#line 54 "src/main.vl"
+            println_str("Usage: velo explain <VELO-E####>");
+#line 55 "src/main.vl"
             return 1;
         }
-#line 55 "src/main.vl"
-        const char* code = argv[2];
-#line 56 "src/main.vl"
-        const char* explanation = error_code_explain(code);
 #line 57 "src/main.vl"
-        println_str(explanation);
+        const char* code = argv[2];
 #line 58 "src/main.vl"
+        const char* explanation = error_code_explain(code);
+#line 59 "src/main.vl"
+        println_str(explanation);
+#line 60 "src/main.vl"
         return 0;
     }
-#line 61 "src/main.vl"
+#line 63 "src/main.vl"
     if ((((cmd != NULL && "lsp" != NULL) ? (strcmp(cmd, "lsp") == 0) : (cmd == "lsp")) || ((cmd != NULL && "--lsp" != NULL) ? (strcmp(cmd, "--lsp") == 0) : (cmd == "--lsp")))) {
-#line 62 "src/main.vl"
+#line 64 "src/main.vl"
         return handle_lsp_command();
     }
-#line 65 "src/main.vl"
+#line 67 "src/main.vl"
     if ((((cmd != NULL && "repl" != NULL) ? (strcmp(cmd, "repl") == 0) : (cmd == "repl")) || ((cmd != NULL && "--repl" != NULL) ? (strcmp(cmd, "--repl") == 0) : (cmd == "--repl")))) {
-#line 66 "src/main.vl"
+#line 68 "src/main.vl"
         return start_repl(argc, ((const char**)(argv)), unsafe_index, no_line_directives, strict_safety);
     }
-#line 69 "src/main.vl"
+#line 71 "src/main.vl"
     if (((cmd != NULL && "run" != NULL) ? (strcmp(cmd, "run") == 0) : (cmd == "run"))) {
-#line 70 "src/main.vl"
-        return handle_run_cmd_opts(argc, ((const char**)(argv)), unsafe_index, no_line_directives, strict_safety);
+#line 72 "src/main.vl"
+        return handle_run_cmd_mode(argc, ((const char**)(argv)), unsafe_index, no_line_directives, strict_safety, is_freestanding);
     }
-#line 73 "src/main.vl"
-    if (((cmd != NULL && "emit-c" != NULL) ? (strcmp(cmd, "emit-c") == 0) : (cmd == "emit-c"))) {
-#line 74 "src/main.vl"
-        if ((argc < 3)) {
 #line 75 "src/main.vl"
-            println_str("[Velo Error] 'emit-c' requires a source file path");
+    if (((cmd != NULL && "emit-c" != NULL) ? (strcmp(cmd, "emit-c") == 0) : (cmd == "emit-c"))) {
 #line 76 "src/main.vl"
+        if ((argc < 3)) {
+#line 77 "src/main.vl"
+            println_str("[Velo Error] 'emit-c' requires a source file path");
+#line 78 "src/main.vl"
             return 1;
         }
-#line 78 "src/main.vl"
-        const char* source_file = "";
-#line 79 "src/main.vl"
-        const char* out_file = "";
 #line 80 "src/main.vl"
-        int32_t i = 2;
+        const char* source_file = "";
 #line 81 "src/main.vl"
-        for (int32_t it = 0; ((i < argc)); it++) {
+        const char* out_file = "";
 #line 82 "src/main.vl"
-            const char* arg = argv[i];
+        int32_t i = 2;
 #line 83 "src/main.vl"
-            if (((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) || ((arg != NULL && "--output" != NULL) ? (strcmp(arg, "--output") == 0) : (arg == "--output"))) && ((i + 1) < argc))) {
+        for (int32_t it = 0; ((i < argc)); it++) {
 #line 84 "src/main.vl"
-                out_file = argv[(i + 1)];
+            const char* arg = argv[i];
 #line 85 "src/main.vl"
+            if (((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) || ((arg != NULL && "--output" != NULL) ? (strcmp(arg, "--output") == 0) : (arg == "--output"))) && ((i + 1) < argc))) {
+#line 86 "src/main.vl"
+                out_file = argv[(i + 1)];
+#line 87 "src/main.vl"
                 i += 1;
             } else
-#line 86 "src/main.vl"
-            if (((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
-#line 87 "src/main.vl"
+#line 88 "src/main.vl"
+            if ((((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && ((arg != NULL && "--freestanding" != NULL) ? (strcmp(arg, "--freestanding") != 0) : (arg != "--freestanding"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
+#line 89 "src/main.vl"
                 source_file = arg;
             }
-#line 89 "src/main.vl"
+#line 91 "src/main.vl"
             i += 1;
             __loop_cont_894: __attribute__((unused));
         }
         __loop_break_894: __attribute__((unused));
-#line 91 "src/main.vl"
-        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
-#line 92 "src/main.vl"
-            println_str("[Velo Error] 'emit-c' requires a source file path");
 #line 93 "src/main.vl"
+        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
+#line 94 "src/main.vl"
+            println_str("[Velo Error] 'emit-c' requires a source file path");
+#line 95 "src/main.vl"
             return 1;
         }
-#line 95 "src/main.vl"
+#line 97 "src/main.vl"
         {
             size_t __zone_wm_1 = velo_zone_push();
-#line 96 "src/main.vl"
-            const char* c_code = compile_source_to_c_strict(source_file, unsafe_index, no_line_directives, strict_safety);
-#line 97 "src/main.vl"
-            if ((c_code != NULL)) {
 #line 98 "src/main.vl"
-                if (unsafe_heap) {
+            const char* c_code = compile_source_to_c_mode(source_file, unsafe_index, no_line_directives, strict_safety, is_freestanding);
 #line 99 "src/main.vl"
-                    StringBuilder c_sb = create_sb((((usize)strlen(c_code)) + 32));
+            if ((c_code != NULL)) {
 #line 100 "src/main.vl"
-                    sb_append_str((&(c_sb)), "#define VELO_UNSAFE_HEAP 1\n");
+                if (unsafe_heap) {
 #line 101 "src/main.vl"
-                    sb_append_str((&(c_sb)), c_code);
+                    StringBuilder c_sb = create_sb((((usize)strlen(c_code)) + 32));
 #line 102 "src/main.vl"
+                    sb_append_str((&(c_sb)), "#define VELO_UNSAFE_HEAP 1\n");
+#line 103 "src/main.vl"
+                    sb_append_str((&(c_sb)), c_code);
+#line 104 "src/main.vl"
                     c_code = sb_to_string((&(c_sb)));
                 }
-#line 104 "src/main.vl"
-                if (velo_cmp_gt_u_s(((usize)strlen(out_file)), 0)) {
-#line 105 "src/main.vl"
-                    bool ok = fs_write_str(out_file, c_code);
 #line 106 "src/main.vl"
-                    if ((!ok)) {
+                if (velo_cmp_gt_u_s(((usize)strlen(out_file)), 0)) {
 #line 107 "src/main.vl"
-                        println_str(velo_str_format("[Velo Error] Failed to write output file: %s", (const char*)(out_file)));
+                    bool ok = fs_write_str(out_file, c_code);
 #line 108 "src/main.vl"
+                    if ((!ok)) {
+#line 109 "src/main.vl"
+                        println_str(velo_str_format("[Velo Error] Failed to write output file: %s", (const char*)(out_file)));
+#line 110 "src/main.vl"
                         {
                             int32_t __ret_val = 1;
                             velo_zone_pop(__zone_wm_1);
                             return __ret_val;
                         }
                     }
-#line 110 "src/main.vl"
+#line 112 "src/main.vl"
                     if (((((out_file != NULL && "bootstrap.c" != NULL) ? (strcmp(out_file, "bootstrap.c") == 0) : (out_file == "bootstrap.c")) || velo_str_ends_with(out_file, "/bootstrap.c")) || velo_str_ends_with(out_file, "\\bootstrap.c"))) {
-#line 111 "src/main.vl"
+#line 113 "src/main.vl"
                         check_bootstrap_budget_content(out_file, c_code);
                     }
                 } else {
-#line 114 "src/main.vl"
+#line 116 "src/main.vl"
                     println_str(c_code);
                 }
             } else {
-#line 117 "src/main.vl"
+#line 119 "src/main.vl"
                 {
                     int32_t __ret_val = 1;
                     velo_zone_pop(__zone_wm_1);
@@ -76733,397 +76877,397 @@ g_velo_os_argv = argv;
             }
             velo_zone_pop(__zone_wm_1);
         }
-#line 120 "src/main.vl"
+#line 122 "src/main.vl"
         return 0;
     }
-#line 123 "src/main.vl"
+#line 125 "src/main.vl"
     if (((cmd != NULL && "build" != NULL) ? (strcmp(cmd, "build") == 0) : (cmd == "build"))) {
-#line 124 "src/main.vl"
-        return handle_build_cmd_opts(argc, ((const char**)(argv)), unsafe_index, no_line_directives, strict_safety);
+#line 126 "src/main.vl"
+        return handle_build_cmd_mode(argc, ((const char**)(argv)), unsafe_index, no_line_directives, strict_safety, is_freestanding);
     }
-#line 127 "src/main.vl"
-    if (((cmd != NULL && "check" != NULL) ? (strcmp(cmd, "check") == 0) : (cmd == "check"))) {
-#line 128 "src/main.vl"
-        if ((argc < 3)) {
 #line 129 "src/main.vl"
-            println_str("[Velo Error] 'check' requires a source file path");
+    if (((cmd != NULL && "check" != NULL) ? (strcmp(cmd, "check") == 0) : (cmd == "check"))) {
 #line 130 "src/main.vl"
+        if ((argc < 3)) {
+#line 131 "src/main.vl"
+            println_str("[Velo Error] 'check' requires a source file path");
+#line 132 "src/main.vl"
             return 1;
         }
-#line 132 "src/main.vl"
-        const char* source_file = "";
-#line 133 "src/main.vl"
-        bool json_mode = false;
 #line 134 "src/main.vl"
-        bool color_always = false;
+        const char* source_file = "";
 #line 135 "src/main.vl"
-        int32_t i = 2;
+        bool json_mode = false;
 #line 136 "src/main.vl"
-        for (int32_t it = 0; ((i < argc)); it++) {
+        bool color_always = false;
 #line 137 "src/main.vl"
-            const char* arg = argv[i];
+        int32_t i = 2;
 #line 138 "src/main.vl"
-            if (((arg != NULL && "--json" != NULL) ? (strcmp(arg, "--json") == 0) : (arg == "--json"))) {
+        for (int32_t it = 0; ((i < argc)); it++) {
 #line 139 "src/main.vl"
+            const char* arg = argv[i];
+#line 140 "src/main.vl"
+            if (((arg != NULL && "--json" != NULL) ? (strcmp(arg, "--json") == 0) : (arg == "--json"))) {
+#line 141 "src/main.vl"
                 json_mode = true;
             } else
-#line 140 "src/main.vl"
-            if (((arg != NULL && "--color=always" != NULL) ? (strcmp(arg, "--color=always") == 0) : (arg == "--color=always"))) {
-#line 141 "src/main.vl"
-                color_always = true;
-            } else
 #line 142 "src/main.vl"
-            if (((((arg != NULL && "--color" != NULL) ? (strcmp(arg, "--color") == 0) : (arg == "--color")) && ((i + 1) < argc)) && ((argv[(i + 1)] != NULL && "always" != NULL) ? (strcmp(argv[(i + 1)], "always") == 0) : (argv[(i + 1)] == "always")))) {
+            if (((arg != NULL && "--color=always" != NULL) ? (strcmp(arg, "--color=always") == 0) : (arg == "--color=always"))) {
 #line 143 "src/main.vl"
                 color_always = true;
-#line 144 "src/main.vl"
-                i += 1;
             } else
+#line 144 "src/main.vl"
+            if (((((arg != NULL && "--color" != NULL) ? (strcmp(arg, "--color") == 0) : (arg == "--color")) && ((i + 1) < argc)) && ((argv[(i + 1)] != NULL && "always" != NULL) ? (strcmp(argv[(i + 1)], "always") == 0) : (argv[(i + 1)] == "always")))) {
 #line 145 "src/main.vl"
-            if ((((arg != NULL && "--color=never" != NULL) ? (strcmp(arg, "--color=never") == 0) : (arg == "--color=never")) || ((arg != NULL && "--color=auto" != NULL) ? (strcmp(arg, "--color=auto") == 0) : (arg == "--color=auto")))) {
+                color_always = true;
+#line 146 "src/main.vl"
+                i += 1;
             } else
 #line 147 "src/main.vl"
-            if (((((arg != NULL && "--color" != NULL) ? (strcmp(arg, "--color") == 0) : (arg == "--color")) && ((i + 1) < argc)) && (((argv[(i + 1)] != NULL && "never" != NULL) ? (strcmp(argv[(i + 1)], "never") == 0) : (argv[(i + 1)] == "never")) || ((argv[(i + 1)] != NULL && "auto" != NULL) ? (strcmp(argv[(i + 1)], "auto") == 0) : (argv[(i + 1)] == "auto"))))) {
-#line 148 "src/main.vl"
-                i += 1;
+            if ((((arg != NULL && "--color=never" != NULL) ? (strcmp(arg, "--color=never") == 0) : (arg == "--color=never")) || ((arg != NULL && "--color=auto" != NULL) ? (strcmp(arg, "--color=auto") == 0) : (arg == "--color=auto")))) {
             } else
 #line 149 "src/main.vl"
-            if (((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
+            if (((((arg != NULL && "--color" != NULL) ? (strcmp(arg, "--color") == 0) : (arg == "--color")) && ((i + 1) < argc)) && (((argv[(i + 1)] != NULL && "never" != NULL) ? (strcmp(argv[(i + 1)], "never") == 0) : (argv[(i + 1)] == "never")) || ((argv[(i + 1)] != NULL && "auto" != NULL) ? (strcmp(argv[(i + 1)], "auto") == 0) : (argv[(i + 1)] == "auto"))))) {
 #line 150 "src/main.vl"
+                i += 1;
+            } else
+#line 151 "src/main.vl"
+            if ((((((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index"))) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && ((arg != NULL && "--strict-safety" != NULL) ? (strcmp(arg, "--strict-safety") != 0) : (arg != "--strict-safety"))) && ((arg != NULL && "--freestanding" != NULL) ? (strcmp(arg, "--freestanding") != 0) : (arg != "--freestanding"))) && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
+#line 152 "src/main.vl"
                 source_file = arg;
             }
-#line 152 "src/main.vl"
+#line 154 "src/main.vl"
             i += 1;
             __loop_cont_895: __attribute__((unused));
         }
         __loop_break_895: __attribute__((unused));
-#line 154 "src/main.vl"
-        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
-#line 155 "src/main.vl"
-            println_str("[Velo Error] 'check' requires a source file path");
 #line 156 "src/main.vl"
+        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
+#line 157 "src/main.vl"
+            println_str("[Velo Error] 'check' requires a source file path");
+#line 158 "src/main.vl"
             return 1;
         }
-#line 158 "src/main.vl"
-        if (json_mode) {
-#line 159 "src/main.vl"
-            pretty_set_color(false);
 #line 160 "src/main.vl"
-            int32_t rc = 0;
+        if (json_mode) {
 #line 161 "src/main.vl"
+            pretty_set_color(false);
+#line 162 "src/main.vl"
+            int32_t rc = 0;
+#line 163 "src/main.vl"
             {
                 size_t __zone_wm_2 = velo_zone_push();
-#line 162 "src/main.vl"
-                rc = run_check_json_opts(source_file, unsafe_index, strict_safety);
+#line 164 "src/main.vl"
+                rc = run_check_json_mode(source_file, unsafe_index, strict_safety, is_freestanding);
                 velo_zone_pop(__zone_wm_2);
             }
-#line 164 "src/main.vl"
+#line 166 "src/main.vl"
             return rc;
         }
-#line 166 "src/main.vl"
-        pretty_set_color(color_always);
-#line 167 "src/main.vl"
-        bool ok = false;
 #line 168 "src/main.vl"
+        pretty_set_color(color_always);
+#line 169 "src/main.vl"
+        bool ok = false;
+#line 170 "src/main.vl"
         {
             size_t __zone_wm_3 = velo_zone_push();
-#line 169 "src/main.vl"
-            ok = run_check_pretty_opts(source_file, unsafe_index, strict_safety);
+#line 171 "src/main.vl"
+            ok = run_check_pretty_mode(source_file, unsafe_index, strict_safety, is_freestanding);
             velo_zone_pop(__zone_wm_3);
         }
-#line 171 "src/main.vl"
-        if (ok) {
-#line 172 "src/main.vl"
-            println_str(velo_str_format("[Velo] Check passed: %s", (const char*)(source_file)));
 #line 173 "src/main.vl"
+        if (ok) {
+#line 174 "src/main.vl"
+            println_str(velo_str_format("[Velo] Check passed: %s", (const char*)(source_file)));
+#line 175 "src/main.vl"
             return 0;
         }
-#line 175 "src/main.vl"
+#line 177 "src/main.vl"
         return 1;
     }
-#line 178 "src/main.vl"
-    if (((cmd != NULL && "doc" != NULL) ? (strcmp(cmd, "doc") == 0) : (cmd == "doc"))) {
-#line 179 "src/main.vl"
-        if ((argc < 3)) {
 #line 180 "src/main.vl"
-            println_str("[Velo Error] 'doc' requires a source file path");
+    if (((cmd != NULL && "doc" != NULL) ? (strcmp(cmd, "doc") == 0) : (cmd == "doc"))) {
 #line 181 "src/main.vl"
+        if ((argc < 3)) {
+#line 182 "src/main.vl"
+            println_str("[Velo Error] 'doc' requires a source file path");
+#line 183 "src/main.vl"
             return 1;
         }
-#line 183 "src/main.vl"
-        const char* source_file = "";
-#line 184 "src/main.vl"
-        const char* output_file = "";
 #line 185 "src/main.vl"
-        bool json_mode = false;
+        const char* source_file = "";
 #line 186 "src/main.vl"
-        int32_t i = 2;
+        const char* output_file = "";
 #line 187 "src/main.vl"
-        for (int32_t it = 0; ((i < argc)); it++) {
+        bool json_mode = false;
 #line 188 "src/main.vl"
-            const char* arg = argv[i];
+        int32_t i = 2;
 #line 189 "src/main.vl"
-            if (((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) || ((arg != NULL && "--output" != NULL) ? (strcmp(arg, "--output") == 0) : (arg == "--output"))) && ((i + 1) < argc))) {
+        for (int32_t it = 0; ((i < argc)); it++) {
 #line 190 "src/main.vl"
-                output_file = argv[(i + 1)];
+            const char* arg = argv[i];
 #line 191 "src/main.vl"
+            if (((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) || ((arg != NULL && "--output" != NULL) ? (strcmp(arg, "--output") == 0) : (arg == "--output"))) && ((i + 1) < argc))) {
+#line 192 "src/main.vl"
+                output_file = argv[(i + 1)];
+#line 193 "src/main.vl"
                 i += 1;
             } else
-#line 192 "src/main.vl"
+#line 194 "src/main.vl"
             if (((arg != NULL && "--json" != NULL) ? (strcmp(arg, "--json") == 0) : (arg == "--json"))) {
-#line 193 "src/main.vl"
+#line 195 "src/main.vl"
                 json_mode = true;
             } else
-#line 194 "src/main.vl"
+#line 196 "src/main.vl"
             if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
-#line 195 "src/main.vl"
+#line 197 "src/main.vl"
                 source_file = arg;
             }
-#line 197 "src/main.vl"
+#line 199 "src/main.vl"
             i += 1;
             __loop_cont_896: __attribute__((unused));
         }
         __loop_break_896: __attribute__((unused));
-#line 199 "src/main.vl"
-        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
-#line 200 "src/main.vl"
-            println_str("[Velo Error] 'doc' requires a source file path");
 #line 201 "src/main.vl"
+        if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
+#line 202 "src/main.vl"
+            println_str("[Velo Error] 'doc' requires a source file path");
+#line 203 "src/main.vl"
             return 1;
         }
-#line 203 "src/main.vl"
+#line 205 "src/main.vl"
         {
             size_t __zone_wm_4 = velo_zone_push();
-#line 204 "src/main.vl"
-            const char* docs = generate_docs_for_source_all_opts(source_file, json_mode);
-#line 205 "src/main.vl"
-            if ((docs == NULL)) {
 #line 206 "src/main.vl"
+            const char* docs = generate_docs_for_source_all_opts(source_file, json_mode);
+#line 207 "src/main.vl"
+            if ((docs == NULL)) {
+#line 208 "src/main.vl"
                 {
                     int32_t __ret_val = 1;
                     velo_zone_pop(__zone_wm_4);
                     return __ret_val;
                 }
             }
-#line 208 "src/main.vl"
-            if (velo_cmp_gt_u_s(((usize)strlen(output_file)), 0)) {
-#line 209 "src/main.vl"
-                fs_write_str(output_file, docs);
 #line 210 "src/main.vl"
+            if (velo_cmp_gt_u_s(((usize)strlen(output_file)), 0)) {
+#line 211 "src/main.vl"
+                fs_write_str(output_file, docs);
+#line 212 "src/main.vl"
                 println_str(velo_str_format("[Velo] Successfully generated documentation: %s", (const char*)(output_file)));
             } else {
-#line 212 "src/main.vl"
+#line 214 "src/main.vl"
                 print_str(docs);
-#line 212 "src/main.vl"
+#line 214 "src/main.vl"
                 io_flush_stdout();
             }
             velo_zone_pop(__zone_wm_4);
         }
-#line 215 "src/main.vl"
+#line 217 "src/main.vl"
         return 0;
     }
-#line 218 "src/main.vl"
-    if (((cmd != NULL && "test" != NULL) ? (strcmp(cmd, "test") == 0) : (cmd == "test"))) {
-#line 219 "src/main.vl"
-        const char* target_path = "";
 #line 220 "src/main.vl"
-        const char* filter_arg = "";
+    if (((cmd != NULL && "test" != NULL) ? (strcmp(cmd, "test") == 0) : (cmd == "test"))) {
 #line 221 "src/main.vl"
-        const char* cc = "gcc";
+        const char* target_path = "";
 #line 222 "src/main.vl"
-        bool debug_mode = false;
+        const char* filter_arg = "";
 #line 223 "src/main.vl"
-        bool release_mode = false;
+        const char* cc = "gcc";
 #line 224 "src/main.vl"
-        bool profile_mode = false;
+        bool debug_mode = false;
 #line 225 "src/main.vl"
-        const char* opt_level = "";
+        bool release_mode = false;
 #line 226 "src/main.vl"
-        StringBuilder linker_sb = create_sb(256);
+        bool profile_mode = false;
 #line 227 "src/main.vl"
-        int32_t i = 2;
+        const char* opt_level = "";
 #line 228 "src/main.vl"
-        for (int32_t it = 0; ((i < argc)); it++) {
+        StringBuilder linker_sb = create_sb(256);
 #line 229 "src/main.vl"
+        int32_t i = 2;
+#line 230 "src/main.vl"
+        for (int32_t it = 0; ((i < argc)); it++) {
+#line 231 "src/main.vl"
             const char* arg = argv[i];
-#line 230 "src/main.vl"
+#line 232 "src/main.vl"
             if ((((arg != NULL && "--cc" != NULL) ? (strcmp(arg, "--cc") == 0) : (arg == "--cc")) && ((i + 1) < argc))) {
-#line 230 "src/main.vl"
+#line 232 "src/main.vl"
                 cc = argv[(i + 1)];
-#line 230 "src/main.vl"
+#line 232 "src/main.vl"
                 i += 1;
             } else
-#line 231 "src/main.vl"
+#line 233 "src/main.vl"
             if ((((((velo_cmp_gt_u_s(((usize)strlen(arg)), 5) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], '-')) && velo_cmp_eq_u_s(arg[2], 'c')) && velo_cmp_eq_u_s(arg[3], 'c')) && velo_cmp_eq_u_s(arg[4], '='))) {
-#line 231 "src/main.vl"
+#line 233 "src/main.vl"
                 cc = copy_slice_to_string(arg, 5, (((usize)strlen(arg)) - 5));
             } else
-#line 232 "src/main.vl"
+#line 234 "src/main.vl"
             if (((arg != NULL && "--debug" != NULL) ? (strcmp(arg, "--debug") == 0) : (arg == "--debug"))) {
-#line 232 "src/main.vl"
+#line 234 "src/main.vl"
                 debug_mode = true;
             } else
-#line 233 "src/main.vl"
+#line 235 "src/main.vl"
             if (((arg != NULL && "--release" != NULL) ? (strcmp(arg, "--release") == 0) : (arg == "--release"))) {
-#line 233 "src/main.vl"
+#line 235 "src/main.vl"
                 release_mode = true;
             } else
-#line 234 "src/main.vl"
+#line 236 "src/main.vl"
             if (((arg != NULL && "--profile" != NULL) ? (strcmp(arg, "--profile") == 0) : (arg == "--profile"))) {
-#line 234 "src/main.vl"
+#line 236 "src/main.vl"
                 profile_mode = true;
             } else
-#line 235 "src/main.vl"
+#line 237 "src/main.vl"
             if (((((arg != NULL && "--filter" != NULL) ? (strcmp(arg, "--filter") == 0) : (arg == "--filter")) || ((arg != NULL && "-k" != NULL) ? (strcmp(arg, "-k") == 0) : (arg == "-k"))) && ((i + 1) < argc))) {
-#line 235 "src/main.vl"
+#line 237 "src/main.vl"
                 filter_arg = argv[(i + 1)];
-#line 235 "src/main.vl"
+#line 237 "src/main.vl"
                 i += 1;
             } else
-#line 236 "src/main.vl"
+#line 238 "src/main.vl"
             if ((((arg != NULL && "-O" != NULL) ? (strcmp(arg, "-O") == 0) : (arg == "-O")) && ((i + 1) < argc))) {
-#line 236 "src/main.vl"
+#line 238 "src/main.vl"
                 opt_level = argv[(i + 1)];
-#line 236 "src/main.vl"
+#line 238 "src/main.vl"
                 i += 1;
             } else
-#line 237 "src/main.vl"
+#line 239 "src/main.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'O'))) {
-#line 237 "src/main.vl"
+#line 239 "src/main.vl"
                 opt_level = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
             } else
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
             if ((((arg != NULL && "-l" != NULL) ? (strcmp(arg, "-l") == 0) : (arg == "-l")) && ((i + 1) < argc))) {
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
                 sb_append_str((&(linker_sb)), "-l");
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
                 sb_append_str((&(linker_sb)), argv[(i + 1)]);
-#line 238 "src/main.vl"
+#line 240 "src/main.vl"
                 i += 1;
             } else
-#line 239 "src/main.vl"
+#line 241 "src/main.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'l'))) {
-#line 239 "src/main.vl"
+#line 241 "src/main.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 239 "src/main.vl"
+#line 241 "src/main.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 239 "src/main.vl"
+#line 241 "src/main.vl"
                 sb_append_str((&(linker_sb)), arg);
             } else
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
             if ((((arg != NULL && "-L" != NULL) ? (strcmp(arg, "-L") == 0) : (arg == "-L")) && ((i + 1) < argc))) {
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
                 sb_append_str((&(linker_sb)), "-L");
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
                 sb_append_str((&(linker_sb)), quote_path(path_to_native_str(argv[(i + 1)])));
-#line 240 "src/main.vl"
+#line 242 "src/main.vl"
                 i += 1;
             } else
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'L'))) {
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
                 sb_append_str((&(linker_sb)), "-L");
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
                 const char* raw_path = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
-#line 241 "src/main.vl"
+#line 243 "src/main.vl"
                 sb_append_str((&(linker_sb)), quote_path(path_to_native_str(raw_path)));
             } else
-#line 242 "src/main.vl"
+#line 244 "src/main.vl"
             if ((((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-heap" != NULL) ? (strcmp(arg, "--unsafe-heap") != 0) : (arg != "--unsafe-heap"))) && ((arg != NULL && "--no-line-directives" != NULL) ? (strcmp(arg, "--no-line-directives") != 0) : (arg != "--no-line-directives"))) && velo_cmp_eq_u_s(((usize)strlen(target_path)), 0))) {
-#line 242 "src/main.vl"
+#line 244 "src/main.vl"
                 target_path = arg;
             }
-#line 243 "src/main.vl"
+#line 245 "src/main.vl"
             i += 1;
             __loop_cont_897: __attribute__((unused));
         }
         __loop_break_897: __attribute__((unused));
-#line 245 "src/main.vl"
+#line 247 "src/main.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(target_path)), 0)) {
-#line 245 "src/main.vl"
+#line 247 "src/main.vl"
             target_path = ".";
         }
-#line 246 "src/main.vl"
-        if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
-#line 247 "src/main.vl"
-            println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
 #line 248 "src/main.vl"
-            return 1;
-        }
+        if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
+#line 249 "src/main.vl"
+            println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
 #line 250 "src/main.vl"
-        if ((((debug_mode && release_mode) || (debug_mode && profile_mode)) || (release_mode && profile_mode))) {
-#line 251 "src/main.vl"
-            println_str("[Velo Error] Cannot combine conflicting build modes (--debug, --release, --profile)");
-#line 252 "src/main.vl"
             return 1;
         }
+#line 252 "src/main.vl"
+        if ((((debug_mode && release_mode) || (debug_mode && profile_mode)) || (release_mode && profile_mode))) {
+#line 253 "src/main.vl"
+            println_str("[Velo Error] Cannot combine conflicting build modes (--debug, --release, --profile)");
 #line 254 "src/main.vl"
-        const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
-#line 255 "src/main.vl"
-        if (profile_mode) {
+            return 1;
+        }
 #line 256 "src/main.vl"
+        const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
+#line 257 "src/main.vl"
+        if (profile_mode) {
+#line 258 "src/main.vl"
             StringBuilder p_sb = create_sb((((usize)strlen(opt_flags)) + 16));
-#line 257 "src/main.vl"
+#line 259 "src/main.vl"
             sb_append_str((&(p_sb)), opt_flags);
-#line 257 "src/main.vl"
+#line 259 "src/main.vl"
             sb_append_str((&(p_sb)), " -pg");
-#line 257 "src/main.vl"
+#line 259 "src/main.vl"
             opt_flags = sb_to_string((&(p_sb)));
         }
-#line 259 "src/main.vl"
+#line 261 "src/main.vl"
         if (unsafe_heap) {
-#line 260 "src/main.vl"
+#line 262 "src/main.vl"
             StringBuilder u_sb = create_sb((((usize)strlen(opt_flags)) + 32));
-#line 261 "src/main.vl"
+#line 263 "src/main.vl"
             sb_append_str((&(u_sb)), opt_flags);
-#line 261 "src/main.vl"
+#line 263 "src/main.vl"
             sb_append_str((&(u_sb)), " -DVELO_UNSAFE_HEAP");
-#line 261 "src/main.vl"
+#line 263 "src/main.vl"
             opt_flags = sb_to_string((&(u_sb)));
         }
-#line 263 "src/main.vl"
-        const char* linker_flags = sb_to_string((&(linker_sb)));
-#line 264 "src/main.vl"
-        int32_t rc = 0;
 #line 265 "src/main.vl"
+        const char* linker_flags = sb_to_string((&(linker_sb)));
+#line 266 "src/main.vl"
+        int32_t rc = 0;
+#line 267 "src/main.vl"
         {
             size_t __zone_wm_5 = velo_zone_push();
-#line 266 "src/main.vl"
+#line 268 "src/main.vl"
             rc = test_target_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives);
             velo_zone_pop(__zone_wm_5);
         }
-#line 268 "src/main.vl"
+#line 270 "src/main.vl"
         return rc;
     }
-#line 271 "src/main.vl"
+#line 273 "src/main.vl"
     if (((cmd != NULL && "pkg" != NULL) ? (strcmp(cmd, "pkg") == 0) : (cmd == "pkg"))) {
-#line 272 "src/main.vl"
+#line 274 "src/main.vl"
         return handle_pkg_command(argc, ((const char**)(argv)), unsafe_index);
     }
-#line 275 "src/main.vl"
+#line 277 "src/main.vl"
     if (((cmd != NULL && "fmt" != NULL) ? (strcmp(cmd, "fmt") == 0) : (cmd == "fmt"))) {
-#line 276 "src/main.vl"
+#line 278 "src/main.vl"
         return handle_fmt_cmd(argc, ((const char**)(argv)));
     }
-#line 279 "src/main.vl"
+#line 281 "src/main.vl"
     println_str(velo_str_format("[Velo Error] Unknown command: '%s'. Run 'velo help' for usage.", (const char*)(cmd)));
-#line 280 "src/main.vl"
+#line 282 "src/main.vl"
     return 1;
     return 0;
 }

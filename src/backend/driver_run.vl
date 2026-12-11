@@ -13,9 +13,11 @@ use "driver_cache.vl"
 // Builds a native executable from a Velo source file by compiling to C and invoking the C compiler backend.
 // Content-hashes the build cache: keys .velo_cache artifacts by SHA-256 of the fully resolved source closure,
 // compiler version, and flags (Task 79.3 / Security Invariant I79.2).
-act build_executable_all_opts(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool) -> bool {
+act build_executable_mode(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool, is_freestanding: bool) -> bool {
     let stem = path_stem_to_str(source_path)
-    let hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
+    mut cache_opt = opt_flags
+    if is_freestanding { cache_opt = "{opt_flags} --freestanding" }
+    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
     if str.len(hash) == 0 {
         return false
     }
@@ -47,7 +49,7 @@ act build_executable_all_opts(source_path: string, output_exe: string, unsafe_in
 
     // Cache miss: compile to C and invoke backend C compiler
     record_cache_action("recompile", stem, hash)
-    let c_code = compile_source_to_c_strict(source_path, unsafe_index, no_line_directives, strict_safety)
+    let c_code = compile_source_to_c_mode(source_path, unsafe_index, no_line_directives, strict_safety, is_freestanding)
     if c_code == null {
         return false
     }
@@ -76,6 +78,10 @@ act build_executable_all_opts(source_path: string, output_exe: string, unsafe_in
     return fs_exists(out_path)
 }
 
+act build_executable_all_opts(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool) -> bool {
+    return build_executable_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false)
+}
+
 act build_executable_opts(source_path: string, output_exe: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool) -> bool {
     return build_executable_all_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false)
 }
@@ -85,9 +91,11 @@ act build_executable(source_path: string, output_exe: string, unsafe_index: bool
 }
 
 // Compiles and runs a Velo source file.
-act run_source_file_all_opts(source_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool) -> i32 {
+act run_source_file_mode(source_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool, is_freestanding: bool) -> i32 {
     let stem = path_stem_to_str(source_path)
-    let hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
+    mut cache_opt = opt_flags
+    if is_freestanding { cache_opt = "{opt_flags} --freestanding" }
+    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
     if str.len(hash) == 0 {
         return 1
     }
@@ -99,13 +107,17 @@ act run_source_file_all_opts(source_path: string, unsafe_index: bool, opt_flags:
         return os_system(run_cmd)
     }
 
-    let ok = build_executable_all_opts(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety)
+    let ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding)
     if not ok {
         return 1
     }
 
     let run_cmd = assemble_runner_cmd(cc, cached_exe, null)
     return os_system(run_cmd)
+}
+
+act run_source_file_all_opts(source_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool, strict_safety: bool) -> i32 {
+    return run_source_file_mode(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false)
 }
 
 act run_source_file_opts(source_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, cc: string, no_line_directives: bool) -> i32 {
@@ -210,4 +222,3 @@ act test_target_opts(target_path: string, unsafe_index: bool, opt_flags: string,
 act test_target(target_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, filter_arg: string, cc: string) -> i32 {
     return test_target_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false)
 }
-

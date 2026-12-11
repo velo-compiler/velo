@@ -16,7 +16,7 @@
 
 - **Current Baseline:** Self-hosted native compiler (`2.0.0-pre`, Stage 2 canonical).
 - **Phase Completion:** **16/17 Phases Closed** (94%).
-- **Task Execution:** **101/108 Tasks Delivered** (94%).
+- **Task Execution:** **102/108 Tasks Delivered** (94%).
 - **Open / Active Phases:** 1 (Phase 86).
 
 ---
@@ -57,7 +57,7 @@
 | **83** | Documentation and Claims Integrity | `P1` | ✅ **Closed** | 6/6 | 100% |
 | **84** | Ecosystem, Governance, Showcase | `P2` | ✅ **Closed** | 5/5 | 100% |
 | **85** | Recorded Residual Limitations | `P2` | ✅ **Closed** | 4/4 | 100% |
-| **86** | Freestanding & Bare-Metal Kernel Target | `P1` | ⏳ **Open** | 0/7 | 0% |
+| **86** | Freestanding & Bare-Metal Kernel Target | `P1` | ⏳ **Open** | 1/7 | 14% |
 
 ---
 
@@ -75,7 +75,7 @@
 - **I86.3** Hardware MMIO accesses and inline assembly blocks stay gated or explicit (`unsafe` / freestanding-safe) and preserve type checking on register/pointer arguments.
 
 **Deliverable Tasks:**
-- [ ] **Task 86.1:** Add `--freestanding` CLI flag and codegen mode (`src/cli_cmd.vl`, `src/backend/driver.vl`, `src/backend/codegen_c.vl`): emit `#include "velo_freestanding.h"` instead of `"velo_runtime.h"`, omit the hosted `int main(int argc, char** argv)` wrapper when compiling a kernel entry (`kmain` / `#export` / `extern` functions), and gate hosted stdlib imports cleanly with diagnostics when freestanding mode is active. ⏳ (Scheduled / In Progress)
+- [x] **Task 86.1:** Add `--freestanding` CLI flag and codegen mode (`src/cli_cmd.vl`, `src/backend/driver.vl`, `src/backend/codegen_c.vl`): emit `#include "velo_freestanding.h"` instead of `"velo_runtime.h"`, omit the hosted `int main(int argc, char** argv)` wrapper when compiling a kernel entry (`kmain` / `#export` / `extern` functions), and gate hosted stdlib imports cleanly with diagnostics when freestanding mode is active. ✅ (Delivered)
 - [ ] **Task 86.2:** Create `runtime/velo_freestanding.h` (synced with `velo/runtime/velo_freestanding.h`) using strictly freestanding C99 headers (`<stdint.h>`, `<stddef.h>`, `<stdbool.h>`), providing minimal safe arithmetic/bounds/slice helpers and a weak/overrideable `velo_kernel_panic` hook with zero `<stdio.h>`, `<stdlib.h>`, or OS syscall dependencies. ⏳ (Scheduled / In Progress)
 - [ ] **Task 86.3:** Add object-only (`-c`), custom C compiler target (`--target`), linker script (`-T` / `--linker-script`), and `-ffreestanding -nostdlib` driver support in `src/backend/driver_cc.vl` and `src/backend/driver_run.vl` so Velo kernel `.o` artifacts link cleanly alongside `boot.S` and `linker.ld` using `x86_64-elf-gcc` or `clang --target=x86_64-unknown-none-elf`. ⏳ (Scheduled / In Progress)
 - [ ] **Task 86.4:** Add `volatile` MMIO access support (`volatile` pointer/variable modifier or `mem.volatile_read` / `mem.volatile_write` compiler intrinsics in `src/analysis/` + `src/backend/intrinsic_emitter.vl`) lowering to C99 `volatile` pointer reads/writes so hardware register polling loops (VGA, UART, APIC) are never optimized out under `-O2`/`-O3`. ⏳ (Scheduled / In Progress)

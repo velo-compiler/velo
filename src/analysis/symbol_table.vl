@@ -128,12 +128,12 @@ data SymbolTable {
     current_scope: @Scope
     error_count: usize
     has_operator_overloads: bool
-    fresh_counter: usize  // 5.2: unique shelf temp names during C emission
-    unsafe_shelf_index: bool  // 5.2 slice 11: --unsafe-shelf-index lowers index READS unguarded
-    unsafe_array_index: bool  // 74.3: --unsafe-array-index lowers fixed array index unguarded
-    is_test: bool  // 6.5: native test runner mode
-    source_file: string  // 6.5: source file path for assertion diagnostics
-    no_line_directives: bool  // 9.1: --no-line-directives suppresses #line directives
+    fresh_counter: usize // 5.2: unique shelf temp names during C emission
+    unsafe_shelf_index: bool // 5.2 slice 11: --unsafe-shelf-index lowers index READS unguarded
+    unsafe_array_index: bool // 74.3: --unsafe-array-index lowers fixed array index unguarded
+    is_test: bool // 6.5: native test runner mode
+    source_file: string // 6.5: source file path for assertion diagnostics
+    no_line_directives: bool // 9.1: --no-line-directives suppresses #line directives
     zone_counter: usize
     current_func_ret_type: string
     current_func_name: string
@@ -144,6 +144,7 @@ data SymbolTable {
     check_depth: i32
     current_file: string
     is_codegen: bool
+    is_freestanding: bool // 86.1: --freestanding kernel/bare-metal target
     first_use: @StmtNode
 }
 
@@ -157,6 +158,7 @@ act init_symbol_table(st: @SymbolTable) {
     st.zone_counter = 0; st.current_func_ret_type = ""; st.current_func_name = ""; st.current_zone_depth = 0
     st.strict_safety = false; st.current_unsafe_depth = 0
     st.current_loop_depth = 0; st.check_depth = 0; st.current_file = ""; st.is_codegen = false
+    st.is_freestanding = false
     st.first_use = null
 }
 
