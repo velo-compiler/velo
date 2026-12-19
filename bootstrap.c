@@ -24921,20 +24921,20 @@ void mono_request(Monomorphizer* m, int32_t kind, const char* tname, const char*
     }
 }
 
-#line 162 "src/analysis/monomorphize_types.vl"
+#line 161 "src/analysis/monomorphize_types.vl"
 const char* mono_shelf_elem(const char* t) {
-#line 163 "src/analysis/monomorphize_types.vl"
+#line 162 "src/analysis/monomorphize_types.vl"
     if ((t == NULL)) {
-#line 163 "src/analysis/monomorphize_types.vl"
+#line 162 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
-#line 164 "src/analysis/monomorphize_types.vl"
+#line 163 "src/analysis/monomorphize_types.vl"
     size_t len = ((usize)strlen(t));
-#line 165 "src/analysis/monomorphize_types.vl"
+#line 164 "src/analysis/monomorphize_types.vl"
     size_t at = 0;
-#line 166 "src/analysis/monomorphize_types.vl"
+#line 165 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; (((at < len) && velo_cmp_eq_u_s(t[at], '@'))); it++) {
-#line 166 "src/analysis/monomorphize_types.vl"
+#line 165 "src/analysis/monomorphize_types.vl"
         at += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_241: __attribute__((unused));
@@ -24947,46 +24947,46 @@ const char* mono_shelf_elem(const char* t) {
 #else
     __loop_break_241: ;
 #endif
-#line 167 "src/analysis/monomorphize_types.vl"
+#line 166 "src/analysis/monomorphize_types.vl"
     if (((((((len >= (at + 5)) && velo_cmp_eq_u_s(t[at], 'h')) && velo_cmp_eq_u_s(t[(at + 1)], 'e')) && velo_cmp_eq_u_s(t[(at + 2)], 'a')) && velo_cmp_eq_u_s(t[(at + 3)], 'p')) && velo_cmp_eq_u_s(t[(at + 4)], ' '))) {
-#line 167 "src/analysis/monomorphize_types.vl"
+#line 166 "src/analysis/monomorphize_types.vl"
         at += 5;
     }
-#line 168 "src/analysis/monomorphize_types.vl"
+#line 167 "src/analysis/monomorphize_types.vl"
     if ((len < (at + 7))) {
-#line 168 "src/analysis/monomorphize_types.vl"
+#line 167 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
-#line 169 "src/analysis/monomorphize_types.vl"
+#line 168 "src/analysis/monomorphize_types.vl"
     if (((((((velo_cmp_eq_u_s(t[at], 's') && velo_cmp_eq_u_s(t[(at + 1)], 'h')) && velo_cmp_eq_u_s(t[(at + 2)], 'e')) && velo_cmp_eq_u_s(t[(at + 3)], 'l')) && velo_cmp_eq_u_s(t[(at + 4)], 'f')) && velo_cmp_eq_u_s(t[(at + 5)], '[')) && velo_cmp_eq_u_s(t[(len - 1)], ']'))) {
-#line 170 "src/analysis/monomorphize_types.vl"
+#line 169 "src/analysis/monomorphize_types.vl"
         size_t inner_len = ((len - 1) - (at + 6));
-#line 171 "src/analysis/monomorphize_types.vl"
+#line 170 "src/analysis/monomorphize_types.vl"
         if (velo_cmp_eq_u_s(inner_len, 0)) {
-#line 171 "src/analysis/monomorphize_types.vl"
+#line 170 "src/analysis/monomorphize_types.vl"
             return NULL;
         }
-#line 172 "src/analysis/monomorphize_types.vl"
+#line 171 "src/analysis/monomorphize_types.vl"
         return copy_slice_to_string(t, (at + 6), inner_len);
     }
-#line 174 "src/analysis/monomorphize_types.vl"
+#line 173 "src/analysis/monomorphize_types.vl"
     return NULL;
 }
 
-#line 178 "src/analysis/monomorphize_types.vl"
+#line 177 "src/analysis/monomorphize_types.vl"
 const char* mono_map_mapkey(const char* t) {
-#line 179 "src/analysis/monomorphize_types.vl"
+#line 178 "src/analysis/monomorphize_types.vl"
     if ((t == NULL)) {
-#line 179 "src/analysis/monomorphize_types.vl"
+#line 178 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
-#line 180 "src/analysis/monomorphize_types.vl"
+#line 179 "src/analysis/monomorphize_types.vl"
     size_t len = ((usize)strlen(t));
-#line 181 "src/analysis/monomorphize_types.vl"
+#line 180 "src/analysis/monomorphize_types.vl"
     size_t at = 0;
-#line 182 "src/analysis/monomorphize_types.vl"
+#line 181 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; (((at < len) && velo_cmp_eq_u_s(t[at], '@'))); it++) {
-#line 182 "src/analysis/monomorphize_types.vl"
+#line 181 "src/analysis/monomorphize_types.vl"
         at += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_242: __attribute__((unused));
@@ -24999,57 +24999,57 @@ const char* mono_map_mapkey(const char* t) {
 #else
     __loop_break_242: ;
 #endif
-#line 183 "src/analysis/monomorphize_types.vl"
+#line 182 "src/analysis/monomorphize_types.vl"
     if (((((((len >= (at + 5)) && velo_cmp_eq_u_s(t[at], 'h')) && velo_cmp_eq_u_s(t[(at + 1)], 'e')) && velo_cmp_eq_u_s(t[(at + 2)], 'a')) && velo_cmp_eq_u_s(t[(at + 3)], 'p')) && velo_cmp_eq_u_s(t[(at + 4)], ' '))) {
-#line 183 "src/analysis/monomorphize_types.vl"
+#line 182 "src/analysis/monomorphize_types.vl"
         at += 5;
     }
-#line 184 "src/analysis/monomorphize_types.vl"
+#line 183 "src/analysis/monomorphize_types.vl"
     if ((len < (at + 6))) {
+#line 183 "src/analysis/monomorphize_types.vl"
+        return NULL;
+    }
+#line 184 "src/analysis/monomorphize_types.vl"
+    if (((((velo_cmp_ne_u_s(t[at], 'M') && velo_cmp_ne_u_s(t[at], 'm')) || velo_cmp_ne_u_s(t[(at + 1)], 'a')) || velo_cmp_ne_u_s(t[(at + 2)], 'p')) || velo_cmp_ne_u_s(t[(at + 3)], '['))) {
 #line 184 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
 #line 185 "src/analysis/monomorphize_types.vl"
-    if (((((velo_cmp_ne_u_s(t[at], 'M') && velo_cmp_ne_u_s(t[at], 'm')) || velo_cmp_ne_u_s(t[(at + 1)], 'a')) || velo_cmp_ne_u_s(t[(at + 2)], 'p')) || velo_cmp_ne_u_s(t[(at + 3)], '['))) {
+    if (velo_cmp_ne_u_s(t[(len - 1)], ']')) {
 #line 185 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
 #line 186 "src/analysis/monomorphize_types.vl"
-    if (velo_cmp_ne_u_s(t[(len - 1)], ']')) {
-#line 186 "src/analysis/monomorphize_types.vl"
-        return NULL;
-    }
-#line 187 "src/analysis/monomorphize_types.vl"
     size_t open = (at + 4);
-#line 188 "src/analysis/monomorphize_types.vl"
+#line 187 "src/analysis/monomorphize_types.vl"
     size_t depth = 0;
-#line 189 "src/analysis/monomorphize_types.vl"
+#line 188 "src/analysis/monomorphize_types.vl"
     size_t i = open;
-#line 190 "src/analysis/monomorphize_types.vl"
+#line 189 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; ((i < (len - 1))); it++) {
-#line 191 "src/analysis/monomorphize_types.vl"
+#line 190 "src/analysis/monomorphize_types.vl"
         if (velo_cmp_eq_u_s(t[i], '[')) {
-#line 191 "src/analysis/monomorphize_types.vl"
+#line 190 "src/analysis/monomorphize_types.vl"
             depth += 1;
         } else
-#line 191 "src/analysis/monomorphize_types.vl"
+#line 190 "src/analysis/monomorphize_types.vl"
         if ((velo_cmp_eq_u_s(t[i], ']') && velo_cmp_gt_u_s(depth, 0))) {
-#line 191 "src/analysis/monomorphize_types.vl"
+#line 190 "src/analysis/monomorphize_types.vl"
             depth -= 1;
         } else
-#line 191 "src/analysis/monomorphize_types.vl"
+#line 190 "src/analysis/monomorphize_types.vl"
         if ((velo_cmp_eq_u_s(t[i], ',') && velo_cmp_eq_u_s(depth, 0))) {
-#line 192 "src/analysis/monomorphize_types.vl"
+#line 191 "src/analysis/monomorphize_types.vl"
             size_t key_len = (i - open);
-#line 193 "src/analysis/monomorphize_types.vl"
+#line 192 "src/analysis/monomorphize_types.vl"
             if (velo_cmp_ne_u_s(key_len, 0)) {
-#line 193 "src/analysis/monomorphize_types.vl"
+#line 192 "src/analysis/monomorphize_types.vl"
                 return copy_slice_to_string(t, open, key_len);
             }
-#line 194 "src/analysis/monomorphize_types.vl"
+#line 193 "src/analysis/monomorphize_types.vl"
             return NULL;
         }
-#line 196 "src/analysis/monomorphize_types.vl"
+#line 195 "src/analysis/monomorphize_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_243: __attribute__((unused));
@@ -25062,24 +25062,24 @@ const char* mono_map_mapkey(const char* t) {
 #else
     __loop_break_243: ;
 #endif
-#line 198 "src/analysis/monomorphize_types.vl"
+#line 197 "src/analysis/monomorphize_types.vl"
     return NULL;
 }
 
-#line 202 "src/analysis/monomorphize_types.vl"
+#line 201 "src/analysis/monomorphize_types.vl"
 const char* mono_map_value(const char* t) {
-#line 203 "src/analysis/monomorphize_types.vl"
+#line 202 "src/analysis/monomorphize_types.vl"
     if ((t == NULL)) {
-#line 203 "src/analysis/monomorphize_types.vl"
+#line 202 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
-#line 204 "src/analysis/monomorphize_types.vl"
+#line 203 "src/analysis/monomorphize_types.vl"
     size_t len = ((usize)strlen(t));
-#line 205 "src/analysis/monomorphize_types.vl"
+#line 204 "src/analysis/monomorphize_types.vl"
     size_t at = 0;
-#line 206 "src/analysis/monomorphize_types.vl"
+#line 205 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; (((at < len) && velo_cmp_eq_u_s(t[at], '@'))); it++) {
-#line 206 "src/analysis/monomorphize_types.vl"
+#line 205 "src/analysis/monomorphize_types.vl"
         at += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_244: __attribute__((unused));
@@ -25092,55 +25092,55 @@ const char* mono_map_value(const char* t) {
 #else
     __loop_break_244: ;
 #endif
-#line 207 "src/analysis/monomorphize_types.vl"
+#line 206 "src/analysis/monomorphize_types.vl"
     if (((((((len >= (at + 5)) && velo_cmp_eq_u_s(t[at], 'h')) && velo_cmp_eq_u_s(t[(at + 1)], 'e')) && velo_cmp_eq_u_s(t[(at + 2)], 'a')) && velo_cmp_eq_u_s(t[(at + 3)], 'p')) && velo_cmp_eq_u_s(t[(at + 4)], ' '))) {
-#line 207 "src/analysis/monomorphize_types.vl"
+#line 206 "src/analysis/monomorphize_types.vl"
         at += 5;
     }
-#line 208 "src/analysis/monomorphize_types.vl"
+#line 207 "src/analysis/monomorphize_types.vl"
     if ((len < (at + 6))) {
+#line 207 "src/analysis/monomorphize_types.vl"
+        return NULL;
+    }
+#line 208 "src/analysis/monomorphize_types.vl"
+    if (((((velo_cmp_ne_u_s(t[at], 'M') && velo_cmp_ne_u_s(t[at], 'm')) || velo_cmp_ne_u_s(t[(at + 1)], 'a')) || velo_cmp_ne_u_s(t[(at + 2)], 'p')) || velo_cmp_ne_u_s(t[(at + 3)], '['))) {
 #line 208 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
 #line 209 "src/analysis/monomorphize_types.vl"
-    if (((((velo_cmp_ne_u_s(t[at], 'M') && velo_cmp_ne_u_s(t[at], 'm')) || velo_cmp_ne_u_s(t[(at + 1)], 'a')) || velo_cmp_ne_u_s(t[(at + 2)], 'p')) || velo_cmp_ne_u_s(t[(at + 3)], '['))) {
+    if (velo_cmp_ne_u_s(t[(len - 1)], ']')) {
 #line 209 "src/analysis/monomorphize_types.vl"
         return NULL;
     }
 #line 210 "src/analysis/monomorphize_types.vl"
-    if (velo_cmp_ne_u_s(t[(len - 1)], ']')) {
-#line 210 "src/analysis/monomorphize_types.vl"
-        return NULL;
-    }
-#line 211 "src/analysis/monomorphize_types.vl"
     size_t depth = 0;
-#line 212 "src/analysis/monomorphize_types.vl"
+#line 211 "src/analysis/monomorphize_types.vl"
     size_t i = (at + 4);
-#line 213 "src/analysis/monomorphize_types.vl"
+#line 212 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; ((i < (len - 1))); it++) {
-#line 214 "src/analysis/monomorphize_types.vl"
+#line 213 "src/analysis/monomorphize_types.vl"
         if (velo_cmp_eq_u_s(t[i], '[')) {
-#line 214 "src/analysis/monomorphize_types.vl"
+#line 213 "src/analysis/monomorphize_types.vl"
             depth += 1;
         } else
-#line 214 "src/analysis/monomorphize_types.vl"
+#line 213 "src/analysis/monomorphize_types.vl"
         if ((velo_cmp_eq_u_s(t[i], ']') && velo_cmp_gt_u_s(depth, 0))) {
-#line 214 "src/analysis/monomorphize_types.vl"
+#line 213 "src/analysis/monomorphize_types.vl"
             depth -= 1;
         } else
-#line 214 "src/analysis/monomorphize_types.vl"
+#line 213 "src/analysis/monomorphize_types.vl"
         if ((velo_cmp_eq_u_s(t[i], ',') && velo_cmp_eq_u_s(depth, 0))) {
-#line 215 "src/analysis/monomorphize_types.vl"
+#line 214 "src/analysis/monomorphize_types.vl"
             size_t val_len = ((len - 1) - (i + 1));
-#line 216 "src/analysis/monomorphize_types.vl"
+#line 215 "src/analysis/monomorphize_types.vl"
             if (velo_cmp_ne_u_s(val_len, 0)) {
-#line 216 "src/analysis/monomorphize_types.vl"
+#line 215 "src/analysis/monomorphize_types.vl"
                 return copy_slice_to_string(t, (i + 1), val_len);
             }
-#line 217 "src/analysis/monomorphize_types.vl"
+#line 216 "src/analysis/monomorphize_types.vl"
             return NULL;
         }
-#line 219 "src/analysis/monomorphize_types.vl"
+#line 218 "src/analysis/monomorphize_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_245: __attribute__((unused));
@@ -25153,35 +25153,35 @@ const char* mono_map_value(const char* t) {
 #else
     __loop_break_245: ;
 #endif
-#line 221 "src/analysis/monomorphize_types.vl"
+#line 220 "src/analysis/monomorphize_types.vl"
     return NULL;
 }
 
-#line 225 "src/analysis/monomorphize_types.vl"
+#line 224 "src/analysis/monomorphize_types.vl"
 const char* mono_map_spelling(const char* heap_pfx, const char* k, const char* v) {
-#line 226 "src/analysis/monomorphize_types.vl"
+#line 225 "src/analysis/monomorphize_types.vl"
     return mono_concat(heap_pfx, mono_concat("Map[", mono_concat(k, mono_concat(", ", mono_concat(v, "]")))));
 }
 
-#line 231 "src/analysis/monomorphize_types.vl"
+#line 230 "src/analysis/monomorphize_types.vl"
 void mono_check_type(Monomorphizer* m, const char* t) {
-#line 232 "src/analysis/monomorphize_types.vl"
+#line 231 "src/analysis/monomorphize_types.vl"
     if ((t == NULL)) {
+#line 231 "src/analysis/monomorphize_types.vl"
+        return;
+    }
 #line 232 "src/analysis/monomorphize_types.vl"
-        return;
-    }
-#line 233 "src/analysis/monomorphize_types.vl"
     int32_t bracket_pos = mono_find_char(t, '[');
-#line 234 "src/analysis/monomorphize_types.vl"
+#line 233 "src/analysis/monomorphize_types.vl"
     if ((bracket_pos < 0)) {
-#line 234 "src/analysis/monomorphize_types.vl"
+#line 233 "src/analysis/monomorphize_types.vl"
         return;
     }
-#line 235 "src/analysis/monomorphize_types.vl"
+#line 234 "src/analysis/monomorphize_types.vl"
     size_t at_count = 0;
-#line 236 "src/analysis/monomorphize_types.vl"
+#line 235 "src/analysis/monomorphize_types.vl"
     for (int32_t it = 0; (((at_count < ((usize)strlen(t))) && velo_cmp_eq_u_s(t[at_count], '@'))); it++) {
-#line 236 "src/analysis/monomorphize_types.vl"
+#line 235 "src/analysis/monomorphize_types.vl"
         at_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_246: __attribute__((unused));
@@ -25194,24 +25194,24 @@ void mono_check_type(Monomorphizer* m, const char* t) {
 #else
     __loop_break_246: ;
 #endif
-#line 237 "src/analysis/monomorphize_types.vl"
+#line 236 "src/analysis/monomorphize_types.vl"
     const char* base = copy_slice_to_string(t, at_count, (((size_t)(bracket_pos)) - at_count));
-#line 238 "src/analysis/monomorphize_types.vl"
+#line 237 "src/analysis/monomorphize_types.vl"
     int32_t end_bracket = mono_find_char(t, ']');
-#line 239 "src/analysis/monomorphize_types.vl"
+#line 238 "src/analysis/monomorphize_types.vl"
     if ((end_bracket <= bracket_pos)) {
-#line 239 "src/analysis/monomorphize_types.vl"
+#line 238 "src/analysis/monomorphize_types.vl"
         return;
     }
-#line 240 "src/analysis/monomorphize_types.vl"
+#line 239 "src/analysis/monomorphize_types.vl"
     const char* args = copy_slice_to_string(t, ((size_t)((bracket_pos + 1))), ((size_t)(((end_bracket - bracket_pos) - 1))));
-#line 241 "src/analysis/monomorphize_types.vl"
+#line 240 "src/analysis/monomorphize_types.vl"
     GenericTemplate* tmpl = mono_find_template(m, base);
-#line 242 "src/analysis/monomorphize_types.vl"
+#line 241 "src/analysis/monomorphize_types.vl"
     if ((tmpl != NULL)) {
-#line 243 "src/analysis/monomorphize_types.vl"
+#line 242 "src/analysis/monomorphize_types.vl"
         const char* mangled = mono_concat(base, mono_concat("_", mono_mangle_type(args)));
-#line 244 "src/analysis/monomorphize_types.vl"
+#line 243 "src/analysis/monomorphize_types.vl"
         mono_request(m, tmpl->kind, base, args, mangled);
     }
 }
