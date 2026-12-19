@@ -164,7 +164,7 @@ act map_type_to_c(type_name: string) -> string {
         return buf as string
     }
 
-    return type_name
+    return c_ident(type_name)
 }
 
 // Maps an assignment operator token to its C representation.
@@ -184,4 +184,36 @@ act op_to_c_str(op: i32) -> string {
     if op == TOK_OR { return "||" }; if op == TOK_AMP { return "&" }; if op == TOK_PIPE { return "|" }
     if op == TOK_CARET { return "^" }; if op == TOK_SHL { return "<<" }; if op == TOK_SHR { return ">>" }
     return "+"
+}
+
+// Returns true if `name` collides with a C99/C11 keyword that is a legal Velo identifier.
+act is_c_keyword(name: string) -> bool {
+    if name == null or str.len(name) == 0 { return false }
+    if name == "auto" or name == "case" or name == "char" or name == "const" or name == "default" { return true }
+    if name == "do" or name == "double" or name == "enum" or name == "float" or name == "goto" { return true }
+    if name == "inline" or name == "int" or name == "long" or name == "register" or name == "restrict" { return true }
+    if name == "short" or name == "signed" or name == "static" or name == "struct" { return true }
+    if name == "switch" or name == "typedef" or name == "union" or name == "unsigned" or name == "volatile" { return true }
+    if name == "while" or name == "_Alignas" or name == "_Alignof" or name == "_Atomic" or name == "_Bool" { return true }
+    if name == "_Complex" or name == "_Generic" or name == "_Imaginary" or name == "_Noreturn" { return true }
+    if name == "_Static_assert" or name == "_Thread_local" { return true }
+    return false
+}
+
+// Mangles Velo identifiers colliding with C99/C11 keywords to `v_<name>`.
+act c_ident(name: string) -> string {
+    if is_c_keyword(name) { return str.concat("v_", name) }
+    return name
+}
+
+// Appends a function-scoped C99 temporary declaration into the active function prologue buffer.
+act emit_func_temp_decl(st: @SymbolTable, c_type: string, prefix: string, tmp_id: i32) {
+    if st == null or st.func_temps_sb == null { return }
+    let tsb = st.func_temps_sb as @StringBuilder
+    sb_append_indent(tsb, 1)
+    sb_append_str(tsb, c_type)
+    sb_append_char(tsb, ' ')
+    sb_append_str(tsb, prefix)
+    sb_append_int(tsb, tmp_id)
+    sb_append_str(tsb, ";\n")
 }

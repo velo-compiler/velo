@@ -11,14 +11,34 @@ use "../common/diagnostics.vl"
 use "../common/string_builder.vl"
 use "../common/utils.vl"
 
-// Determines whether type_name represents a pointer or zone-allocated collection.
-act is_pointer_or_zone_type(type_name: string) -> bool {
-    if type_name == null or str.len(type_name) == 0 { return false }
+// Determines whether type_name represents a pointer, zone-backed string/collection, optional, or struct containing one.
+act is_pointer_or_zone_type_ex(st: @SymbolTable, type_name: string, depth: i32) -> bool {
+    if type_name == null or str.len(type_name) == 0 or depth > 8 { return false }
     if type_name[0] == '@' { return true }
+    if type_name == "string" { return true }
+    if is_optional_type(type_name) {
+        return is_pointer_or_zone_type_ex(st, optional_inner_type(type_name), depth + 1)
+    }
     let clean = strip_pointer_prefix(type_name)
     if is_shelf_type(clean) and not starts_with_heap_shelf(clean) { return true }
     if is_map_type(clean) and not starts_with_heap_map(clean) { return true }
+    if is_ring_type(clean) or is_bitset_type(clean) { return true }
+    if st != null {
+        let s_sym = find_struct(st, clean)
+        if s_sym != null {
+            mut cf = s_sym.first_field
+            loop cf != null {
+                if is_pointer_or_zone_type_ex(st, cf.type_name, depth + 1) { return true }
+                cf = cf.next
+            }
+        }
+    }
     return false
+}
+
+// Determines whether type_name represents a pointer or zone-allocated collection.
+act is_pointer_or_zone_type(type_name: string) -> bool {
+    return is_pointer_or_zone_type_ex(null, type_name, 0)
 }
 
 // Extracts the root identifier name from an expression (e.g. `obj.f`, `arr[0]`).
@@ -27,30 +47,50 @@ act get_root_variable_name(expr: @ExprNode) -> string {
     if expr.kind == EXPR_IDENT { return expr.str_val }
     if expr.kind == EXPR_MEMBER { return get_root_variable_name(expr.target) }
     if expr.kind == EXPR_INDEX { return get_root_variable_name(expr.target) }
+    if expr.kind == EXPR_CAST { return get_root_variable_name(expr.operand) }
     return ""
 }
 
-// Checks if expr is an address-of operation taking the address of a local variable.
+// Checks whether taking the address of `place` yields a local stack address
+// (e.g. `@x`, `@local_struct.field`, `@local_arr[i]`, but NOT `@ptr.field` or `@ptr[i]`).
+act place_is_local_stack(st: @SymbolTable, place: @ExprNode) -> bool {
+    if place == null { return false }
+    if place.kind == EXPR_IDENT {
+        if scope_lookup_immediate(st.global_scope, place.str_val) != null { return false }
+        let sym = resolve_variable(st, place.str_val)
+        return sym != null and sym.kind == SYM_VAR
+    }
+    if place.kind == EXPR_MEMBER or place.kind == EXPR_INDEX {
+        let tgt_type = infer_expr_type(st, place.target)
+        if tgt_type != null and str.len(tgt_type) > 0 and tgt_type[0] == '@' { return false }
+        return place_is_local_stack(st, place.target)
+    }
+    return false
+}
+
+// Checks if expr evaluates to the address of a local stack variable (directly, via field/index, cast, or alias var).
 act expr_is_local_address(st: @SymbolTable, expr: @ExprNode) -> bool {
     if expr == null { return false }
-    if expr.kind == EXPR_ADDRESS_OF {
-        if expr.operand != null and expr.operand.kind == EXPR_IDENT {
-            if scope_lookup_immediate(st.global_scope, expr.operand.str_val) != null {
-                return false
-            }
-            let sym = resolve_variable(st, expr.operand.str_val)
-            if sym != null and sym.kind == SYM_VAR {
-                return true
-            }
-        }
+    if expr.kind == EXPR_CAST { return expr_is_local_address(st, expr.operand) }
+    if expr.kind == EXPR_ADDRESS_OF { return place_is_local_stack(st, expr.operand) }
+    if expr.kind == EXPR_IDENT {
+        let sym = resolve_variable(st, expr.str_val)
+        if sym != null and sym.is_local_addr { return true }
     }
     return false
 }
 
 // Returns the name of the local variable whose address is taken, or empty string.
-act expr_local_name(expr: @ExprNode) -> string {
-    if expr != null and expr.kind == EXPR_ADDRESS_OF and expr.operand != null and expr.operand.kind == EXPR_IDENT {
-        return expr.operand.str_val
+act expr_local_name(st: @SymbolTable, expr: @ExprNode) -> string {
+    if expr == null { return "" }
+    if expr.kind == EXPR_CAST { return expr_local_name(st, expr.operand) }
+    if expr.kind == EXPR_ADDRESS_OF { return get_root_variable_name(expr.operand) }
+    if expr.kind == EXPR_IDENT {
+        let sym = resolve_variable(st, expr.str_val)
+        if sym != null and sym.is_local_addr {
+            if sym.local_addr_name != null and str.len(sym.local_addr_name) > 0 { return sym.local_addr_name }
+            return expr.str_val
+        }
     }
     return ""
 }
@@ -64,8 +104,9 @@ act expr_lifetime_depth(st: @SymbolTable, expr: @ExprNode) -> i32 {
     if expr.kind == EXPR_STRING { return 0 }
 
     if expr.kind == EXPR_ADDRESS_OF {
-        if expr.operand != null and expr.operand.kind == EXPR_IDENT {
-            let sym = resolve_variable(st, expr.operand.str_val)
+        let root_n = get_root_variable_name(expr.operand)
+        if str.len(root_n) > 0 {
+            let sym = resolve_variable(st, root_n)
             if sym != null {
                 if sym.kind == SYM_PARAM or sym.kind == SYM_GLOBAL { return 0 }
                 if sym.zone_depth > 0 { return sym.zone_depth }
@@ -76,6 +117,9 @@ act expr_lifetime_depth(st: @SymbolTable, expr: @ExprNode) -> i32 {
     }
 
     if expr.kind == EXPR_CALL {
+        if expr.callee != null and expr.callee.kind == EXPR_IDENT {
+            if expr.callee.str_val == "sb_to_string" { return st.current_zone_depth }
+        }
         if expr.callee != null and expr.callee.kind == EXPR_MEMBER {
             let tgt = expr.callee.target
             let member = expr.callee.member_name
@@ -98,20 +142,33 @@ act expr_lifetime_depth(st: @SymbolTable, expr: @ExprNode) -> i32 {
             }
         }
         let callee_ret = infer_expr_type(st, expr)
-        if is_pointer_or_zone_type(callee_ret) and st.current_zone_depth > 0 {
+        if callee_ret != "string" and is_pointer_or_zone_type_ex(st, callee_ret, 0) and st.current_zone_depth > 0 {
             return st.current_zone_depth
         }
         return 0
     }
 
     if expr.kind == EXPR_HEAP_SHELF_LIT or expr.kind == EXPR_HEAP_MAP_LIT { return 0 }
-    if expr.kind == EXPR_SHELF_LIT or expr.kind == EXPR_MAP_LIT { return st.current_zone_depth }
+    if expr.kind == EXPR_SHELF_LIT or expr.kind == EXPR_MAP_LIT or expr.kind == EXPR_RING_LIT or expr.kind == EXPR_BITSET_LIT {
+        return st.current_zone_depth
+    }
+
+    if expr.kind == EXPR_STRUCT_LIT {
+        mut max_d: i32 = 0
+        mut cur_init = expr.first_init
+        loop cur_init != null {
+            let fd = expr_lifetime_depth(st, cur_init.value)
+            if fd > max_d { max_d = fd }
+            cur_init = cur_init.next
+        }
+        return max_d
+    }
 
     if expr.kind == EXPR_IDENT {
         let sym = resolve_variable(st, expr.str_val)
         if sym == null { return 0 }
         if sym.kind == SYM_PARAM or sym.kind == SYM_GLOBAL { return 0 }
-        if is_pointer_or_zone_type(sym.type_name) {
+        if is_pointer_or_zone_type_ex(st, sym.type_name, 0) {
             if sym.pointer_origin_depth >= 0 { return sym.pointer_origin_depth }
             return sym.zone_depth
         }
@@ -149,7 +206,7 @@ act expr_lifetime_depth(st: @SymbolTable, expr: @ExprNode) -> i32 {
 act check_escape_assign(st: @SymbolTable, target: @ExprNode, val_expr: @ExprNode, line: i32, col: i32) {
     if target == null or val_expr == null { return }
     let tgt_type = infer_expr_type(st, target)
-    if not is_pointer_or_zone_type(tgt_type) { return }
+    if not is_pointer_or_zone_type_ex(st, tgt_type, 0) { return }
 
     let root_name = get_root_variable_name(target)
     mut target_depth = 0
@@ -163,7 +220,7 @@ act check_escape_assign(st: @SymbolTable, target: @ExprNode, val_expr: @ExprNode
     }
 
     if expr_is_local_address(st, val_expr) {
-        let loc_name = expr_local_name(val_expr)
+        let loc_name = expr_local_name(st, val_expr)
         let loc_sym = resolve_variable(st, loc_name)
         if loc_sym != null {
             if root_sym == null or root_sym.kind == SYM_GLOBAL or root_sym.zone_depth < st.current_zone_depth or root_sym.zone_depth < loc_sym.zone_depth {
@@ -178,6 +235,13 @@ act check_escape_assign(st: @SymbolTable, target: @ExprNode, val_expr: @ExprNode
                 return
             }
         }
+        if root_sym != null and target.kind == EXPR_IDENT {
+            root_sym.is_local_addr = true
+            root_sym.local_addr_name = loc_name
+        }
+    } else if root_sym != null and target.kind == EXPR_IDENT {
+        root_sym.is_local_addr = false
+        root_sym.local_addr_name = ""
     }
 
     let val_depth = expr_lifetime_depth(st, val_expr)
@@ -203,10 +267,10 @@ act check_escape_return(st: @SymbolTable, val_expr: @ExprNode, expected_ret_type
     if is_or_type(expected_ret_type) {
         check_type = or_type_success(expected_ret_type)
     }
-    if not is_pointer_or_zone_type(check_type) { return }
+    if not is_pointer_or_zone_type_ex(st, check_type, 0) { return }
 
     if expr_is_local_address(st, val_expr) {
-        let loc_name = expr_local_name(val_expr)
+        let loc_name = expr_local_name(st, val_expr)
         mut msb = create_sb(96)
         sb_append_str(@msb, "cannot return address of local variable '")
         sb_append_str(@msb, loc_name)
@@ -231,10 +295,10 @@ act check_escape_fail(st: @SymbolTable, val_expr: @ExprNode, expected_ret_type: 
     if val_expr == null { return }
     if not is_or_type(expected_ret_type) { return }
     let err_type = or_type_error(expected_ret_type)
-    if not is_pointer_or_zone_type(err_type) { return }
+    if not is_pointer_or_zone_type_ex(st, err_type, 0) { return }
 
     if expr_is_local_address(st, val_expr) {
-        let loc_name = expr_local_name(val_expr)
+        let loc_name = expr_local_name(st, val_expr)
         mut msb = create_sb(96)
         sb_append_str(@msb, "cannot fail with address of local variable '")
         sb_append_str(@msb, loc_name)

@@ -29,7 +29,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | :--- | :--- | :--- | :--- | :--- |
 | **89** | TLS 1.3 & X.509 Transport Security Overhaul | P0 | **COMPLETED** | 6 |
 | **90** | Package Manager Supply-Chain & Shell Security | P0 | **COMPLETED** | 4 |
-| **91** | Zone Escape Soundness & Codegen Correctness | P0 | **OPEN** | 7 |
+| **91** | Zone Escape Soundness & Codegen Correctness | P0 | **COMPLETED** | 7 |
 | **92** | LSP Memory Safety & Protocol Compliance | P0 | **PARTIAL (92.1–92.2 DONE)** | 5 |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **OPEN** | 9 |
 | **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **PARTIAL (94.1–94.2 DONE)** | 12 |
@@ -134,7 +134,7 @@ verification when empty, and hand-serialize unescaped JSON.
 
 ---
 
-# Phase 91: Zone Escape Soundness & Codegen Correctness (P0) - [OPEN]
+# Phase 91: Zone Escape Soundness & Codegen Correctness (P0) - [COMPLETED]
 
 ## Defect
 
@@ -164,6 +164,18 @@ operands; and C codegen lacks keyword escaping and MSVC-compatible lowering.
 - **91.5** Eliminate multi-evaluation in `??`, string `==`/`!=` (always call `static inline velo_str_eq`), and string `+=`.
 - **91.6** Replace GNU `({ ... })` in `emit_or_fallback_expr` with ISO C99-compliant lowering (supporting MSVC `/TC`), and emit `return 0;` for bare `return` in `main()` without defers.
 - **91.7** Mangle Velo identifiers that collide with C99/C11 keywords (e.g. `v_<name>`) consistently across declarations, references, and field accesses.
+
+## Completion Record
+
+- **Former Defect:** Optional reassignment checked `TOK_EQ` instead of `TOK_ASSIGN`; `or return`/`or wrap` popped zones and ran defers before evaluating error payloads (use-after-zone-free); zone escape analysis missed `string`, `ring[T]`, `bitset`, `?@T`, and structs with zone-backed fields; local address escape checks missed `@local.field`, `@arr[i]`, casts, and alias variables (`let p = @x; return p`); `??`, string `==`/`!=`, and string `+=` multi-evaluated operands; `emit_or_fallback_expr` emitted non-ISO GNU `({ ... })` and bare `return` in `main()` without defers omitted `0`; C99/C11 keywords in Velo identifiers caused invalid C output.
+- **Fix Applied:**
+  - `src/analysis/symbol_table.vl` (382 lines), `src/analysis/scope.vl` (128 lines), `src/analysis/escape_checks.vl` (319 lines): Added `is_local_addr`/`local_addr_name` tracking on `Symbol` and `func_temps_sb` on `SymbolTable`; extended `is_pointer_or_zone_type_ex` to cover `string`, non-heap `shelf`/`Map`, `ring[T]`, `bitset`, `?T`, and structs recursively containing zone-backed fields; added `place_is_local_stack` and extended escape checks to reject `@local.field`, `@arr[i]`, casts, and local-address alias variables while preserving `@ptr.field` through pointer parameters.
+  - `src/backend/codegen_stmt.vl` (395 lines) & `src/backend/codegen_expr.vl` (385 lines): Fixed optional reassignment (`TOK_EQ` -> `TOK_ASSIGN`); single-evaluated non-ident `string +=` LHS via `const char**` temporary and non-ident value-optional `??` LHS via function-prologue `__opt_tmp_<id>`; always emitted `velo_str_eq`/`velo_str_neq` for string equality.
+  - `src/backend/outcome_gen.vl` (389 lines), `src/backend/codegen_c.vl` (108 lines), `src/backend/test_gen.vl` (149 lines): Evaluated `or return`/`or wrap` error payloads into `__or_err_<id>` prior to defers and zone pops; replaced GNU `({ ... })` in `emit_or_fallback_expr` with ISO C99 comma expressions backed by function-prologue temporaries (`st.func_temps_sb`); emitted `return 0;` for bare `return` in `main()` without active defers.
+  - `src/backend/codegen_types.vl` (219 lines), `src/backend/codegen_decl.vl` (367 lines), `src/backend/array_gen.vl` (127 lines), `src/backend/struct_lit_gen.vl` (58 lines), `src/backend/codegen_call.vl`: Added `is_c_keyword` (excluding built-in `sizeof`) and `c_ident` (`v_<name>`) consistently across declarations, references, fields, params, types, and non-extern calls.
+  - Added `tests/test_phase91_soundness_codegen.py` (7 regression tests covering 91.1–91.7) and regenerated `bootstrap.c` from deterministic Gen3 compiler.
+- **Residual Limitation:** `extern` C symbols and built-in `sizeof` are intentionally exempt from `c_ident` mangling; general `EXPR_CALL` returning `string` inside `zone {}` remains permitted when not known to be zone-backed (e.g., heap-copying helpers like `diag_heap_copy`) while zone-backed `sb_to_string` is caught explicitly.
+- **Verification:** Gen2 == Gen3 SHA-256 MATCH (`6fe87825d417c60de8eba60207123ca2e1a1e77a140d127fdd09ea40ee552d53`), `bootstrap.c` regenerated within budget (3,647,520 bytes, 99,453 lines), and `pytest tests/test_phase91_soundness_codegen.py tests/test_zone_escape_analysis.py tests/test_null_safety_optional.py tests/test_outcome_maturity.py tests/test_bootstrap_snapshot.py -v` passed (`35 passed in 72.79s`).
 
 ---
 

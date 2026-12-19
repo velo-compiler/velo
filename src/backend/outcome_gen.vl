@@ -151,16 +151,17 @@ act emit_or_type_declarations(sb: @StringBuilder, list: @OrTypeNode) {
     }
 }
 
-// Emits lazy short-circuiting C99 expression for `left or right` when `left` is an outcome (`T or E`).
+// Emits lazy short-circuiting ISO C99 expression for `left or right` when `left` is an outcome (`T or E`).
 act emit_or_fallback_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode, ltype: string) {
     let rtype = infer_expr_type(st, expr.right)
     let succ_t = or_type_success(ltype)
     let c_l = map_type_to_c(ltype)
     st.fresh_counter += 1
     let tmp_id = st.fresh_counter as i32
-    sb_append_str(sb, "({ "); sb_append_str(sb, c_l); sb_append_str(sb, " __or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = ")
+    emit_func_temp_decl(st, c_l, "__or_fb_", tmp_id)
+    sb_append_str(sb, "((__or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = (")
     emit_c_expr(sb, st, expr.left)
-    sb_append_str(sb, "; ")
+    sb_append_str(sb, ")), ")
     if is_or_type(rtype) {
         let c_r = map_type_to_c(rtype)
         sb_append_str(sb, "__or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok ? ("); sb_append_str(sb, c_r)
@@ -169,13 +170,13 @@ act emit_or_fallback_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode,
         } else {
             sb_append_str(sb, "){ .ok = true, .as = { .val = __or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val } } : (")
         }
-        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "); })")
+        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
     } else if succ_t == "void" {
-        sb_append_str(sb, "if (!__or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) { ")
-        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "; } })")
+        sb_append_str(sb, "__or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok ? (void)0 : (void)(")
+        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
     } else {
         sb_append_str(sb, "__or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok ? __or_fb_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val : (")
-        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "); })")
+        emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
     }
 }
 
@@ -206,6 +207,28 @@ act emit_fail_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent
     sb_append_str(sb, "}\n")
 }
 
+// Evaluates the propagated error payload into a temp BEFORE running defers and zone pops.
+act emit_or_return_fail_branch(sb: @StringBuilder, st: @SymbolTable, tmp_id: i32, ret_c: string, op_err: string, cur_err: string, err_expr: @ExprNode, line: i32, indent: i32, defers: @@DeferNode) {
+    sb_append_indent(sb, indent); sb_append_str(sb, "if (!__or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) {\n")
+    if has_active_defers(defers) {
+        sb_append_indent(sb, indent + 1); sb_append_str(sb, ret_c); sb_append_str(sb, " __or_err_"); sb_append_int(sb, tmp_id)
+        sb_append_str(sb, " = ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
+        emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, err_expr, line)
+        sb_append_str(sb, " } };\n")
+        mut cur_d = defers.@
+        loop cur_d != null {
+            emit_c_cleanup(sb, st, cur_d, indent + 1, defers)
+            cur_d = cur_d.next
+        }
+        sb_append_indent(sb, indent + 1); sb_append_str(sb, "return __or_err_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ";\n")
+    } else {
+        sb_append_indent(sb, indent + 1); sb_append_str(sb, "return ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
+        emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, err_expr, line)
+        sb_append_str(sb, " } };\n")
+    }
+    sb_append_indent(sb, indent); sb_append_str(sb, "}\n")
+}
+
 act emit_or_return_var_decl(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i32, defers: @@DeferNode) {
     let op_t = infer_expr_type(st, stmt.val_expr.operand)
     let c_op_t = map_type_to_c(op_t)
@@ -216,19 +239,10 @@ act emit_or_return_var_decl(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNod
     let tmp_id = st.fresh_counter as i32
 
     sb_append_indent(sb, indent); sb_append_str(sb, c_op_t); sb_append_str(sb, " __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = "); emit_c_expr(sb, st, stmt.val_expr.operand); sb_append_str(sb, ";\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "if (!__or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) {\n")
-    mut cur_d = defers.@
-    loop cur_d != null {
-        emit_c_cleanup(sb, st, cur_d, indent + 1, defers)
-        cur_d = cur_d.next
-    }
-    sb_append_indent(sb, indent + 1); sb_append_str(sb, "return ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
-    emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, stmt.val_expr.right, stmt.line)
-    sb_append_str(sb, " } };\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "}\n")
+    emit_or_return_fail_branch(sb, st, tmp_id, ret_c, op_err, cur_err, stmt.val_expr.right, stmt.line, indent, defers)
     if stmt.name != "_" {
         define_variable(st, stmt.name, stmt.type_name, stmt.is_mut, stmt.line, stmt.col)
-        sb_append_indent(sb, indent); emit_type_str_then_space(sb, stmt.type_name); sb_append_str(sb, stmt.name); sb_append_str(sb, " = __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val;\n")
+        sb_append_indent(sb, indent); emit_type_str_then_space(sb, stmt.type_name); sb_append_str(sb, c_ident(stmt.name)); sb_append_str(sb, " = __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val;\n")
     }
 }
 
@@ -242,16 +256,7 @@ act emit_or_return_assign(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode,
     let tmp_id = st.fresh_counter as i32
 
     sb_append_indent(sb, indent); sb_append_str(sb, c_op_t); sb_append_str(sb, " __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = "); emit_c_expr(sb, st, stmt.val_expr.operand); sb_append_str(sb, ";\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "if (!__or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) {\n")
-    mut cur_d = defers.@
-    loop cur_d != null {
-        emit_c_cleanup(sb, st, cur_d, indent + 1, defers)
-        cur_d = cur_d.next
-    }
-    sb_append_indent(sb, indent + 1); sb_append_str(sb, "return ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
-    emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, stmt.val_expr.right, stmt.line)
-    sb_append_str(sb, " } };\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "}\n")
+    emit_or_return_fail_branch(sb, st, tmp_id, ret_c, op_err, cur_err, stmt.val_expr.right, stmt.line, indent, defers)
     sb_append_indent(sb, indent); emit_c_expr(sb, st, stmt.expr); sb_append_char(sb, ' '); sb_append_str(sb, map_assign_op(stmt.op)); sb_append_str(sb, " __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val;\n")
 }
 
@@ -265,16 +270,7 @@ act emit_or_return_expr(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, i
     let tmp_id = st.fresh_counter as i32
 
     sb_append_indent(sb, indent); sb_append_str(sb, c_op_t); sb_append_str(sb, " __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = "); emit_c_expr(sb, st, stmt.expr.operand); sb_append_str(sb, ";\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "if (!__or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) {\n")
-    mut cur_d = defers.@
-    loop cur_d != null {
-        emit_c_cleanup(sb, st, cur_d, indent + 1, defers)
-        cur_d = cur_d.next
-    }
-    sb_append_indent(sb, indent + 1); sb_append_str(sb, "return ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
-    emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, stmt.expr.right, stmt.line)
-    sb_append_str(sb, " } };\n")
-    sb_append_indent(sb, indent); sb_append_str(sb, "}\n")
+    emit_or_return_fail_branch(sb, st, tmp_id, ret_c, op_err, cur_err, stmt.expr.right, stmt.line, indent, defers)
 }
 
 act emit_return_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i32, defers: @@DeferNode) {
@@ -324,6 +320,8 @@ act emit_return_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, inde
             }
         } else if is_ret_or {
             sb_append_str(sb, " ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = true }")
+        } else if st.current_func_name == "main" and not st.is_freestanding {
+            sb_append_str(sb, " 0")
         }
         sb_append_str(sb, ";\n")
         return

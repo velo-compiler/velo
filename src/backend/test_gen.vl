@@ -52,14 +52,21 @@ act emit_test_functions(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramNode
             st.zone_counter = 0
 
             enter_scope(st)
+            mut temps_sb = create_sb(64)
+            mut body_sb = create_sb(512)
+            let prev_temps = st.func_temps_sb
+            st.func_temps_sb = (@temps_sb) as @void
             mut defers: @DeferNode = null
-            emit_c_block_stmts(sb, st, cur.body, 1, @defers)
+            emit_c_block_stmts(@body_sb, st, cur.body, 1, @defers)
 
             mut cur_d = defers
             loop cur_d != null {
-                emit_c_cleanup(sb, st, cur_d, 1, @defers)
+                emit_c_cleanup(@body_sb, st, cur_d, 1, @defers)
                 cur_d = cur_d.next
             }
+            st.func_temps_sb = prev_temps
+            sb_append_str(sb, sb_to_string(@temps_sb))
+            sb_append_str(sb, sb_to_string(@body_sb))
             exit_scope(st)
 
             sb_append_str(sb, "}\n\n")

@@ -65,6 +65,8 @@ act define_variable(st: @SymbolTable, name: string, type_name: string, is_mut: b
     sym.col = col
     sym.zone_depth = st.current_zone_depth
     sym.pointer_origin_depth = -1
+    sym.is_local_addr = false
+    sym.local_addr_name = ""
     sym.orig_type = type_name
     sym.is_narrowed = false
     sym.next = st.current_scope.first_sym
@@ -85,6 +87,8 @@ act define_parameter(st: @SymbolTable, name: string, type_name: string, line: i3
     sym.col = col
     sym.zone_depth = 0
     sym.pointer_origin_depth = 0
+    sym.is_local_addr = false
+    sym.local_addr_name = ""
     sym.orig_type = type_name
     sym.is_narrowed = false
     sym.next = st.current_scope.first_sym
@@ -107,6 +111,8 @@ act narrow_variable(st: @SymbolTable, name: string, narrowed_type: string, orig_
     sym.col = 0
     sym.zone_depth = st.current_zone_depth
     sym.pointer_origin_depth = -1
+    sym.is_local_addr = false
+    sym.local_addr_name = ""
     sym.is_narrowed = true
     sym.next = st.current_scope.first_sym
 

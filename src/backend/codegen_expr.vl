@@ -75,9 +75,11 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
         let sym = resolve_variable(st, ren_name)
         if sym != null and sym.is_narrowed {
             let inner = optional_inner_type(sym.orig_type)
-            if inner[0] != '@' and inner != "string" { sb_append_str(sb, ren_name); sb_append_str(sb, ".val"); return }
+            if inner[0] != '@' and inner != "string" { sb_append_str(sb, c_ident(ren_name)); sb_append_str(sb, ".val"); return }
         }
-        sb_append_str(sb, ren_name); return
+        let fn_sym = find_function(st, ren_name)
+        if fn_sym != null and fn_sym.is_extern { sb_append_str(sb, ren_name); return }
+        sb_append_str(sb, c_ident(ren_name)); return
     }
     if expr.kind == EXPR_SHELF_LIT or expr.kind == EXPR_HEAP_SHELF_LIT { emit_shelf_literal(sb, st, expr); return } // 5.2 (heap: slice 10)
     if expr.kind == EXPR_MAP_LIT or expr.kind == EXPR_HEAP_MAP_LIT { emit_map_literal(sb, st, expr); return } // 5.2 slice 6 / 7.2
@@ -155,7 +157,11 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
         }
         if expr.target.kind == EXPR_IDENT {
             let mod_use = find_module_alias(st, st.current_file, expr.target.str_val)
-            if mod_use != null { sb_append_str(sb, expr.member_name); return }
+            if mod_use != null {
+                let mf_sym = find_function(st, expr.member_name)
+                if mf_sym != null and mf_sym.is_extern { sb_append_str(sb, expr.member_name) } else { sb_append_str(sb, c_ident(expr.member_name)) }
+                return
+            }
             let k_sym = find_kind(st, expr.target.str_val)
             if k_sym != null {
                 let v_sym = find_variant(k_sym, expr.member_name)
@@ -209,7 +215,7 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
         if is_fixed_array_type(clean_tt) { emit_array_member(sb, st, expr, clean_tt); return }
         if is_tuple_type(clean_tt) { emit_tuple_member(sb, st, expr, target_type); return }
         emit_c_expr(sb, st, expr.target)
-        if str.len(target_type) > 0 and target_type[0] == '@' { sb_append_str(sb, "->") } else { sb_append_str(sb, ".") }; sb_append_str(sb, expr.member_name); return
+        if str.len(target_type) > 0 and target_type[0] == '@' { sb_append_str(sb, "->") } else { sb_append_str(sb, ".") }; sb_append_str(sb, c_ident(expr.member_name)); return
     }
 
     // 4. Array indexing
@@ -250,8 +256,17 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
                 sb_append_str(sb, ", ")
                 emit_c_expr(sb, st, expr.right)
                 sb_append_str(sb, "))")
-            } else {
+            } else if expr.left.kind == EXPR_IDENT {
                 sb_append_str(sb, "(("); emit_c_expr(sb, st, expr.left); sb_append_str(sb, ").has ? ("); emit_c_expr(sb, st, expr.left); sb_append_str(sb, ").val : ("); emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
+            } else {
+                let opt_c = opt_type_c_name(ltype)
+                st.fresh_counter += 1
+                let tmp_id = st.fresh_counter as i32
+                emit_func_temp_decl(st, opt_c, "__opt_tmp_", tmp_id)
+                sb_append_str(sb, "((__opt_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = (")
+                emit_c_expr(sb, st, expr.left); sb_append_str(sb, ")), __opt_tmp_"); sb_append_int(sb, tmp_id)
+                sb_append_str(sb, ".has ? __opt_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".val : (")
+                emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
             }
             return
         }
@@ -309,15 +324,8 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
                 }
             }
             if expr.left.kind != EXPR_NULL and expr.right.kind != EXPR_NULL and ltype != "@void" and rtype != "@void" and (ltype == "string" and rtype == "string") {
-                if expr.left.kind == EXPR_CALL or expr.right.kind == EXPR_CALL {
-                    if expr.op == TOK_EQ { sb_append_str(sb, "velo_str_eq(") } else { sb_append_str(sb, "velo_str_neq(") }
-                    emit_c_expr(sb, st, expr.left); sb_append_str(sb, ", "); emit_c_expr(sb, st, expr.right); sb_append_char(sb, ')')
-                    return
-                }
-                sb_append_str(sb, "(("); emit_c_expr(sb, st, expr.left); sb_append_str(sb, " != NULL && "); emit_c_expr(sb, st, expr.right); sb_append_str(sb, " != NULL) ? (strcmp(")
-                emit_c_expr(sb, st, expr.left); sb_append_str(sb, ", "); emit_c_expr(sb, st, expr.right)
-                if expr.op == TOK_EQ { sb_append_str(sb, ") == 0) : (") } else { sb_append_str(sb, ") != 0) : (") }
-                emit_c_expr(sb, st, expr.left); sb_append_char(sb, ' '); sb_append_str(sb, op_to_c_str(expr.op)); sb_append_char(sb, ' '); emit_c_expr(sb, st, expr.right); sb_append_str(sb, "))")
+                if expr.op == TOK_EQ { sb_append_str(sb, "velo_str_eq(") } else { sb_append_str(sb, "velo_str_neq(") }
+                emit_c_expr(sb, st, expr.left); sb_append_str(sb, ", "); emit_c_expr(sb, st, expr.right); sb_append_char(sb, ')')
                 return
             }
         }

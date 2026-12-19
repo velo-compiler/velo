@@ -132,7 +132,7 @@ act emit_c_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i
         }
         if is_fixed_array_type(stmt.type_name) { emit_array_var_decl(sb, st, stmt, indent); return }
         define_variable(st, stmt.name, stmt.type_name, stmt.is_mut, stmt.line, stmt.col)
-        sb_append_indent(sb, indent); emit_type_str_then_space(sb, stmt.type_name); sb_append_str(sb, stmt.name)
+        sb_append_indent(sb, indent); emit_type_str_then_space(sb, stmt.type_name); sb_append_str(sb, c_ident(stmt.name))
         if stmt.val_expr != null {
             sb_append_str(sb, " = ")
             if is_optional_type(stmt.type_name) {
@@ -196,11 +196,20 @@ act emit_c_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i
         }
         let target_t = infer_expr_type(st, stmt.expr)
         if stmt.op == TOK_PLUS_ASSIGN and target_t == "string" {
-            sb_append_indent(sb, indent); emit_c_expr(sb, st, stmt.expr); sb_append_str(sb, " = velo_str_concat(")
-            emit_c_expr(sb, st, stmt.expr); sb_append_str(sb, ", "); emit_c_expr(sb, st, stmt.val_expr); sb_append_str(sb, ");\n")
+            if stmt.expr.kind == EXPR_IDENT {
+                sb_append_indent(sb, indent); emit_c_expr(sb, st, stmt.expr); sb_append_str(sb, " = velo_str_concat(")
+                emit_c_expr(sb, st, stmt.expr); sb_append_str(sb, ", "); emit_c_expr(sb, st, stmt.val_expr); sb_append_str(sb, ");\n")
+            } else {
+                st.fresh_counter += 1
+                let lhs_id = st.fresh_counter as i32
+                sb_append_indent(sb, indent); sb_append_str(sb, "{ const char** __str_lhs_"); sb_append_int(sb, lhs_id); sb_append_str(sb, " = &(")
+                emit_c_expr(sb, st, stmt.expr); sb_append_str(sb, "); *__str_lhs_"); sb_append_int(sb, lhs_id)
+                sb_append_str(sb, " = velo_str_concat(*__str_lhs_"); sb_append_int(sb, lhs_id); sb_append_str(sb, ", ")
+                emit_c_expr(sb, st, stmt.val_expr); sb_append_str(sb, "); }\n")
+            }
             return
         }
-        if stmt.op == TOK_EQ and is_optional_type(target_t) {
+        if stmt.op == TOK_ASSIGN and is_optional_type(target_t) {
             let inner = optional_inner_type(target_t)
             if inner[0] != '@' and inner != "string" {
                 let val_t = infer_expr_type(st, stmt.val_expr)

@@ -18,6 +18,8 @@ data Symbol {
     col: i32
     zone_depth: i32
     pointer_origin_depth: i32
+    is_local_addr: bool
+    local_addr_name: string
     orig_type: string
     is_narrowed: bool
     is_view: bool
@@ -147,6 +149,7 @@ data SymbolTable {
     is_freestanding: bool // 86.1: --freestanding kernel/bare-metal target
     first_use: @StmtNode
     active_defers: @void
+    func_temps_sb: @void
 }
 
 // Initializes the root Symbol Table.
@@ -162,6 +165,7 @@ act init_symbol_table(st: @SymbolTable) {
     st.is_freestanding = false
     st.first_use = null
     st.active_defers = null
+    st.func_temps_sb = null
 }
 
 // Registers a struct blueprint in the symbol table.

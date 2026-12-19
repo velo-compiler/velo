@@ -30,7 +30,8 @@ use "../analysis/privacy_checks.vl"
 
 act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     if is_module_alias_call(st, expr) {
-        sb_append_str(sb, expr.callee.member_name)
+        let mf_sym = find_function(st, expr.callee.member_name)
+        if mf_sym != null and mf_sym.is_extern { sb_append_str(sb, expr.callee.member_name) } else { sb_append_str(sb, c_ident(expr.callee.member_name)) }
         sb_append_char(sb, '(')
         mut cur_a = expr.first_arg
         loop cur_a != null {

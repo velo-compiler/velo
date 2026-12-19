@@ -38,7 +38,7 @@ act emit_translation_unit(st: @SymbolTable, prog: @ProgramNode) -> string {
     loop cur != null {
         if cur.kind == DECL_FUNCTION and (st.is_freestanding or cur.name != "main") {
             if is_anon_act_name(cur.name) { sb_append_str(@sb, "static ") }
-            emit_type_str_then_space(@sb, cur.return_type); sb_append_str(@sb, cur.name)
+            emit_type_str_then_space(@sb, cur.return_type); sb_append_str(@sb, c_ident(cur.name))
             emit_param_list(@sb, cur.first_param, cur.param_count); sb_append_str(@sb, ";\n")
         }
         cur = cur.next
@@ -59,7 +59,7 @@ act emit_translation_unit(st: @SymbolTable, prog: @ProgramNode) -> string {
                 st.zone_counter = 0
             } else {
                 if is_anon_act_name(cur.name) { sb_append_str(@sb, "static ") }
-                emit_type_str_then_space(@sb, cur.return_type); sb_append_str(@sb, cur.name)
+                emit_type_str_then_space(@sb, cur.return_type); sb_append_str(@sb, c_ident(cur.name))
                 emit_param_list(@sb, cur.first_param, cur.param_count); sb_append_str(@sb, " {\n")
                 st.current_func_ret_type = cur.return_type
                 st.current_func_name = cur.name
@@ -75,15 +75,22 @@ act emit_translation_unit(st: @SymbolTable, prog: @ProgramNode) -> string {
 
             let prev_strict = st.strict_safety
             if cur.module_path != null and cur.module_path == "std" { st.strict_safety = false }
+            mut temps_sb = create_sb(64)
+            mut body_sb = create_sb(512)
+            let prev_temps = st.func_temps_sb
+            st.func_temps_sb = (@temps_sb) as @void
             mut defers: @DeferNode = null
-            emit_c_block_stmts(@sb, st, cur.body, 1, @defers)
+            emit_c_block_stmts(@body_sb, st, cur.body, 1, @defers)
             st.strict_safety = prev_strict
 
             mut cur_d = defers
             loop cur_d != null {
-                emit_c_cleanup(@sb, st, cur_d, 1, @defers)
+                emit_c_cleanup(@body_sb, st, cur_d, 1, @defers)
                 cur_d = cur_d.next
             }
+            st.func_temps_sb = prev_temps
+            sb_append_str(@sb, sb_to_string(@temps_sb))
+            sb_append_str(@sb, sb_to_string(@body_sb))
 
             if cur.name == "main" and not st.is_freestanding { sb_append_indent(@sb, 1); sb_append_str(@sb, "return 0;\n") }
             exit_scope(st)

@@ -12,18 +12,19 @@ use "codegen_expr.vl"
 
 // Emits a C variable/field declaration with its type (e.g. `uint8_t buf[16]` or `int32_t x`).
 act emit_c_typed_var(sb: @StringBuilder, type_name: string, var_name: string) {
+    let cname = c_ident(var_name)
     if is_fixed_array_type(type_name) {
         let elem_t = fixed_array_elem_type(type_name)
         let arr_len = fixed_array_len(type_name)
         emit_type_str_then_space(sb, elem_t)
-        sb_append_str(sb, var_name)
+        sb_append_str(sb, cname)
         sb_append_char(sb, '[')
         sb_append_int(sb, arr_len as i32)
         sb_append_char(sb, ']')
         return
     }
     emit_type_str_then_space(sb, type_name)
-    sb_append_str(sb, var_name)
+    sb_append_str(sb, cname)
 }
 
 // Emits a local variable declaration for a fixed-size stack array.

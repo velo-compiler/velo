@@ -182,13 +182,15 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
     mut cur = prog.first_decl
     loop cur != null {
         if cur.kind == DECL_DATA {
-            sb_append_str(sb, "typedef struct "); sb_append_str(sb, cur.name); sb_append_char(sb, ' '); sb_append_str(sb, cur.name); sb_append_str(sb, ";\n")
+            let cn = c_ident(cur.name)
+            sb_append_str(sb, "typedef struct "); sb_append_str(sb, cn); sb_append_char(sb, ' '); sb_append_str(sb, cn); sb_append_str(sb, ";\n")
         } else if cur.kind == DECL_KIND {
+            let cn = c_ident(cur.name)
             let k_sym = find_kind(st, cur.name)
             if k_sym != null and k_sym.is_tagged_union {
-                sb_append_str(sb, "typedef struct "); sb_append_str(sb, cur.name); sb_append_char(sb, ' '); sb_append_str(sb, cur.name); sb_append_str(sb, ";\n")
+                sb_append_str(sb, "typedef struct "); sb_append_str(sb, cn); sb_append_char(sb, ' '); sb_append_str(sb, cn); sb_append_str(sb, ";\n")
             } else {
-                sb_append_str(sb, "typedef int32_t "); sb_append_str(sb, cur.name); sb_append_str(sb, ";\n")
+                sb_append_str(sb, "typedef int32_t "); sb_append_str(sb, cn); sb_append_str(sb, ";\n")
             }
         }
         cur = cur.next
@@ -202,7 +204,7 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
         if cur.kind == DECL_TYPE_ALIAS {
             if not found_alias { sb_append_str(sb, "/* Type aliases */\n"); found_alias = true }
             sb_append_str(sb, "typedef "); sb_append_str(sb, map_type_to_c(cur.type_name)); sb_append_char(sb, ' ')
-            sb_append_str(sb, cur.name); sb_append_str(sb, ";\n")
+            sb_append_str(sb, c_ident(cur.name)); sb_append_str(sb, ";\n")
         }
         cur = cur.next
     }
@@ -289,6 +291,7 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
     cur = prog.first_decl
     loop cur != null {
         if cur.kind == DECL_DATA {
+            let cn = c_ident(cur.name)
             if cur.align_bytes > 0 or cur.is_packed {
                 sb_append_str(sb, "#if defined(__GNUC__) || defined(__clang__)\nstruct __attribute__((")
                 mut attr_first = true
@@ -297,8 +300,8 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
                     attr_first = false
                 }
                 if cur.is_packed { if not attr_first { sb_append_str(sb, ", ") }; sb_append_str(sb, "packed") }
-                sb_append_str(sb, ")) "); sb_append_str(sb, cur.name); sb_append_str(sb, " {\n#else\nstruct "); sb_append_str(sb, cur.name); sb_append_str(sb, " {\n#endif\n")
-            } else { sb_append_str(sb, "struct "); sb_append_str(sb, cur.name); sb_append_str(sb, " {\n") }
+                sb_append_str(sb, ")) "); sb_append_str(sb, cn); sb_append_str(sb, " {\n#else\nstruct "); sb_append_str(sb, cn); sb_append_str(sb, " {\n#endif\n")
+            } else { sb_append_str(sb, "struct "); sb_append_str(sb, cn); sb_append_str(sb, " {\n") }
             mut cur_f = cur.first_field
             loop cur_f != null {
                 sb_append_indent(sb, 1)
@@ -353,7 +356,7 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
             if is_fixed_array_type(inferred_type) {
                 emit_array_var_decl(sb, st, cur, 0)
             } else {
-                emit_type_str_then_space(sb, inferred_type); sb_append_str(sb, cur.name)
+                emit_type_str_then_space(sb, inferred_type); sb_append_str(sb, c_ident(cur.name))
                 if cur.val_expr != null { sb_append_str(sb, " = "); emit_c_expr(sb, st, cur.val_expr) }
                 sb_append_str(sb, ";\n")
             }
