@@ -426,21 +426,23 @@ def test_block_position_parity_first_row(tmp_path):
 def test_lexer_warning_blocks_native(tmp_path):
     if not os.path.exists(str(velo_exe())):
         pytest.skip("bin/velo.exe not built; skipping native test")
-    # Unclosed block comment: warning row + warning block with span carets (^^)
+    # Unclosed block comment: error row + error block with span carets (^^) (Phase 94.10)
     p1 = _write(tmp_path, "warn_comment.vl", "/* unclosed comment\nact main() -> i32 { return 0; }\n")
     res1 = _run_native(["check", p1])
     err1 = res1.stdout + res1.stderr
-    assert "[Velo Warning] lexer:1:1 - Unclosed block comment" in err1
-    assert f"{p1}:1:1: warning: Unclosed block comment" in err1
+    assert "[Velo Error] lexer:1:1 - [VELO-E0022]" in err1
+    assert "Unclosed block comment" in err1
+    assert f"{p1}:1:1: error: Unclosed block comment" in err1
     assert "1 | /* unclosed comment" in err1
     assert "  | ^^" in err1
 
-    # Unknown character: warning row + warning block with point caret (^)
+    # Unknown character: error row + error block with point caret (^) (Phase 94.10)
     p2 = _write(tmp_path, "warn_char.vl", "act main() -> i32 { let $ = 0; return 0; }\n")
     res2 = _run_native(["check", p2])
     err2 = res2.stdout + res2.stderr
-    assert "[Velo Warning] lexer:1:25 - Unknown character encountered" in err2
-    assert f"{p2}:1:25: warning: Unknown character encountered" in err2
+    assert "[Velo Error] lexer:1:25 - [VELO-E0024]" in err2
+    assert "Unknown character encountered" in err2
+    assert f"{p2}:1:25: error: Unknown character encountered" in err2
     assert "1 | act main() -> i32 { let $ = 0; return 0; }" in err2
     assert "  |                         ^" in err2
 
@@ -507,14 +509,14 @@ def test_color_modes_native(tmp_path):
     assert "[Velo Error] " in out_always
     assert "\x1b[31m[Velo Error]" not in out_always
 
-    # Warning severity (yellow 33) and carets (bold 1)
+    # Lexer error severity (red 31) and span carets (bold 1) (Phase 94.10)
     p_warn = _write(tmp_path, "warn.vl", "/* unclosed\nact main() -> i32 { return 0; }\n")
     res_warn = _run_native(["check", p_warn, "--color=always"])
     out_warn = res_warn.stdout + res_warn.stderr
-    assert "\x1b[33mwarning\x1b[0m" in out_warn
+    assert "\x1b[31merror\x1b[0m" in out_warn
     assert "\x1b[1m^^\x1b[0m" in out_warn
-    assert "[Velo Warning] " in out_warn
-    assert "\x1b[33m[Velo Warning]" not in out_warn
+    assert "[Velo Error] " in out_warn
+    assert "\x1b[31m[Velo Error]" not in out_warn
 
     # Semantic error summary line in bold 1
     p_sem = _write(tmp_path, "sem.vl", SEMANTIC_MULTI_ERROR)

@@ -27,7 +27,7 @@ def _lib_available(env: dict, name: str) -> bool:
     try:
         res = subprocess.run(
             ["gcc", f"-print-file-name={target}"],
-            capture_output=True, text=True, env=env, timeout=30,
+            capture_output=True, text=True, encoding="utf-8", errors="replace", env=env, timeout=30,
         )
     except (OSError, subprocess.TimeoutExpired):
         return False

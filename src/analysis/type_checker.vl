@@ -202,7 +202,8 @@ act infer_expr_type(st: @SymbolTable, expr: @ExprNode) -> string {
                 if target.str_val == "io" { return check_io_call(st, expr, member) }
                 if target.str_val == "math" { return check_math_call(st, expr, member) }; if target.str_val == "time" { return check_time_call(st, expr, member) }; if target.str_val == "os" { return check_os_call(st, expr, member) }; if target.str_val == "simd" { return check_simd_call(st, expr, member) }; if target.str_val == "shelf" { return check_shelf_module_call(st, expr, member) }; if target.str_val == "map" { return check_map_module_call(st, expr, member) }
             }
-            let target_type = if target != null { infer_expr_type(st, target) } else { "unknown" }
+            mut target_type = "unknown"
+            if target != null { target_type = infer_expr_type(st, target) }
             if is_shelf_type(target_type) { return check_shelf_member_call(st, expr) }
             if is_map_type(target_type) { return check_map_member_call(st, expr) }
             if is_ring_type(target_type) or is_bitset_type(target_type) { return check_coll9_member_call(st, expr) }

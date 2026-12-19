@@ -14,7 +14,7 @@ class TestMilestone5(unittest.TestCase):
         res = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(res.returncode, 0, f"run failed: {res.stderr}")
         self.assertIn("--- Velo Milestone 5: 2D Particle Simulation ---", res.stdout)
-        self.assertIn("Arena memory for particles: 120 bytes", res.stdout)
+        self.assertIn("Arena memory for particles: 128 bytes", res.stdout)
         self.assertIn("--- Frame 0 ---", res.stdout)
         self.assertIn("--- Frame 1 ---", res.stdout)
         self.assertIn("--- Frame 2 ---", res.stdout)

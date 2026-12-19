@@ -29,6 +29,8 @@ def _run_velo(args: list[str], cwd: Path | None = None, env: dict | None = None,
         env=_env(env),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
     )
 

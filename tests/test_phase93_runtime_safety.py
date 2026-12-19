@@ -25,6 +25,8 @@ def _run_velo(args: list[str], cwd: Path | None = None, timeout: int = 45):
         env=_env(),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
     )
 
@@ -71,9 +73,11 @@ def test_phase93_1_zone_16_byte_alignment(tmp_path):
         env=_env(),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert cc.returncode == 0, cc.stdout + cc.stderr
-    run_fs = subprocess.run([str(c_exe)], capture_output=True, text=True)
+    run_fs = subprocess.run([str(c_exe)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert run_fs.returncode == 0, f"freestanding alignment test failed with code {run_fs.returncode}"
 
 
@@ -230,7 +234,9 @@ def test_phase93_5_and_9_c_runtime_guards(tmp_path):
         env=_env(),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert cc.returncode == 0, cc.stdout + cc.stderr
-    run_c = subprocess.run([str(c_exe)], capture_output=True, text=True)
+    run_c = subprocess.run([str(c_exe)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert run_c.returncode == 0, f"runtime C guards test failed with code {run_c.returncode}"

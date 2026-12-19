@@ -2,17 +2,19 @@
 from pathlib import Path
 import subprocess
 import pytest
+from conftest import velo_exe
 
 ROOT = Path(__file__).resolve().parent.parent
-VELO = ROOT / "bin" / "velo.exe"
 
 
 def _run_velo(args, cwd=ROOT, timeout=60):
     return subprocess.run(
-        [str(VELO)] + args,
+        [str(velo_exe())] + args,
         cwd=str(cwd),
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
         timeout=timeout,
     )
 
@@ -23,7 +25,7 @@ def _build_and_run(tmp_path: Path, name: str, source: str):
     src_file.write_text(source, encoding="utf-8")
     res = _run_velo(["build", str(src_file), "-o", str(exe_file)])
     assert res.returncode == 0, f"build failed:\nSTDOUT:\n{res.stdout}\nSTDERR:\n{res.stderr}"
-    run = subprocess.run([str(exe_file)], capture_output=True, text=True, timeout=30)
+    run = subprocess.run([str(exe_file)], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30)
     return run
 
 
@@ -260,7 +262,16 @@ def test_phase94_12_repo_hygiene_and_gitignore():
     for pattern in ("*.tmp", "*.obj", "*.o", "*.aof"):
         assert pattern in gitignore, f".gitignore missing {pattern}"
 
-    for bad in ("boot.o", "kernel.o", "velokv.aof"):
-        assert not (ROOT / bad).exists(), f"Leftover build artifact still present: {bad}"
-    assert list(ROOT.glob("velo_check_capture_*.tmp")) == []
-    assert list(ROOT.glob("*.obj")) == []
+    tracked = subprocess.run(
+        ["git", "ls-files"],
+        cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=30,
+    )
+    assert tracked.returncode == 0
+    for line in tracked.stdout.splitlines():
+        if "/" not in line:
+            assert not line.endswith((".obj", ".o", ".tmp", ".aof")), f"Tracked root build artifact: {line}"

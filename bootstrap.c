@@ -42516,482 +42516,487 @@ const char* infer_expr_type(SymbolTable* st, ExprNode* expr) {
                 }
             }
 #line 205 "src/analysis/type_checker.vl"
-            const char* target_type = (((target != NULL)) ? (infer_expr_type(st, target)) : ("unknown"));
+            const char* target_type = "unknown";
 #line 206 "src/analysis/type_checker.vl"
+            if ((target != NULL)) {
+#line 206 "src/analysis/type_checker.vl"
+                target_type = infer_expr_type(st, target);
+            }
+#line 207 "src/analysis/type_checker.vl"
             if (is_shelf_type(target_type)) {
-#line 206 "src/analysis/type_checker.vl"
+#line 207 "src/analysis/type_checker.vl"
                 return check_shelf_member_call(st, expr);
             }
-#line 207 "src/analysis/type_checker.vl"
+#line 208 "src/analysis/type_checker.vl"
             if (is_map_type(target_type)) {
-#line 207 "src/analysis/type_checker.vl"
+#line 208 "src/analysis/type_checker.vl"
                 return check_map_member_call(st, expr);
             }
-#line 208 "src/analysis/type_checker.vl"
+#line 209 "src/analysis/type_checker.vl"
             if ((is_ring_type(target_type) || is_bitset_type(target_type))) {
-#line 208 "src/analysis/type_checker.vl"
+#line 209 "src/analysis/type_checker.vl"
                 return check_coll9_member_call(st, expr);
             }
-#line 209 "src/analysis/type_checker.vl"
+#line 210 "src/analysis/type_checker.vl"
             if (is_or_type(target_type)) {
-#line 209 "src/analysis/type_checker.vl"
+#line 210 "src/analysis/type_checker.vl"
                 return check_or_member_call(st, expr);
             }
-#line 210 "src/analysis/type_checker.vl"
-            if (((target != NULL) && (target->kind == EXPR_IDENT))) {
 #line 211 "src/analysis/type_checker.vl"
-                KindSym* k_sym = find_kind(st, target->str_val);
+            if (((target != NULL) && (target->kind == EXPR_IDENT))) {
 #line 212 "src/analysis/type_checker.vl"
-                if ((k_sym != NULL)) {
+                KindSym* k_sym = find_kind(st, target->str_val);
 #line 213 "src/analysis/type_checker.vl"
+                if ((k_sym != NULL)) {
+#line 214 "src/analysis/type_checker.vl"
                     VariantSym* v_sym = find_variant(k_sym, member);
-#line 214 "src/analysis/type_checker.vl"
+#line 215 "src/analysis/type_checker.vl"
                     if ((v_sym != NULL)) {
-#line 214 "src/analysis/type_checker.vl"
+#line 215 "src/analysis/type_checker.vl"
                         return check_variant_constructor(st, expr, k_sym, v_sym);
                     }
                 }
             }
-#line 217 "src/analysis/type_checker.vl"
-            const char* clean_type = strip_pointer_prefix(target_type);
 #line 218 "src/analysis/type_checker.vl"
-            StructSym* st_sym = find_struct(st, clean_type);
+            const char* clean_type = strip_pointer_prefix(target_type);
 #line 219 "src/analysis/type_checker.vl"
-            if (((st_sym != NULL) && (find_struct_field(st_sym, expr->callee->member_name) != NULL))) {
+            StructSym* st_sym = find_struct(st, clean_type);
 #line 220 "src/analysis/type_checker.vl"
+            if (((st_sym != NULL) && (find_struct_field(st_sym, expr->callee->member_name) != NULL))) {
+#line 221 "src/analysis/type_checker.vl"
                 StructFieldSym* f_sym = find_struct_field(st_sym, expr->callee->member_name);
-#line 221 "src/analysis/type_checker.vl"
+#line 222 "src/analysis/type_checker.vl"
                 if (is_act_type(f_sym->type_name)) {
-#line 221 "src/analysis/type_checker.vl"
+#line 222 "src/analysis/type_checker.vl"
                     return check_act_call(st, expr, f_sym->type_name);
                 }
             }
-#line 223 "src/analysis/type_checker.vl"
-            FunctionSym* fn_sym = find_function(st, expr->callee->member_name);
 #line 224 "src/analysis/type_checker.vl"
-            if ((fn_sym != NULL)) {
+            FunctionSym* fn_sym = find_function(st, expr->callee->member_name);
 #line 225 "src/analysis/type_checker.vl"
+            if ((fn_sym != NULL)) {
+#line 226 "src/analysis/type_checker.vl"
                 check_fn_privacy(st, fn_sym, expr->callee->member_name, expr->line, expr->col);
-#line 226 "src/analysis/type_checker.vl"
+#line 227 "src/analysis/type_checker.vl"
                 if ((fn_sym->first_param != NULL)) {
-#line 226 "src/analysis/type_checker.vl"
+#line 227 "src/analysis/type_checker.vl"
                     check_method_receiver(st, expr->callee->target, target_type, fn_sym->first_param->type_name);
                 }
-#line 227 "src/analysis/type_checker.vl"
+#line 228 "src/analysis/type_checker.vl"
                 ParamSym* pcur = fn_sym->first_param;
-#line 228 "src/analysis/type_checker.vl"
+#line 229 "src/analysis/type_checker.vl"
                 if ((pcur != NULL)) {
-#line 228 "src/analysis/type_checker.vl"
+#line 229 "src/analysis/type_checker.vl"
                     pcur = pcur->next;
                 }
-#line 229 "src/analysis/type_checker.vl"
-                check_method_call_mismatch(st, expr, fn_sym, pcur);
 #line 230 "src/analysis/type_checker.vl"
+                check_method_call_mismatch(st, expr, fn_sym, pcur);
+#line 231 "src/analysis/type_checker.vl"
                 return fn_sym->return_type;
             }
         }
-#line 233 "src/analysis/type_checker.vl"
+#line 234 "src/analysis/type_checker.vl"
         if (((expr->callee->kind == EXPR_IDENT) && velo_str_eq(expr->callee->str_val, "assert"))) {
-#line 234 "src/analysis/type_checker.vl"
+#line 235 "src/analysis/type_checker.vl"
             if ((velo_cmp_lt_u_s(expr->arg_count, 1) || velo_cmp_gt_u_s(expr->arg_count, 2))) {
-#line 234 "src/analysis/type_checker.vl"
+#line 235 "src/analysis/type_checker.vl"
                 report_error("semantic", expr->line, expr->col, "assert takes 1 or 2 arguments");
-#line 234 "src/analysis/type_checker.vl"
+#line 235 "src/analysis/type_checker.vl"
                 st->error_count += 1;
             }
-#line 235 "src/analysis/type_checker.vl"
-            if ((expr->first_arg != NULL)) {
 #line 236 "src/analysis/type_checker.vl"
+            if ((expr->first_arg != NULL)) {
+#line 237 "src/analysis/type_checker.vl"
                 const char* ct = infer_expr_type(st, expr->first_arg);
-#line 237 "src/analysis/type_checker.vl"
+#line 238 "src/analysis/type_checker.vl"
                 if ((velo_str_neq(ct, "bool") && velo_str_neq(ct, "unknown"))) {
-#line 237 "src/analysis/type_checker.vl"
+#line 238 "src/analysis/type_checker.vl"
                     report_error("semantic", expr->line, expr->col, "assert condition must be a boolean expression");
-#line 237 "src/analysis/type_checker.vl"
+#line 238 "src/analysis/type_checker.vl"
                     st->error_count += 1;
                 }
-#line 238 "src/analysis/type_checker.vl"
+#line 239 "src/analysis/type_checker.vl"
                 if (((expr->first_arg->next != NULL) && velo_str_neq(infer_expr_type(st, expr->first_arg->next), "string"))) {
-#line 238 "src/analysis/type_checker.vl"
+#line 239 "src/analysis/type_checker.vl"
                     report_error("semantic", expr->line, expr->col, "assert message must be a string");
-#line 238 "src/analysis/type_checker.vl"
+#line 239 "src/analysis/type_checker.vl"
                     st->error_count += 1;
                 }
             }
-#line 240 "src/analysis/type_checker.vl"
+#line 241 "src/analysis/type_checker.vl"
             return "void";
         }
-#line 242 "src/analysis/type_checker.vl"
+#line 243 "src/analysis/type_checker.vl"
         if (((expr->callee->kind == EXPR_IDENT) && is_reflect_builtin(expr->callee->str_val))) {
-#line 242 "src/analysis/type_checker.vl"
+#line 243 "src/analysis/type_checker.vl"
             return check_reflect_builtin(st, expr);
         }
-#line 243 "src/analysis/type_checker.vl"
+#line 244 "src/analysis/type_checker.vl"
         if (((expr->callee->kind == EXPR_IDENT) && is_simd_constructor(expr->callee->str_val))) {
-#line 243 "src/analysis/type_checker.vl"
+#line 244 "src/analysis/type_checker.vl"
             return check_simd_constructor(st, expr);
         }
-#line 244 "src/analysis/type_checker.vl"
+#line 245 "src/analysis/type_checker.vl"
         if (((expr->callee->kind == EXPR_IDENT) && velo_str_eq(expr->callee->str_val, "sizeof"))) {
-#line 244 "src/analysis/type_checker.vl"
+#line 245 "src/analysis/type_checker.vl"
             if (velo_cmp_ne_u_s(expr->arg_count, 1)) {
-#line 244 "src/analysis/type_checker.vl"
+#line 245 "src/analysis/type_checker.vl"
                 report_error("semantic", expr->line, expr->col, "sizeof takes exactly 1 argument");
-#line 244 "src/analysis/type_checker.vl"
+#line 245 "src/analysis/type_checker.vl"
                 st->error_count += 1;
             }
-#line 244 "src/analysis/type_checker.vl"
+#line 245 "src/analysis/type_checker.vl"
             return "usize";
         }
-#line 245 "src/analysis/type_checker.vl"
+#line 246 "src/analysis/type_checker.vl"
         if (((expr->callee->kind == EXPR_IDENT) && is_mmio_builtin(expr->callee->str_val))) {
-#line 245 "src/analysis/type_checker.vl"
+#line 246 "src/analysis/type_checker.vl"
             return check_mmio_builtin(st, expr);
         }
-#line 246 "src/analysis/type_checker.vl"
-        if ((expr->callee->kind == EXPR_IDENT)) {
 #line 247 "src/analysis/type_checker.vl"
-            const char* ren_callee = resolve_import_rename(st, st->current_file, expr->callee->str_val);
+        if ((expr->callee->kind == EXPR_IDENT)) {
 #line 248 "src/analysis/type_checker.vl"
-            FunctionSym* fn_sym = find_function(st, ren_callee);
+            const char* ren_callee = resolve_import_rename(st, st->current_file, expr->callee->str_val);
 #line 249 "src/analysis/type_checker.vl"
-            if ((fn_sym != NULL)) {
+            FunctionSym* fn_sym = find_function(st, ren_callee);
 #line 250 "src/analysis/type_checker.vl"
-                check_fn_privacy(st, fn_sym, expr->callee->str_val, expr->line, expr->col);
+            if ((fn_sym != NULL)) {
 #line 251 "src/analysis/type_checker.vl"
+                check_fn_privacy(st, fn_sym, expr->callee->str_val, expr->line, expr->col);
+#line 252 "src/analysis/type_checker.vl"
                 if (((fn_sym->is_extern && st->strict_safety) && (st->current_unsafe_depth <= 0))) {
-#line 252 "src/analysis/type_checker.vl"
+#line 253 "src/analysis/type_checker.vl"
                     report_error("semantic", expr->line, expr->col, "Call to foreign 'extern act' requires an 'unsafe { ... }' block when compiling with --strict-safety.");
-#line 252 "src/analysis/type_checker.vl"
+#line 253 "src/analysis/type_checker.vl"
                     st->error_count += 1;
                 }
-#line 254 "src/analysis/type_checker.vl"
-                check_fn_call_mismatch(st, expr, fn_sym);
 #line 255 "src/analysis/type_checker.vl"
-                check_shelf_call_args(st, expr, fn_sym);
+                check_fn_call_mismatch(st, expr, fn_sym);
 #line 256 "src/analysis/type_checker.vl"
-                check_map_call_args(st, expr, fn_sym);
+                check_shelf_call_args(st, expr, fn_sym);
 #line 257 "src/analysis/type_checker.vl"
+                check_map_call_args(st, expr, fn_sym);
+#line 258 "src/analysis/type_checker.vl"
                 return fn_sym->return_type;
             }
-#line 259 "src/analysis/type_checker.vl"
+#line 260 "src/analysis/type_checker.vl"
             Symbol* var_sym = resolve_variable(st, expr->callee->str_val);
-#line 260 "src/analysis/type_checker.vl"
+#line 261 "src/analysis/type_checker.vl"
             if (((var_sym != NULL) && is_act_type(var_sym->type_name))) {
-#line 260 "src/analysis/type_checker.vl"
+#line 261 "src/analysis/type_checker.vl"
                 return check_act_call(st, expr, var_sym->type_name);
             }
-#line 261 "src/analysis/type_checker.vl"
-            diag_with_fn_hint(st, expr->line, expr->col, expr->callee->str_val);
 #line 262 "src/analysis/type_checker.vl"
-            st->error_count += 1;
+            diag_with_fn_hint(st, expr->line, expr->col, expr->callee->str_val);
 #line 263 "src/analysis/type_checker.vl"
+            st->error_count += 1;
+#line 264 "src/analysis/type_checker.vl"
             return "unknown";
         }
-#line 266 "src/analysis/type_checker.vl"
+#line 267 "src/analysis/type_checker.vl"
         const char* callee_type = infer_expr_type(st, expr->callee);
-#line 267 "src/analysis/type_checker.vl"
+#line 268 "src/analysis/type_checker.vl"
         if (is_act_type(callee_type)) {
-#line 267 "src/analysis/type_checker.vl"
+#line 268 "src/analysis/type_checker.vl"
             return check_act_call(st, expr, callee_type);
         }
-#line 268 "src/analysis/type_checker.vl"
+#line 269 "src/analysis/type_checker.vl"
         return "unknown";
     }
-#line 271 "src/analysis/type_checker.vl"
-    if ((expr->kind == EXPR_STRUCT_LIT)) {
 #line 272 "src/analysis/type_checker.vl"
+    if ((expr->kind == EXPR_STRUCT_LIT)) {
+#line 273 "src/analysis/type_checker.vl"
         return check_struct_literal(st, expr);
     }
-#line 275 "src/analysis/type_checker.vl"
-    if ((expr->kind == EXPR_BINARY)) {
 #line 276 "src/analysis/type_checker.vl"
+    if ((expr->kind == EXPR_BINARY)) {
+#line 277 "src/analysis/type_checker.vl"
         check_div_zero_expr(st, expr);
-#line 277 "src/analysis/type_checker.vl"
+#line 278 "src/analysis/type_checker.vl"
         if (((expr->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(expr->type_name)), 0))) {
-#line 277 "src/analysis/type_checker.vl"
+#line 278 "src/analysis/type_checker.vl"
             return expr->type_name;
         }
-#line 278 "src/analysis/type_checker.vl"
+#line 279 "src/analysis/type_checker.vl"
         const char* left_type = infer_expr_type(st, expr->left);
-#line 278 "src/analysis/type_checker.vl"
+#line 279 "src/analysis/type_checker.vl"
         const char* right_type = infer_expr_type(st, expr->right);
-#line 280 "src/analysis/type_checker.vl"
+#line 281 "src/analysis/type_checker.vl"
         const char* bin_t = check_dyn_binary(st, expr, left_type, right_type);
-#line 280 "src/analysis/type_checker.vl"
+#line 281 "src/analysis/type_checker.vl"
         if ((bin_t != NULL)) {
-#line 280 "src/analysis/type_checker.vl"
+#line 281 "src/analysis/type_checker.vl"
             return bin_t;
         }
-#line 281 "src/analysis/type_checker.vl"
+#line 282 "src/analysis/type_checker.vl"
         const char* s_bin = check_simd_binary(st, expr, left_type, right_type);
-#line 281 "src/analysis/type_checker.vl"
+#line 282 "src/analysis/type_checker.vl"
         if ((s_bin != NULL)) {
-#line 281 "src/analysis/type_checker.vl"
+#line 282 "src/analysis/type_checker.vl"
             return s_bin;
         }
-#line 282 "src/analysis/type_checker.vl"
-        bool is_l_ptr = (velo_cmp_gt_u_s(((usize)strlen(left_type)), 0) && velo_cmp_eq_u_s(left_type[0], '@'));
 #line 283 "src/analysis/type_checker.vl"
-        bool is_r_ptr = (velo_cmp_gt_u_s(((usize)strlen(right_type)), 0) && velo_cmp_eq_u_s(right_type[0], '@'));
+        bool is_l_ptr = (velo_cmp_gt_u_s(((usize)strlen(left_type)), 0) && velo_cmp_eq_u_s(left_type[0], '@'));
 #line 284 "src/analysis/type_checker.vl"
-        if (((is_l_ptr || is_r_ptr) && ((expr->op == TOK_PLUS) || (expr->op == TOK_MINUS)))) {
+        bool is_r_ptr = (velo_cmp_gt_u_s(((usize)strlen(right_type)), 0) && velo_cmp_eq_u_s(right_type[0], '@'));
 #line 285 "src/analysis/type_checker.vl"
+        if (((is_l_ptr || is_r_ptr) && ((expr->op == TOK_PLUS) || (expr->op == TOK_MINUS)))) {
+#line 286 "src/analysis/type_checker.vl"
             if ((st->strict_safety && (st->current_unsafe_depth <= 0))) {
-#line 286 "src/analysis/type_checker.vl"
+#line 287 "src/analysis/type_checker.vl"
                 report_error("semantic", expr->line, expr->col, "[VELO-E0042] Pointer arithmetic requires an 'unsafe { ... }' block when compiling with --strict-safety.");
-#line 286 "src/analysis/type_checker.vl"
+#line 287 "src/analysis/type_checker.vl"
                 st->error_count += 1;
             }
-#line 288 "src/analysis/type_checker.vl"
+#line 289 "src/analysis/type_checker.vl"
             if ((is_l_ptr && is_int_type(right_type))) {
-#line 288 "src/analysis/type_checker.vl"
+#line 289 "src/analysis/type_checker.vl"
                 return left_type;
             }
-#line 289 "src/analysis/type_checker.vl"
+#line 290 "src/analysis/type_checker.vl"
             if ((is_r_ptr && is_int_type(left_type))) {
-#line 289 "src/analysis/type_checker.vl"
+#line 290 "src/analysis/type_checker.vl"
                 return right_type;
             }
-#line 290 "src/analysis/type_checker.vl"
+#line 291 "src/analysis/type_checker.vl"
             if (((is_l_ptr && is_r_ptr) && (expr->op == TOK_MINUS))) {
-#line 290 "src/analysis/type_checker.vl"
+#line 291 "src/analysis/type_checker.vl"
                 return "isize";
             }
         }
-#line 292 "src/analysis/type_checker.vl"
-        if (((expr->op == TOK_OR) && is_or_type(left_type))) {
 #line 293 "src/analysis/type_checker.vl"
-            const char* succ_t = or_type_success(left_type);
+        if (((expr->op == TOK_OR) && is_or_type(left_type))) {
 #line 294 "src/analysis/type_checker.vl"
-            if (is_or_type(right_type)) {
+            const char* succ_t = or_type_success(left_type);
 #line 295 "src/analysis/type_checker.vl"
-                const char* r_succ = or_type_success(right_type);
+            if (is_or_type(right_type)) {
 #line 296 "src/analysis/type_checker.vl"
+                const char* r_succ = or_type_success(right_type);
+#line 297 "src/analysis/type_checker.vl"
                 if ((!types_are_compatible(succ_t, r_succ))) {
-#line 297 "src/analysis/type_checker.vl"
+#line 298 "src/analysis/type_checker.vl"
                     report_error("semantic", expr->line, expr->col, velo_str_format("[VELO-E0041] Chained 'or' outcome success types are incompatible: expected '%s', got '%s'", (const char*)(succ_t), (const char*)(r_succ)));
-#line 297 "src/analysis/type_checker.vl"
+#line 298 "src/analysis/type_checker.vl"
                     st->error_count += 1;
                 }
-#line 299 "src/analysis/type_checker.vl"
+#line 300 "src/analysis/type_checker.vl"
                 return right_type;
             }
-#line 301 "src/analysis/type_checker.vl"
-            try_adapt_int_literal(st, succ_t, expr->right, expr->line, expr->col);
 #line 302 "src/analysis/type_checker.vl"
-            const char* rt = infer_expr_type(st, expr->right);
+            try_adapt_int_literal(st, succ_t, expr->right, expr->line, expr->col);
 #line 303 "src/analysis/type_checker.vl"
+            const char* rt = infer_expr_type(st, expr->right);
+#line 304 "src/analysis/type_checker.vl"
             if ((!types_are_compatible(succ_t, rt))) {
-#line 304 "src/analysis/type_checker.vl"
+#line 305 "src/analysis/type_checker.vl"
                 report_error("semantic", expr->line, expr->col, velo_str_format("[VELO-E0041] Fallback type mismatch for 'or' expression: expected '%s', got '%s'", (const char*)(succ_t), (const char*)(rt)));
-#line 304 "src/analysis/type_checker.vl"
+#line 305 "src/analysis/type_checker.vl"
                 st->error_count += 1;
             }
-#line 306 "src/analysis/type_checker.vl"
+#line 307 "src/analysis/type_checker.vl"
             return succ_t;
         }
-#line 308 "src/analysis/type_checker.vl"
-        if ((expr->op == TOK_DOUBLE_QUESTION)) {
 #line 309 "src/analysis/type_checker.vl"
-            if ((!is_optional_type(left_type))) {
+        if ((expr->op == TOK_DOUBLE_QUESTION)) {
 #line 310 "src/analysis/type_checker.vl"
-                report_error("semantic", expr->line, expr->col, "[VELO-E0041] Left operand of '??' must be an optional type");
+            if ((!is_optional_type(left_type))) {
 #line 311 "src/analysis/type_checker.vl"
-                st->error_count += 1;
+                report_error("semantic", expr->line, expr->col, "[VELO-E0041] Left operand of '??' must be an optional type");
 #line 312 "src/analysis/type_checker.vl"
+                st->error_count += 1;
+#line 313 "src/analysis/type_checker.vl"
                 return left_type;
             }
-#line 314 "src/analysis/type_checker.vl"
-            const char* inner_t = optional_inner_type(left_type);
 #line 315 "src/analysis/type_checker.vl"
-            try_adapt_int_literal(st, inner_t, expr->right, expr->line, expr->col);
+            const char* inner_t = optional_inner_type(left_type);
 #line 316 "src/analysis/type_checker.vl"
-            const char* rt = infer_expr_type(st, expr->right);
+            try_adapt_int_literal(st, inner_t, expr->right, expr->line, expr->col);
 #line 317 "src/analysis/type_checker.vl"
+            const char* rt = infer_expr_type(st, expr->right);
+#line 318 "src/analysis/type_checker.vl"
             if ((!types_are_compatible(inner_t, rt))) {
-#line 318 "src/analysis/type_checker.vl"
+#line 319 "src/analysis/type_checker.vl"
                 report_error("semantic", expr->line, expr->col, "[VELO-E0041] Right operand of '??' is incompatible with optional unwrapped type");
-#line 318 "src/analysis/type_checker.vl"
+#line 319 "src/analysis/type_checker.vl"
                 st->error_count += 1;
             }
-#line 320 "src/analysis/type_checker.vl"
+#line 321 "src/analysis/type_checker.vl"
             return inner_t;
         }
-#line 322 "src/analysis/type_checker.vl"
+#line 323 "src/analysis/type_checker.vl"
         FunctionSym* op_fn = find_binary_op(st, expr->op, left_type, right_type);
-#line 322 "src/analysis/type_checker.vl"
+#line 323 "src/analysis/type_checker.vl"
         if ((op_fn != NULL)) {
-#line 322 "src/analysis/type_checker.vl"
+#line 323 "src/analysis/type_checker.vl"
             return op_fn->return_type;
-        }
-#line 323 "src/analysis/type_checker.vl"
-        if (((((((((expr->op == TOK_EQ) || (expr->op == TOK_NEQ)) || (expr->op == TOK_LT)) || (expr->op == TOK_LTE)) || (expr->op == TOK_GT)) || (expr->op == TOK_GTE)) || (expr->op == TOK_AND)) || (expr->op == TOK_OR))) {
-#line 323 "src/analysis/type_checker.vl"
-            return "bool";
         }
 #line 324 "src/analysis/type_checker.vl"
-        return adapt_binary_int_operands(st, expr, left_type, right_type);
-    }
-#line 327 "src/analysis/type_checker.vl"
-    if ((expr->kind == EXPR_UNARY)) {
-#line 328 "src/analysis/type_checker.vl"
-        const char* neg_t = "";
-#line 329 "src/analysis/type_checker.vl"
-        if (try_infer_neg_int_expr_type(st, expr, (&(neg_t)))) {
-#line 329 "src/analysis/type_checker.vl"
-            return neg_t;
-        }
-#line 330 "src/analysis/type_checker.vl"
-        const char* sub_type = infer_expr_type(st, expr->operand);
-#line 331 "src/analysis/type_checker.vl"
-        if (velo_str_eq(sub_type, "dyn")) {
-#line 331 "src/analysis/type_checker.vl"
-            report_error("semantic", expr->line, expr->col, dyn_gate_error());
-#line 331 "src/analysis/type_checker.vl"
-            st->error_count += 1;
-#line 331 "src/analysis/type_checker.vl"
-            return "unknown";
-        }
-#line 332 "src/analysis/type_checker.vl"
-        const char* s_un = check_simd_unary(st, expr, sub_type);
-#line 332 "src/analysis/type_checker.vl"
-        if ((s_un != NULL)) {
-#line 332 "src/analysis/type_checker.vl"
-            return s_un;
-        }
-#line 333 "src/analysis/type_checker.vl"
-        FunctionSym* op_fn = find_unary_op(st, expr->op, sub_type);
-#line 333 "src/analysis/type_checker.vl"
-        if ((op_fn != NULL)) {
-#line 333 "src/analysis/type_checker.vl"
-            return op_fn->return_type;
-        }
-#line 334 "src/analysis/type_checker.vl"
-        if ((expr->op == TOK_NOT)) {
-#line 334 "src/analysis/type_checker.vl"
+        if (((((((((expr->op == TOK_EQ) || (expr->op == TOK_NEQ)) || (expr->op == TOK_LT)) || (expr->op == TOK_LTE)) || (expr->op == TOK_GT)) || (expr->op == TOK_GTE)) || (expr->op == TOK_AND)) || (expr->op == TOK_OR))) {
+#line 324 "src/analysis/type_checker.vl"
             return "bool";
         }
+#line 325 "src/analysis/type_checker.vl"
+        return adapt_binary_int_operands(st, expr, left_type, right_type);
+    }
+#line 328 "src/analysis/type_checker.vl"
+    if ((expr->kind == EXPR_UNARY)) {
+#line 329 "src/analysis/type_checker.vl"
+        const char* neg_t = "";
+#line 330 "src/analysis/type_checker.vl"
+        if (try_infer_neg_int_expr_type(st, expr, (&(neg_t)))) {
+#line 330 "src/analysis/type_checker.vl"
+            return neg_t;
+        }
+#line 331 "src/analysis/type_checker.vl"
+        const char* sub_type = infer_expr_type(st, expr->operand);
+#line 332 "src/analysis/type_checker.vl"
+        if (velo_str_eq(sub_type, "dyn")) {
+#line 332 "src/analysis/type_checker.vl"
+            report_error("semantic", expr->line, expr->col, dyn_gate_error());
+#line 332 "src/analysis/type_checker.vl"
+            st->error_count += 1;
+#line 332 "src/analysis/type_checker.vl"
+            return "unknown";
+        }
+#line 333 "src/analysis/type_checker.vl"
+        const char* s_un = check_simd_unary(st, expr, sub_type);
+#line 333 "src/analysis/type_checker.vl"
+        if ((s_un != NULL)) {
+#line 333 "src/analysis/type_checker.vl"
+            return s_un;
+        }
+#line 334 "src/analysis/type_checker.vl"
+        FunctionSym* op_fn = find_unary_op(st, expr->op, sub_type);
+#line 334 "src/analysis/type_checker.vl"
+        if ((op_fn != NULL)) {
+#line 334 "src/analysis/type_checker.vl"
+            return op_fn->return_type;
+        }
 #line 335 "src/analysis/type_checker.vl"
+        if ((expr->op == TOK_NOT)) {
+#line 335 "src/analysis/type_checker.vl"
+            return "bool";
+        }
+#line 336 "src/analysis/type_checker.vl"
         return sub_type;
     }
-#line 338 "src/analysis/type_checker.vl"
+#line 339 "src/analysis/type_checker.vl"
     if ((expr->kind == EXPR_OR_RETURN)) {
-#line 338 "src/analysis/type_checker.vl"
+#line 339 "src/analysis/type_checker.vl"
         return check_or_return_expr(st, expr);
     }
-#line 340 "src/analysis/type_checker.vl"
+#line 341 "src/analysis/type_checker.vl"
     if ((expr->kind == EXPR_OR_CATCH)) {
-#line 340 "src/analysis/type_checker.vl"
+#line 341 "src/analysis/type_checker.vl"
         return check_or_catch_expr(st, expr);
     }
-#line 342 "src/analysis/type_checker.vl"
-    if ((expr->kind == EXPR_UNWRAP)) {
 #line 343 "src/analysis/type_checker.vl"
+    if ((expr->kind == EXPR_UNWRAP)) {
+#line 344 "src/analysis/type_checker.vl"
         const char* op_type = infer_expr_type(st, expr->operand);
-#line 344 "src/analysis/type_checker.vl"
+#line 345 "src/analysis/type_checker.vl"
         if (is_or_type(op_type)) {
-#line 344 "src/analysis/type_checker.vl"
+#line 345 "src/analysis/type_checker.vl"
             return or_type_success(op_type);
         }
-#line 345 "src/analysis/type_checker.vl"
-        if ((!is_optional_type(op_type))) {
 #line 346 "src/analysis/type_checker.vl"
-            report_error("semantic", expr->line, expr->col, "[VELO-E0038] Cannot unwrap non-optional type with '!'");
+        if ((!is_optional_type(op_type))) {
 #line 347 "src/analysis/type_checker.vl"
-            st->error_count += 1;
+            report_error("semantic", expr->line, expr->col, "[VELO-E0038] Cannot unwrap non-optional type with '!'");
 #line 348 "src/analysis/type_checker.vl"
+            st->error_count += 1;
+#line 349 "src/analysis/type_checker.vl"
             return op_type;
         }
-#line 350 "src/analysis/type_checker.vl"
+#line 351 "src/analysis/type_checker.vl"
         return optional_inner_type(op_type);
     }
-#line 353 "src/analysis/type_checker.vl"
-    if ((expr->kind == EXPR_IF)) {
 #line 354 "src/analysis/type_checker.vl"
+    if ((expr->kind == EXPR_IF)) {
+#line 355 "src/analysis/type_checker.vl"
         require_bool_condition(st, expr->left);
-#line 355 "src/analysis/type_checker.vl"
+#line 356 "src/analysis/type_checker.vl"
         enter_scope(st);
-#line 355 "src/analysis/type_checker.vl"
+#line 356 "src/analysis/type_checker.vl"
         apply_flow_narrowing(st, expr->left, true);
-#line 355 "src/analysis/type_checker.vl"
+#line 356 "src/analysis/type_checker.vl"
         const char* then_type = infer_expr_type(st, expr->right);
-#line 355 "src/analysis/type_checker.vl"
-        exit_scope(st);
-#line 356 "src/analysis/type_checker.vl"
-        enter_scope(st);
-#line 356 "src/analysis/type_checker.vl"
-        apply_flow_narrowing(st, expr->left, false);
-#line 356 "src/analysis/type_checker.vl"
-        const char* else_type = infer_expr_type(st, expr->operand);
 #line 356 "src/analysis/type_checker.vl"
         exit_scope(st);
 #line 357 "src/analysis/type_checker.vl"
-        bool is_t1_null = (velo_str_eq(then_type, "@void") || velo_str_eq(then_type, "null"));
+        enter_scope(st);
+#line 357 "src/analysis/type_checker.vl"
+        apply_flow_narrowing(st, expr->left, false);
+#line 357 "src/analysis/type_checker.vl"
+        const char* else_type = infer_expr_type(st, expr->operand);
+#line 357 "src/analysis/type_checker.vl"
+        exit_scope(st);
 #line 358 "src/analysis/type_checker.vl"
-        bool is_t2_null = (velo_str_eq(else_type, "@void") || velo_str_eq(else_type, "null"));
+        bool is_t1_null = (velo_str_eq(then_type, "@void") || velo_str_eq(then_type, "null"));
 #line 359 "src/analysis/type_checker.vl"
+        bool is_t2_null = (velo_str_eq(else_type, "@void") || velo_str_eq(else_type, "null"));
+#line 360 "src/analysis/type_checker.vl"
         if (((((!is_t1_null) && (!is_t2_null)) && (!types_are_compatible(then_type, else_type))) && (!types_are_compatible(else_type, then_type)))) {
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             StringBuilder sb = create_sb(96);
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             sb_append_str((&(sb)), "[VELO-E0039] Incompatible branch types in if-expression: '");
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             sb_append_str((&(sb)), then_type);
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             sb_append_str((&(sb)), "' vs '");
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             sb_append_str((&(sb)), else_type);
-#line 360 "src/analysis/type_checker.vl"
+#line 361 "src/analysis/type_checker.vl"
             sb_append_str((&(sb)), "'");
-#line 361 "src/analysis/type_checker.vl"
-            report_error("semantic", expr->line, expr->col, sb_to_string((&(sb))));
-#line 361 "src/analysis/type_checker.vl"
-            st->error_count += 1;
 #line 362 "src/analysis/type_checker.vl"
+            report_error("semantic", expr->line, expr->col, sb_to_string((&(sb))));
+#line 362 "src/analysis/type_checker.vl"
+            st->error_count += 1;
+#line 363 "src/analysis/type_checker.vl"
             return "unknown";
         }
-#line 364 "src/analysis/type_checker.vl"
-        const char* res_type = widen_if_branch_types(then_type, else_type);
 #line 365 "src/analysis/type_checker.vl"
-        expr->type_name = res_type;
+        const char* res_type = widen_if_branch_types(then_type, else_type);
 #line 366 "src/analysis/type_checker.vl"
+        expr->type_name = res_type;
+#line 367 "src/analysis/type_checker.vl"
         return res_type;
     }
-#line 369 "src/analysis/type_checker.vl"
+#line 370 "src/analysis/type_checker.vl"
     return "unknown";
 }
 
-#line 373 "src/analysis/type_checker.vl"
+#line 374 "src/analysis/type_checker.vl"
 bool require_bool_condition(SymbolTable* st, ExprNode* expr) {
-#line 374 "src/analysis/type_checker.vl"
+#line 375 "src/analysis/type_checker.vl"
     if ((expr == NULL)) {
-#line 374 "src/analysis/type_checker.vl"
+#line 375 "src/analysis/type_checker.vl"
         return false;
     }
-#line 375 "src/analysis/type_checker.vl"
+#line 376 "src/analysis/type_checker.vl"
     const char* cond_t = infer_expr_type(st, expr);
-#line 376 "src/analysis/type_checker.vl"
+#line 377 "src/analysis/type_checker.vl"
     if (velo_str_eq(cond_t, "bool")) {
-#line 376 "src/analysis/type_checker.vl"
+#line 377 "src/analysis/type_checker.vl"
         return true;
     }
-#line 377 "src/analysis/type_checker.vl"
-    if ((velo_str_neq(cond_t, "unknown") || velo_cmp_eq_u_s(st->error_count, 0))) {
 #line 378 "src/analysis/type_checker.vl"
-        StringBuilder sb = create_sb(96);
+    if ((velo_str_neq(cond_t, "unknown") || velo_cmp_eq_u_s(st->error_count, 0))) {
 #line 379 "src/analysis/type_checker.vl"
-        sb_append_str((&(sb)), "[VELO-E0034] Condition must be of type 'bool', got '");
+        StringBuilder sb = create_sb(96);
 #line 380 "src/analysis/type_checker.vl"
-        sb_append_str((&(sb)), cond_t);
+        sb_append_str((&(sb)), "[VELO-E0034] Condition must be of type 'bool', got '");
 #line 381 "src/analysis/type_checker.vl"
-        sb_append_char((&(sb)), '\'');
+        sb_append_str((&(sb)), cond_t);
 #line 382 "src/analysis/type_checker.vl"
-        report_error("semantic", expr->line, expr->col, sb_to_string((&(sb))));
+        sb_append_char((&(sb)), '\'');
 #line 383 "src/analysis/type_checker.vl"
+        report_error("semantic", expr->line, expr->col, sb_to_string((&(sb))));
+#line 384 "src/analysis/type_checker.vl"
         st->error_count += 1;
     }
-#line 385 "src/analysis/type_checker.vl"
+#line 386 "src/analysis/type_checker.vl"
     return false;
 }
 
