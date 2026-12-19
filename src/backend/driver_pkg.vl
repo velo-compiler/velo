@@ -13,16 +13,19 @@ use "pkg_publish.vl"
 use "pkg_commands.vl"
 use "pkg_scaffold.vl"
 
-// Parses common package command arguments (manifest path, --insecure, --registry).
-act parse_pkg_args(argc: i32, argv: @string, out_insecure: @bool, out_reg: @string) -> string {
+// Parses common package command arguments (manifest path, --insecure, --allow-unverified, --registry).
+act parse_pkg_args(argc: i32, argv: @string, out_insecure: @bool, out_allow_unverified: @bool, out_reg: @string) -> string {
     mut m_path = ""
     out_insecure[0] = false
+    out_allow_unverified[0] = false
     out_reg[0] = ""
     mut i: i32 = 3
     loop i < argc {
         let arg = argv[i]
         if arg == "--insecure" {
             out_insecure[0] = true
+        } else if arg == "--allow-unverified" {
+            out_allow_unverified[0] = true
         } else if arg == "--registry" and i + 1 < argc {
             out_reg[0] = argv[i + 1]
             i += 1
@@ -118,12 +121,13 @@ act handle_pkg_command(argc: i32, argv: @string, unsafe_index: bool) -> i32 {
 
     if sub_cmd == "lock" {
         mut insecure = false
+        mut allow_unverified = false
         mut reg_override = ""
-        let m_path = parse_pkg_args(argc, argv, @insecure, @reg_override)
+        let m_path = parse_pkg_args(argc, argv, @insecure, @allow_unverified, @reg_override)
         let m = manifest_load(m_path)
         if m.has_error { println_str(m.error_msg); return 1 }
         let m_dir = path_dirname_to_str(m_path)
-        if not install_all_dependencies(@m, m_dir, insecure, reg_override) {
+        if not install_all_dependencies(@m, m_dir, insecure, allow_unverified, reg_override) {
             return 1
         }
         let lock = generate_lockfile_from_manifest(@m, m_dir)
@@ -139,15 +143,16 @@ act handle_pkg_command(argc: i32, argv: @string, unsafe_index: bool) -> i32 {
 
     if sub_cmd == "install" {
         mut insecure = false
+        mut allow_unverified = false
         mut reg_override = ""
-        let m_path = parse_pkg_args(argc, argv, @insecure, @reg_override)
+        let m_path = parse_pkg_args(argc, argv, @insecure, @allow_unverified, @reg_override)
         let m = manifest_load(m_path)
         if m.has_error { println_str(m.error_msg); return 1 }
         let m_dir = path_dirname_to_str(m_path)
         let lock_path = path_join_str(m_dir, "velo.lock")
 
         // 1. Fetch every non-local dependency (Security Invariant I72.1)
-        if not install_all_dependencies(@m, m_dir, insecure, reg_override) {
+        if not install_all_dependencies(@m, m_dir, insecure, allow_unverified, reg_override) {
             return 1
         }
 
@@ -177,13 +182,14 @@ act handle_pkg_command(argc: i32, argv: @string, unsafe_index: bool) -> i32 {
 
     if sub_cmd == "update" {
         mut insecure = false
+        mut allow_unverified = false
         mut reg_override = ""
-        let m_path = parse_pkg_args(argc, argv, @insecure, @reg_override)
+        let m_path = parse_pkg_args(argc, argv, @insecure, @allow_unverified, @reg_override)
         let m = manifest_load(m_path)
         if m.has_error { println_str(m.error_msg); return 1 }
         let m_dir = path_dirname_to_str(m_path)
 
-        if not install_all_dependencies(@m, m_dir, insecure, reg_override) {
+        if not install_all_dependencies(@m, m_dir, insecure, allow_unverified, reg_override) {
             return 1
         }
         let lock = generate_lockfile_from_manifest(@m, m_dir)

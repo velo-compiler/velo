@@ -1080,7 +1080,6 @@ extern int32_t velo_capture_begin(const char* path);
 extern int32_t velo_capture_end(void);
 extern uint32_t velo_host_getpid(void);
 extern int32_t system(const char* cmd);
-extern int32_t system(const char* cmd);
 extern const char* velo_host_getenv(const char* key);
 extern int32_t system(const char* cmd);
 extern const char* velo_host_getenv(const char* key);
@@ -3119,10 +3118,17 @@ const char* resolve_installed_dep_version(const char* m_dir, DependencySpec* dep
 void add_manifest_deps_to_lock(const char* root_dir, PackageManifest* m, LockFile* lock, int32_t depth);
 LockFile generate_lockfile_from_manifest(PackageManifest* m, const char* m_dir);
 bool verify_lockfile_integrity(PackageManifest* m, const char* m_dir, LockFile* lock);
+bool pkg_validate_safe_arg(const char* arg, const char* label);
+const char* pkg_quote_shell_arg(const char* arg);
+const char* pkg_tar_bin(void);
+bool pkg_is_valid_sha256_hex(const char* s);
+bool pkg_tar_entry_is_safe(const char* entry);
+bool pkg_validate_tar_archive(const char* archive_path, const char* parent_dir, const char* name);
+const char* pkg_json_escape_str(const char* s);
 int32_t pkg_install_run_cmd(const char* cmd);
-bool manifest_fetch_archive(const char* dest_path, const char* archive_url, const char* expected_sha, bool insecure);
-bool install_dependencies_rec(const char* root_dir, PackageManifest* m, bool insecure, const char* registry_override, int32_t depth);
-bool install_all_dependencies(PackageManifest* m, const char* m_dir, bool insecure, const char* registry_override);
+bool manifest_fetch_archive(const char* dest_path, const char* archive_url, const char* expected_sha, bool insecure, bool allow_unverified);
+bool install_dependencies_rec(const char* root_dir, PackageManifest* m, bool insecure, bool allow_unverified, const char* registry_override, int32_t depth);
+bool install_all_dependencies(PackageManifest* m, const char* m_dir, bool insecure, bool allow_unverified, const char* registry_override);
 void print_dep_tree(const char* root_dir, const char* pkg_dir, PackageManifest* cur_manifest, LockFile* root_lock, const char* prefix, int32_t depth, const char** ancestors, int32_t ancestor_count);
 int32_t pkg_tree_run(const char* manifest_path);
 int32_t pkg_verify_run(const char* manifest_path);
@@ -3147,7 +3153,7 @@ const char* pkg_rewrite_deps_text(const char* src, const char* dep_name, const c
 int32_t pkg_init_run(int32_t argc, const char** argv);
 int32_t pkg_add_run(int32_t argc, const char** argv);
 int32_t pkg_remove_run(int32_t argc, const char** argv);
-const char* parse_pkg_args(int32_t argc, const char** argv, bool* out_insecure, const char** out_reg);
+const char* parse_pkg_args(int32_t argc, const char** argv, bool* out_insecure, bool* out_allow_unverified, const char** out_reg);
 const char* resolve_default_output_exe(const char* m_dir, const char* pkg_name);
 int32_t handle_pkg_command(int32_t argc, const char** argv, bool unsafe_index);
 void print_usage(void);
@@ -79265,252 +79271,32 @@ bool verify_lockfile_integrity(PackageManifest* m, const char* m_dir, LockFile* 
     return true;
 }
 
-#line 17 "src/backend/pkg_install.vl"
-int32_t pkg_install_run_cmd(const char* cmd) {
-#line 18 "src/backend/pkg_install.vl"
-    return system(cmd);
-}
-
-#line 22 "src/backend/pkg_install.vl"
-bool manifest_fetch_archive(const char* dest_path, const char* archive_url, const char* expected_sha, bool insecure) {
-#line 23 "src/backend/pkg_install.vl"
-    const char* parent_dir = path_dirname_to_str(dest_path);
-#line 24 "src/backend/pkg_install.vl"
-    if ((!fs_exists(parent_dir))) {
-#line 25 "src/backend/pkg_install.vl"
-        fs_create_dir_all(parent_dir);
-    }
-#line 28 "src/backend/pkg_install.vl"
-    bool is_http = velo_str_starts_with(archive_url, "http://");
-#line 29 "src/backend/pkg_install.vl"
-    bool is_https = velo_str_starts_with(archive_url, "https://");
-#line 31 "src/backend/pkg_install.vl"
-    if ((is_http && (!insecure))) {
-#line 32 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Error] Plaintext HTTP archive URL '", archive_url), "' is disallowed without explicit --insecure flag."));
-#line 33 "src/backend/pkg_install.vl"
+#line 17 "src/backend/pkg_security.vl"
+bool pkg_validate_safe_arg(const char* arg, const char* label) {
+#line 18 "src/backend/pkg_security.vl"
+    if (((arg == NULL) || velo_cmp_eq_u_s(((usize)strlen(arg)), 0))) {
+#line 19 "src/backend/pkg_security.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Empty argument rejected for ", label), "."));
+#line 20 "src/backend/pkg_security.vl"
         return false;
     }
-#line 35 "src/backend/pkg_install.vl"
-    if ((is_http && insecure)) {
-#line 36 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Warning] Insecure connection to '", archive_url), "': cleartext HTTP used."));
-    }
-#line 38 "src/backend/pkg_install.vl"
-    if ((is_https && insecure)) {
-#line 39 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Warning] TLS certificate verification disabled via --insecure for archive '", archive_url), "'."));
-    }
-#line 42 "src/backend/pkg_install.vl"
-    const char* name = path_stem_to_str(dest_path);
-#line 43 "src/backend/pkg_install.vl"
-    const char* archive_tmp = path_join_str(parent_dir, velo_str_concat(name, "_pkg_archive.tmp"));
-#line 44 "src/backend/pkg_install.vl"
-    const char* curl_err_tmp = path_join_str(parent_dir, velo_str_concat(name, "_curl_err.tmp"));
-#line 47 "src/backend/pkg_install.vl"
-    StringBuilder curl_sb = create_sb(512);
-#line 48 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), "curl -sSf -L");
-#line 49 "src/backend/pkg_install.vl"
-    if (insecure) {
-#line 50 "src/backend/pkg_install.vl"
-        sb_append_str((&(curl_sb)), " -k");
-    }
-#line 52 "src/backend/pkg_install.vl"
-    sb_append_char((&(curl_sb)), ' ');
-#line 53 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), quote_path(archive_url));
-#line 54 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), " -o ");
-#line 55 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), quote_path(archive_tmp));
-#line 56 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), " 2> ");
-#line 57 "src/backend/pkg_install.vl"
-    sb_append_str((&(curl_sb)), quote_path(curl_err_tmp));
-#line 58 "src/backend/pkg_install.vl"
-    const char* curl_cmd = sb_to_string((&(curl_sb)));
-#line 59 "src/backend/pkg_install.vl"
-    int32_t curl_res = pkg_install_run_cmd(curl_cmd);
-#line 61 "src/backend/pkg_install.vl"
-    const char* curl_err = "";
-#line 62 "src/backend/pkg_install.vl"
-    if (fs_exists(curl_err_tmp)) {
-#line 63 "src/backend/pkg_install.vl"
-        const char* err_content = fs_read_to_str(curl_err_tmp);
-#line 64 "src/backend/pkg_install.vl"
-        if ((err_content != NULL)) {
-#line 64 "src/backend/pkg_install.vl"
-            curl_err = velo_str_trim(err_content);
-        }
-#line 65 "src/backend/pkg_install.vl"
-        fs_remove_file_str(curl_err_tmp);
-    }
-#line 68 "src/backend/pkg_install.vl"
-    if (((curl_res != 0) || (!fs_exists(archive_tmp)))) {
-#line 69 "src/backend/pkg_install.vl"
-        const char* msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to download package archive from '", archive_url), "'");
-#line 70 "src/backend/pkg_install.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(curl_err)), 0)) {
-#line 71 "src/backend/pkg_install.vl"
-            msg = velo_str_concat(velo_str_concat(msg, ": "), curl_err);
-        }
-#line 73 "src/backend/pkg_install.vl"
-        println_str(msg);
-#line 74 "src/backend/pkg_install.vl"
-        return false;
-    }
-#line 78 "src/backend/pkg_install.vl"
-    size_t archive_len = 0;
-#line 79 "src/backend/pkg_install.vl"
-    uint8_t* archive_bytes = fs_read_bytes(archive_tmp, (&(archive_len)));
-#line 80 "src/backend/pkg_install.vl"
-    if (((archive_bytes == NULL) || velo_cmp_eq_u_s(archive_len, 0))) {
-#line 81 "src/backend/pkg_install.vl"
-        fs_remove_file_str(archive_tmp);
-#line 82 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Error] Downloaded archive for '", name), "' is empty."));
-#line 83 "src/backend/pkg_install.vl"
-        return false;
-    }
-#line 86 "src/backend/pkg_install.vl"
-    const char* actual_sha = sha256_hash(archive_bytes, archive_len);
-#line 87 "src/backend/pkg_install.vl"
-    if ((velo_cmp_gt_u_s(((usize)strlen(expected_sha)), 0) && ((actual_sha != NULL && expected_sha != NULL) ? (strcmp(actual_sha, expected_sha) != 0) : (actual_sha != expected_sha)))) {
-#line 88 "src/backend/pkg_install.vl"
-        fs_remove_file_str(archive_tmp);
-#line 89 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Error] Package archive checksum verification failed for '", name), "'."));
-#line 90 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat("  Expected: ", expected_sha));
-#line 91 "src/backend/pkg_install.vl"
-        println_str(velo_str_concat("  Actual:   ", actual_sha));
-#line 92 "src/backend/pkg_install.vl"
-        println_str("  Downloaded archive may have been tampered with or corrupted.");
-#line 93 "src/backend/pkg_install.vl"
-        return false;
-    }
-#line 97 "src/backend/pkg_install.vl"
-    if ((!fs_exists(dest_path))) {
-#line 98 "src/backend/pkg_install.vl"
-        fs_create_dir_all(dest_path);
-    }
-#line 100 "src/backend/pkg_install.vl"
-    const char* tar_err_tmp = path_join_str(parent_dir, velo_str_concat(name, "_tar_err.tmp"));
-#line 101 "src/backend/pkg_install.vl"
-    StringBuilder tar_sb = create_sb(512);
-#line 102 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), "tar -xf ");
-#line 103 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), quote_path(archive_tmp));
-#line 104 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), " -C ");
-#line 105 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), quote_path(dest_path));
-#line 106 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), " 2> ");
-#line 107 "src/backend/pkg_install.vl"
-    sb_append_str((&(tar_sb)), quote_path(tar_err_tmp));
-#line 108 "src/backend/pkg_install.vl"
-    const char* tar_cmd = sb_to_string((&(tar_sb)));
-#line 109 "src/backend/pkg_install.vl"
-    int32_t tar_res = pkg_install_run_cmd(tar_cmd);
-#line 111 "src/backend/pkg_install.vl"
-    fs_remove_file_str(archive_tmp);
-#line 112 "src/backend/pkg_install.vl"
-    const char* tar_err = "";
-#line 113 "src/backend/pkg_install.vl"
-    if (fs_exists(tar_err_tmp)) {
-#line 114 "src/backend/pkg_install.vl"
-        const char* err_txt = fs_read_to_str(tar_err_tmp);
-#line 115 "src/backend/pkg_install.vl"
-        if ((err_txt != NULL)) {
-#line 115 "src/backend/pkg_install.vl"
-            tar_err = velo_str_trim(err_txt);
-        }
-#line 116 "src/backend/pkg_install.vl"
-        fs_remove_file_str(tar_err_tmp);
-    }
-#line 119 "src/backend/pkg_install.vl"
-    if ((tar_res != 0)) {
-#line 120 "src/backend/pkg_install.vl"
-        const char* msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to extract package archive for '", name), "'");
-#line 121 "src/backend/pkg_install.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(tar_err)), 0)) {
-#line 121 "src/backend/pkg_install.vl"
-            msg = velo_str_concat(velo_str_concat(msg, ": "), tar_err);
-        }
-#line 122 "src/backend/pkg_install.vl"
-        println_str(msg);
-#line 123 "src/backend/pkg_install.vl"
-        return false;
-    }
-#line 126 "src/backend/pkg_install.vl"
-    return true;
-}
-
-#line 130 "src/backend/pkg_install.vl"
-bool install_dependencies_rec(const char* root_dir, PackageManifest* m, bool insecure, const char* registry_override, int32_t depth) {
-#line 131 "src/backend/pkg_install.vl"
-    if (((m == NULL) || (depth > 8))) {
-#line 131 "src/backend/pkg_install.vl"
-        return true;
-    }
-#line 132 "src/backend/pkg_install.vl"
-    DependencySpec* cur = m->first_dep;
-#line 133 "src/backend/pkg_install.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 134 "src/backend/pkg_install.vl"
-        DepLocation loc = manifest_resolve_dep_full(root_dir, cur, insecure, registry_override);
-#line 135 "src/backend/pkg_install.vl"
-        if (loc.has_error) {
-#line 136 "src/backend/pkg_install.vl"
-            println_str(loc.error_msg);
-#line 137 "src/backend/pkg_install.vl"
+#line 22 "src/backend/pkg_security.vl"
+    size_t n = ((usize)strlen(arg));
+#line 23 "src/backend/pkg_security.vl"
+    size_t i = 0;
+#line 24 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((i < n)); it++) {
+#line 25 "src/backend/pkg_security.vl"
+        uint8_t c = arg[i];
+#line 26 "src/backend/pkg_security.vl"
+        if ((((((((((((((((((((uint8_t)(c)) < ((uint8_t)(0x20))) || velo_cmp_eq_u_s(c, ';')) || velo_cmp_eq_u_s(c, '|')) || velo_cmp_eq_u_s(c, '&')) || velo_cmp_eq_u_s(c, '$')) || velo_cmp_eq_u_s(c, '`')) || velo_cmp_eq_u_s(c, '<')) || velo_cmp_eq_u_s(c, '>')) || velo_cmp_eq_u_s(c, '"')) || velo_cmp_eq_u_s(c, '\'')) || velo_cmp_eq_u_s(c, '%')) || velo_cmp_eq_u_s(c, '!')) || velo_cmp_eq_u_s(c, '^')) || velo_cmp_eq_u_s(c, '(')) || velo_cmp_eq_u_s(c, ')')) || velo_cmp_eq_u_s(c, '{')) || velo_cmp_eq_u_s(c, '}'))) {
+#line 30 "src/backend/pkg_security.vl"
+            println_str(velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Unsafe shell character rejected in ", label), ": '"), arg), "'"));
+#line 31 "src/backend/pkg_security.vl"
             return false;
         }
-#line 139 "src/backend/pkg_install.vl"
-        if (((cur->kind != NULL && "registry" != NULL) ? (strcmp(cur->kind, "registry") == 0) : (cur->kind == "registry"))) {
-#line 140 "src/backend/pkg_install.vl"
-            if ((!fs_exists(loc.path))) {
-#line 141 "src/backend/pkg_install.vl"
-                if (velo_cmp_eq_u_s(((usize)strlen(loc.archive_url)), 0)) {
-#line 142 "src/backend/pkg_install.vl"
-                    println_str(velo_str_concat(velo_str_concat("[Velo Error] Missing archive URL for registry dependency '", cur->name), "'."));
-#line 143 "src/backend/pkg_install.vl"
-                    return false;
-                }
-#line 145 "src/backend/pkg_install.vl"
-                if ((!manifest_fetch_archive(loc.path, loc.archive_url, loc.expected_hash, insecure))) {
-#line 146 "src/backend/pkg_install.vl"
-                    return false;
-                }
-            }
-        }
-#line 150 "src/backend/pkg_install.vl"
-        if ((!fs_exists(loc.path))) {
-#line 151 "src/backend/pkg_install.vl"
-            println_str(velo_str_concat(velo_str_concat("[Velo Error] Dependency directory '", loc.path), "' does not exist after installation."));
-#line 152 "src/backend/pkg_install.vl"
-            return false;
-        }
-#line 156 "src/backend/pkg_install.vl"
-        const char* sub_pkg_path = path_join_str(loc.path, "velo.pkg");
-#line 157 "src/backend/pkg_install.vl"
-        if (fs_exists(sub_pkg_path)) {
-#line 158 "src/backend/pkg_install.vl"
-            PackageManifest sub_m = manifest_load(sub_pkg_path);
-#line 159 "src/backend/pkg_install.vl"
-            if (((!sub_m.has_error) && (sub_m.dep_count > 0))) {
-#line 160 "src/backend/pkg_install.vl"
-                if ((!install_dependencies_rec(root_dir, (&(sub_m)), insecure, registry_override, (depth + 1)))) {
-#line 161 "src/backend/pkg_install.vl"
-                    return false;
-                }
-            }
-        }
-#line 166 "src/backend/pkg_install.vl"
-        cur = cur->next;
+#line 33 "src/backend/pkg_security.vl"
+        i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_816: __attribute__((unused));
 #else
@@ -79522,21 +79308,778 @@ bool install_dependencies_rec(const char* root_dir, PackageManifest* m, bool ins
 #else
     __loop_break_816: ;
 #endif
-#line 168 "src/backend/pkg_install.vl"
+#line 35 "src/backend/pkg_security.vl"
     return true;
 }
 
-#line 172 "src/backend/pkg_install.vl"
-bool install_all_dependencies(PackageManifest* m, const char* m_dir, bool insecure, const char* registry_override) {
-#line 173 "src/backend/pkg_install.vl"
+#line 39 "src/backend/pkg_security.vl"
+const char* pkg_quote_shell_arg(const char* arg) {
+#line 40 "src/backend/pkg_security.vl"
+    if ((arg == NULL)) {
+#line 40 "src/backend/pkg_security.vl"
+        return "\"\"";
+    }
+#line 41 "src/backend/pkg_security.vl"
+    if (velo_str_eq(velo_host_platform(), "windows")) {
+#line 42 "src/backend/pkg_security.vl"
+        return quote_path(arg);
+    }
+#line 44 "src/backend/pkg_security.vl"
+    size_t n = ((usize)strlen(arg));
+#line 45 "src/backend/pkg_security.vl"
+    StringBuilder sb = create_sb((n + 8));
+#line 46 "src/backend/pkg_security.vl"
+    sb_append_char((&(sb)), '\'');
+#line 47 "src/backend/pkg_security.vl"
+    size_t i = 0;
+#line 48 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((i < n)); it++) {
+#line 49 "src/backend/pkg_security.vl"
+        uint8_t c = arg[i];
+#line 50 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '\'')) {
+#line 51 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "'\\''");
+        } else {
+#line 53 "src/backend/pkg_security.vl"
+            sb_append_char((&(sb)), c);
+        }
+#line 55 "src/backend/pkg_security.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_817: __attribute__((unused));
+#else
+        __loop_cont_817: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_817: __attribute__((unused));
+#else
+    __loop_break_817: ;
+#endif
+#line 57 "src/backend/pkg_security.vl"
+    sb_append_char((&(sb)), '\'');
+#line 58 "src/backend/pkg_security.vl"
+    return sb_to_string((&(sb)));
+}
+
+#line 63 "src/backend/pkg_security.vl"
+const char* pkg_tar_bin(void) {
+#line 64 "src/backend/pkg_security.vl"
+    if (velo_str_eq(velo_host_platform(), "windows")) {
+#line 65 "src/backend/pkg_security.vl"
+        if (fs_exists("C:\\Windows\\System32\\tar.exe")) {
+#line 66 "src/backend/pkg_security.vl"
+            return "C:\\Windows\\System32\\tar.exe";
+        }
+    }
+#line 69 "src/backend/pkg_security.vl"
+    return "tar";
+}
+
+#line 73 "src/backend/pkg_security.vl"
+bool pkg_is_valid_sha256_hex(const char* s) {
+#line 74 "src/backend/pkg_security.vl"
+    if (((s == NULL) || velo_cmp_ne_u_s(((usize)strlen(s)), 64))) {
+#line 74 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 75 "src/backend/pkg_security.vl"
+    size_t i = 0;
+#line 76 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; (velo_cmp_lt_u_s(i, 64)); it++) {
+#line 77 "src/backend/pkg_security.vl"
+        uint8_t c = s[i];
+#line 78 "src/backend/pkg_security.vl"
+        bool is_hex = (((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9')) || (velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'f'))) || (velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'F')));
+#line 79 "src/backend/pkg_security.vl"
+        if ((!is_hex)) {
+#line 79 "src/backend/pkg_security.vl"
+            return false;
+        }
+#line 80 "src/backend/pkg_security.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_818: __attribute__((unused));
+#else
+        __loop_cont_818: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_818: __attribute__((unused));
+#else
+    __loop_break_818: ;
+#endif
+#line 82 "src/backend/pkg_security.vl"
+    return true;
+}
+
+#line 86 "src/backend/pkg_security.vl"
+bool pkg_tar_entry_is_safe(const char* entry) {
+#line 87 "src/backend/pkg_security.vl"
+    if (((entry == NULL) || velo_cmp_eq_u_s(((usize)strlen(entry)), 0))) {
+#line 87 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 88 "src/backend/pkg_security.vl"
+    size_t n = ((usize)strlen(entry));
+#line 90 "src/backend/pkg_security.vl"
+    if ((velo_cmp_eq_u_s(entry[0], '/') || velo_cmp_eq_u_s(entry[0], '\\'))) {
+#line 90 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 91 "src/backend/pkg_security.vl"
+    if ((velo_cmp_ge_u_s(n, 2) && velo_cmp_eq_u_s(entry[1], ':'))) {
+#line 91 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 94 "src/backend/pkg_security.vl"
+    size_t seg_start = 0;
+#line 95 "src/backend/pkg_security.vl"
+    size_t i = 0;
+#line 96 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((i <= n)); it++) {
+#line 97 "src/backend/pkg_security.vl"
+        if ((((i == n) || velo_cmp_eq_u_s(entry[i], '/')) || velo_cmp_eq_u_s(entry[i], '\\'))) {
+#line 98 "src/backend/pkg_security.vl"
+            size_t seg_len = (i - seg_start);
+#line 99 "src/backend/pkg_security.vl"
+            if (((velo_cmp_eq_u_s(seg_len, 2) && velo_cmp_eq_u_s(entry[seg_start], '.')) && velo_cmp_eq_u_s(entry[(seg_start + 1)], '.'))) {
+#line 100 "src/backend/pkg_security.vl"
+                return false;
+            }
+#line 102 "src/backend/pkg_security.vl"
+            seg_start = (i + 1);
+        }
+#line 104 "src/backend/pkg_security.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_819: __attribute__((unused));
+#else
+        __loop_cont_819: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_819: __attribute__((unused));
+#else
+    __loop_break_819: ;
+#endif
+#line 106 "src/backend/pkg_security.vl"
+    return true;
+}
+
+#line 111 "src/backend/pkg_security.vl"
+bool pkg_validate_tar_archive(const char* archive_path, const char* parent_dir, const char* name) {
+#line 112 "src/backend/pkg_security.vl"
+    if ((!pkg_validate_safe_arg(archive_path, "archive path"))) {
+#line 112 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 113 "src/backend/pkg_security.vl"
+    if ((!pkg_validate_safe_arg(parent_dir, "parent directory"))) {
+#line 113 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 115 "src/backend/pkg_security.vl"
+    const char* list_tmp = path_join_str(parent_dir, velo_str_concat(name, "_tar_list.tmp"));
+#line 116 "src/backend/pkg_security.vl"
+    const char* vlist_tmp = path_join_str(parent_dir, velo_str_concat(name, "_tar_vlist.tmp"));
+#line 117 "src/backend/pkg_security.vl"
+    const char* err_tmp = path_join_str(parent_dir, velo_str_concat(name, "_tar_check_err.tmp"));
+#line 119 "src/backend/pkg_security.vl"
+    const char* tar_bin = pkg_tar_bin();
+#line 121 "src/backend/pkg_security.vl"
+    StringBuilder tf_sb = create_sb(512);
+#line 122 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), tar_bin);
+#line 123 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), " -tf ");
+#line 124 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), pkg_quote_shell_arg(archive_path));
+#line 125 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), " > ");
+#line 126 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), pkg_quote_shell_arg(list_tmp));
+#line 127 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), " 2> ");
+#line 128 "src/backend/pkg_security.vl"
+    sb_append_str((&(tf_sb)), pkg_quote_shell_arg(err_tmp));
+#line 129 "src/backend/pkg_security.vl"
+    int32_t tf_rc = system(sb_to_string((&(tf_sb))));
+#line 130 "src/backend/pkg_security.vl"
+    if (fs_exists(err_tmp)) {
+#line 130 "src/backend/pkg_security.vl"
+        fs_remove_file_str(err_tmp);
+    }
+#line 132 "src/backend/pkg_security.vl"
+    if (((tf_rc != 0) || (!fs_exists(list_tmp)))) {
+#line 133 "src/backend/pkg_security.vl"
+        if (fs_exists(list_tmp)) {
+#line 133 "src/backend/pkg_security.vl"
+            fs_remove_file_str(list_tmp);
+        }
+#line 134 "src/backend/pkg_security.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Failed to inspect package archive '", name), "' prior to extraction."));
+#line 135 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 138 "src/backend/pkg_security.vl"
+    const char* list_txt = fs_read_to_str(list_tmp);
+#line 139 "src/backend/pkg_security.vl"
+    fs_remove_file_str(list_tmp);
+#line 140 "src/backend/pkg_security.vl"
+    if ((list_txt == NULL)) {
+#line 141 "src/backend/pkg_security.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Unable to read member list for package archive '", name), "'."));
+#line 142 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 145 "src/backend/pkg_security.vl"
+    size_t llen = ((usize)strlen(list_txt));
+#line 146 "src/backend/pkg_security.vl"
+    size_t pos = 0;
+#line 147 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((pos < llen)); it++) {
+#line 148 "src/backend/pkg_security.vl"
+        size_t eol = pos;
+#line 149 "src/backend/pkg_security.vl"
+        for (int32_t it = 0; (((eol < llen) && velo_cmp_ne_u_s(list_txt[eol], '\n'))); it++) {
+#line 149 "src/backend/pkg_security.vl"
+            eol += 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_821: __attribute__((unused));
+#else
+            __loop_cont_821: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_821: __attribute__((unused));
+#else
+        __loop_break_821: ;
+#endif
+#line 150 "src/backend/pkg_security.vl"
+        size_t trimmed_end = eol;
+#line 151 "src/backend/pkg_security.vl"
+        for (int32_t it = 0; (((trimmed_end > pos) && (velo_cmp_eq_u_s(list_txt[(trimmed_end - 1)], '\r') || velo_cmp_eq_u_s(list_txt[(trimmed_end - 1)], ' ')))); it++) {
+#line 152 "src/backend/pkg_security.vl"
+            trimmed_end -= 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_822: __attribute__((unused));
+#else
+            __loop_cont_822: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_822: __attribute__((unused));
+#else
+        __loop_break_822: ;
+#endif
+#line 154 "src/backend/pkg_security.vl"
+        if ((trimmed_end > pos)) {
+#line 155 "src/backend/pkg_security.vl"
+            const char* entry = copy_slice_to_string(list_txt, pos, (trimmed_end - pos));
+#line 156 "src/backend/pkg_security.vl"
+            if ((!pkg_tar_entry_is_safe(entry))) {
+#line 157 "src/backend/pkg_security.vl"
+                println_str(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Unsafe archive entry rejected (path traversal) in '", name), "': "), entry));
+#line 158 "src/backend/pkg_security.vl"
+                return false;
+            }
+        }
+#line 161 "src/backend/pkg_security.vl"
+        pos = (eol + 1);
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_820: __attribute__((unused));
+#else
+        __loop_cont_820: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_820: __attribute__((unused));
+#else
+    __loop_break_820: ;
+#endif
+#line 165 "src/backend/pkg_security.vl"
+    StringBuilder tvf_sb = create_sb(512);
+#line 166 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), tar_bin);
+#line 167 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), " -tvf ");
+#line 168 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), pkg_quote_shell_arg(archive_path));
+#line 169 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), " > ");
+#line 170 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), pkg_quote_shell_arg(vlist_tmp));
+#line 171 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), " 2> ");
+#line 172 "src/backend/pkg_security.vl"
+    sb_append_str((&(tvf_sb)), pkg_quote_shell_arg(err_tmp));
+#line 173 "src/backend/pkg_security.vl"
+    int32_t tvf_rc = system(sb_to_string((&(tvf_sb))));
+#line 174 "src/backend/pkg_security.vl"
+    if (fs_exists(err_tmp)) {
+#line 174 "src/backend/pkg_security.vl"
+        fs_remove_file_str(err_tmp);
+    }
+#line 176 "src/backend/pkg_security.vl"
+    if (((tvf_rc != 0) || (!fs_exists(vlist_tmp)))) {
+#line 177 "src/backend/pkg_security.vl"
+        if (fs_exists(vlist_tmp)) {
+#line 177 "src/backend/pkg_security.vl"
+            fs_remove_file_str(vlist_tmp);
+        }
+#line 178 "src/backend/pkg_security.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Failed to inspect archive metadata for '", name), "'."));
+#line 179 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 182 "src/backend/pkg_security.vl"
+    const char* vlist_txt = fs_read_to_str(vlist_tmp);
+#line 183 "src/backend/pkg_security.vl"
+    fs_remove_file_str(vlist_tmp);
+#line 184 "src/backend/pkg_security.vl"
+    if ((vlist_txt == NULL)) {
+#line 184 "src/backend/pkg_security.vl"
+        return false;
+    }
+#line 186 "src/backend/pkg_security.vl"
+    size_t vlen = ((usize)strlen(vlist_txt));
+#line 187 "src/backend/pkg_security.vl"
+    pos = 0;
+#line 188 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((pos < vlen)); it++) {
+#line 189 "src/backend/pkg_security.vl"
+        size_t eol = pos;
+#line 190 "src/backend/pkg_security.vl"
+        for (int32_t it = 0; (((eol < vlen) && velo_cmp_ne_u_s(vlist_txt[eol], '\n'))); it++) {
+#line 190 "src/backend/pkg_security.vl"
+            eol += 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_824: __attribute__((unused));
+#else
+            __loop_cont_824: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_824: __attribute__((unused));
+#else
+        __loop_break_824: ;
+#endif
+#line 191 "src/backend/pkg_security.vl"
+        if ((eol > pos)) {
+#line 192 "src/backend/pkg_security.vl"
+            uint8_t mode_ch = vlist_txt[pos];
+#line 193 "src/backend/pkg_security.vl"
+            if (((((velo_cmp_eq_u_s(mode_ch, 'l') || velo_cmp_eq_u_s(mode_ch, 'h')) || velo_cmp_eq_u_s(mode_ch, 'b')) || velo_cmp_eq_u_s(mode_ch, 'c')) || velo_cmp_eq_u_s(mode_ch, 'p'))) {
+#line 194 "src/backend/pkg_security.vl"
+                const char* bad_line = copy_slice_to_string(vlist_txt, pos, (eol - pos));
+#line 195 "src/backend/pkg_security.vl"
+                println_str(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Unsafe archive entry rejected (symlink/special file) in '", name), "': "), bad_line));
+#line 196 "src/backend/pkg_security.vl"
+                return false;
+            }
+        }
+#line 199 "src/backend/pkg_security.vl"
+        pos = (eol + 1);
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_823: __attribute__((unused));
+#else
+        __loop_cont_823: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_823: __attribute__((unused));
+#else
+    __loop_break_823: ;
+#endif
+#line 202 "src/backend/pkg_security.vl"
+    return true;
+}
+
+#line 206 "src/backend/pkg_security.vl"
+const char* pkg_json_escape_str(const char* s) {
+#line 207 "src/backend/pkg_security.vl"
+    if ((s == NULL)) {
+#line 207 "src/backend/pkg_security.vl"
+        return "";
+    }
+#line 208 "src/backend/pkg_security.vl"
+    size_t n = ((usize)strlen(s));
+#line 209 "src/backend/pkg_security.vl"
+    StringBuilder sb = create_sb((n + 16));
+#line 210 "src/backend/pkg_security.vl"
+    const char* hex_chars = "0123456789abcdef";
+#line 211 "src/backend/pkg_security.vl"
+    size_t i = 0;
+#line 212 "src/backend/pkg_security.vl"
+    for (int32_t it = 0; ((i < n)); it++) {
+#line 213 "src/backend/pkg_security.vl"
+        uint8_t c = s[i];
+#line 214 "src/backend/pkg_security.vl"
+        uint8_t b = ((uint8_t)(c));
+#line 215 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '"')) {
+#line 216 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\\"");
+        } else
+#line 217 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '\\')) {
+#line 218 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\\\");
+        } else
+#line 219 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '\n')) {
+#line 220 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\n");
+        } else
+#line 221 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '\r')) {
+#line 222 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\r");
+        } else
+#line 223 "src/backend/pkg_security.vl"
+        if (velo_cmp_eq_u_s(c, '\t')) {
+#line 224 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\t");
+        } else
+#line 225 "src/backend/pkg_security.vl"
+        if ((b < ((uint8_t)(0x20)))) {
+#line 226 "src/backend/pkg_security.vl"
+            sb_append_str((&(sb)), "\\u00");
+#line 227 "src/backend/pkg_security.vl"
+            sb_append_char((&(sb)), hex_chars[((size_t)(((b >> 4) & ((uint8_t)(0x0f)))))]);
+#line 228 "src/backend/pkg_security.vl"
+            sb_append_char((&(sb)), hex_chars[((size_t)((b & ((uint8_t)(0x0f)))))]);
+        } else {
+#line 230 "src/backend/pkg_security.vl"
+            sb_append_char((&(sb)), c);
+        }
+#line 232 "src/backend/pkg_security.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_825: __attribute__((unused));
+#else
+        __loop_cont_825: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_825: __attribute__((unused));
+#else
+    __loop_break_825: ;
+#endif
+#line 234 "src/backend/pkg_security.vl"
+    return sb_to_string((&(sb)));
+}
+
+#line 16 "src/backend/pkg_install.vl"
+int32_t pkg_install_run_cmd(const char* cmd) {
+#line 17 "src/backend/pkg_install.vl"
+    return system(cmd);
+}
+
+#line 21 "src/backend/pkg_install.vl"
+bool manifest_fetch_archive(const char* dest_path, const char* archive_url, const char* expected_sha, bool insecure, bool allow_unverified) {
+#line 22 "src/backend/pkg_install.vl"
+    if ((!pkg_validate_safe_arg(archive_url, "archive URL"))) {
+#line 22 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 23 "src/backend/pkg_install.vl"
+    if ((!pkg_validate_safe_arg(dest_path, "destination path"))) {
+#line 23 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 25 "src/backend/pkg_install.vl"
+    const char* parent_dir = path_dirname_to_str(dest_path);
+#line 26 "src/backend/pkg_install.vl"
+    if ((!pkg_validate_safe_arg(parent_dir, "cache directory"))) {
+#line 26 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 27 "src/backend/pkg_install.vl"
+    if ((!fs_exists(parent_dir))) {
+#line 28 "src/backend/pkg_install.vl"
+        fs_create_dir_all(parent_dir);
+    }
+#line 31 "src/backend/pkg_install.vl"
+    bool is_http = velo_str_starts_with(archive_url, "http://");
+#line 32 "src/backend/pkg_install.vl"
+    bool is_https = velo_str_starts_with(archive_url, "https://");
+#line 34 "src/backend/pkg_install.vl"
+    if ((is_http && (!insecure))) {
+#line 35 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Plaintext HTTP archive URL '", archive_url), "' is disallowed without explicit --insecure flag."));
+#line 36 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 38 "src/backend/pkg_install.vl"
+    if ((is_http && insecure)) {
+#line 39 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Warning] Insecure connection to '", archive_url), "': cleartext HTTP used."));
+    }
+#line 41 "src/backend/pkg_install.vl"
+    if ((is_https && insecure)) {
+#line 42 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Warning] TLS certificate verification disabled via --insecure for archive '", archive_url), "'."));
+    }
+#line 45 "src/backend/pkg_install.vl"
+    const char* name = path_stem_to_str(dest_path);
+#line 46 "src/backend/pkg_install.vl"
+    if ((!pkg_is_valid_sha256_hex(expected_sha))) {
+#line 47 "src/backend/pkg_install.vl"
+        if ((!allow_unverified)) {
+#line 48 "src/backend/pkg_install.vl"
+            println_str(velo_str_concat(velo_str_concat("[Velo Error] Missing or invalid 64-hex SHA-256 checksum for package '", name), "'. Pass --allow-unverified to bypass."));
+#line 49 "src/backend/pkg_install.vl"
+            return false;
+        }
+#line 51 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Warning] Bypassing missing/invalid SHA-256 checksum for '", name), "' via --allow-unverified."));
+    }
+#line 54 "src/backend/pkg_install.vl"
+    const char* archive_tmp = path_join_str(parent_dir, velo_str_concat(name, "_pkg_archive.tmp"));
+#line 55 "src/backend/pkg_install.vl"
+    const char* curl_err_tmp = path_join_str(parent_dir, velo_str_concat(name, "_curl_err.tmp"));
+#line 58 "src/backend/pkg_install.vl"
+    StringBuilder curl_sb = create_sb(512);
+#line 59 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), "curl -sSf -L");
+#line 60 "src/backend/pkg_install.vl"
+    if (insecure) {
+#line 61 "src/backend/pkg_install.vl"
+        sb_append_str((&(curl_sb)), " -k");
+    }
+#line 63 "src/backend/pkg_install.vl"
+    sb_append_char((&(curl_sb)), ' ');
+#line 64 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), pkg_quote_shell_arg(archive_url));
+#line 65 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), " -o ");
+#line 66 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), pkg_quote_shell_arg(archive_tmp));
+#line 67 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), " 2> ");
+#line 68 "src/backend/pkg_install.vl"
+    sb_append_str((&(curl_sb)), pkg_quote_shell_arg(curl_err_tmp));
+#line 69 "src/backend/pkg_install.vl"
+    const char* curl_cmd = sb_to_string((&(curl_sb)));
+#line 70 "src/backend/pkg_install.vl"
+    int32_t curl_res = pkg_install_run_cmd(curl_cmd);
+#line 72 "src/backend/pkg_install.vl"
+    const char* curl_err = "";
+#line 73 "src/backend/pkg_install.vl"
+    if (fs_exists(curl_err_tmp)) {
+#line 74 "src/backend/pkg_install.vl"
+        const char* err_content = fs_read_to_str(curl_err_tmp);
+#line 75 "src/backend/pkg_install.vl"
+        if ((err_content != NULL)) {
+#line 75 "src/backend/pkg_install.vl"
+            curl_err = velo_str_trim(err_content);
+        }
+#line 76 "src/backend/pkg_install.vl"
+        fs_remove_file_str(curl_err_tmp);
+    }
+#line 79 "src/backend/pkg_install.vl"
+    if (((curl_res != 0) || (!fs_exists(archive_tmp)))) {
+#line 80 "src/backend/pkg_install.vl"
+        const char* msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to download package archive from '", archive_url), "'");
+#line 81 "src/backend/pkg_install.vl"
+        if (velo_cmp_gt_u_s(((usize)strlen(curl_err)), 0)) {
+#line 82 "src/backend/pkg_install.vl"
+            msg = velo_str_concat(velo_str_concat(msg, ": "), curl_err);
+        }
+#line 84 "src/backend/pkg_install.vl"
+        println_str(msg);
+#line 85 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 89 "src/backend/pkg_install.vl"
+    size_t archive_len = 0;
+#line 90 "src/backend/pkg_install.vl"
+    uint8_t* archive_bytes = fs_read_bytes(archive_tmp, (&(archive_len)));
+#line 91 "src/backend/pkg_install.vl"
+    if (((archive_bytes == NULL) || velo_cmp_eq_u_s(archive_len, 0))) {
+#line 92 "src/backend/pkg_install.vl"
+        fs_remove_file_str(archive_tmp);
+#line 93 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Downloaded archive for '", name), "' is empty."));
+#line 94 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 97 "src/backend/pkg_install.vl"
+    const char* actual_sha = sha256_hash(archive_bytes, archive_len);
+#line 98 "src/backend/pkg_install.vl"
+    if ((pkg_is_valid_sha256_hex(expected_sha) && ((actual_sha != NULL && expected_sha != NULL) ? (strcmp(actual_sha, expected_sha) != 0) : (actual_sha != expected_sha)))) {
+#line 99 "src/backend/pkg_install.vl"
+        fs_remove_file_str(archive_tmp);
+#line 100 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Package archive checksum verification failed for '", name), "'."));
+#line 101 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat("  Expected: ", expected_sha));
+#line 102 "src/backend/pkg_install.vl"
+        println_str(velo_str_concat("  Actual:   ", actual_sha));
+#line 103 "src/backend/pkg_install.vl"
+        println_str("  Downloaded archive may have been tampered with or corrupted.");
+#line 104 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 108 "src/backend/pkg_install.vl"
+    if ((!pkg_validate_tar_archive(archive_tmp, parent_dir, name))) {
+#line 109 "src/backend/pkg_install.vl"
+        fs_remove_file_str(archive_tmp);
+#line 110 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 114 "src/backend/pkg_install.vl"
+    if ((!fs_exists(dest_path))) {
+#line 115 "src/backend/pkg_install.vl"
+        fs_create_dir_all(dest_path);
+    }
+#line 117 "src/backend/pkg_install.vl"
+    const char* tar_err_tmp = path_join_str(parent_dir, velo_str_concat(name, "_tar_err.tmp"));
+#line 118 "src/backend/pkg_install.vl"
+    StringBuilder tar_sb = create_sb(512);
+#line 119 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), pkg_tar_bin());
+#line 120 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), " -xf ");
+#line 121 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), pkg_quote_shell_arg(archive_tmp));
+#line 122 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), " -C ");
+#line 123 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), pkg_quote_shell_arg(dest_path));
+#line 124 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), " 2> ");
+#line 125 "src/backend/pkg_install.vl"
+    sb_append_str((&(tar_sb)), pkg_quote_shell_arg(tar_err_tmp));
+#line 126 "src/backend/pkg_install.vl"
+    const char* tar_cmd = sb_to_string((&(tar_sb)));
+#line 127 "src/backend/pkg_install.vl"
+    int32_t tar_res = pkg_install_run_cmd(tar_cmd);
+#line 129 "src/backend/pkg_install.vl"
+    fs_remove_file_str(archive_tmp);
+#line 130 "src/backend/pkg_install.vl"
+    const char* tar_err = "";
+#line 131 "src/backend/pkg_install.vl"
+    if (fs_exists(tar_err_tmp)) {
+#line 132 "src/backend/pkg_install.vl"
+        const char* err_txt = fs_read_to_str(tar_err_tmp);
+#line 133 "src/backend/pkg_install.vl"
+        if ((err_txt != NULL)) {
+#line 133 "src/backend/pkg_install.vl"
+            tar_err = velo_str_trim(err_txt);
+        }
+#line 134 "src/backend/pkg_install.vl"
+        fs_remove_file_str(tar_err_tmp);
+    }
+#line 137 "src/backend/pkg_install.vl"
+    if ((tar_res != 0)) {
+#line 138 "src/backend/pkg_install.vl"
+        const char* msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to extract package archive for '", name), "'");
+#line 139 "src/backend/pkg_install.vl"
+        if (velo_cmp_gt_u_s(((usize)strlen(tar_err)), 0)) {
+#line 139 "src/backend/pkg_install.vl"
+            msg = velo_str_concat(velo_str_concat(msg, ": "), tar_err);
+        }
+#line 140 "src/backend/pkg_install.vl"
+        println_str(msg);
+#line 141 "src/backend/pkg_install.vl"
+        return false;
+    }
+#line 144 "src/backend/pkg_install.vl"
+    return true;
+}
+
+#line 148 "src/backend/pkg_install.vl"
+bool install_dependencies_rec(const char* root_dir, PackageManifest* m, bool insecure, bool allow_unverified, const char* registry_override, int32_t depth) {
+#line 149 "src/backend/pkg_install.vl"
+    if (((m == NULL) || (depth > 8))) {
+#line 149 "src/backend/pkg_install.vl"
+        return true;
+    }
+#line 150 "src/backend/pkg_install.vl"
+    DependencySpec* cur = m->first_dep;
+#line 151 "src/backend/pkg_install.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 152 "src/backend/pkg_install.vl"
+        DepLocation loc = manifest_resolve_dep_full(root_dir, cur, insecure, registry_override);
+#line 153 "src/backend/pkg_install.vl"
+        if (loc.has_error) {
+#line 154 "src/backend/pkg_install.vl"
+            println_str(loc.error_msg);
+#line 155 "src/backend/pkg_install.vl"
+            return false;
+        }
+#line 157 "src/backend/pkg_install.vl"
+        if (((cur->kind != NULL && "registry" != NULL) ? (strcmp(cur->kind, "registry") == 0) : (cur->kind == "registry"))) {
+#line 158 "src/backend/pkg_install.vl"
+            if ((!fs_exists(loc.path))) {
+#line 159 "src/backend/pkg_install.vl"
+                if (velo_cmp_eq_u_s(((usize)strlen(loc.archive_url)), 0)) {
+#line 160 "src/backend/pkg_install.vl"
+                    println_str(velo_str_concat(velo_str_concat("[Velo Error] Missing archive URL for registry dependency '", cur->name), "'."));
+#line 161 "src/backend/pkg_install.vl"
+                    return false;
+                }
+#line 163 "src/backend/pkg_install.vl"
+                if ((!manifest_fetch_archive(loc.path, loc.archive_url, loc.expected_hash, insecure, allow_unverified))) {
+#line 164 "src/backend/pkg_install.vl"
+                    return false;
+                }
+            }
+        }
+#line 168 "src/backend/pkg_install.vl"
+        if ((!fs_exists(loc.path))) {
+#line 169 "src/backend/pkg_install.vl"
+            println_str(velo_str_concat(velo_str_concat("[Velo Error] Dependency directory '", loc.path), "' does not exist after installation."));
+#line 170 "src/backend/pkg_install.vl"
+            return false;
+        }
+#line 174 "src/backend/pkg_install.vl"
+        const char* sub_pkg_path = path_join_str(loc.path, "velo.pkg");
+#line 175 "src/backend/pkg_install.vl"
+        if (fs_exists(sub_pkg_path)) {
+#line 176 "src/backend/pkg_install.vl"
+            PackageManifest sub_m = manifest_load(sub_pkg_path);
+#line 177 "src/backend/pkg_install.vl"
+            if (((!sub_m.has_error) && (sub_m.dep_count > 0))) {
+#line 178 "src/backend/pkg_install.vl"
+                if ((!install_dependencies_rec(root_dir, (&(sub_m)), insecure, allow_unverified, registry_override, (depth + 1)))) {
+#line 179 "src/backend/pkg_install.vl"
+                    return false;
+                }
+            }
+        }
+#line 184 "src/backend/pkg_install.vl"
+        cur = cur->next;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_826: __attribute__((unused));
+#else
+        __loop_cont_826: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_826: __attribute__((unused));
+#else
+    __loop_break_826: ;
+#endif
+#line 186 "src/backend/pkg_install.vl"
+    return true;
+}
+
+#line 190 "src/backend/pkg_install.vl"
+bool install_all_dependencies(PackageManifest* m, const char* m_dir, bool insecure, bool allow_unverified, const char* registry_override) {
+#line 191 "src/backend/pkg_install.vl"
     const char* base = m_dir;
-#line 174 "src/backend/pkg_install.vl"
+#line 192 "src/backend/pkg_install.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(base)), 0)) {
-#line 174 "src/backend/pkg_install.vl"
+#line 192 "src/backend/pkg_install.vl"
         base = ".";
     }
-#line 175 "src/backend/pkg_install.vl"
-    return install_dependencies_rec(base, m, insecure, registry_override, 0);
+#line 193 "src/backend/pkg_install.vl"
+    return install_dependencies_rec(base, m, insecure, allow_unverified, registry_override, 0);
 }
 
 #line 14 "src/backend/pkg_inspect.vl"
@@ -79686,20 +80229,20 @@ void print_dep_tree(const char* root_dir, const char* pkg_dir, PackageManifest* 
 #line 102 "src/backend/pkg_inspect.vl"
                 is_cycle = true;
 #line 103 "src/backend/pkg_inspect.vl"
-                goto __loop_break_818;
+                goto __loop_break_828;
             }
 #line 105 "src/backend/pkg_inspect.vl"
             a += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_818: __attribute__((unused));
+            __loop_cont_828: __attribute__((unused));
 #else
-            __loop_cont_818: ;
+            __loop_cont_828: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_818: __attribute__((unused));
+        __loop_break_828: __attribute__((unused));
 #else
-        __loop_break_818: ;
+        __loop_break_828: ;
 #endif
 #line 108 "src/backend/pkg_inspect.vl"
         if (is_cycle) {
@@ -79745,15 +80288,15 @@ void print_dep_tree(const char* root_dir, const char* pkg_dir, PackageManifest* 
 #line 133 "src/backend/pkg_inspect.vl"
                             ai += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_819: __attribute__((unused));
+                            __loop_cont_829: __attribute__((unused));
 #else
-                            __loop_cont_819: ;
+                            __loop_cont_829: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_819: __attribute__((unused));
+                        __loop_break_829: __attribute__((unused));
 #else
-                        __loop_break_819: ;
+                        __loop_break_829: ;
 #endif
 #line 135 "src/backend/pkg_inspect.vl"
                         next_ancestors[ancestor_count] = cur->name;
@@ -79768,15 +80311,15 @@ void print_dep_tree(const char* root_dir, const char* pkg_dir, PackageManifest* 
 #line 144 "src/backend/pkg_inspect.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_817: __attribute__((unused));
+        __loop_cont_827: __attribute__((unused));
 #else
-        __loop_cont_817: ;
+        __loop_cont_827: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_817: __attribute__((unused));
+    __loop_break_827: __attribute__((unused));
 #else
-    __loop_break_817: ;
+    __loop_break_827: ;
 #endif
 }
 
@@ -79922,15 +80465,15 @@ int32_t pkg_verify_run(const char* manifest_path) {
 #line 241 "src/backend/pkg_inspect.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_820: __attribute__((unused));
+        __loop_cont_830: __attribute__((unused));
 #else
-        __loop_cont_820: ;
+        __loop_cont_830: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_820: __attribute__((unused));
+    __loop_break_830: __attribute__((unused));
 #else
-    __loop_break_820: ;
+    __loop_break_830: ;
 #endif
 #line 245 "src/backend/pkg_inspect.vl"
     LockEntry* lcur = lock.first;
@@ -79987,15 +80530,15 @@ int32_t pkg_verify_run(const char* manifest_path) {
 #line 275 "src/backend/pkg_inspect.vl"
         lcur = lcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_821: __attribute__((unused));
+        __loop_cont_831: __attribute__((unused));
 #else
-        __loop_cont_821: ;
+        __loop_cont_831: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_821: __attribute__((unused));
+    __loop_break_831: __attribute__((unused));
 #else
-    __loop_break_821: ;
+    __loop_break_831: ;
 #endif
 #line 278 "src/backend/pkg_inspect.vl"
     if ((drift_count > 0)) {
@@ -80077,15 +80620,15 @@ int32_t pkg_publish_run(int32_t argc, const char** argv) {
 #line 46 "src/backend/pkg_publish.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_822: __attribute__((unused));
+        __loop_cont_832: __attribute__((unused));
 #else
-        __loop_cont_822: ;
+        __loop_cont_832: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_822: __attribute__((unused));
+    __loop_break_832: __attribute__((unused));
 #else
-    __loop_break_822: ;
+    __loop_break_832: ;
 #endif
 #line 49 "src/backend/pkg_publish.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(m_path)), 0)) {
@@ -80193,120 +80736,151 @@ int32_t pkg_publish_run(int32_t argc, const char** argv) {
 #line 116 "src/backend/pkg_publish.vl"
         fs_create_dir_all(out_dir);
     }
+#line 119 "src/backend/pkg_publish.vl"
+    const char* native_out = path_to_native_str(out_tar);
 #line 120 "src/backend/pkg_publish.vl"
-    StringBuilder tar_sb = create_sb(512);
+    const char* native_base = path_to_native_str(base_dir);
 #line 121 "src/backend/pkg_publish.vl"
-    sb_append_str((&(tar_sb)), "tar -czf ");
-#line 122 "src/backend/pkg_publish.vl"
-    sb_append_str((&(tar_sb)), quote_path(path_to_native_str(out_tar)));
-#line 123 "src/backend/pkg_publish.vl"
-    sb_append_str((&(tar_sb)), " -C ");
-#line 124 "src/backend/pkg_publish.vl"
-    sb_append_str((&(tar_sb)), quote_path(path_to_native_str(base_dir)));
-#line 125 "src/backend/pkg_publish.vl"
-    sb_append_str((&(tar_sb)), " velo.pkg");
-#line 126 "src/backend/pkg_publish.vl"
-    if (has_src) {
-#line 127 "src/backend/pkg_publish.vl"
-        sb_append_str((&(tar_sb)), " src");
-    }
-#line 129 "src/backend/pkg_publish.vl"
-    if (has_std) {
-#line 130 "src/backend/pkg_publish.vl"
-        sb_append_str((&(tar_sb)), " std");
-    }
-#line 132 "src/backend/pkg_publish.vl"
-    if (((((has_entry && (!velo_str_starts_with(m.pkg.entry, "src/"))) && (!velo_str_starts_with(m.pkg.entry, "src\\"))) && (!velo_str_starts_with(m.pkg.entry, "std/"))) && (!velo_str_starts_with(m.pkg.entry, "std\\")))) {
-#line 133 "src/backend/pkg_publish.vl"
-        sb_append_char((&(tar_sb)), ' ');
-#line 134 "src/backend/pkg_publish.vl"
-        sb_append_str((&(tar_sb)), quote_path(m.pkg.entry));
-    }
-#line 137 "src/backend/pkg_publish.vl"
-    const char* tar_cmd = sb_to_string((&(tar_sb)));
-#line 138 "src/backend/pkg_publish.vl"
-    int32_t rc = system(tar_cmd);
-#line 139 "src/backend/pkg_publish.vl"
-    if (((rc != 0) || (!fs_exists(out_tar)))) {
-#line 140 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("[Velo Error] Failed to create tarball archive for package '", m.pkg.name), "'."));
-#line 141 "src/backend/pkg_publish.vl"
+    if ((!pkg_validate_safe_arg(native_out, "output archive path"))) {
+#line 121 "src/backend/pkg_publish.vl"
         return 1;
     }
+#line 122 "src/backend/pkg_publish.vl"
+    if ((!pkg_validate_safe_arg(native_base, "package base directory"))) {
+#line 122 "src/backend/pkg_publish.vl"
+        return 1;
+    }
+#line 125 "src/backend/pkg_publish.vl"
+    StringBuilder tar_sb = create_sb(512);
+#line 126 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), pkg_tar_bin());
+#line 127 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), " -czf ");
+#line 128 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), pkg_quote_shell_arg(native_out));
+#line 129 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), " -C ");
+#line 130 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), pkg_quote_shell_arg(native_base));
+#line 131 "src/backend/pkg_publish.vl"
+    sb_append_str((&(tar_sb)), " velo.pkg");
+#line 132 "src/backend/pkg_publish.vl"
+    if (has_src) {
+#line 133 "src/backend/pkg_publish.vl"
+        sb_append_str((&(tar_sb)), " src");
+    }
+#line 135 "src/backend/pkg_publish.vl"
+    if (has_std) {
+#line 136 "src/backend/pkg_publish.vl"
+        sb_append_str((&(tar_sb)), " std");
+    }
+#line 138 "src/backend/pkg_publish.vl"
+    if (((((has_entry && (!velo_str_starts_with(m.pkg.entry, "src/"))) && (!velo_str_starts_with(m.pkg.entry, "src\\"))) && (!velo_str_starts_with(m.pkg.entry, "std/"))) && (!velo_str_starts_with(m.pkg.entry, "std\\")))) {
+#line 139 "src/backend/pkg_publish.vl"
+        if ((!pkg_validate_safe_arg(m.pkg.entry, "package entry path"))) {
+#line 139 "src/backend/pkg_publish.vl"
+            return 1;
+        }
+#line 140 "src/backend/pkg_publish.vl"
+        sb_append_char((&(tar_sb)), ' ');
+#line 141 "src/backend/pkg_publish.vl"
+        sb_append_str((&(tar_sb)), pkg_quote_shell_arg(m.pkg.entry));
+    }
 #line 144 "src/backend/pkg_publish.vl"
-    size_t tar_len = 0;
+    const char* tar_cmd = sb_to_string((&(tar_sb)));
 #line 145 "src/backend/pkg_publish.vl"
-    uint8_t* tar_bytes = fs_read_bytes(out_tar, (&(tar_len)));
+    int32_t rc = system(tar_cmd);
 #line 146 "src/backend/pkg_publish.vl"
-    if (((tar_bytes == NULL) || velo_cmp_eq_u_s(tar_len, 0))) {
+    if (((rc != 0) || (!fs_exists(out_tar)))) {
 #line 147 "src/backend/pkg_publish.vl"
-        println_str("[Velo Error] Generated tarball is empty.");
+        println_str(velo_str_concat(velo_str_concat("[Velo Error] Failed to create tarball archive for package '", m.pkg.name), "'."));
 #line 148 "src/backend/pkg_publish.vl"
         return 1;
     }
 #line 151 "src/backend/pkg_publish.vl"
-    const char* archive_sha = sha256_hash(tar_bytes, tar_len);
+    size_t tar_len = 0;
+#line 152 "src/backend/pkg_publish.vl"
+    uint8_t* tar_bytes = fs_read_bytes(out_tar, (&(tar_len)));
 #line 153 "src/backend/pkg_publish.vl"
-    const char* archive_url = custom_url;
+    if (((tar_bytes == NULL) || velo_cmp_eq_u_s(tar_len, 0))) {
 #line 154 "src/backend/pkg_publish.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(archive_url)), 0)) {
+        println_str("[Velo Error] Generated tarball is empty.");
 #line 155 "src/backend/pkg_publish.vl"
-        if (velo_cmp_eq_u_s(((usize)strlen(registry_root)), 0)) {
-#line 156 "src/backend/pkg_publish.vl"
-            const char* env_reg = velo_host_getenv("VELO_REGISTRY");
-#line 157 "src/backend/pkg_publish.vl"
-            if (velo_cmp_gt_u_s(((usize)strlen(env_reg)), 0)) {
+        return 1;
+    }
 #line 158 "src/backend/pkg_publish.vl"
+    const char* archive_sha = sha256_hash(tar_bytes, tar_len);
+#line 160 "src/backend/pkg_publish.vl"
+    const char* archive_url = custom_url;
+#line 161 "src/backend/pkg_publish.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(archive_url)), 0)) {
+#line 162 "src/backend/pkg_publish.vl"
+        if (velo_cmp_eq_u_s(((usize)strlen(registry_root)), 0)) {
+#line 163 "src/backend/pkg_publish.vl"
+            const char* env_reg = velo_host_getenv("VELO_REGISTRY");
+#line 164 "src/backend/pkg_publish.vl"
+            if (velo_cmp_gt_u_s(((usize)strlen(env_reg)), 0)) {
+#line 165 "src/backend/pkg_publish.vl"
                 registry_root = env_reg;
             } else {
-#line 160 "src/backend/pkg_publish.vl"
+#line 167 "src/backend/pkg_publish.vl"
                 registry_root = "https://pkg.velolang.org";
             }
         }
-#line 163 "src/backend/pkg_publish.vl"
+#line 170 "src/backend/pkg_publish.vl"
         archive_url = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat(registry_root, "/tarballs/"), m.pkg.name), "-"), m.pkg.version), ".tar.gz");
     }
-#line 166 "src/backend/pkg_publish.vl"
-    if (json_output) {
-#line 167 "src/backend/pkg_publish.vl"
-        println_str("{");
-#line 168 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("  \"name\": \"", m.pkg.name), "\","));
-#line 169 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("  \"version\": \"", m.pkg.version), "\","));
-#line 170 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("  \"archive\": \"", out_tar), "\","));
-#line 171 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("  \"url\": \"", archive_url), "\","));
-#line 172 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("  \"sha256\": \"", archive_sha), "\""));
 #line 173 "src/backend/pkg_publish.vl"
+    const char* j_name = pkg_json_escape_str(m.pkg.name);
+#line 174 "src/backend/pkg_publish.vl"
+    const char* j_ver = pkg_json_escape_str(m.pkg.version);
+#line 175 "src/backend/pkg_publish.vl"
+    const char* j_tar = pkg_json_escape_str(out_tar);
+#line 176 "src/backend/pkg_publish.vl"
+    const char* j_url = pkg_json_escape_str(archive_url);
+#line 177 "src/backend/pkg_publish.vl"
+    const char* j_sha = pkg_json_escape_str(archive_sha);
+#line 179 "src/backend/pkg_publish.vl"
+    if (json_output) {
+#line 180 "src/backend/pkg_publish.vl"
+        println_str("{");
+#line 181 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("  \"name\": \"", j_name), "\","));
+#line 182 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("  \"version\": \"", j_ver), "\","));
+#line 183 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("  \"archive\": \"", j_tar), "\","));
+#line 184 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("  \"url\": \"", j_url), "\","));
+#line 185 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("  \"sha256\": \"", j_sha), "\""));
+#line 186 "src/backend/pkg_publish.vl"
         println_str("}");
     } else {
-#line 175 "src/backend/pkg_publish.vl"
+#line 188 "src/backend/pkg_publish.vl"
         println_str(velo_str_concat(velo_str_concat(velo_str_concat("[Velo] Successfully packaged '", m.pkg.name), "' v"), m.pkg.version));
-#line 176 "src/backend/pkg_publish.vl"
+#line 189 "src/backend/pkg_publish.vl"
         println_str(velo_str_concat("  Archive: ", out_tar));
-#line 177 "src/backend/pkg_publish.vl"
+#line 190 "src/backend/pkg_publish.vl"
         println_str(velo_str_concat("  SHA-256: ", archive_sha));
-#line 178 "src/backend/pkg_publish.vl"
+#line 191 "src/backend/pkg_publish.vl"
         println_str("");
-#line 179 "src/backend/pkg_publish.vl"
+#line 192 "src/backend/pkg_publish.vl"
         println_str(velo_str_concat(velo_str_concat("Paste this entry into ", m.pkg.name), "/index.json under \"versions\":"));
-#line 180 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("    \"", m.pkg.version), "\": {"));
-#line 181 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("      \"url\": \"", archive_url), "\","));
-#line 182 "src/backend/pkg_publish.vl"
-        println_str(velo_str_concat(velo_str_concat("      \"sha256\": \"", archive_sha), "\""));
-#line 183 "src/backend/pkg_publish.vl"
+#line 193 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("    \"", j_ver), "\": {"));
+#line 194 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("      \"url\": \"", j_url), "\","));
+#line 195 "src/backend/pkg_publish.vl"
+        println_str(velo_str_concat(velo_str_concat("      \"sha256\": \"", j_sha), "\""));
+#line 196 "src/backend/pkg_publish.vl"
         println_str("    }");
-#line 184 "src/backend/pkg_publish.vl"
+#line 197 "src/backend/pkg_publish.vl"
         println_str("");
-#line 185 "src/backend/pkg_publish.vl"
+#line 198 "src/backend/pkg_publish.vl"
         println_str("Submit a Pull Request to your registry repository to publish this release.");
     }
-#line 188 "src/backend/pkg_publish.vl"
+#line 201 "src/backend/pkg_publish.vl"
     return 0;
 }
 
@@ -80394,15 +80968,15 @@ void append_pkg_linker_items(StringBuilder* sb, ManifestStringItem* first, bool 
 #line 65 "src/backend/pkg_commands.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_823: __attribute__((unused));
+        __loop_cont_833: __attribute__((unused));
 #else
-        __loop_cont_823: ;
+        __loop_cont_833: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_823: __attribute__((unused));
+    __loop_break_833: __attribute__((unused));
 #else
-    __loop_break_823: ;
+    __loop_break_833: ;
 #endif
 }
 
@@ -80599,20 +81173,20 @@ bool pkg_contains_ci(const char* haystack, const char* needle) {
 #line 159 "src/backend/pkg_commands.vl"
                 match_ok = false;
 #line 160 "src/backend/pkg_commands.vl"
-                goto __loop_break_825;
+                goto __loop_break_835;
             }
 #line 162 "src/backend/pkg_commands.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_825: __attribute__((unused));
+            __loop_cont_835: __attribute__((unused));
 #else
-            __loop_cont_825: ;
+            __loop_cont_835: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_825: __attribute__((unused));
+        __loop_break_835: __attribute__((unused));
 #else
-        __loop_break_825: ;
+        __loop_break_835: ;
 #endif
 #line 164 "src/backend/pkg_commands.vl"
         if (match_ok) {
@@ -80622,15 +81196,15 @@ bool pkg_contains_ci(const char* haystack, const char* needle) {
 #line 165 "src/backend/pkg_commands.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_824: __attribute__((unused));
+        __loop_cont_834: __attribute__((unused));
 #else
-        __loop_cont_824: ;
+        __loop_cont_834: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_824: __attribute__((unused));
+    __loop_break_834: __attribute__((unused));
 #else
-    __loop_break_824: ;
+    __loop_break_834: ;
 #endif
 #line 167 "src/backend/pkg_commands.vl"
     return false;
@@ -80682,15 +81256,15 @@ const char* pkg_pick_latest_version_from_json(const char* index_body) {
 #line 195 "src/backend/pkg_commands.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_826: __attribute__((unused));
+        __loop_cont_836: __attribute__((unused));
 #else
-        __loop_cont_826: ;
+        __loop_cont_836: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_826: __attribute__((unused));
+    __loop_break_836: __attribute__((unused));
 #else
-    __loop_break_826: ;
+    __loop_break_836: ;
 #endif
 #line 197 "src/backend/pkg_commands.vl"
     json_doc_free((&(doc)));
@@ -80771,15 +81345,15 @@ int32_t pkg_search_run(int32_t argc, const char** argv) {
 #line 227 "src/backend/pkg_commands.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_827: __attribute__((unused));
+        __loop_cont_837: __attribute__((unused));
 #else
-        __loop_cont_827: ;
+        __loop_cont_837: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_827: __attribute__((unused));
+    __loop_break_837: __attribute__((unused));
 #else
-    __loop_break_827: ;
+    __loop_break_837: ;
 #endif
 #line 230 "src/backend/pkg_commands.vl"
     const char* reg_url = pkg_resolve_registry_url(reg_override);
@@ -80920,15 +81494,15 @@ int32_t pkg_search_run(int32_t argc, const char** argv) {
 #line 304 "src/backend/pkg_commands.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_828: __attribute__((unused));
+        __loop_cont_838: __attribute__((unused));
 #else
-        __loop_cont_828: ;
+        __loop_cont_838: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_828: __attribute__((unused));
+    __loop_break_838: __attribute__((unused));
 #else
-    __loop_break_828: ;
+    __loop_break_838: ;
 #endif
 #line 306 "src/backend/pkg_commands.vl"
     json_doc_free((&(doc)));
@@ -81019,15 +81593,15 @@ int32_t pkg_test_run(int32_t argc, const char** argv, bool unsafe_index) {
 #line 339 "src/backend/pkg_commands.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_829: __attribute__((unused));
+        __loop_cont_839: __attribute__((unused));
 #else
-        __loop_cont_829: ;
+        __loop_cont_839: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_829: __attribute__((unused));
+    __loop_break_839: __attribute__((unused));
 #else
-    __loop_break_829: ;
+    __loop_break_839: ;
 #endif
 #line 342 "src/backend/pkg_commands.vl"
     if ((!is_supported_cc_backend(cc))) {
@@ -81128,15 +81702,15 @@ bool pkg_is_valid_ident(const char* name) {
 #line 13 "src/backend/pkg_manifest_edit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_830: __attribute__((unused));
+        __loop_cont_840: __attribute__((unused));
 #else
-        __loop_cont_830: ;
+        __loop_cont_840: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_830: __attribute__((unused));
+    __loop_break_840: __attribute__((unused));
 #else
-    __loop_break_830: ;
+    __loop_break_840: ;
 #endif
 #line 15 "src/backend/pkg_manifest_edit.vl"
     return true;
@@ -81175,15 +81749,15 @@ const char* pkg_sanitize_name(const char* raw) {
 #line 29 "src/backend/pkg_manifest_edit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_831: __attribute__((unused));
+        __loop_cont_841: __attribute__((unused));
 #else
-        __loop_cont_831: ;
+        __loop_cont_841: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_831: __attribute__((unused));
+    __loop_break_841: __attribute__((unused));
 #else
-    __loop_break_831: ;
+    __loop_break_841: ;
 #endif
 #line 31 "src/backend/pkg_manifest_edit.vl"
     const char* out = sb_to_string((&(sb)));
@@ -81222,15 +81796,15 @@ const char* pkg_slash_escape(const char* raw) {
 #line 45 "src/backend/pkg_manifest_edit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_832: __attribute__((unused));
+        __loop_cont_842: __attribute__((unused));
 #else
-        __loop_cont_832: ;
+        __loop_cont_842: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_832: __attribute__((unused));
+    __loop_break_842: __attribute__((unused));
 #else
-    __loop_break_832: ;
+    __loop_break_842: ;
 #endif
 #line 47 "src/backend/pkg_manifest_edit.vl"
     return sb_to_string((&(sb)));
@@ -81255,18 +81829,18 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 58 "src/backend/pkg_manifest_edit.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_834: __attribute__((unused));
+                __loop_cont_844: __attribute__((unused));
 #else
-                __loop_cont_834: ;
+                __loop_cont_844: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_834: __attribute__((unused));
+            __loop_break_844: __attribute__((unused));
 #else
-            __loop_break_834: ;
+            __loop_break_844: ;
 #endif
 #line 59 "src/backend/pkg_manifest_edit.vl"
-            goto __loop_cont_833;
+            goto __loop_cont_843;
         }
 #line 61 "src/backend/pkg_manifest_edit.vl"
         if (velo_cmp_eq_u_s(ch, '"')) {
@@ -81283,15 +81857,15 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
                     i += 1;
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_835: __attribute__((unused));
+                __loop_cont_845: __attribute__((unused));
 #else
-                __loop_cont_835: ;
+                __loop_cont_845: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_835: __attribute__((unused));
+            __loop_break_845: __attribute__((unused));
 #else
-            __loop_break_835: ;
+            __loop_break_845: ;
 #endif
 #line 66 "src/backend/pkg_manifest_edit.vl"
             if ((i < n)) {
@@ -81299,7 +81873,7 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
                 i += 1;
             }
 #line 67 "src/backend/pkg_manifest_edit.vl"
-            goto __loop_cont_833;
+            goto __loop_cont_843;
         }
 #line 69 "src/backend/pkg_manifest_edit.vl"
         if (velo_cmp_eq_u_s(ch, '{')) {
@@ -81308,7 +81882,7 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 69 "src/backend/pkg_manifest_edit.vl"
             i += 1;
 #line 69 "src/backend/pkg_manifest_edit.vl"
-            goto __loop_cont_833;
+            goto __loop_cont_843;
         }
 #line 70 "src/backend/pkg_manifest_edit.vl"
         if (velo_cmp_eq_u_s(ch, '}')) {
@@ -81317,7 +81891,7 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 70 "src/backend/pkg_manifest_edit.vl"
             i += 1;
 #line 70 "src/backend/pkg_manifest_edit.vl"
-            goto __loop_cont_833;
+            goto __loop_cont_843;
         }
 #line 71 "src/backend/pkg_manifest_edit.vl"
         if (((depth == 0) && is_ident_start(ch))) {
@@ -81328,15 +81902,15 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 73 "src/backend/pkg_manifest_edit.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_836: __attribute__((unused));
+                __loop_cont_846: __attribute__((unused));
 #else
-                __loop_cont_836: ;
+                __loop_cont_846: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_836: __attribute__((unused));
+            __loop_break_846: __attribute__((unused));
 #else
-            __loop_break_836: ;
+            __loop_break_846: ;
 #endif
 #line 74 "src/backend/pkg_manifest_edit.vl"
             const char* word = copy_slice_to_string(src, start, (i - start));
@@ -81349,15 +81923,15 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 77 "src/backend/pkg_manifest_edit.vl"
                     j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_837: __attribute__((unused));
+                    __loop_cont_847: __attribute__((unused));
 #else
-                    __loop_cont_837: ;
+                    __loop_cont_847: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_837: __attribute__((unused));
+                __loop_break_847: __attribute__((unused));
 #else
-                __loop_break_837: ;
+                __loop_break_847: ;
 #endif
 #line 78 "src/backend/pkg_manifest_edit.vl"
                 if (((j < n) && velo_cmp_eq_u_s(src[j], '{'))) {
@@ -81378,18 +81952,18 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 85 "src/backend/pkg_manifest_edit.vl"
                                 k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                                __loop_cont_839: __attribute__((unused));
+                                __loop_cont_849: __attribute__((unused));
 #else
-                                __loop_cont_839: ;
+                                __loop_cont_849: ;
 #endif
                             }
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_break_839: __attribute__((unused));
+                            __loop_break_849: __attribute__((unused));
 #else
-                            __loop_break_839: ;
+                            __loop_break_849: ;
 #endif
 #line 85 "src/backend/pkg_manifest_edit.vl"
-                            goto __loop_cont_838;
+                            goto __loop_cont_848;
                         }
 #line 87 "src/backend/pkg_manifest_edit.vl"
                         if (velo_cmp_eq_u_s(c, '"')) {
@@ -81406,15 +81980,15 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
                                     k += 1;
                                 }
 #if defined(__GNUC__) || defined(__clang__)
-                                __loop_cont_840: __attribute__((unused));
+                                __loop_cont_850: __attribute__((unused));
 #else
-                                __loop_cont_840: ;
+                                __loop_cont_850: ;
 #endif
                             }
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_break_840: __attribute__((unused));
+                            __loop_break_850: __attribute__((unused));
 #else
-                            __loop_break_840: ;
+                            __loop_break_850: ;
 #endif
 #line 92 "src/backend/pkg_manifest_edit.vl"
                             if ((k < n)) {
@@ -81422,7 +81996,7 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
                                 k += 1;
                             }
 #line 93 "src/backend/pkg_manifest_edit.vl"
-                            goto __loop_cont_838;
+                            goto __loop_cont_848;
                         }
 #line 95 "src/backend/pkg_manifest_edit.vl"
                         if (velo_cmp_eq_u_s(c, '{')) {
@@ -81444,35 +82018,35 @@ bool pkg_find_deps_block(const char* src, size_t* out_open, size_t* out_close) {
 #line 97 "src/backend/pkg_manifest_edit.vl"
                         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_838: __attribute__((unused));
+                        __loop_cont_848: __attribute__((unused));
 #else
-                        __loop_cont_838: ;
+                        __loop_cont_848: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_838: __attribute__((unused));
+                    __loop_break_848: __attribute__((unused));
 #else
-                    __loop_break_838: ;
+                    __loop_break_848: ;
 #endif
 #line 99 "src/backend/pkg_manifest_edit.vl"
                     return false;
                 }
             }
 #line 102 "src/backend/pkg_manifest_edit.vl"
-            goto __loop_cont_833;
+            goto __loop_cont_843;
         }
 #line 104 "src/backend/pkg_manifest_edit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_833: __attribute__((unused));
+        __loop_cont_843: __attribute__((unused));
 #else
-        __loop_cont_833: ;
+        __loop_cont_843: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_833: __attribute__((unused));
+    __loop_break_843: __attribute__((unused));
 #else
-    __loop_break_833: ;
+    __loop_break_843: ;
 #endif
 #line 106 "src/backend/pkg_manifest_edit.vl"
     return false;
@@ -81489,15 +82063,15 @@ bool pkg_line_matches_dep(const char* line, const char* dep_name) {
 #line 113 "src/backend/pkg_manifest_edit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_841: __attribute__((unused));
+        __loop_cont_851: __attribute__((unused));
 #else
-        __loop_cont_841: ;
+        __loop_cont_851: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_841: __attribute__((unused));
+    __loop_break_851: __attribute__((unused));
 #else
-    __loop_break_841: ;
+    __loop_break_851: ;
 #endif
 #line 114 "src/backend/pkg_manifest_edit.vl"
     size_t dlen = ((usize)strlen(dep_name));
@@ -81518,15 +82092,15 @@ bool pkg_line_matches_dep(const char* line, const char* dep_name) {
 #line 119 "src/backend/pkg_manifest_edit.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_842: __attribute__((unused));
+        __loop_cont_852: __attribute__((unused));
 #else
-        __loop_cont_842: ;
+        __loop_cont_852: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_842: __attribute__((unused));
+    __loop_break_852: __attribute__((unused));
 #else
-    __loop_break_842: ;
+    __loop_break_852: ;
 #endif
 #line 121 "src/backend/pkg_manifest_edit.vl"
     size_t k = (i + dlen);
@@ -81535,15 +82109,15 @@ bool pkg_line_matches_dep(const char* line, const char* dep_name) {
 #line 122 "src/backend/pkg_manifest_edit.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_843: __attribute__((unused));
+        __loop_cont_853: __attribute__((unused));
 #else
-        __loop_cont_843: ;
+        __loop_cont_853: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_843: __attribute__((unused));
+    __loop_break_853: __attribute__((unused));
 #else
-    __loop_break_843: ;
+    __loop_break_853: ;
 #endif
 #line 123 "src/backend/pkg_manifest_edit.vl"
     return ((k < n) && velo_cmp_eq_u_s(line[k], ':'));
@@ -81606,15 +82180,15 @@ const char* pkg_rewrite_deps_text(const char* src, const char* dep_name, const c
 #line 150 "src/backend/pkg_manifest_edit.vl"
             end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_845: __attribute__((unused));
+            __loop_cont_855: __attribute__((unused));
 #else
-            __loop_cont_845: ;
+            __loop_cont_855: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_845: __attribute__((unused));
+        __loop_break_855: __attribute__((unused));
 #else
-        __loop_break_845: ;
+        __loop_break_855: ;
 #endif
 #line 151 "src/backend/pkg_manifest_edit.vl"
         bool has_nl = ((end < ilen) && velo_cmp_eq_u_s(inner[end], '\n'));
@@ -81662,15 +82236,15 @@ const char* pkg_rewrite_deps_text(const char* src, const char* dep_name, const c
 #line 169 "src/backend/pkg_manifest_edit.vl"
         pos = ((has_nl) ? ((end + 1)) : (end));
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_844: __attribute__((unused));
+        __loop_cont_854: __attribute__((unused));
 #else
-        __loop_cont_844: ;
+        __loop_cont_854: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_844: __attribute__((unused));
+    __loop_break_854: __attribute__((unused));
 #else
-    __loop_break_844: ;
+    __loop_break_854: ;
 #endif
 #line 172 "src/backend/pkg_manifest_edit.vl"
     if (((!is_remove) && (!replaced))) {
@@ -81738,15 +82312,15 @@ int32_t pkg_init_run(int32_t argc, const char** argv) {
 #line 29 "src/backend/pkg_scaffold.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_846: __attribute__((unused));
+        __loop_cont_856: __attribute__((unused));
 #else
-        __loop_cont_846: ;
+        __loop_cont_856: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_846: __attribute__((unused));
+    __loop_break_856: __attribute__((unused));
 #else
-    __loop_break_846: ;
+    __loop_break_856: ;
 #endif
 #line 32 "src/backend/pkg_scaffold.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(target_dir)), 0)) {
@@ -82029,15 +82603,15 @@ int32_t pkg_add_run(int32_t argc, const char** argv) {
 #line 127 "src/backend/pkg_scaffold.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_847: __attribute__((unused));
+        __loop_cont_857: __attribute__((unused));
 #else
-        __loop_cont_847: ;
+        __loop_cont_857: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_847: __attribute__((unused));
+    __loop_break_857: __attribute__((unused));
 #else
-    __loop_break_847: ;
+    __loop_break_857: ;
 #endif
 #line 130 "src/backend/pkg_scaffold.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(spec)), 0)) {
@@ -82061,20 +82635,20 @@ int32_t pkg_add_run(int32_t argc, const char** argv) {
 #line 140 "src/backend/pkg_scaffold.vl"
             has_at = true;
 #line 140 "src/backend/pkg_scaffold.vl"
-            goto __loop_break_848;
+            goto __loop_break_858;
         }
 #line 141 "src/backend/pkg_scaffold.vl"
         at_idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_848: __attribute__((unused));
+        __loop_cont_858: __attribute__((unused));
 #else
-        __loop_cont_848: ;
+        __loop_cont_858: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_848: __attribute__((unused));
+    __loop_break_858: __attribute__((unused));
 #else
-    __loop_break_848: ;
+    __loop_break_858: ;
 #endif
 #line 143 "src/backend/pkg_scaffold.vl"
     if (has_at) {
@@ -82277,679 +82851,692 @@ int32_t pkg_remove_run(int32_t argc, const char** argv) {
 }
 
 #line 17 "src/backend/driver_pkg.vl"
-const char* parse_pkg_args(int32_t argc, const char** argv, bool* out_insecure, const char** out_reg) {
+const char* parse_pkg_args(int32_t argc, const char** argv, bool* out_insecure, bool* out_allow_unverified, const char** out_reg) {
 #line 18 "src/backend/driver_pkg.vl"
     const char* m_path = "";
 #line 19 "src/backend/driver_pkg.vl"
     out_insecure[0] = false;
 #line 20 "src/backend/driver_pkg.vl"
-    out_reg[0] = "";
+    out_allow_unverified[0] = false;
 #line 21 "src/backend/driver_pkg.vl"
-    int32_t i = 3;
+    out_reg[0] = "";
 #line 22 "src/backend/driver_pkg.vl"
-    for (int32_t it = 0; ((i < argc)); it++) {
+    int32_t i = 3;
 #line 23 "src/backend/driver_pkg.vl"
-        const char* arg = argv[i];
+    for (int32_t it = 0; ((i < argc)); it++) {
 #line 24 "src/backend/driver_pkg.vl"
-        if (((arg != NULL && "--insecure" != NULL) ? (strcmp(arg, "--insecure") == 0) : (arg == "--insecure"))) {
+        const char* arg = argv[i];
 #line 25 "src/backend/driver_pkg.vl"
+        if (((arg != NULL && "--insecure" != NULL) ? (strcmp(arg, "--insecure") == 0) : (arg == "--insecure"))) {
+#line 26 "src/backend/driver_pkg.vl"
             out_insecure[0] = true;
         } else
-#line 26 "src/backend/driver_pkg.vl"
-        if ((((arg != NULL && "--registry" != NULL) ? (strcmp(arg, "--registry") == 0) : (arg == "--registry")) && ((i + 1) < argc))) {
 #line 27 "src/backend/driver_pkg.vl"
-            out_reg[0] = argv[(i + 1)];
+        if (((arg != NULL && "--allow-unverified" != NULL) ? (strcmp(arg, "--allow-unverified") == 0) : (arg == "--allow-unverified"))) {
 #line 28 "src/backend/driver_pkg.vl"
-            i += 1;
+            out_allow_unverified[0] = true;
         } else
 #line 29 "src/backend/driver_pkg.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(arg)), 11) && velo_str_starts_with(arg, "--registry="))) {
+        if ((((arg != NULL && "--registry" != NULL) ? (strcmp(arg, "--registry") == 0) : (arg == "--registry")) && ((i + 1) < argc))) {
 #line 30 "src/backend/driver_pkg.vl"
+            out_reg[0] = argv[(i + 1)];
+#line 31 "src/backend/driver_pkg.vl"
+            i += 1;
+        } else
+#line 32 "src/backend/driver_pkg.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(arg)), 11) && velo_str_starts_with(arg, "--registry="))) {
+#line 33 "src/backend/driver_pkg.vl"
             out_reg[0] = copy_slice_to_string(arg, 11, (((usize)strlen(arg)) - 11));
         } else
-#line 31 "src/backend/driver_pkg.vl"
+#line 34 "src/backend/driver_pkg.vl"
         if ((velo_cmp_eq_u_s(((usize)strlen(m_path)), 0) && (!velo_str_starts_with(arg, "--")))) {
-#line 32 "src/backend/driver_pkg.vl"
+#line 35 "src/backend/driver_pkg.vl"
             m_path = arg;
         }
-#line 34 "src/backend/driver_pkg.vl"
+#line 37 "src/backend/driver_pkg.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_849: __attribute__((unused));
+        __loop_cont_859: __attribute__((unused));
 #else
-        __loop_cont_849: ;
+        __loop_cont_859: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_849: __attribute__((unused));
+    __loop_break_859: __attribute__((unused));
 #else
-    __loop_break_849: ;
+    __loop_break_859: ;
 #endif
-#line 36 "src/backend/driver_pkg.vl"
+#line 39 "src/backend/driver_pkg.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(m_path)), 0)) {
-#line 36 "src/backend/driver_pkg.vl"
+#line 39 "src/backend/driver_pkg.vl"
         m_path = "velo.pkg";
     }
-#line 37 "src/backend/driver_pkg.vl"
+#line 40 "src/backend/driver_pkg.vl"
     return resolve_manifest_path(m_path);
 }
 
-#line 41 "src/backend/driver_pkg.vl"
-const char* resolve_default_output_exe(const char* m_dir, const char* pkg_name) {
-#line 42 "src/backend/driver_pkg.vl"
-    const char* bin_dir = path_join_str(m_dir, "bin");
-#line 43 "src/backend/driver_pkg.vl"
-    StringBuilder name_sb = create_sb(64);
 #line 44 "src/backend/driver_pkg.vl"
-    sb_append_str((&(name_sb)), pkg_name);
+const char* resolve_default_output_exe(const char* m_dir, const char* pkg_name) {
 #line 45 "src/backend/driver_pkg.vl"
-    sb_append_str((&(name_sb)), ".exe");
+    const char* bin_dir = path_join_str(m_dir, "bin");
 #line 46 "src/backend/driver_pkg.vl"
-    const char* exe_name = sb_to_string((&(name_sb)));
+    StringBuilder name_sb = create_sb(64);
 #line 47 "src/backend/driver_pkg.vl"
-    if (fs_is_dir(bin_dir)) {
+    sb_append_str((&(name_sb)), pkg_name);
 #line 48 "src/backend/driver_pkg.vl"
+    sb_append_str((&(name_sb)), ".exe");
+#line 49 "src/backend/driver_pkg.vl"
+    const char* exe_name = sb_to_string((&(name_sb)));
+#line 50 "src/backend/driver_pkg.vl"
+    if (fs_is_dir(bin_dir)) {
+#line 51 "src/backend/driver_pkg.vl"
         return path_join_str(bin_dir, exe_name);
     }
-#line 50 "src/backend/driver_pkg.vl"
+#line 53 "src/backend/driver_pkg.vl"
     return path_join_str(m_dir, exe_name);
 }
 
-#line 54 "src/backend/driver_pkg.vl"
-int32_t handle_pkg_command(int32_t argc, const char** argv, bool unsafe_index) {
-#line 55 "src/backend/driver_pkg.vl"
-    const char* sub_cmd = "check";
-#line 56 "src/backend/driver_pkg.vl"
-    if ((argc > 2)) {
 #line 57 "src/backend/driver_pkg.vl"
+int32_t handle_pkg_command(int32_t argc, const char** argv, bool unsafe_index) {
+#line 58 "src/backend/driver_pkg.vl"
+    const char* sub_cmd = "check";
+#line 59 "src/backend/driver_pkg.vl"
+    if ((argc > 2)) {
+#line 60 "src/backend/driver_pkg.vl"
         sub_cmd = argv[2];
     }
-#line 60 "src/backend/driver_pkg.vl"
+#line 63 "src/backend/driver_pkg.vl"
     if (((((sub_cmd != NULL && "help" != NULL) ? (strcmp(sub_cmd, "help") == 0) : (sub_cmd == "help")) || ((sub_cmd != NULL && "--help" != NULL) ? (strcmp(sub_cmd, "--help") == 0) : (sub_cmd == "--help"))) || ((sub_cmd != NULL && "-h" != NULL) ? (strcmp(sub_cmd, "-h") == 0) : (sub_cmd == "-h")))) {
-#line 61 "src/backend/driver_pkg.vl"
+#line 64 "src/backend/driver_pkg.vl"
         pkg_print_usage();
-#line 62 "src/backend/driver_pkg.vl"
+#line 65 "src/backend/driver_pkg.vl"
         return 0;
     }
-#line 65 "src/backend/driver_pkg.vl"
+#line 68 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "init" != NULL) ? (strcmp(sub_cmd, "init") == 0) : (sub_cmd == "init"))) {
-#line 66 "src/backend/driver_pkg.vl"
+#line 69 "src/backend/driver_pkg.vl"
         return pkg_init_run(argc, argv);
     }
-#line 69 "src/backend/driver_pkg.vl"
+#line 72 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "add" != NULL) ? (strcmp(sub_cmd, "add") == 0) : (sub_cmd == "add"))) {
-#line 70 "src/backend/driver_pkg.vl"
+#line 73 "src/backend/driver_pkg.vl"
         return pkg_add_run(argc, argv);
     }
-#line 73 "src/backend/driver_pkg.vl"
+#line 76 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "remove" != NULL) ? (strcmp(sub_cmd, "remove") == 0) : (sub_cmd == "remove"))) {
-#line 74 "src/backend/driver_pkg.vl"
+#line 77 "src/backend/driver_pkg.vl"
         return pkg_remove_run(argc, argv);
     }
-#line 77 "src/backend/driver_pkg.vl"
+#line 80 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "search" != NULL) ? (strcmp(sub_cmd, "search") == 0) : (sub_cmd == "search"))) {
-#line 78 "src/backend/driver_pkg.vl"
+#line 81 "src/backend/driver_pkg.vl"
         return pkg_search_run(argc, argv);
     }
-#line 81 "src/backend/driver_pkg.vl"
+#line 84 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "test" != NULL) ? (strcmp(sub_cmd, "test") == 0) : (sub_cmd == "test"))) {
-#line 82 "src/backend/driver_pkg.vl"
+#line 85 "src/backend/driver_pkg.vl"
         return pkg_test_run(argc, argv, unsafe_index);
     }
-#line 85 "src/backend/driver_pkg.vl"
-    if (((sub_cmd != NULL && "check" != NULL) ? (strcmp(sub_cmd, "check") == 0) : (sub_cmd == "check"))) {
-#line 86 "src/backend/driver_pkg.vl"
-        const char* m_path = "velo.pkg";
-#line 87 "src/backend/driver_pkg.vl"
-        if ((argc > 3)) {
 #line 88 "src/backend/driver_pkg.vl"
+    if (((sub_cmd != NULL && "check" != NULL) ? (strcmp(sub_cmd, "check") == 0) : (sub_cmd == "check"))) {
+#line 89 "src/backend/driver_pkg.vl"
+        const char* m_path = "velo.pkg";
+#line 90 "src/backend/driver_pkg.vl"
+        if ((argc > 3)) {
+#line 91 "src/backend/driver_pkg.vl"
             m_path = argv[3];
         }
-#line 90 "src/backend/driver_pkg.vl"
-        m_path = resolve_manifest_path(m_path);
-#line 91 "src/backend/driver_pkg.vl"
-        PackageManifest m = manifest_load(m_path);
-#line 92 "src/backend/driver_pkg.vl"
-        if (m.has_error) {
 #line 93 "src/backend/driver_pkg.vl"
-            println_str(m.error_msg);
+        m_path = resolve_manifest_path(m_path);
 #line 94 "src/backend/driver_pkg.vl"
+        PackageManifest m = manifest_load(m_path);
+#line 95 "src/backend/driver_pkg.vl"
+        if (m.has_error) {
+#line 96 "src/backend/driver_pkg.vl"
+            println_str(m.error_msg);
+#line 97 "src/backend/driver_pkg.vl"
             return 1;
         }
-#line 96 "src/backend/driver_pkg.vl"
-        const char* m_dir = path_dirname_to_str(m_path);
-#line 97 "src/backend/driver_pkg.vl"
-        const char* lock_path = path_join_str(m_dir, "velo.lock");
-#line 98 "src/backend/driver_pkg.vl"
-        if (fs_exists(lock_path)) {
 #line 99 "src/backend/driver_pkg.vl"
-            LockFile lock = lockfile_load(lock_path);
+        const char* m_dir = path_dirname_to_str(m_path);
 #line 100 "src/backend/driver_pkg.vl"
-            if (lock.has_error) {
+        const char* lock_path = path_join_str(m_dir, "velo.lock");
 #line 101 "src/backend/driver_pkg.vl"
-                println_str(lock.error_msg);
+        if (fs_exists(lock_path)) {
 #line 102 "src/backend/driver_pkg.vl"
-                return 1;
-            }
+            LockFile lock = lockfile_load(lock_path);
+#line 103 "src/backend/driver_pkg.vl"
+            if (lock.has_error) {
 #line 104 "src/backend/driver_pkg.vl"
-            if ((!verify_lockfile_integrity((&(m)), m_dir, (&(lock))))) {
+                println_str(lock.error_msg);
 #line 105 "src/backend/driver_pkg.vl"
                 return 1;
             }
 #line 107 "src/backend/driver_pkg.vl"
+            if ((!verify_lockfile_integrity((&(m)), m_dir, (&(lock))))) {
+#line 108 "src/backend/driver_pkg.vl"
+                return 1;
+            }
+#line 110 "src/backend/driver_pkg.vl"
             println_str(velo_str_format("[Velo] Verified velo.lock checksums (%lld dependencies).", (long long)(m.dep_count)));
         }
-#line 109 "src/backend/driver_pkg.vl"
-        print_str("[Velo] Valid package manifest: ");
-#line 110 "src/backend/driver_pkg.vl"
-        print_str(m.pkg.name);
-#line 111 "src/backend/driver_pkg.vl"
-        print_str(" v");
 #line 112 "src/backend/driver_pkg.vl"
-        print_str(m.pkg.version);
+        print_str("[Velo] Valid package manifest: ");
 #line 113 "src/backend/driver_pkg.vl"
-        print_str(" (");
+        print_str(m.pkg.name);
 #line 114 "src/backend/driver_pkg.vl"
-        print_str(m.pkg.entry);
+        print_str(" v");
 #line 115 "src/backend/driver_pkg.vl"
-        println_str(")");
+        print_str(m.pkg.version);
 #line 116 "src/backend/driver_pkg.vl"
+        print_str(" (");
+#line 117 "src/backend/driver_pkg.vl"
+        print_str(m.pkg.entry);
+#line 118 "src/backend/driver_pkg.vl"
+        println_str(")");
+#line 119 "src/backend/driver_pkg.vl"
         return 0;
     }
-#line 119 "src/backend/driver_pkg.vl"
-    if (((sub_cmd != NULL && "lock" != NULL) ? (strcmp(sub_cmd, "lock") == 0) : (sub_cmd == "lock"))) {
-#line 120 "src/backend/driver_pkg.vl"
-        bool insecure = false;
-#line 121 "src/backend/driver_pkg.vl"
-        const char* reg_override = "";
 #line 122 "src/backend/driver_pkg.vl"
-        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(reg_override)));
+    if (((sub_cmd != NULL && "lock" != NULL) ? (strcmp(sub_cmd, "lock") == 0) : (sub_cmd == "lock"))) {
 #line 123 "src/backend/driver_pkg.vl"
-        PackageManifest m = manifest_load(m_path);
+        bool insecure = false;
 #line 124 "src/backend/driver_pkg.vl"
-        if (m.has_error) {
-#line 124 "src/backend/driver_pkg.vl"
-            println_str(m.error_msg);
-#line 124 "src/backend/driver_pkg.vl"
-            return 1;
-        }
+        bool allow_unverified = false;
 #line 125 "src/backend/driver_pkg.vl"
-        const char* m_dir = path_dirname_to_str(m_path);
+        const char* reg_override = "";
 #line 126 "src/backend/driver_pkg.vl"
-        if ((!install_all_dependencies((&(m)), m_dir, insecure, reg_override))) {
+        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(allow_unverified)), (&(reg_override)));
 #line 127 "src/backend/driver_pkg.vl"
+        PackageManifest m = manifest_load(m_path);
+#line 128 "src/backend/driver_pkg.vl"
+        if (m.has_error) {
+#line 128 "src/backend/driver_pkg.vl"
+            println_str(m.error_msg);
+#line 128 "src/backend/driver_pkg.vl"
             return 1;
         }
 #line 129 "src/backend/driver_pkg.vl"
-        LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
+        const char* m_dir = path_dirname_to_str(m_path);
 #line 130 "src/backend/driver_pkg.vl"
-        const char* lock_text = lockfile_serialize((&(lock)));
+        if ((!install_all_dependencies((&(m)), m_dir, insecure, allow_unverified, reg_override))) {
 #line 131 "src/backend/driver_pkg.vl"
-        const char* lock_path = path_join_str(m_dir, "velo.lock");
-#line 132 "src/backend/driver_pkg.vl"
-        if ((!fs_write_str(lock_path, lock_text))) {
-#line 133 "src/backend/driver_pkg.vl"
-            println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
-#line 134 "src/backend/driver_pkg.vl"
             return 1;
         }
+#line 133 "src/backend/driver_pkg.vl"
+        LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
+#line 134 "src/backend/driver_pkg.vl"
+        const char* lock_text = lockfile_serialize((&(lock)));
+#line 135 "src/backend/driver_pkg.vl"
+        const char* lock_path = path_join_str(m_dir, "velo.lock");
 #line 136 "src/backend/driver_pkg.vl"
-        println_str(velo_str_format("[Velo] Successfully generated velo.lock with %lld dependencies.", (long long)(lock.count)));
+        if ((!fs_write_str(lock_path, lock_text))) {
 #line 137 "src/backend/driver_pkg.vl"
+            println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
+#line 138 "src/backend/driver_pkg.vl"
+            return 1;
+        }
+#line 140 "src/backend/driver_pkg.vl"
+        println_str(velo_str_format("[Velo] Successfully generated velo.lock with %lld dependencies.", (long long)(lock.count)));
+#line 141 "src/backend/driver_pkg.vl"
         return 0;
     }
-#line 140 "src/backend/driver_pkg.vl"
-    if (((sub_cmd != NULL && "install" != NULL) ? (strcmp(sub_cmd, "install") == 0) : (sub_cmd == "install"))) {
-#line 141 "src/backend/driver_pkg.vl"
-        bool insecure = false;
-#line 142 "src/backend/driver_pkg.vl"
-        const char* reg_override = "";
-#line 143 "src/backend/driver_pkg.vl"
-        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(reg_override)));
 #line 144 "src/backend/driver_pkg.vl"
-        PackageManifest m = manifest_load(m_path);
+    if (((sub_cmd != NULL && "install" != NULL) ? (strcmp(sub_cmd, "install") == 0) : (sub_cmd == "install"))) {
 #line 145 "src/backend/driver_pkg.vl"
-        if (m.has_error) {
-#line 145 "src/backend/driver_pkg.vl"
-            println_str(m.error_msg);
-#line 145 "src/backend/driver_pkg.vl"
-            return 1;
-        }
+        bool insecure = false;
 #line 146 "src/backend/driver_pkg.vl"
-        const char* m_dir = path_dirname_to_str(m_path);
+        bool allow_unverified = false;
 #line 147 "src/backend/driver_pkg.vl"
-        const char* lock_path = path_join_str(m_dir, "velo.lock");
+        const char* reg_override = "";
+#line 148 "src/backend/driver_pkg.vl"
+        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(allow_unverified)), (&(reg_override)));
+#line 149 "src/backend/driver_pkg.vl"
+        PackageManifest m = manifest_load(m_path);
 #line 150 "src/backend/driver_pkg.vl"
-        if ((!install_all_dependencies((&(m)), m_dir, insecure, reg_override))) {
-#line 151 "src/backend/driver_pkg.vl"
+        if (m.has_error) {
+#line 150 "src/backend/driver_pkg.vl"
+            println_str(m.error_msg);
+#line 150 "src/backend/driver_pkg.vl"
             return 1;
         }
+#line 151 "src/backend/driver_pkg.vl"
+        const char* m_dir = path_dirname_to_str(m_path);
+#line 152 "src/backend/driver_pkg.vl"
+        const char* lock_path = path_join_str(m_dir, "velo.lock");
 #line 155 "src/backend/driver_pkg.vl"
-        if ((!fs_exists(lock_path))) {
+        if ((!install_all_dependencies((&(m)), m_dir, insecure, allow_unverified, reg_override))) {
 #line 156 "src/backend/driver_pkg.vl"
-            LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
-#line 157 "src/backend/driver_pkg.vl"
-            const char* lock_text = lockfile_serialize((&(lock)));
-#line 158 "src/backend/driver_pkg.vl"
-            if ((!fs_write_str(lock_path, lock_text))) {
-#line 159 "src/backend/driver_pkg.vl"
-                println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
+            return 1;
+        }
 #line 160 "src/backend/driver_pkg.vl"
+        if ((!fs_exists(lock_path))) {
+#line 161 "src/backend/driver_pkg.vl"
+            LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
+#line 162 "src/backend/driver_pkg.vl"
+            const char* lock_text = lockfile_serialize((&(lock)));
+#line 163 "src/backend/driver_pkg.vl"
+            if ((!fs_write_str(lock_path, lock_text))) {
+#line 164 "src/backend/driver_pkg.vl"
+                println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
+#line 165 "src/backend/driver_pkg.vl"
                 return 1;
             }
-#line 162 "src/backend/driver_pkg.vl"
+#line 167 "src/backend/driver_pkg.vl"
             println_str(velo_str_format("[Velo] Created velo.lock with %lld dependencies.", (long long)(lock.count)));
-#line 163 "src/backend/driver_pkg.vl"
+#line 168 "src/backend/driver_pkg.vl"
             println_str("[Velo] All dependencies installed and locked successfully.");
-#line 164 "src/backend/driver_pkg.vl"
+#line 169 "src/backend/driver_pkg.vl"
             return 0;
         }
-#line 168 "src/backend/driver_pkg.vl"
-        LockFile lock = lockfile_load(lock_path);
-#line 169 "src/backend/driver_pkg.vl"
-        if (lock.has_error) {
-#line 169 "src/backend/driver_pkg.vl"
-            println_str(lock.error_msg);
-#line 169 "src/backend/driver_pkg.vl"
-            return 1;
-        }
-#line 170 "src/backend/driver_pkg.vl"
-        if ((!verify_lockfile_integrity((&(m)), m_dir, (&(lock))))) {
-#line 171 "src/backend/driver_pkg.vl"
-            return 1;
-        }
 #line 173 "src/backend/driver_pkg.vl"
-        println_str(velo_str_format("[Velo] All %lld dependencies verified against velo.lock.", (long long)(m.dep_count)));
+        LockFile lock = lockfile_load(lock_path);
 #line 174 "src/backend/driver_pkg.vl"
-        println_str("[Velo] Dependencies installation complete.");
+        if (lock.has_error) {
+#line 174 "src/backend/driver_pkg.vl"
+            println_str(lock.error_msg);
+#line 174 "src/backend/driver_pkg.vl"
+            return 1;
+        }
 #line 175 "src/backend/driver_pkg.vl"
-        return 0;
-    }
+        if ((!verify_lockfile_integrity((&(m)), m_dir, (&(lock))))) {
+#line 176 "src/backend/driver_pkg.vl"
+            return 1;
+        }
 #line 178 "src/backend/driver_pkg.vl"
-    if (((sub_cmd != NULL && "update" != NULL) ? (strcmp(sub_cmd, "update") == 0) : (sub_cmd == "update"))) {
+        println_str(velo_str_format("[Velo] All %lld dependencies verified against velo.lock.", (long long)(m.dep_count)));
 #line 179 "src/backend/driver_pkg.vl"
-        bool insecure = false;
+        println_str("[Velo] Dependencies installation complete.");
 #line 180 "src/backend/driver_pkg.vl"
-        const char* reg_override = "";
-#line 181 "src/backend/driver_pkg.vl"
-        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(reg_override)));
-#line 182 "src/backend/driver_pkg.vl"
-        PackageManifest m = manifest_load(m_path);
-#line 183 "src/backend/driver_pkg.vl"
-        if (m.has_error) {
-#line 183 "src/backend/driver_pkg.vl"
-            println_str(m.error_msg);
-#line 183 "src/backend/driver_pkg.vl"
-            return 1;
-        }
-#line 184 "src/backend/driver_pkg.vl"
-        const char* m_dir = path_dirname_to_str(m_path);
-#line 186 "src/backend/driver_pkg.vl"
-        if ((!install_all_dependencies((&(m)), m_dir, insecure, reg_override))) {
-#line 187 "src/backend/driver_pkg.vl"
-            return 1;
-        }
-#line 189 "src/backend/driver_pkg.vl"
-        LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
-#line 190 "src/backend/driver_pkg.vl"
-        const char* lock_text = lockfile_serialize((&(lock)));
-#line 191 "src/backend/driver_pkg.vl"
-        const char* lock_path = path_join_str(m_dir, "velo.lock");
-#line 192 "src/backend/driver_pkg.vl"
-        if ((!fs_write_str(lock_path, lock_text))) {
-#line 193 "src/backend/driver_pkg.vl"
-            println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
-#line 194 "src/backend/driver_pkg.vl"
-            return 1;
-        }
-#line 196 "src/backend/driver_pkg.vl"
-        println_str(velo_str_format("[Velo] Successfully updated velo.lock with %lld dependencies.", (long long)(lock.count)));
-#line 197 "src/backend/driver_pkg.vl"
         return 0;
     }
+#line 183 "src/backend/driver_pkg.vl"
+    if (((sub_cmd != NULL && "update" != NULL) ? (strcmp(sub_cmd, "update") == 0) : (sub_cmd == "update"))) {
+#line 184 "src/backend/driver_pkg.vl"
+        bool insecure = false;
+#line 185 "src/backend/driver_pkg.vl"
+        bool allow_unverified = false;
+#line 186 "src/backend/driver_pkg.vl"
+        const char* reg_override = "";
+#line 187 "src/backend/driver_pkg.vl"
+        const char* m_path = parse_pkg_args(argc, argv, (&(insecure)), (&(allow_unverified)), (&(reg_override)));
+#line 188 "src/backend/driver_pkg.vl"
+        PackageManifest m = manifest_load(m_path);
+#line 189 "src/backend/driver_pkg.vl"
+        if (m.has_error) {
+#line 189 "src/backend/driver_pkg.vl"
+            println_str(m.error_msg);
+#line 189 "src/backend/driver_pkg.vl"
+            return 1;
+        }
+#line 190 "src/backend/driver_pkg.vl"
+        const char* m_dir = path_dirname_to_str(m_path);
+#line 192 "src/backend/driver_pkg.vl"
+        if ((!install_all_dependencies((&(m)), m_dir, insecure, allow_unverified, reg_override))) {
+#line 193 "src/backend/driver_pkg.vl"
+            return 1;
+        }
+#line 195 "src/backend/driver_pkg.vl"
+        LockFile lock = generate_lockfile_from_manifest((&(m)), m_dir);
+#line 196 "src/backend/driver_pkg.vl"
+        const char* lock_text = lockfile_serialize((&(lock)));
+#line 197 "src/backend/driver_pkg.vl"
+        const char* lock_path = path_join_str(m_dir, "velo.lock");
+#line 198 "src/backend/driver_pkg.vl"
+        if ((!fs_write_str(lock_path, lock_text))) {
+#line 199 "src/backend/driver_pkg.vl"
+            println_str(velo_str_format("[Velo Error] Failed to write lockfile: %s", (const char*)(lock_path)));
 #line 200 "src/backend/driver_pkg.vl"
-    if (((sub_cmd != NULL && "tree" != NULL) ? (strcmp(sub_cmd, "tree") == 0) : (sub_cmd == "tree"))) {
-#line 201 "src/backend/driver_pkg.vl"
-        const char* m_path = "velo.pkg";
+            return 1;
+        }
 #line 202 "src/backend/driver_pkg.vl"
-        if ((argc > 3)) {
+        println_str(velo_str_format("[Velo] Successfully updated velo.lock with %lld dependencies.", (long long)(lock.count)));
 #line 203 "src/backend/driver_pkg.vl"
+        return 0;
+    }
+#line 206 "src/backend/driver_pkg.vl"
+    if (((sub_cmd != NULL && "tree" != NULL) ? (strcmp(sub_cmd, "tree") == 0) : (sub_cmd == "tree"))) {
+#line 207 "src/backend/driver_pkg.vl"
+        const char* m_path = "velo.pkg";
+#line 208 "src/backend/driver_pkg.vl"
+        if ((argc > 3)) {
+#line 209 "src/backend/driver_pkg.vl"
             m_path = argv[3];
         }
-#line 205 "src/backend/driver_pkg.vl"
+#line 211 "src/backend/driver_pkg.vl"
         return pkg_tree_run(resolve_manifest_path(m_path));
     }
-#line 208 "src/backend/driver_pkg.vl"
+#line 214 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "verify" != NULL) ? (strcmp(sub_cmd, "verify") == 0) : (sub_cmd == "verify"))) {
-#line 209 "src/backend/driver_pkg.vl"
+#line 215 "src/backend/driver_pkg.vl"
         const char* m_path = "velo.pkg";
-#line 210 "src/backend/driver_pkg.vl"
+#line 216 "src/backend/driver_pkg.vl"
         if ((argc > 3)) {
-#line 211 "src/backend/driver_pkg.vl"
+#line 217 "src/backend/driver_pkg.vl"
             m_path = argv[3];
         }
-#line 213 "src/backend/driver_pkg.vl"
+#line 219 "src/backend/driver_pkg.vl"
         return pkg_verify_run(resolve_manifest_path(m_path));
     }
-#line 216 "src/backend/driver_pkg.vl"
+#line 222 "src/backend/driver_pkg.vl"
     if (((sub_cmd != NULL && "publish" != NULL) ? (strcmp(sub_cmd, "publish") == 0) : (sub_cmd == "publish"))) {
-#line 217 "src/backend/driver_pkg.vl"
+#line 223 "src/backend/driver_pkg.vl"
         return pkg_publish_run(argc, argv);
     }
-#line 220 "src/backend/driver_pkg.vl"
-    if ((((sub_cmd != NULL && "build" != NULL) ? (strcmp(sub_cmd, "build") == 0) : (sub_cmd == "build")) || ((sub_cmd != NULL && "run" != NULL) ? (strcmp(sub_cmd, "run") == 0) : (sub_cmd == "run")))) {
-#line 221 "src/backend/driver_pkg.vl"
-        const char* manifest_path = "";
-#line 222 "src/backend/driver_pkg.vl"
-        const char* output_exe = "";
-#line 223 "src/backend/driver_pkg.vl"
-        const char* cc = "gcc";
-#line 224 "src/backend/driver_pkg.vl"
-        bool debug_mode = false;
-#line 225 "src/backend/driver_pkg.vl"
-        bool release_mode = false;
 #line 226 "src/backend/driver_pkg.vl"
-        const char* opt_level = "";
+    if ((((sub_cmd != NULL && "build" != NULL) ? (strcmp(sub_cmd, "build") == 0) : (sub_cmd == "build")) || ((sub_cmd != NULL && "run" != NULL) ? (strcmp(sub_cmd, "run") == 0) : (sub_cmd == "run")))) {
 #line 227 "src/backend/driver_pkg.vl"
-        StringBuilder linker_sb = create_sb(256);
+        const char* manifest_path = "";
 #line 228 "src/backend/driver_pkg.vl"
-        StringBuilder run_args_sb = create_sb(256);
+        const char* output_exe = "";
 #line 229 "src/backend/driver_pkg.vl"
-        bool after_double_dash = false;
+        const char* cc = "gcc";
+#line 230 "src/backend/driver_pkg.vl"
+        bool debug_mode = false;
 #line 231 "src/backend/driver_pkg.vl"
-        int32_t i = 3;
+        bool release_mode = false;
 #line 232 "src/backend/driver_pkg.vl"
-        for (int32_t it = 0; ((i < argc)); it++) {
+        const char* opt_level = "";
 #line 233 "src/backend/driver_pkg.vl"
-            const char* arg = argv[i];
+        StringBuilder linker_sb = create_sb(256);
 #line 234 "src/backend/driver_pkg.vl"
+        StringBuilder run_args_sb = create_sb(256);
+#line 235 "src/backend/driver_pkg.vl"
+        bool after_double_dash = false;
+#line 237 "src/backend/driver_pkg.vl"
+        int32_t i = 3;
+#line 238 "src/backend/driver_pkg.vl"
+        for (int32_t it = 0; ((i < argc)); it++) {
+#line 239 "src/backend/driver_pkg.vl"
+            const char* arg = argv[i];
+#line 240 "src/backend/driver_pkg.vl"
             if (after_double_dash) {
-#line 235 "src/backend/driver_pkg.vl"
+#line 241 "src/backend/driver_pkg.vl"
                 if (velo_cmp_gt_u_s(run_args_sb.len, 0)) {
-#line 235 "src/backend/driver_pkg.vl"
+#line 241 "src/backend/driver_pkg.vl"
                     sb_append_char((&(run_args_sb)), ' ');
                 }
-#line 236 "src/backend/driver_pkg.vl"
+#line 242 "src/backend/driver_pkg.vl"
                 sb_append_str((&(run_args_sb)), arg);
             } else
-#line 237 "src/backend/driver_pkg.vl"
+#line 243 "src/backend/driver_pkg.vl"
             if (((arg != NULL && "--" != NULL) ? (strcmp(arg, "--") == 0) : (arg == "--"))) {
-#line 238 "src/backend/driver_pkg.vl"
+#line 244 "src/backend/driver_pkg.vl"
                 after_double_dash = true;
             } else
-#line 239 "src/backend/driver_pkg.vl"
+#line 245 "src/backend/driver_pkg.vl"
             if ((((arg != NULL && "--cc" != NULL) ? (strcmp(arg, "--cc") == 0) : (arg == "--cc")) && ((i + 1) < argc))) {
-#line 240 "src/backend/driver_pkg.vl"
+#line 246 "src/backend/driver_pkg.vl"
                 cc = argv[(i + 1)];
-#line 241 "src/backend/driver_pkg.vl"
+#line 247 "src/backend/driver_pkg.vl"
                 i += 1;
             } else
-#line 242 "src/backend/driver_pkg.vl"
+#line 248 "src/backend/driver_pkg.vl"
             if ((((((velo_cmp_gt_u_s(((usize)strlen(arg)), 5) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], '-')) && velo_cmp_eq_u_s(arg[2], 'c')) && velo_cmp_eq_u_s(arg[3], 'c')) && velo_cmp_eq_u_s(arg[4], '='))) {
-#line 243 "src/backend/driver_pkg.vl"
+#line 249 "src/backend/driver_pkg.vl"
                 cc = copy_slice_to_string(arg, 5, (((usize)strlen(arg)) - 5));
             } else
-#line 244 "src/backend/driver_pkg.vl"
+#line 250 "src/backend/driver_pkg.vl"
             if ((((arg != NULL && "-o" != NULL) ? (strcmp(arg, "-o") == 0) : (arg == "-o")) && ((i + 1) < argc))) {
-#line 245 "src/backend/driver_pkg.vl"
+#line 251 "src/backend/driver_pkg.vl"
                 output_exe = argv[(i + 1)];
-#line 246 "src/backend/driver_pkg.vl"
+#line 252 "src/backend/driver_pkg.vl"
                 i += 1;
             } else
-#line 247 "src/backend/driver_pkg.vl"
+#line 253 "src/backend/driver_pkg.vl"
             if (((arg != NULL && "--debug" != NULL) ? (strcmp(arg, "--debug") == 0) : (arg == "--debug"))) {
-#line 248 "src/backend/driver_pkg.vl"
+#line 254 "src/backend/driver_pkg.vl"
                 debug_mode = true;
             } else
-#line 249 "src/backend/driver_pkg.vl"
+#line 255 "src/backend/driver_pkg.vl"
             if (((arg != NULL && "--release" != NULL) ? (strcmp(arg, "--release") == 0) : (arg == "--release"))) {
-#line 250 "src/backend/driver_pkg.vl"
+#line 256 "src/backend/driver_pkg.vl"
                 release_mode = true;
             } else
-#line 251 "src/backend/driver_pkg.vl"
+#line 257 "src/backend/driver_pkg.vl"
             if ((((arg != NULL && "-O" != NULL) ? (strcmp(arg, "-O") == 0) : (arg == "-O")) && ((i + 1) < argc))) {
-#line 252 "src/backend/driver_pkg.vl"
+#line 258 "src/backend/driver_pkg.vl"
                 opt_level = argv[(i + 1)];
-#line 253 "src/backend/driver_pkg.vl"
+#line 259 "src/backend/driver_pkg.vl"
                 i += 1;
             } else
-#line 254 "src/backend/driver_pkg.vl"
+#line 260 "src/backend/driver_pkg.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'O'))) {
-#line 255 "src/backend/driver_pkg.vl"
+#line 261 "src/backend/driver_pkg.vl"
                 opt_level = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
             } else
-#line 256 "src/backend/driver_pkg.vl"
+#line 262 "src/backend/driver_pkg.vl"
             if ((((arg != NULL && "-l" != NULL) ? (strcmp(arg, "-l") == 0) : (arg == "-l")) && ((i + 1) < argc))) {
-#line 257 "src/backend/driver_pkg.vl"
+#line 263 "src/backend/driver_pkg.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 257 "src/backend/driver_pkg.vl"
+#line 263 "src/backend/driver_pkg.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 258 "src/backend/driver_pkg.vl"
+#line 264 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), "-l");
-#line 259 "src/backend/driver_pkg.vl"
+#line 265 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), argv[(i + 1)]);
-#line 260 "src/backend/driver_pkg.vl"
+#line 266 "src/backend/driver_pkg.vl"
                 i += 1;
             } else
-#line 261 "src/backend/driver_pkg.vl"
+#line 267 "src/backend/driver_pkg.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'l'))) {
-#line 262 "src/backend/driver_pkg.vl"
+#line 268 "src/backend/driver_pkg.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 262 "src/backend/driver_pkg.vl"
+#line 268 "src/backend/driver_pkg.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 263 "src/backend/driver_pkg.vl"
+#line 269 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), arg);
             } else
-#line 264 "src/backend/driver_pkg.vl"
+#line 270 "src/backend/driver_pkg.vl"
             if ((((arg != NULL && "-L" != NULL) ? (strcmp(arg, "-L") == 0) : (arg == "-L")) && ((i + 1) < argc))) {
-#line 265 "src/backend/driver_pkg.vl"
+#line 271 "src/backend/driver_pkg.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 265 "src/backend/driver_pkg.vl"
+#line 271 "src/backend/driver_pkg.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 266 "src/backend/driver_pkg.vl"
+#line 272 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), "-L");
-#line 267 "src/backend/driver_pkg.vl"
+#line 273 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), quote_path(path_to_native_str(argv[(i + 1)])));
-#line 268 "src/backend/driver_pkg.vl"
+#line 274 "src/backend/driver_pkg.vl"
                 i += 1;
             } else
-#line 269 "src/backend/driver_pkg.vl"
+#line 275 "src/backend/driver_pkg.vl"
             if (((velo_cmp_gt_u_s(((usize)strlen(arg)), 2) && velo_cmp_eq_u_s(arg[0], '-')) && velo_cmp_eq_u_s(arg[1], 'L'))) {
-#line 270 "src/backend/driver_pkg.vl"
+#line 276 "src/backend/driver_pkg.vl"
                 if (velo_cmp_gt_u_s(linker_sb.len, 0)) {
-#line 270 "src/backend/driver_pkg.vl"
+#line 276 "src/backend/driver_pkg.vl"
                     sb_append_char((&(linker_sb)), ' ');
                 }
-#line 271 "src/backend/driver_pkg.vl"
+#line 277 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), "-L");
-#line 272 "src/backend/driver_pkg.vl"
+#line 278 "src/backend/driver_pkg.vl"
                 const char* raw_arg = copy_slice_to_string(arg, 2, (((usize)strlen(arg)) - 2));
-#line 273 "src/backend/driver_pkg.vl"
+#line 279 "src/backend/driver_pkg.vl"
                 sb_append_str((&(linker_sb)), quote_path(path_to_native_str(raw_arg)));
             } else
-#line 274 "src/backend/driver_pkg.vl"
+#line 280 "src/backend/driver_pkg.vl"
             if (((((arg != NULL && "--unsafe-shelf-index" != NULL) ? (strcmp(arg, "--unsafe-shelf-index") != 0) : (arg != "--unsafe-shelf-index")) && ((arg != NULL && "--unsafe-array-index" != NULL) ? (strcmp(arg, "--unsafe-array-index") != 0) : (arg != "--unsafe-array-index"))) && ((arg != NULL && "--unsafe-index" != NULL) ? (strcmp(arg, "--unsafe-index") != 0) : (arg != "--unsafe-index")))) {
-#line 275 "src/backend/driver_pkg.vl"
+#line 281 "src/backend/driver_pkg.vl"
                 if (velo_cmp_eq_u_s(((usize)strlen(manifest_path)), 0)) {
-#line 276 "src/backend/driver_pkg.vl"
+#line 282 "src/backend/driver_pkg.vl"
                     bool is_pkg_file = (fs_is_file(arg) || velo_str_ends_with(arg, ".pkg"));
-#line 277 "src/backend/driver_pkg.vl"
+#line 283 "src/backend/driver_pkg.vl"
                     bool is_dir = fs_is_dir(arg);
-#line 278 "src/backend/driver_pkg.vl"
+#line 284 "src/backend/driver_pkg.vl"
                     if (((is_pkg_file || is_dir) || (!fs_exists("velo.pkg")))) {
-#line 279 "src/backend/driver_pkg.vl"
+#line 285 "src/backend/driver_pkg.vl"
                         manifest_path = arg;
                     } else {
-#line 281 "src/backend/driver_pkg.vl"
+#line 287 "src/backend/driver_pkg.vl"
                         manifest_path = "velo.pkg";
-#line 282 "src/backend/driver_pkg.vl"
+#line 288 "src/backend/driver_pkg.vl"
                         if (velo_cmp_gt_u_s(run_args_sb.len, 0)) {
-#line 282 "src/backend/driver_pkg.vl"
+#line 288 "src/backend/driver_pkg.vl"
                             sb_append_char((&(run_args_sb)), ' ');
                         }
-#line 283 "src/backend/driver_pkg.vl"
+#line 289 "src/backend/driver_pkg.vl"
                         sb_append_str((&(run_args_sb)), arg);
                     }
                 } else {
-#line 286 "src/backend/driver_pkg.vl"
+#line 292 "src/backend/driver_pkg.vl"
                     if (velo_cmp_gt_u_s(run_args_sb.len, 0)) {
-#line 286 "src/backend/driver_pkg.vl"
+#line 292 "src/backend/driver_pkg.vl"
                         sb_append_char((&(run_args_sb)), ' ');
                     }
-#line 287 "src/backend/driver_pkg.vl"
+#line 293 "src/backend/driver_pkg.vl"
                     sb_append_str((&(run_args_sb)), arg);
                 }
             }
-#line 290 "src/backend/driver_pkg.vl"
+#line 296 "src/backend/driver_pkg.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_850: __attribute__((unused));
+            __loop_cont_860: __attribute__((unused));
 #else
-            __loop_cont_850: ;
+            __loop_cont_860: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_850: __attribute__((unused));
+        __loop_break_860: __attribute__((unused));
 #else
-        __loop_break_850: ;
+        __loop_break_860: ;
 #endif
-#line 293 "src/backend/driver_pkg.vl"
+#line 299 "src/backend/driver_pkg.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(manifest_path)), 0)) {
-#line 294 "src/backend/driver_pkg.vl"
+#line 300 "src/backend/driver_pkg.vl"
             manifest_path = "velo.pkg";
         }
-#line 296 "src/backend/driver_pkg.vl"
-        manifest_path = resolve_manifest_path(manifest_path);
-#line 298 "src/backend/driver_pkg.vl"
-        if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
-#line 299 "src/backend/driver_pkg.vl"
-            println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
-#line 300 "src/backend/driver_pkg.vl"
-            return 1;
-        }
 #line 302 "src/backend/driver_pkg.vl"
-        if ((debug_mode && release_mode)) {
-#line 303 "src/backend/driver_pkg.vl"
-            println_str("[Velo Error] Cannot specify both --debug and --release");
+        manifest_path = resolve_manifest_path(manifest_path);
 #line 304 "src/backend/driver_pkg.vl"
+        if (((((cc != NULL && "gcc" != NULL) ? (strcmp(cc, "gcc") != 0) : (cc != "gcc")) && ((cc != NULL && "cl" != NULL) ? (strcmp(cc, "cl") != 0) : (cc != "cl"))) && ((cc != NULL && "clang" != NULL) ? (strcmp(cc, "clang") != 0) : (cc != "clang")))) {
+#line 305 "src/backend/driver_pkg.vl"
+            println_str(velo_str_format("[Velo Error] Unknown C compiler backend '%s'. Expected 'gcc', 'clang', or 'cl'.", (const char*)(cc)));
+#line 306 "src/backend/driver_pkg.vl"
             return 1;
         }
-#line 307 "src/backend/driver_pkg.vl"
-        PackageManifest m = manifest_load(manifest_path);
 #line 308 "src/backend/driver_pkg.vl"
-        if (m.has_error) {
+        if ((debug_mode && release_mode)) {
 #line 309 "src/backend/driver_pkg.vl"
-            println_str(m.error_msg);
+            println_str("[Velo Error] Cannot specify both --debug and --release");
 #line 310 "src/backend/driver_pkg.vl"
             return 1;
         }
 #line 313 "src/backend/driver_pkg.vl"
-        const char* m_dir = path_dirname_to_str(manifest_path);
+        PackageManifest m = manifest_load(manifest_path);
 #line 314 "src/backend/driver_pkg.vl"
-        const char* entry_path = path_join_str(m_dir, m.pkg.entry);
+        if (m.has_error) {
 #line 315 "src/backend/driver_pkg.vl"
-        if ((!fs_exists(entry_path))) {
+            println_str(m.error_msg);
 #line 316 "src/backend/driver_pkg.vl"
-            println_str(velo_str_format("[Velo Error] Entry source file not found: %s", (const char*)(entry_path)));
-#line 317 "src/backend/driver_pkg.vl"
             return 1;
         }
+#line 319 "src/backend/driver_pkg.vl"
+        const char* m_dir = path_dirname_to_str(manifest_path);
 #line 320 "src/backend/driver_pkg.vl"
-        const char* lock_path = path_join_str(m_dir, "velo.lock");
+        const char* entry_path = path_join_str(m_dir, m.pkg.entry);
 #line 321 "src/backend/driver_pkg.vl"
-        if (fs_exists(lock_path)) {
+        if ((!fs_exists(entry_path))) {
 #line 322 "src/backend/driver_pkg.vl"
+            println_str(velo_str_format("[Velo Error] Entry source file not found: %s", (const char*)(entry_path)));
+#line 323 "src/backend/driver_pkg.vl"
+            return 1;
+        }
+#line 326 "src/backend/driver_pkg.vl"
+        const char* lock_path = path_join_str(m_dir, "velo.lock");
+#line 327 "src/backend/driver_pkg.vl"
+        if (fs_exists(lock_path)) {
+#line 328 "src/backend/driver_pkg.vl"
             LockFile lock = lockfile_load(lock_path);
-#line 323 "src/backend/driver_pkg.vl"
+#line 329 "src/backend/driver_pkg.vl"
             if (lock.has_error) {
-#line 323 "src/backend/driver_pkg.vl"
+#line 329 "src/backend/driver_pkg.vl"
                 println_str(lock.error_msg);
-#line 323 "src/backend/driver_pkg.vl"
+#line 329 "src/backend/driver_pkg.vl"
                 return 1;
             }
-#line 324 "src/backend/driver_pkg.vl"
+#line 330 "src/backend/driver_pkg.vl"
             if ((!verify_lockfile_integrity((&(m)), m_dir, (&(lock))))) {
-#line 325 "src/backend/driver_pkg.vl"
+#line 331 "src/backend/driver_pkg.vl"
                 return 1;
             }
         }
-#line 329 "src/backend/driver_pkg.vl"
-        append_pkg_linker_items((&(linker_sb)), m.link.first_lib, true);
-#line 330 "src/backend/driver_pkg.vl"
-        append_pkg_linker_items((&(linker_sb)), m.link.first_flag, false);
-#line 331 "src/backend/driver_pkg.vl"
-        const char* linker_flags = sb_to_string((&(linker_sb)));
-#line 332 "src/backend/driver_pkg.vl"
-        const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
-#line 334 "src/backend/driver_pkg.vl"
-        if (((sub_cmd != NULL && "build" != NULL) ? (strcmp(sub_cmd, "build") == 0) : (sub_cmd == "build"))) {
 #line 335 "src/backend/driver_pkg.vl"
-            if (velo_cmp_eq_u_s(((usize)strlen(output_exe)), 0)) {
+        append_pkg_linker_items((&(linker_sb)), m.link.first_lib, true);
 #line 336 "src/backend/driver_pkg.vl"
+        append_pkg_linker_items((&(linker_sb)), m.link.first_flag, false);
+#line 337 "src/backend/driver_pkg.vl"
+        const char* linker_flags = sb_to_string((&(linker_sb)));
+#line 338 "src/backend/driver_pkg.vl"
+        const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
+#line 340 "src/backend/driver_pkg.vl"
+        if (((sub_cmd != NULL && "build" != NULL) ? (strcmp(sub_cmd, "build") == 0) : (sub_cmd == "build"))) {
+#line 341 "src/backend/driver_pkg.vl"
+            if (velo_cmp_eq_u_s(((usize)strlen(output_exe)), 0)) {
+#line 342 "src/backend/driver_pkg.vl"
                 output_exe = resolve_default_output_exe(m_dir, m.pkg.name);
             }
-#line 338 "src/backend/driver_pkg.vl"
+#line 344 "src/backend/driver_pkg.vl"
             bool ok = false;
-#line 339 "src/backend/driver_pkg.vl"
+#line 345 "src/backend/driver_pkg.vl"
             {
                 size_t __zone_wm_1 = velo_zone_push();
-#line 340 "src/backend/driver_pkg.vl"
+#line 346 "src/backend/driver_pkg.vl"
                 ok = build_executable(entry_path, output_exe, unsafe_index, opt_flags, linker_flags, cc);
-#line 341 "src/backend/driver_pkg.vl"
+#line 347 "src/backend/driver_pkg.vl"
                 if (ok) {
-#line 342 "src/backend/driver_pkg.vl"
+#line 348 "src/backend/driver_pkg.vl"
                     println_str("[Velo] Successfully built binary!");
                 } else {
-#line 344 "src/backend/driver_pkg.vl"
+#line 350 "src/backend/driver_pkg.vl"
                     println_str("[Velo Error] Build failed.");
                 }
                 velo_zone_pop(__zone_wm_1);
             }
-#line 347 "src/backend/driver_pkg.vl"
+#line 353 "src/backend/driver_pkg.vl"
             if (ok) {
-#line 347 "src/backend/driver_pkg.vl"
+#line 353 "src/backend/driver_pkg.vl"
                 return 0;
             }
-#line 348 "src/backend/driver_pkg.vl"
+#line 354 "src/backend/driver_pkg.vl"
             return 1;
         }
-#line 352 "src/backend/driver_pkg.vl"
-        StringBuilder exe_sb = create_sb(128);
-#line 353 "src/backend/driver_pkg.vl"
-        sb_append_str((&(exe_sb)), ".velo_cache/");
-#line 354 "src/backend/driver_pkg.vl"
-        sb_append_str((&(exe_sb)), m.pkg.name);
-#line 355 "src/backend/driver_pkg.vl"
-        sb_append_str((&(exe_sb)), ".exe");
-#line 356 "src/backend/driver_pkg.vl"
-        const char* run_exe_path = sb_to_string((&(exe_sb)));
 #line 358 "src/backend/driver_pkg.vl"
-        bool ok = false;
+        StringBuilder exe_sb = create_sb(128);
 #line 359 "src/backend/driver_pkg.vl"
+        sb_append_str((&(exe_sb)), ".velo_cache/");
+#line 360 "src/backend/driver_pkg.vl"
+        sb_append_str((&(exe_sb)), m.pkg.name);
+#line 361 "src/backend/driver_pkg.vl"
+        sb_append_str((&(exe_sb)), ".exe");
+#line 362 "src/backend/driver_pkg.vl"
+        const char* run_exe_path = sb_to_string((&(exe_sb)));
+#line 364 "src/backend/driver_pkg.vl"
+        bool ok = false;
+#line 365 "src/backend/driver_pkg.vl"
         {
             size_t __zone_wm_2 = velo_zone_push();
-#line 360 "src/backend/driver_pkg.vl"
+#line 366 "src/backend/driver_pkg.vl"
             ok = build_executable(entry_path, run_exe_path, unsafe_index, opt_flags, linker_flags, cc);
             velo_zone_pop(__zone_wm_2);
         }
-#line 362 "src/backend/driver_pkg.vl"
+#line 368 "src/backend/driver_pkg.vl"
         if ((!ok)) {
-#line 363 "src/backend/driver_pkg.vl"
+#line 369 "src/backend/driver_pkg.vl"
             return 1;
         }
-#line 365 "src/backend/driver_pkg.vl"
+#line 371 "src/backend/driver_pkg.vl"
         const char* run_args = sb_to_string((&(run_args_sb)));
-#line 366 "src/backend/driver_pkg.vl"
+#line 372 "src/backend/driver_pkg.vl"
         const char* run_cmd = assemble_runner_cmd(cc, run_exe_path, run_args);
-#line 367 "src/backend/driver_pkg.vl"
+#line 373 "src/backend/driver_pkg.vl"
         return os_system(run_cmd);
     }
-#line 370 "src/backend/driver_pkg.vl"
+#line 376 "src/backend/driver_pkg.vl"
     println_str(velo_str_format("[Velo Error] Unknown 'pkg' subcommand '%s'.", (const char*)(sub_cmd)));
-#line 371 "src/backend/driver_pkg.vl"
+#line 377 "src/backend/driver_pkg.vl"
     return 1;
 }
 
@@ -83163,15 +83750,15 @@ int32_t handle_run_cmd_mode(int32_t argc, const char** argv, bool unsafe_index, 
 #line 102 "src/cli_cmd.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_851: __attribute__((unused));
+        __loop_cont_861: __attribute__((unused));
 #else
-        __loop_cont_851: ;
+        __loop_cont_861: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_851: __attribute__((unused));
+    __loop_break_861: __attribute__((unused));
 #else
-    __loop_break_851: ;
+    __loop_break_861: ;
 #endif
 #line 104 "src/cli_cmd.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
@@ -83474,15 +84061,15 @@ int32_t handle_build_cmd_mode(int32_t argc, const char** argv, bool unsafe_index
 #line 235 "src/cli_cmd.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_852: __attribute__((unused));
+        __loop_cont_862: __attribute__((unused));
 #else
-        __loop_cont_852: ;
+        __loop_cont_862: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_852: __attribute__((unused));
+    __loop_break_862: __attribute__((unused));
 #else
-    __loop_break_852: ;
+    __loop_break_862: ;
 #endif
 #line 237 "src/cli_cmd.vl"
     if ((verify_determinism && velo_cmp_eq_u_s(((usize)strlen(source_file)), 0))) {
@@ -83636,12 +84223,12 @@ int32_t read_lsp_line(BufferedReader* r, uint8_t* out_buf, size_t max_len) {
                 return (-1);
             }
 #line 17 "src/lsp/transport.vl"
-            goto __loop_break_853;
+            goto __loop_break_863;
         }
 #line 19 "src/lsp/transport.vl"
         if ((b == ((uint8_t)(10)))) {
 #line 20 "src/lsp/transport.vl"
-            goto __loop_break_853;
+            goto __loop_break_863;
         }
 #line 22 "src/lsp/transport.vl"
         if ((b != ((uint8_t)(13)))) {
@@ -83651,15 +84238,15 @@ int32_t read_lsp_line(BufferedReader* r, uint8_t* out_buf, size_t max_len) {
             count += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_853: __attribute__((unused));
+        __loop_cont_863: __attribute__((unused));
 #else
-        __loop_cont_853: ;
+        __loop_cont_863: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_853: __attribute__((unused));
+    __loop_break_863: __attribute__((unused));
 #else
-    __loop_break_853: ;
+    __loop_break_863: ;
 #endif
 #line 27 "src/lsp/transport.vl"
     out_buf[count] = ((uint8_t)(0));
@@ -83702,15 +84289,15 @@ bool line_starts_with_ci(uint8_t* buf, size_t len, const char* prefix) {
 #line 42 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_854: __attribute__((unused));
+        __loop_cont_864: __attribute__((unused));
 #else
-        __loop_cont_854: ;
+        __loop_cont_864: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_854: __attribute__((unused));
+    __loop_break_864: __attribute__((unused));
 #else
-    __loop_break_854: ;
+    __loop_break_864: ;
 #endif
 #line 44 "src/lsp/transport.vl"
     return true;
@@ -83725,15 +84312,15 @@ size_t parse_header_length(uint8_t* buf, size_t len) {
 #line 51 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_855: __attribute__((unused));
+        __loop_cont_865: __attribute__((unused));
 #else
-        __loop_cont_855: ;
+        __loop_cont_865: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_855: __attribute__((unused));
+    __loop_break_865: __attribute__((unused));
 #else
-    __loop_break_855: ;
+    __loop_break_865: ;
 #endif
 #line 53 "src/lsp/transport.vl"
     if (((i < len) && (buf[i] == ((uint8_t)(':'))))) {
@@ -83745,15 +84332,15 @@ size_t parse_header_length(uint8_t* buf, size_t len) {
 #line 57 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_856: __attribute__((unused));
+        __loop_cont_866: __attribute__((unused));
 #else
-        __loop_cont_856: ;
+        __loop_cont_866: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_856: __attribute__((unused));
+    __loop_break_866: __attribute__((unused));
 #else
-    __loop_break_856: ;
+    __loop_break_866: ;
 #endif
 #line 59 "src/lsp/transport.vl"
     size_t result = 0;
@@ -83764,15 +84351,15 @@ size_t parse_header_length(uint8_t* buf, size_t len) {
 #line 62 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_857: __attribute__((unused));
+        __loop_cont_867: __attribute__((unused));
 #else
-        __loop_cont_857: ;
+        __loop_cont_867: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_857: __attribute__((unused));
+    __loop_break_867: __attribute__((unused));
 #else
-    __loop_break_857: ;
+    __loop_break_867: ;
 #endif
 #line 64 "src/lsp/transport.vl"
     return result;
@@ -83798,7 +84385,7 @@ const char* read_lsp_message(BufferedReader* r, uint8_t* line_buf) {
 #line 78 "src/lsp/transport.vl"
             if (has_len) {
 #line 79 "src/lsp/transport.vl"
-                goto __loop_break_858;
+                goto __loop_break_868;
             }
         } else {
 #line 82 "src/lsp/transport.vl"
@@ -83810,15 +84397,15 @@ const char* read_lsp_message(BufferedReader* r, uint8_t* line_buf) {
             }
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_858: __attribute__((unused));
+        __loop_cont_868: __attribute__((unused));
 #else
-        __loop_cont_858: ;
+        __loop_cont_868: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_858: __attribute__((unused));
+    __loop_break_868: __attribute__((unused));
 #else
-    __loop_break_858: ;
+    __loop_break_868: ;
 #endif
 #line 89 "src/lsp/transport.vl"
     if (((!has_len) || velo_cmp_eq_u_s(content_len, 0))) {
@@ -83850,15 +84437,15 @@ const char* read_lsp_message(BufferedReader* r, uint8_t* line_buf) {
 #line 106 "src/lsp/transport.vl"
         read_total += n;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_859: __attribute__((unused));
+        __loop_cont_869: __attribute__((unused));
 #else
-        __loop_cont_859: ;
+        __loop_cont_869: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_859: __attribute__((unused));
+    __loop_break_869: __attribute__((unused));
 #else
-    __loop_break_859: ;
+    __loop_break_869: ;
 #endif
 #line 108 "src/lsp/transport.vl"
     body_buf[content_len] = ((uint8_t)(0));
@@ -83928,15 +84515,15 @@ void lsp_json_escape(StringBuilder* sb, const char* s) {
 #line 142 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_860: __attribute__((unused));
+        __loop_cont_870: __attribute__((unused));
 #else
-        __loop_cont_860: ;
+        __loop_cont_870: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_860: __attribute__((unused));
+    __loop_break_870: __attribute__((unused));
 #else
-    __loop_break_860: ;
+    __loop_break_870: ;
 #endif
 }
 
@@ -83974,15 +84561,15 @@ void lsp_append_id(StringBuilder* sb, JsonValue* id_node) {
 #line 162 "src/lsp/transport.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_861: __attribute__((unused));
+            __loop_cont_871: __attribute__((unused));
 #else
-            __loop_cont_861: ;
+            __loop_cont_871: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_861: __attribute__((unused));
+        __loop_break_871: __attribute__((unused));
 #else
-        __loop_break_861: ;
+        __loop_break_871: ;
 #endif
 #line 164 "src/lsp/transport.vl"
         sb_append_char(sb, '"');
@@ -84077,15 +84664,15 @@ const char* lsp_path_to_uri(const char* path) {
 #line 218 "src/lsp/transport.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_862: __attribute__((unused));
+        __loop_cont_872: __attribute__((unused));
 #else
-        __loop_cont_862: ;
+        __loop_cont_872: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_862: __attribute__((unused));
+    __loop_break_872: __attribute__((unused));
 #else
-    __loop_break_862: ;
+    __loop_break_872: ;
 #endif
 #line 220 "src/lsp/transport.vl"
     return sb_to_string((&(sb)));
@@ -84240,7 +84827,7 @@ const char* lsp_uri_to_path(const char* uri) {
 #line 65 "src/lsp/analysis.vl"
                 i += 3;
 #line 66 "src/lsp/analysis.vl"
-                goto __loop_cont_863;
+                goto __loop_cont_873;
             }
         }
 #line 69 "src/lsp/analysis.vl"
@@ -84250,15 +84837,15 @@ const char* lsp_uri_to_path(const char* uri) {
 #line 71 "src/lsp/analysis.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_863: __attribute__((unused));
+        __loop_cont_873: __attribute__((unused));
 #else
-        __loop_cont_863: ;
+        __loop_cont_873: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_863: __attribute__((unused));
+    __loop_break_873: __attribute__((unused));
 #else
-    __loop_break_863: ;
+    __loop_break_873: ;
 #endif
 #line 73 "src/lsp/analysis.vl"
     out[o] = ((uint8_t)(0));
@@ -84477,15 +85064,15 @@ void lsp_publish_collected_diagnostics(const char* uri, int32_t version, const c
 #line 188 "src/lsp/analysis.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_864: __attribute__((unused));
+            __loop_cont_874: __attribute__((unused));
 #else
-            __loop_cont_864: ;
+            __loop_cont_874: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_864: __attribute__((unused));
+        __loop_break_874: __attribute__((unused));
 #else
-        __loop_break_864: ;
+        __loop_break_874: ;
 #endif
 #line 191 "src/lsp/analysis.vl"
         sb_append_str((&(sb)), "]}}");
@@ -84571,15 +85158,15 @@ void lsp_analyze_document(const char* uri, const char* text, int32_t version) {
 #line 244 "src/lsp/analysis.vl"
                         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_865: __attribute__((unused));
+                        __loop_cont_875: __attribute__((unused));
 #else
-                        __loop_cont_865: ;
+                        __loop_cont_875: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_865: __attribute__((unused));
+                    __loop_break_875: __attribute__((unused));
 #else
-                    __loop_break_865: ;
+                    __loop_break_875: ;
 #endif
 #line 248 "src/lsp/analysis.vl"
                     StmtNode* decl = prog->first_decl;
@@ -84621,15 +85208,15 @@ void lsp_analyze_document(const char* uri, const char* text, int32_t version) {
 #line 269 "src/lsp/analysis.vl"
                         decl = nxt;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_866: __attribute__((unused));
+                        __loop_cont_876: __attribute__((unused));
 #else
-                        __loop_cont_866: ;
+                        __loop_cont_876: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_866: __attribute__((unused));
+                    __loop_break_876: __attribute__((unused));
 #else
-                    __loop_break_866: ;
+                    __loop_break_876: ;
 #endif
 #line 272 "src/lsp/analysis.vl"
                     if (((!p.had_error) && (d.first_decl != NULL))) {
@@ -84686,15 +85273,15 @@ const char* lsp_slice_to_heap_str(StrSlice s) {
 #line 38 "src/lsp/doc_store.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_867: __attribute__((unused));
+        __loop_cont_877: __attribute__((unused));
 #else
-        __loop_cont_867: ;
+        __loop_cont_877: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_867: __attribute__((unused));
+    __loop_break_877: __attribute__((unused));
 #else
-    __loop_break_867: ;
+    __loop_break_877: ;
 #endif
 #line 40 "src/lsp/doc_store.vl"
     buf[s.len] = ((uint8_t)(0));
@@ -84716,15 +85303,15 @@ LspDoc* lsp_find_doc(LspServerState* state, StrSlice uri_slice) {
 #line 51 "src/lsp/doc_store.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_868: __attribute__((unused));
+        __loop_cont_878: __attribute__((unused));
 #else
-        __loop_cont_868: ;
+        __loop_cont_878: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_868: __attribute__((unused));
+    __loop_break_878: __attribute__((unused));
 #else
-    __loop_break_868: ;
+    __loop_break_878: ;
 #endif
 #line 53 "src/lsp/doc_store.vl"
     return NULL;
@@ -84758,15 +85345,15 @@ void lsp_store_doc(LspServerState* state, const char* uri, const char* text, int
 #line 71 "src/lsp/doc_store.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_869: __attribute__((unused));
+        __loop_cont_879: __attribute__((unused));
 #else
-        __loop_cont_869: ;
+        __loop_cont_879: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_869: __attribute__((unused));
+    __loop_break_879: __attribute__((unused));
 #else
-    __loop_break_869: ;
+    __loop_break_879: ;
 #endif
 #line 73 "src/lsp/doc_store.vl"
     LspDoc* node = ((LspDoc*)velo_heap_alloc(sizeof(LspDoc), (size_t)(1)));
@@ -84820,15 +85407,15 @@ void lsp_close_doc(LspServerState* state, StrSlice uri_slice) {
 #line 102 "src/lsp/doc_store.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_870: __attribute__((unused));
+        __loop_cont_880: __attribute__((unused));
 #else
-        __loop_cont_870: ;
+        __loop_cont_880: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_870: __attribute__((unused));
+    __loop_break_880: __attribute__((unused));
 #else
-    __loop_break_870: ;
+    __loop_break_880: ;
 #endif
 }
 
@@ -84895,15 +85482,15 @@ size_t lsp_pos_to_offset(const char* text, size_t tlen, int32_t want_line, int32
 #line 136 "src/lsp/doc_store.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_871: __attribute__((unused));
+        __loop_cont_881: __attribute__((unused));
 #else
-        __loop_cont_871: ;
+        __loop_cont_881: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_871: __attribute__((unused));
+    __loop_break_881: __attribute__((unused));
 #else
-    __loop_break_871: ;
+    __loop_break_881: ;
 #endif
 #line 138 "src/lsp/doc_store.vl"
     int32_t col = 0;
@@ -84914,15 +85501,15 @@ size_t lsp_pos_to_offset(const char* text, size_t tlen, int32_t want_line, int32
 #line 141 "src/lsp/doc_store.vl"
         col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_872: __attribute__((unused));
+        __loop_cont_882: __attribute__((unused));
 #else
-        __loop_cont_872: ;
+        __loop_cont_882: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_872: __attribute__((unused));
+    __loop_break_882: __attribute__((unused));
 #else
-    __loop_break_872: ;
+    __loop_break_882: ;
 #endif
 #line 143 "src/lsp/doc_store.vl"
     return i;
@@ -84980,15 +85567,15 @@ const char* lsp_apply_content_change(const char* old_text, JsonValue* range_node
 #line 168 "src/lsp/doc_store.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_873: __attribute__((unused));
+        __loop_cont_883: __attribute__((unused));
 #else
-        __loop_cont_873: ;
+        __loop_cont_883: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_873: __attribute__((unused));
+    __loop_break_883: __attribute__((unused));
 #else
-    __loop_break_873: ;
+    __loop_break_883: ;
 #endif
 #line 169 "src/lsp/doc_store.vl"
     size_t ni = 0;
@@ -85001,15 +85588,15 @@ const char* lsp_apply_content_change(const char* old_text, JsonValue* range_node
 #line 170 "src/lsp/doc_store.vl"
         ni += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_874: __attribute__((unused));
+        __loop_cont_884: __attribute__((unused));
 #else
-        __loop_cont_874: ;
+        __loop_cont_884: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_874: __attribute__((unused));
+    __loop_break_884: __attribute__((unused));
 #else
-    __loop_break_874: ;
+    __loop_break_884: ;
 #endif
 #line 171 "src/lsp/doc_store.vl"
     i = e_off;
@@ -85022,15 +85609,15 @@ const char* lsp_apply_content_change(const char* old_text, JsonValue* range_node
 #line 172 "src/lsp/doc_store.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_875: __attribute__((unused));
+        __loop_cont_885: __attribute__((unused));
 #else
-        __loop_cont_875: ;
+        __loop_cont_885: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_875: __attribute__((unused));
+    __loop_break_885: __attribute__((unused));
 #else
-    __loop_break_875: ;
+    __loop_break_885: ;
 #endif
 #line 173 "src/lsp/doc_store.vl"
     out[wi] = ((uint8_t)(0));
@@ -85106,15 +85693,15 @@ void lsp_handle_did_change(LspServerState* state, JsonValue* params) {
 #line 209 "src/lsp/doc_store.vl"
         ch = ch->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_876: __attribute__((unused));
+        __loop_cont_886: __attribute__((unused));
 #else
-        __loop_cont_876: ;
+        __loop_cont_886: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_876: __attribute__((unused));
+    __loop_break_886: __attribute__((unused));
 #else
-    __loop_break_876: ;
+    __loop_break_886: ;
 #endif
 #line 211 "src/lsp/doc_store.vl"
     if (updated) {
@@ -85248,7 +85835,7 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 275 "src/lsp/doc_store.vl"
         if ((cur_line == line0)) {
 #line 275 "src/lsp/doc_store.vl"
-            goto __loop_break_877;
+            goto __loop_break_887;
         }
 #line 276 "src/lsp/doc_store.vl"
         if ((text[i] == ((uint8_t)('\n')))) {
@@ -85260,15 +85847,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 280 "src/lsp/doc_store.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_877: __attribute__((unused));
+        __loop_cont_887: __attribute__((unused));
 #else
-        __loop_cont_877: ;
+        __loop_cont_887: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_877: __attribute__((unused));
+    __loop_break_887: __attribute__((unused));
 #else
-    __loop_break_877: ;
+    __loop_break_887: ;
 #endif
 #line 282 "src/lsp/doc_store.vl"
     if (((cur_line != line0) || (line_start >= tlen))) {
@@ -85282,15 +85869,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 286 "src/lsp/doc_store.vl"
         line_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_878: __attribute__((unused));
+        __loop_cont_888: __attribute__((unused));
 #else
-        __loop_cont_878: ;
+        __loop_cont_888: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_878: __attribute__((unused));
+    __loop_break_888: __attribute__((unused));
 #else
-    __loop_break_878: ;
+    __loop_break_888: ;
 #endif
 #line 288 "src/lsp/doc_store.vl"
     size_t line_len = (line_end - line_start);
@@ -85330,15 +85917,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 306 "src/lsp/doc_store.vl"
         s_pos -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_879: __attribute__((unused));
+        __loop_cont_889: __attribute__((unused));
 #else
-        __loop_cont_879: ;
+        __loop_cont_889: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_879: __attribute__((unused));
+    __loop_break_889: __attribute__((unused));
 #else
-    __loop_break_879: ;
+    __loop_break_889: ;
 #endif
 #line 308 "src/lsp/doc_store.vl"
     size_t e_pos = pos;
@@ -85347,15 +85934,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 310 "src/lsp/doc_store.vl"
         e_pos += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_880: __attribute__((unused));
+        __loop_cont_890: __attribute__((unused));
 #else
-        __loop_cont_880: ;
+        __loop_cont_890: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_880: __attribute__((unused));
+    __loop_break_890: __attribute__((unused));
 #else
-    __loop_break_880: ;
+    __loop_break_890: ;
 #endif
 #line 313 "src/lsp/doc_store.vl"
     size_t word_len = (e_pos - s_pos);
@@ -85380,15 +85967,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 324 "src/lsp/doc_store.vl"
             next_pos += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_881: __attribute__((unused));
+            __loop_cont_891: __attribute__((unused));
 #else
-            __loop_cont_881: ;
+            __loop_cont_891: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_881: __attribute__((unused));
+        __loop_break_891: __attribute__((unused));
 #else
-        __loop_break_881: ;
+        __loop_break_891: ;
 #endif
 #line 326 "src/lsp/doc_store.vl"
         if (((next_pos < line_len) && is_ident_part(text[(line_start + next_pos)]))) {
@@ -85401,15 +85988,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 330 "src/lsp/doc_store.vl"
                 e_pos += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_882: __attribute__((unused));
+                __loop_cont_892: __attribute__((unused));
 #else
-                __loop_cont_882: ;
+                __loop_cont_892: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_882: __attribute__((unused));
+            __loop_break_892: __attribute__((unused));
 #else
-            __loop_break_882: ;
+            __loop_break_892: ;
 #endif
         }
     }
@@ -85429,15 +86016,15 @@ bool lsp_extract_word_at_pos(const char* text, int32_t line0, int32_t char0, uin
 #line 340 "src/lsp/doc_store.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_883: __attribute__((unused));
+        __loop_cont_893: __attribute__((unused));
 #else
-        __loop_cont_883: ;
+        __loop_cont_893: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_883: __attribute__((unused));
+    __loop_break_893: __attribute__((unused));
 #else
-    __loop_break_883: ;
+    __loop_break_893: ;
 #endif
 #line 342 "src/lsp/doc_store.vl"
     out_name[final_len] = ((uint8_t)(0));
@@ -85524,15 +86111,15 @@ void lsp_sym_append_func(StringBuilder* sb, StmtNode* decl, int32_t e_line) {
 #line 61 "src/lsp/symbols.vl"
         pcur = pcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_884: __attribute__((unused));
+        __loop_cont_894: __attribute__((unused));
 #else
-        __loop_cont_884: ;
+        __loop_cont_894: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_884: __attribute__((unused));
+    __loop_break_894: __attribute__((unused));
 #else
-    __loop_break_884: ;
+    __loop_break_894: ;
 #endif
 #line 63 "src/lsp/symbols.vl"
     sb_append_str(sb, ") -> ");
@@ -85621,15 +86208,15 @@ void lsp_sym_append_data(StringBuilder* sb, StmtNode* decl, int32_t e_line) {
 #line 110 "src/lsp/symbols.vl"
         fcur = fcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_885: __attribute__((unused));
+        __loop_cont_895: __attribute__((unused));
 #else
-        __loop_cont_885: ;
+        __loop_cont_895: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_885: __attribute__((unused));
+    __loop_break_895: __attribute__((unused));
 #else
-    __loop_break_885: ;
+    __loop_break_895: ;
 #endif
 #line 112 "src/lsp/symbols.vl"
     sb_append_str(sb, "]}");
@@ -85689,15 +86276,15 @@ void lsp_sym_append_kind(StringBuilder* sb, StmtNode* decl, int32_t e_line) {
 #line 143 "src/lsp/symbols.vl"
         vcur = vcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_886: __attribute__((unused));
+        __loop_cont_896: __attribute__((unused));
 #else
-        __loop_cont_886: ;
+        __loop_cont_896: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_886: __attribute__((unused));
+    __loop_break_896: __attribute__((unused));
 #else
-    __loop_break_886: ;
+    __loop_break_896: ;
 #endif
 #line 145 "src/lsp/symbols.vl"
     sb_append_str(sb, "]}");
@@ -85892,15 +86479,15 @@ void lsp_send_document_symbols(JsonValue* id_node, const char* text) {
 #line 258 "src/lsp/symbols.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_887: __attribute__((unused));
+                    __loop_cont_897: __attribute__((unused));
 #else
-                    __loop_cont_887: ;
+                    __loop_cont_897: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_887: __attribute__((unused));
+                __loop_break_897: __attribute__((unused));
 #else
-                __loop_break_887: ;
+                __loop_break_897: ;
 #endif
             }
         }
@@ -85966,21 +86553,21 @@ bool lsp_ws_is_open_path(LspServerState* state, const char* fs_p) {
 #line 44 "src/lsp/ws_index.vl"
             if (matched) {
 #line 44 "src/lsp/ws_index.vl"
-                goto __loop_break_888;
+                goto __loop_break_898;
             }
         }
 #line 46 "src/lsp/ws_index.vl"
         doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_888: __attribute__((unused));
+        __loop_cont_898: __attribute__((unused));
 #else
-        __loop_cont_888: ;
+        __loop_cont_898: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_888: __attribute__((unused));
+    __loop_break_898: __attribute__((unused));
 #else
-    __loop_break_888: ;
+    __loop_break_898: ;
 #endif
 #line 48 "src/lsp/ws_index.vl"
     if ((norm != NULL)) {
@@ -86045,15 +86632,15 @@ void lsp_ws_collect_dir(const char* dir_path, WsFileNode** head, int32_t* count,
             }
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_889: __attribute__((unused));
+        __loop_cont_899: __attribute__((unused));
 #else
-        __loop_cont_889: ;
+        __loop_cont_899: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_889: __attribute__((unused));
+    __loop_break_899: __attribute__((unused));
 #else
-    __loop_break_889: ;
+    __loop_break_899: ;
 #endif
 #line 79 "src/lsp/ws_index.vl"
     fs_dir_close((&(dir_it)));
@@ -86136,15 +86723,15 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #line 121 "src/lsp/ws_index.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_890: __attribute__((unused));
+                    __loop_cont_900: __attribute__((unused));
 #else
-                    __loop_cont_890: ;
+                    __loop_cont_900: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_890: __attribute__((unused));
+                __loop_break_900: __attribute__((unused));
 #else
-                __loop_break_890: ;
+                __loop_break_900: ;
 #endif
             }
         }
@@ -86183,15 +86770,15 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #line 142 "src/lsp/ws_index.vl"
                         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_892: __attribute__((unused));
+                        __loop_cont_902: __attribute__((unused));
 #else
-                        __loop_cont_892: ;
+                        __loop_cont_902: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_892: __attribute__((unused));
+                    __loop_break_902: __attribute__((unused));
 #else
-                    __loop_break_892: ;
+                    __loop_break_902: ;
 #endif
                 }
             }
@@ -86199,15 +86786,15 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #line 147 "src/lsp/ws_index.vl"
         doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_891: __attribute__((unused));
+        __loop_cont_901: __attribute__((unused));
 #else
-        __loop_cont_891: ;
+        __loop_cont_901: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_891: __attribute__((unused));
+    __loop_break_901: __attribute__((unused));
 #else
-    __loop_break_891: ;
+    __loop_break_901: ;
 #endif
 #line 149 "src/lsp/ws_index.vl"
     WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -86254,15 +86841,15 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #line 171 "src/lsp/ws_index.vl"
                             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_894: __attribute__((unused));
+                            __loop_cont_904: __attribute__((unused));
 #else
-                            __loop_cont_894: ;
+                            __loop_cont_904: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_894: __attribute__((unused));
+                        __loop_break_904: __attribute__((unused));
 #else
-                        __loop_break_894: ;
+                        __loop_break_904: ;
 #endif
                     }
                 } else {
@@ -86274,15 +86861,15 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #line 179 "src/lsp/ws_index.vl"
         wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_893: __attribute__((unused));
+        __loop_cont_903: __attribute__((unused));
 #else
-        __loop_cont_893: ;
+        __loop_cont_903: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_893: __attribute__((unused));
+    __loop_break_903: __attribute__((unused));
 #else
-    __loop_break_893: ;
+    __loop_break_903: ;
 #endif
 #line 181 "src/lsp/ws_index.vl"
     return NULL;
@@ -86304,15 +86891,15 @@ const char* lsp_strip_ptr_type(const char* t) {
 #line 24 "src/lsp/type_infer.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_895: __attribute__((unused));
+        __loop_cont_905: __attribute__((unused));
 #else
-        __loop_cont_895: ;
+        __loop_cont_905: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_895: __attribute__((unused));
+    __loop_break_905: __attribute__((unused));
 #else
-    __loop_break_895: ;
+    __loop_break_905: ;
 #endif
 #line 25 "src/lsp/type_infer.vl"
     if (velo_cmp_eq_u_s(i, 0)) {
@@ -86344,15 +86931,15 @@ const char* lsp_unwrap_outcome_type(const char* t) {
 #line 38 "src/lsp/type_infer.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_896: __attribute__((unused));
+        __loop_cont_906: __attribute__((unused));
 #else
-        __loop_cont_896: ;
+        __loop_cont_906: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_896: __attribute__((unused));
+    __loop_break_906: __attribute__((unused));
 #else
-    __loop_break_896: ;
+    __loop_break_906: ;
 #endif
 #line 40 "src/lsp/type_infer.vl"
     return t;
@@ -86382,15 +86969,15 @@ StmtNode* lsp_find_type_decl_in_prog(ProgramNode* prog, const char* name) {
 #line 52 "src/lsp/type_infer.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_897: __attribute__((unused));
+        __loop_cont_907: __attribute__((unused));
 #else
-        __loop_cont_897: ;
+        __loop_cont_907: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_897: __attribute__((unused));
+    __loop_break_907: __attribute__((unused));
 #else
-    __loop_break_897: ;
+    __loop_break_907: ;
 #endif
 #line 54 "src/lsp/type_infer.vl"
     return NULL;
@@ -86454,15 +87041,15 @@ StmtNode* lsp_ws_find_type_decl(LspServerState* state, ProgramNode* cur_prog, co
 #line 81 "src/lsp/type_infer.vl"
         doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_898: __attribute__((unused));
+        __loop_cont_908: __attribute__((unused));
 #else
-        __loop_cont_898: ;
+        __loop_cont_908: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_898: __attribute__((unused));
+    __loop_break_908: __attribute__((unused));
 #else
-    __loop_break_898: ;
+    __loop_break_908: ;
 #endif
 #line 83 "src/lsp/type_infer.vl"
     WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -86513,15 +87100,15 @@ StmtNode* lsp_ws_find_type_decl(LspServerState* state, ProgramNode* cur_prog, co
 #line 107 "src/lsp/type_infer.vl"
         wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_899: __attribute__((unused));
+        __loop_cont_909: __attribute__((unused));
 #else
-        __loop_cont_899: ;
+        __loop_cont_909: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_899: __attribute__((unused));
+    __loop_break_909: __attribute__((unused));
 #else
-    __loop_break_899: ;
+    __loop_break_909: ;
 #endif
 #line 109 "src/lsp/type_infer.vl"
     return NULL;
@@ -86601,15 +87188,15 @@ const char* lsp_find_var_in_stmt(LspServerState* state, ProgramNode* prog, StmtN
 #line 138 "src/lsp/type_infer.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_900: __attribute__((unused));
+            __loop_cont_910: __attribute__((unused));
 #else
-            __loop_cont_900: ;
+            __loop_cont_910: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_900: __attribute__((unused));
+        __loop_break_910: __attribute__((unused));
 #else
-        __loop_break_900: ;
+        __loop_break_910: ;
 #endif
     } else
 #line 140 "src/lsp/type_infer.vl"
@@ -86766,15 +87353,15 @@ const char* lsp_infer_expr_type(LspServerState* state, ProgramNode* prog, StmtNo
 #line 204 "src/lsp/type_infer.vl"
                 p = p->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_901: __attribute__((unused));
+                __loop_cont_911: __attribute__((unused));
 #else
-                __loop_cont_901: ;
+                __loop_cont_911: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_901: __attribute__((unused));
+            __loop_break_911: __attribute__((unused));
 #else
-            __loop_break_901: ;
+            __loop_break_911: ;
 #endif
 #line 206 "src/lsp/type_infer.vl"
             if ((act_decl->body != NULL)) {
@@ -86822,15 +87409,15 @@ const char* lsp_infer_expr_type(LspServerState* state, ProgramNode* prog, StmtNo
 #line 225 "src/lsp/type_infer.vl"
                 f = f->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_902: __attribute__((unused));
+                __loop_cont_912: __attribute__((unused));
 #else
-                __loop_cont_902: ;
+                __loop_cont_912: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_902: __attribute__((unused));
+            __loop_break_912: __attribute__((unused));
 #else
-            __loop_break_902: ;
+            __loop_break_912: ;
 #endif
         }
     }
@@ -86855,15 +87442,15 @@ const char* lsp_infer_expr_type(LspServerState* state, ProgramNode* prog, StmtNo
 #line 237 "src/lsp/type_infer.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_903: __attribute__((unused));
+                    __loop_cont_913: __attribute__((unused));
 #else
-                    __loop_cont_903: ;
+                    __loop_cont_913: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_903: __attribute__((unused));
+                __loop_break_913: __attribute__((unused));
 #else
-                __loop_break_903: ;
+                __loop_break_913: ;
 #endif
             }
 #line 240 "src/lsp/type_infer.vl"
@@ -87019,15 +87606,15 @@ void lsp_hover_append_slice(StringBuilder* sb, StrSlice sl) {
 #line 34 "src/lsp/hover.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_904: __attribute__((unused));
+        __loop_cont_914: __attribute__((unused));
 #else
-        __loop_cont_904: ;
+        __loop_cont_914: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_904: __attribute__((unused));
+    __loop_break_914: __attribute__((unused));
 #else
-    __loop_break_904: ;
+    __loop_break_914: ;
 #endif
 }
 
@@ -87097,15 +87684,15 @@ bool lsp_find_local_in_stmt(LspServerState* state, ProgramNode* prog, StmtNode* 
 #line 70 "src/lsp/hover.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_905: __attribute__((unused));
+            __loop_cont_915: __attribute__((unused));
 #else
-            __loop_cont_905: ;
+            __loop_cont_915: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_905: __attribute__((unused));
+        __loop_break_915: __attribute__((unused));
 #else
-        __loop_break_905: ;
+        __loop_break_915: ;
 #endif
     } else
 #line 72 "src/lsp/hover.vl"
@@ -87168,15 +87755,15 @@ void lsp_format_decl_markdown(StringBuilder* sb, StmtNode* decl, StrSlice filena
 #line 95 "src/lsp/hover.vl"
             p = p->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_906: __attribute__((unused));
+            __loop_cont_916: __attribute__((unused));
 #else
-            __loop_cont_906: ;
+            __loop_cont_916: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_906: __attribute__((unused));
+        __loop_break_916: __attribute__((unused));
 #else
-        __loop_break_906: ;
+        __loop_break_916: ;
 #endif
 #line 97 "src/lsp/hover.vl"
         sb_append_str(sb, ") -> ");
@@ -87227,15 +87814,15 @@ void lsp_format_decl_markdown(StringBuilder* sb, StmtNode* decl, StrSlice filena
 #line 119 "src/lsp/hover.vl"
             f = f->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_907: __attribute__((unused));
+            __loop_cont_917: __attribute__((unused));
 #else
-            __loop_cont_907: ;
+            __loop_cont_917: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_907: __attribute__((unused));
+        __loop_break_917: __attribute__((unused));
 #else
-        __loop_break_907: ;
+        __loop_break_917: ;
 #endif
 #line 121 "src/lsp/hover.vl"
         sb_append_str(sb, "\n\n*declared in ");
@@ -87274,15 +87861,15 @@ void lsp_format_decl_markdown(StringBuilder* sb, StmtNode* decl, StrSlice filena
 #line 136 "src/lsp/hover.vl"
             v = v->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_908: __attribute__((unused));
+            __loop_cont_918: __attribute__((unused));
 #else
-            __loop_cont_908: ;
+            __loop_cont_918: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_908: __attribute__((unused));
+        __loop_break_918: __attribute__((unused));
 #else
-        __loop_break_908: ;
+        __loop_break_918: ;
 #endif
 #line 138 "src/lsp/hover.vl"
         sb_append_str(sb, "\n\n*declared in ");
@@ -87417,15 +88004,15 @@ void lsp_send_hover_result(JsonValue* id_node, LspServerState* state, const char
 #line 213 "src/lsp/hover.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_909: __attribute__((unused));
+                    __loop_cont_919: __attribute__((unused));
 #else
-                    __loop_cont_909: ;
+                    __loop_cont_919: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_909: __attribute__((unused));
+                __loop_break_919: __attribute__((unused));
 #else
-                __loop_break_909: ;
+                __loop_break_919: ;
 #endif
 #line 216 "src/lsp/hover.vl"
                 if ((enclosing_act != NULL)) {
@@ -87451,20 +88038,20 @@ void lsp_send_hover_result(JsonValue* id_node, LspServerState* state, const char
 #line 226 "src/lsp/hover.vl"
                             found = true;
 #line 227 "src/lsp/hover.vl"
-                            goto __loop_break_910;
+                            goto __loop_break_920;
                         }
 #line 229 "src/lsp/hover.vl"
                         pcur = pcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_910: __attribute__((unused));
+                        __loop_cont_920: __attribute__((unused));
 #else
-                        __loop_cont_910: ;
+                        __loop_cont_920: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_910: __attribute__((unused));
+                    __loop_break_920: __attribute__((unused));
 #else
-                    __loop_break_910: ;
+                    __loop_break_920: ;
 #endif
 #line 233 "src/lsp/hover.vl"
                     if (((!found) && (enclosing_act->body != NULL))) {
@@ -87507,20 +88094,20 @@ void lsp_send_hover_result(JsonValue* id_node, LspServerState* state, const char
 #line 254 "src/lsp/hover.vl"
                             found = true;
 #line 255 "src/lsp/hover.vl"
-                            goto __loop_break_911;
+                            goto __loop_break_921;
                         }
 #line 257 "src/lsp/hover.vl"
                         dcur = dcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_911: __attribute__((unused));
+                        __loop_cont_921: __attribute__((unused));
 #else
-                        __loop_cont_911: ;
+                        __loop_cont_921: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_911: __attribute__((unused));
+                    __loop_break_921: __attribute__((unused));
 #else
-                    __loop_break_911: ;
+                    __loop_break_921: ;
 #endif
                 }
 #line 262 "src/lsp/hover.vl"
@@ -87680,7 +88267,7 @@ int32_t lsp_find_token_col_in_line(const char* text, int32_t line0, const char* 
 #line 47 "src/lsp/definition.vl"
         if ((cur_line == line0)) {
 #line 47 "src/lsp/definition.vl"
-            goto __loop_break_912;
+            goto __loop_break_922;
         }
 #line 48 "src/lsp/definition.vl"
         if ((text[i] == ((uint8_t)('\n')))) {
@@ -87692,15 +88279,15 @@ int32_t lsp_find_token_col_in_line(const char* text, int32_t line0, const char* 
 #line 52 "src/lsp/definition.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_912: __attribute__((unused));
+        __loop_cont_922: __attribute__((unused));
 #else
-        __loop_cont_912: ;
+        __loop_cont_922: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_912: __attribute__((unused));
+    __loop_break_922: __attribute__((unused));
 #else
-    __loop_break_912: ;
+    __loop_break_922: ;
 #endif
 #line 54 "src/lsp/definition.vl"
     if (((cur_line != line0) || (line_start >= tlen))) {
@@ -87714,15 +88301,15 @@ int32_t lsp_find_token_col_in_line(const char* text, int32_t line0, const char* 
 #line 58 "src/lsp/definition.vl"
         line_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_913: __attribute__((unused));
+        __loop_cont_923: __attribute__((unused));
 #else
-        __loop_cont_913: ;
+        __loop_cont_923: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_913: __attribute__((unused));
+    __loop_break_923: __attribute__((unused));
 #else
-    __loop_break_913: ;
+    __loop_break_923: ;
 #endif
 #line 60 "src/lsp/definition.vl"
     size_t line_len = (line_end - line_start);
@@ -87746,20 +88333,20 @@ int32_t lsp_find_token_col_in_line(const char* text, int32_t line0, const char* 
 #line 69 "src/lsp/definition.vl"
                 match_name = false;
 #line 70 "src/lsp/definition.vl"
-                goto __loop_break_915;
+                goto __loop_break_925;
             }
 #line 72 "src/lsp/definition.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_915: __attribute__((unused));
+            __loop_cont_925: __attribute__((unused));
 #else
-            __loop_cont_915: ;
+            __loop_cont_925: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_915: __attribute__((unused));
+        __loop_break_925: __attribute__((unused));
 #else
-        __loop_break_915: ;
+        __loop_break_925: ;
 #endif
 #line 74 "src/lsp/definition.vl"
         if (match_name) {
@@ -87796,15 +88383,15 @@ int32_t lsp_find_token_col_in_line(const char* text, int32_t line0, const char* 
 #line 89 "src/lsp/definition.vl"
         c += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_914: __attribute__((unused));
+        __loop_cont_924: __attribute__((unused));
 #else
-        __loop_cont_914: ;
+        __loop_cont_924: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_914: __attribute__((unused));
+    __loop_break_924: __attribute__((unused));
 #else
-    __loop_break_914: ;
+    __loop_break_924: ;
 #endif
 #line 91 "src/lsp/definition.vl"
     return 0;
@@ -87841,15 +88428,15 @@ bool lsp_find_local_decl_in_stmt(StmtNode* stmt, const char* target, int32_t max
 #line 109 "src/lsp/definition.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_916: __attribute__((unused));
+            __loop_cont_926: __attribute__((unused));
 #else
-            __loop_cont_916: ;
+            __loop_cont_926: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_916: __attribute__((unused));
+        __loop_break_926: __attribute__((unused));
 #else
-        __loop_break_916: ;
+        __loop_break_926: ;
 #endif
     } else
 #line 111 "src/lsp/definition.vl"
@@ -87928,15 +88515,15 @@ bool lsp_search_decls_for_name(ProgramNode* prog, const char* text, const char* 
 #line 143 "src/lsp/definition.vl"
                 f = f->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_918: __attribute__((unused));
+                __loop_cont_928: __attribute__((unused));
 #else
-                __loop_cont_918: ;
+                __loop_cont_928: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_918: __attribute__((unused));
+            __loop_break_928: __attribute__((unused));
 #else
-            __loop_break_918: ;
+            __loop_break_928: ;
 #endif
         } else
 #line 145 "src/lsp/definition.vl"
@@ -87966,29 +88553,29 @@ bool lsp_search_decls_for_name(ProgramNode* prog, const char* text, const char* 
 #line 156 "src/lsp/definition.vl"
                 v = v->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_919: __attribute__((unused));
+                __loop_cont_929: __attribute__((unused));
 #else
-                __loop_cont_919: ;
+                __loop_cont_929: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_919: __attribute__((unused));
+            __loop_break_929: __attribute__((unused));
 #else
-            __loop_break_919: ;
+            __loop_break_929: ;
 #endif
         }
 #line 159 "src/lsp/definition.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_917: __attribute__((unused));
+        __loop_cont_927: __attribute__((unused));
 #else
-        __loop_cont_917: ;
+        __loop_cont_927: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_917: __attribute__((unused));
+    __loop_break_927: __attribute__((unused));
 #else
-    __loop_break_917: ;
+    __loop_break_927: ;
 #endif
 #line 161 "src/lsp/definition.vl"
     return false;
@@ -88115,22 +88702,22 @@ bool lsp_search_symbol_in_file(LspServerState* state, const char* file_path, con
 #line 226 "src/lsp/definition.vl"
                                     found = true;
 #line 227 "src/lsp/definition.vl"
-                                    goto __loop_break_920;
+                                    goto __loop_break_930;
                                 }
                             }
                         }
 #line 231 "src/lsp/definition.vl"
                         u = u->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_920: __attribute__((unused));
+                        __loop_cont_930: __attribute__((unused));
 #else
-                        __loop_cont_920: ;
+                        __loop_cont_930: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_920: __attribute__((unused));
+                    __loop_break_930: __attribute__((unused));
 #else
-                    __loop_break_920: ;
+                    __loop_break_930: ;
 #endif
                 }
             }
@@ -88219,15 +88806,15 @@ void lsp_send_definition_result(JsonValue* id_node, LspServerState* state, const
 #line 288 "src/lsp/definition.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_921: __attribute__((unused));
+                    __loop_cont_931: __attribute__((unused));
 #else
-                    __loop_cont_921: ;
+                    __loop_cont_931: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_921: __attribute__((unused));
+                __loop_break_931: __attribute__((unused));
 #else
-                __loop_break_921: ;
+                __loop_break_931: ;
 #endif
 #line 291 "src/lsp/definition.vl"
                 if ((enclosing_act != NULL)) {
@@ -88255,20 +88842,20 @@ void lsp_send_definition_result(JsonValue* id_node, LspServerState* state, const
 #line 302 "src/lsp/definition.vl"
                             found = true;
 #line 303 "src/lsp/definition.vl"
-                            goto __loop_break_922;
+                            goto __loop_break_932;
                         }
 #line 305 "src/lsp/definition.vl"
                         pcur = pcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_922: __attribute__((unused));
+                        __loop_cont_932: __attribute__((unused));
 #else
-                        __loop_cont_922: ;
+                        __loop_cont_932: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_922: __attribute__((unused));
+                    __loop_break_932: __attribute__((unused));
 #else
-                    __loop_break_922: ;
+                    __loop_break_932: ;
 #endif
 #line 309 "src/lsp/definition.vl"
                     if (((!found) && (enclosing_act->body != NULL))) {
@@ -88350,22 +88937,22 @@ void lsp_send_definition_result(JsonValue* id_node, LspServerState* state, const
 #line 354 "src/lsp/definition.vl"
                                     found = true;
 #line 355 "src/lsp/definition.vl"
-                                    goto __loop_break_923;
+                                    goto __loop_break_933;
                                 }
                             }
                         }
 #line 359 "src/lsp/definition.vl"
                         ucur = ucur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_923: __attribute__((unused));
+                        __loop_cont_933: __attribute__((unused));
 #else
-                        __loop_cont_923: ;
+                        __loop_cont_933: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_923: __attribute__((unused));
+                    __loop_break_933: __attribute__((unused));
 #else
-                    __loop_break_923: ;
+                    __loop_break_933: ;
 #endif
                 }
 #line 364 "src/lsp/definition.vl"
@@ -88449,15 +89036,15 @@ bool lsp_str_starts_with(const char* s, const char* prefix) {
 #line 20 "src/lsp/completion_builtins.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_924: __attribute__((unused));
+        __loop_cont_934: __attribute__((unused));
 #else
-        __loop_cont_924: ;
+        __loop_cont_934: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_924: __attribute__((unused));
+    __loop_break_934: __attribute__((unused));
 #else
-    __loop_break_924: ;
+    __loop_break_934: ;
 #endif
 #line 22 "src/lsp/completion_builtins.vl"
     return true;
@@ -88981,15 +89568,15 @@ void lsp_complete_globals(StringBuilder* sb, ProgramNode* prog, const char* toke
 #line 208 "src/lsp/completion_builtins.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_925: __attribute__((unused));
+            __loop_cont_935: __attribute__((unused));
 #else
-            __loop_cont_925: ;
+            __loop_cont_935: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_925: __attribute__((unused));
+        __loop_break_935: __attribute__((unused));
 #else
-        __loop_break_925: ;
+        __loop_break_935: ;
 #endif
     }
 }
@@ -89016,15 +89603,15 @@ StmtNode* lsp_find_struct_decl(ProgramNode* prog, const char* name) {
 #line 35 "src/lsp/completion.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_926: __attribute__((unused));
+        __loop_cont_936: __attribute__((unused));
 #else
-        __loop_cont_926: ;
+        __loop_cont_936: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_926: __attribute__((unused));
+    __loop_break_936: __attribute__((unused));
 #else
-    __loop_break_926: ;
+    __loop_break_936: ;
 #endif
 #line 37 "src/lsp/completion.vl"
     return NULL;
@@ -89071,15 +89658,15 @@ const char* lsp_find_local_type(StmtNode* stmt, const char* var_name, int32_t ma
 #line 59 "src/lsp/completion.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_927: __attribute__((unused));
+            __loop_cont_937: __attribute__((unused));
 #else
-            __loop_cont_927: ;
+            __loop_cont_937: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_927: __attribute__((unused));
+        __loop_break_937: __attribute__((unused));
 #else
-        __loop_break_927: ;
+        __loop_break_937: ;
 #endif
     } else
 #line 61 "src/lsp/completion.vl"
@@ -89135,15 +89722,15 @@ const char* lsp_resolve_var_type(ProgramNode* prog, const char* var_name, int32_
 #line 84 "src/lsp/completion.vl"
                 p = p->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_929: __attribute__((unused));
+                __loop_cont_939: __attribute__((unused));
 #else
-                __loop_cont_929: ;
+                __loop_cont_939: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_929: __attribute__((unused));
+            __loop_break_939: __attribute__((unused));
 #else
-            __loop_break_929: ;
+            __loop_break_939: ;
 #endif
 #line 86 "src/lsp/completion.vl"
             const char* ltype = lsp_find_local_type(cur_decl->body, var_name, line1);
@@ -89156,15 +89743,15 @@ const char* lsp_resolve_var_type(ProgramNode* prog, const char* var_name, int32_
 #line 89 "src/lsp/completion.vl"
         cur_decl = cur_decl->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_928: __attribute__((unused));
+        __loop_cont_938: __attribute__((unused));
 #else
-        __loop_cont_928: ;
+        __loop_cont_938: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_928: __attribute__((unused));
+    __loop_break_938: __attribute__((unused));
 #else
-    __loop_break_928: ;
+    __loop_break_938: ;
 #endif
 #line 91 "src/lsp/completion.vl"
     return NULL;
@@ -89186,15 +89773,15 @@ const char* lsp_clean_type_name(const char* t, uint8_t* out_buf) {
 #line 100 "src/lsp/completion.vl"
         start += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_930: __attribute__((unused));
+        __loop_cont_940: __attribute__((unused));
 #else
-        __loop_cont_930: ;
+        __loop_cont_940: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_930: __attribute__((unused));
+    __loop_break_940: __attribute__((unused));
 #else
-    __loop_break_930: ;
+    __loop_break_940: ;
 #endif
 #line 102 "src/lsp/completion.vl"
     size_t end = start;
@@ -89203,15 +89790,15 @@ const char* lsp_clean_type_name(const char* t, uint8_t* out_buf) {
 #line 104 "src/lsp/completion.vl"
         end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_931: __attribute__((unused));
+        __loop_cont_941: __attribute__((unused));
 #else
-        __loop_cont_931: ;
+        __loop_cont_941: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_931: __attribute__((unused));
+    __loop_break_941: __attribute__((unused));
 #else
-    __loop_break_931: ;
+    __loop_break_941: ;
 #endif
 #line 106 "src/lsp/completion.vl"
     size_t len = (end - start);
@@ -89229,15 +89816,15 @@ const char* lsp_clean_type_name(const char* t, uint8_t* out_buf) {
 #line 111 "src/lsp/completion.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_932: __attribute__((unused));
+        __loop_cont_942: __attribute__((unused));
 #else
-        __loop_cont_932: ;
+        __loop_cont_942: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_932: __attribute__((unused));
+    __loop_break_942: __attribute__((unused));
 #else
-    __loop_break_932: ;
+    __loop_break_942: ;
 #endif
 #line 113 "src/lsp/completion.vl"
     out_buf[len] = ((uint8_t)(0));
@@ -89270,15 +89857,15 @@ bool lsp_complete_struct_fields(StringBuilder* sb, ProgramNode* prog, const char
 #line 128 "src/lsp/completion.vl"
         f = f->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_933: __attribute__((unused));
+        __loop_cont_943: __attribute__((unused));
 #else
-        __loop_cont_933: ;
+        __loop_cont_943: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_933: __attribute__((unused));
+    __loop_break_943: __attribute__((unused));
 #else
-    __loop_break_933: ;
+    __loop_break_943: ;
 #endif
 #line 130 "src/lsp/completion.vl"
     return (count > 0);
@@ -89345,7 +89932,7 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 163 "src/lsp/completion.vl"
         if ((cur_line == line0)) {
 #line 163 "src/lsp/completion.vl"
-            goto __loop_break_934;
+            goto __loop_break_944;
         }
 #line 164 "src/lsp/completion.vl"
         if ((text[i] == ((uint8_t)('\n')))) {
@@ -89357,15 +89944,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 168 "src/lsp/completion.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_934: __attribute__((unused));
+        __loop_cont_944: __attribute__((unused));
 #else
-        __loop_cont_934: ;
+        __loop_cont_944: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_934: __attribute__((unused));
+    __loop_break_944: __attribute__((unused));
 #else
-    __loop_break_934: ;
+    __loop_break_944: ;
 #endif
 #line 170 "src/lsp/completion.vl"
     size_t line_end = line_start;
@@ -89374,15 +89961,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 172 "src/lsp/completion.vl"
         line_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_935: __attribute__((unused));
+        __loop_cont_945: __attribute__((unused));
 #else
-        __loop_cont_935: ;
+        __loop_cont_945: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_935: __attribute__((unused));
+    __loop_break_945: __attribute__((unused));
 #else
-    __loop_break_935: ;
+    __loop_break_945: ;
 #endif
 #line 174 "src/lsp/completion.vl"
     size_t line_len = (line_end - line_start);
@@ -89412,23 +89999,23 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 186 "src/lsp/completion.vl"
             dot_idx = k;
 #line 187 "src/lsp/completion.vl"
-            goto __loop_break_936;
+            goto __loop_break_946;
         }
 #line 189 "src/lsp/completion.vl"
         if ((!is_ident_part(c))) {
 #line 189 "src/lsp/completion.vl"
-            goto __loop_break_936;
+            goto __loop_break_946;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_936: __attribute__((unused));
+        __loop_cont_946: __attribute__((unused));
 #else
-        __loop_cont_936: ;
+        __loop_cont_946: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_936: __attribute__((unused));
+    __loop_break_946: __attribute__((unused));
 #else
-    __loop_break_936: ;
+    __loop_break_946: ;
 #endif
 #line 192 "src/lsp/completion.vl"
     diag_collector_start();
@@ -89479,15 +90066,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 219 "src/lsp/completion.vl"
                 m += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_937: __attribute__((unused));
+                __loop_cont_947: __attribute__((unused));
 #else
-                __loop_cont_937: ;
+                __loop_cont_947: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_937: __attribute__((unused));
+            __loop_break_947: __attribute__((unused));
 #else
-            __loop_break_937: ;
+            __loop_break_947: ;
 #endif
 #line 221 "src/lsp/completion.vl"
             after_buf[after_len] = ((uint8_t)(0));
@@ -89500,15 +90087,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 226 "src/lsp/completion.vl"
                 head_end -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_938: __attribute__((unused));
+                __loop_cont_948: __attribute__((unused));
 #else
-                __loop_cont_938: ;
+                __loop_cont_948: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_938: __attribute__((unused));
+            __loop_break_948: __attribute__((unused));
 #else
-            __loop_break_938: ;
+            __loop_break_948: ;
 #endif
 #line 228 "src/lsp/completion.vl"
             size_t head_start = head_end;
@@ -89517,15 +90104,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 230 "src/lsp/completion.vl"
                 head_start -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_939: __attribute__((unused));
+                __loop_cont_949: __attribute__((unused));
 #else
-                __loop_cont_939: ;
+                __loop_cont_949: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_939: __attribute__((unused));
+            __loop_break_949: __attribute__((unused));
 #else
-            __loop_break_939: ;
+            __loop_break_949: ;
 #endif
 #line 232 "src/lsp/completion.vl"
             size_t head_len = (head_end - head_start);
@@ -89542,15 +90129,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 238 "src/lsp/completion.vl"
                     hi += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_940: __attribute__((unused));
+                    __loop_cont_950: __attribute__((unused));
 #else
-                    __loop_cont_940: ;
+                    __loop_cont_950: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_940: __attribute__((unused));
+                __loop_break_950: __attribute__((unused));
 #else
-                __loop_break_940: ;
+                __loop_break_950: ;
 #endif
 #line 240 "src/lsp/completion.vl"
                 head_buf[head_len] = ((uint8_t)(0));
@@ -89569,15 +90156,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 248 "src/lsp/completion.vl"
                         prev_dot -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_941: __attribute__((unused));
+                        __loop_cont_951: __attribute__((unused));
 #else
-                        __loop_cont_941: ;
+                        __loop_cont_951: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_941: __attribute__((unused));
+                    __loop_break_951: __attribute__((unused));
 #else
-                    __loop_break_941: ;
+                    __loop_break_951: ;
 #endif
 #line 250 "src/lsp/completion.vl"
                     if ((velo_cmp_gt_u_s(prev_dot, 0) && (text[((line_start + prev_dot) - 1)] == ((uint8_t)('.'))))) {
@@ -89588,15 +90175,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 253 "src/lsp/completion.vl"
                             parent_end -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_942: __attribute__((unused));
+                            __loop_cont_952: __attribute__((unused));
 #else
-                            __loop_cont_942: ;
+                            __loop_cont_952: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_942: __attribute__((unused));
+                        __loop_break_952: __attribute__((unused));
 #else
-                        __loop_break_942: ;
+                        __loop_break_952: ;
 #endif
 #line 255 "src/lsp/completion.vl"
                         size_t parent_start = parent_end;
@@ -89605,15 +90192,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 257 "src/lsp/completion.vl"
                             parent_start -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_943: __attribute__((unused));
+                            __loop_cont_953: __attribute__((unused));
 #else
-                            __loop_cont_943: ;
+                            __loop_cont_953: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_943: __attribute__((unused));
+                        __loop_break_953: __attribute__((unused));
 #else
-                        __loop_break_943: ;
+                        __loop_break_953: ;
 #endif
 #line 259 "src/lsp/completion.vl"
                         size_t parent_len = (parent_end - parent_start);
@@ -89630,15 +90217,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 265 "src/lsp/completion.vl"
                                 pi += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                                __loop_cont_944: __attribute__((unused));
+                                __loop_cont_954: __attribute__((unused));
 #else
-                                __loop_cont_944: ;
+                                __loop_cont_954: ;
 #endif
                             }
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_break_944: __attribute__((unused));
+                            __loop_break_954: __attribute__((unused));
 #else
-                            __loop_break_944: ;
+                            __loop_break_954: ;
 #endif
 #line 267 "src/lsp/completion.vl"
                             parent_buf[parent_len] = ((uint8_t)(0));
@@ -89665,20 +90252,20 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 278 "src/lsp/completion.vl"
                                                 resolved_type = pf->type_name;
 #line 279 "src/lsp/completion.vl"
-                                                goto __loop_break_945;
+                                                goto __loop_break_955;
                                             }
 #line 281 "src/lsp/completion.vl"
                                             pf = pf->next;
 #if defined(__GNUC__) || defined(__clang__)
-                                            __loop_cont_945: __attribute__((unused));
+                                            __loop_cont_955: __attribute__((unused));
 #else
-                                            __loop_cont_945: ;
+                                            __loop_cont_955: ;
 #endif
                                         }
 #if defined(__GNUC__) || defined(__clang__)
-                                        __loop_break_945: __attribute__((unused));
+                                        __loop_break_955: __attribute__((unused));
 #else
-                                        __loop_break_945: ;
+                                        __loop_break_955: ;
 #endif
                                     }
                                 }
@@ -89710,15 +90297,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 303 "src/lsp/completion.vl"
                 tok_start -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_946: __attribute__((unused));
+                __loop_cont_956: __attribute__((unused));
 #else
-                __loop_cont_946: ;
+                __loop_cont_956: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_946: __attribute__((unused));
+            __loop_break_956: __attribute__((unused));
 #else
-            __loop_break_946: ;
+            __loop_break_956: ;
 #endif
 #line 305 "src/lsp/completion.vl"
             size_t tok_len = (pos_idx - tok_start);
@@ -89733,15 +90320,15 @@ void lsp_handle_completion(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 310 "src/lsp/completion.vl"
                 ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_947: __attribute__((unused));
+                __loop_cont_957: __attribute__((unused));
 #else
-                __loop_cont_947: ;
+                __loop_cont_957: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_947: __attribute__((unused));
+            __loop_break_957: __attribute__((unused));
 #else
-            __loop_break_947: ;
+            __loop_break_957: ;
 #endif
 #line 312 "src/lsp/completion.vl"
             tok_buf[ti] = ((uint8_t)(0));
@@ -90001,15 +90588,15 @@ bool lsp_decl_has_local(StmtNode* stmt, const char* name) {
 #line 117 "src/lsp/rename.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_948: __attribute__((unused));
+            __loop_cont_958: __attribute__((unused));
 #else
-            __loop_cont_948: ;
+            __loop_cont_958: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_948: __attribute__((unused));
+        __loop_break_958: __attribute__((unused));
 #else
-        __loop_break_948: ;
+        __loop_break_958: ;
 #endif
     } else
 #line 119 "src/lsp/rename.vl"
@@ -90083,20 +90670,20 @@ void lsp_append_file_rename_edits(StringBuilder* sb, const char* doc_uri, const 
 #line 149 "src/lsp/rename.vl"
                         match = false;
 #line 149 "src/lsp/rename.vl"
-                        goto __loop_break_950;
+                        goto __loop_break_960;
                     }
 #line 150 "src/lsp/rename.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_950: __attribute__((unused));
+                    __loop_cont_960: __attribute__((unused));
 #else
-                    __loop_cont_950: ;
+                    __loop_cont_960: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_950: __attribute__((unused));
+                __loop_break_960: __attribute__((unused));
 #else
-                __loop_break_950: ;
+                __loop_break_960: ;
 #endif
 #line 152 "src/lsp/rename.vl"
                 if (match) {
@@ -90134,15 +90721,15 @@ void lsp_append_file_rename_edits(StringBuilder* sb, const char* doc_uri, const 
 #line 167 "src/lsp/rename.vl"
                         ni += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_951: __attribute__((unused));
+                        __loop_cont_961: __attribute__((unused));
 #else
-                        __loop_cont_951: ;
+                        __loop_cont_961: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_951: __attribute__((unused));
+                    __loop_break_961: __attribute__((unused));
 #else
-                    __loop_break_951: ;
+                    __loop_break_961: ;
 #endif
 #line 169 "src/lsp/rename.vl"
                     sb_append_str((&(fsb)), "\"}");
@@ -90152,15 +90739,15 @@ void lsp_append_file_rename_edits(StringBuilder* sb, const char* doc_uri, const 
 #line 173 "src/lsp/rename.vl"
         ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_949: __attribute__((unused));
+        __loop_cont_959: __attribute__((unused));
 #else
-        __loop_cont_949: ;
+        __loop_cont_959: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_949: __attribute__((unused));
+    __loop_break_959: __attribute__((unused));
 #else
-    __loop_break_949: ;
+    __loop_break_959: ;
 #endif
 #line 175 "src/lsp/rename.vl"
     if ((count > 0)) {
@@ -90318,7 +90905,7 @@ void lsp_handle_rename(LspServerState* state, JsonValue* id_node, JsonValue* par
 #line 252 "src/lsp/rename.vl"
                             cur = cur->next;
 #line 253 "src/lsp/rename.vl"
-                            goto __loop_cont_952;
+                            goto __loop_cont_962;
                         }
 #line 255 "src/lsp/rename.vl"
                         bool is_param = false;
@@ -90331,20 +90918,20 @@ void lsp_handle_rename(LspServerState* state, JsonValue* id_node, JsonValue* par
 #line 259 "src/lsp/rename.vl"
                                 is_param = true;
 #line 260 "src/lsp/rename.vl"
-                                goto __loop_break_953;
+                                goto __loop_break_963;
                             }
 #line 262 "src/lsp/rename.vl"
                             pparam = pparam->next;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_953: __attribute__((unused));
+                            __loop_cont_963: __attribute__((unused));
 #else
-                            __loop_cont_953: ;
+                            __loop_cont_963: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_953: __attribute__((unused));
+                        __loop_break_963: __attribute__((unused));
 #else
-                        __loop_break_953: ;
+                        __loop_break_963: ;
 #endif
 #line 264 "src/lsp/rename.vl"
                         if ((is_param || lsp_decl_has_local(cur->body, old_name))) {
@@ -90358,21 +90945,21 @@ void lsp_handle_rename(LspServerState* state, JsonValue* id_node, JsonValue* par
                                 scope_end_line = (cur->next->line - 1);
                             }
 #line 270 "src/lsp/rename.vl"
-                            goto __loop_break_952;
+                            goto __loop_break_962;
                         }
                     }
 #line 273 "src/lsp/rename.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_952: __attribute__((unused));
+                    __loop_cont_962: __attribute__((unused));
 #else
-                    __loop_cont_952: ;
+                    __loop_cont_962: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_952: __attribute__((unused));
+                __loop_break_962: __attribute__((unused));
 #else
-                __loop_break_952: ;
+                __loop_break_962: ;
 #endif
             }
         }
@@ -90405,15 +90992,15 @@ void lsp_handle_rename(LspServerState* state, JsonValue* id_node, JsonValue* par
 #line 293 "src/lsp/rename.vl"
                 doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_954: __attribute__((unused));
+                __loop_cont_964: __attribute__((unused));
 #else
-                __loop_cont_954: ;
+                __loop_cont_964: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_954: __attribute__((unused));
+            __loop_break_964: __attribute__((unused));
 #else
-            __loop_break_954: ;
+            __loop_break_964: ;
 #endif
 #line 295 "src/lsp/rename.vl"
             WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -90434,15 +91021,15 @@ void lsp_handle_rename(LspServerState* state, JsonValue* id_node, JsonValue* par
 #line 304 "src/lsp/rename.vl"
                 wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_955: __attribute__((unused));
+                __loop_cont_965: __attribute__((unused));
 #else
-                __loop_cont_955: ;
+                __loop_cont_965: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_955: __attribute__((unused));
+            __loop_break_965: __attribute__((unused));
 #else
-            __loop_break_955: ;
+            __loop_break_965: ;
 #endif
         }
 #line 308 "src/lsp/rename.vl"
@@ -90528,20 +91115,20 @@ bool lsp_doc_has_import(const char* text, const char* mod_name) {
 #line 35 "src/lsp/code_action.vl"
                         match = false;
 #line 36 "src/lsp/code_action.vl"
-                        goto __loop_break_957;
+                        goto __loop_break_967;
                     }
 #line 38 "src/lsp/code_action.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_957: __attribute__((unused));
+                    __loop_cont_967: __attribute__((unused));
 #else
-                    __loop_cont_957: ;
+                    __loop_cont_967: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_957: __attribute__((unused));
+                __loop_break_967: __attribute__((unused));
 #else
-                __loop_break_957: ;
+                __loop_break_967: ;
 #endif
 #line 40 "src/lsp/code_action.vl"
                 if (match) {
@@ -90558,15 +91145,15 @@ bool lsp_doc_has_import(const char* text, const char* mod_name) {
 #line 48 "src/lsp/code_action.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_956: __attribute__((unused));
+        __loop_cont_966: __attribute__((unused));
 #else
-        __loop_cont_956: ;
+        __loop_cont_966: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_956: __attribute__((unused));
+    __loop_break_966: __attribute__((unused));
 #else
-    __loop_break_956: ;
+    __loop_break_966: ;
 #endif
 #line 50 "src/lsp/code_action.vl"
     return false;
@@ -90598,20 +91185,20 @@ bool lsp_doc_uses_module(const char* text, const char* mod_name) {
 #line 65 "src/lsp/code_action.vl"
                 match = false;
 #line 66 "src/lsp/code_action.vl"
-                goto __loop_break_959;
+                goto __loop_break_969;
             }
 #line 68 "src/lsp/code_action.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_959: __attribute__((unused));
+            __loop_cont_969: __attribute__((unused));
 #else
-            __loop_cont_959: ;
+            __loop_cont_969: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_959: __attribute__((unused));
+        __loop_break_969: __attribute__((unused));
 #else
-        __loop_break_959: ;
+        __loop_break_969: ;
 #endif
 #line 70 "src/lsp/code_action.vl"
         if ((match && (text[(i + mlen)] == ((uint8_t)('.'))))) {
@@ -90631,15 +91218,15 @@ bool lsp_doc_uses_module(const char* text, const char* mod_name) {
 #line 79 "src/lsp/code_action.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_958: __attribute__((unused));
+        __loop_cont_968: __attribute__((unused));
 #else
-        __loop_cont_958: ;
+        __loop_cont_968: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_958: __attribute__((unused));
+    __loop_break_968: __attribute__((unused));
 #else
-    __loop_break_958: ;
+    __loop_break_968: ;
 #endif
 #line 81 "src/lsp/code_action.vl"
     return false;
@@ -90704,20 +91291,20 @@ int64_t lsp_find_substr(const char* hay, const char* needle) {
 #line 112 "src/lsp/code_action.vl"
                 match = false;
 #line 113 "src/lsp/code_action.vl"
-                goto __loop_break_961;
+                goto __loop_break_971;
             }
 #line 115 "src/lsp/code_action.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_961: __attribute__((unused));
+            __loop_cont_971: __attribute__((unused));
 #else
-            __loop_cont_961: ;
+            __loop_cont_971: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_961: __attribute__((unused));
+        __loop_break_971: __attribute__((unused));
 #else
-        __loop_break_961: ;
+        __loop_break_971: ;
 #endif
 #line 117 "src/lsp/code_action.vl"
         if (match) {
@@ -90727,15 +91314,15 @@ int64_t lsp_find_substr(const char* hay, const char* needle) {
 #line 118 "src/lsp/code_action.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_960: __attribute__((unused));
+        __loop_cont_970: __attribute__((unused));
 #else
-        __loop_cont_960: ;
+        __loop_cont_970: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_960: __attribute__((unused));
+    __loop_break_970: __attribute__((unused));
 #else
-    __loop_break_960: ;
+    __loop_break_970: ;
 #endif
 #line 120 "src/lsp/code_action.vl"
     return (-1);
@@ -90768,15 +91355,15 @@ bool lsp_line_bounds(const char* text, int32_t target_line, size_t* out_line_sta
 #line 135 "src/lsp/code_action.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_962: __attribute__((unused));
+        __loop_cont_972: __attribute__((unused));
 #else
-        __loop_cont_962: ;
+        __loop_cont_972: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_962: __attribute__((unused));
+    __loop_break_972: __attribute__((unused));
 #else
-    __loop_break_962: ;
+    __loop_break_972: ;
 #endif
 #line 137 "src/lsp/code_action.vl"
     if (((line_idx != target_line) || (line_start > tlen))) {
@@ -90796,7 +91383,7 @@ bool lsp_line_bounds(const char* text, int32_t target_line, size_t* out_line_sta
 #line 144 "src/lsp/code_action.vl"
             line_end += 2;
 #line 145 "src/lsp/code_action.vl"
-            goto __loop_cont_963;
+            goto __loop_cont_973;
         }
 #line 147 "src/lsp/code_action.vl"
         if ((ch == ((uint8_t)('"')))) {
@@ -90806,20 +91393,20 @@ bool lsp_line_bounds(const char* text, int32_t target_line, size_t* out_line_sta
 #line 148 "src/lsp/code_action.vl"
         if (((((!in_str) && (ch == ((uint8_t)('/')))) && ((line_end + 1) < tlen)) && (text[(line_end + 1)] == ((uint8_t)('/'))))) {
 #line 149 "src/lsp/code_action.vl"
-            goto __loop_break_963;
+            goto __loop_break_973;
         }
 #line 151 "src/lsp/code_action.vl"
         line_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_963: __attribute__((unused));
+        __loop_cont_973: __attribute__((unused));
 #else
-        __loop_cont_963: ;
+        __loop_cont_973: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_963: __attribute__((unused));
+    __loop_break_973: __attribute__((unused));
 #else
-    __loop_break_963: ;
+    __loop_break_973: ;
 #endif
 #line 154 "src/lsp/code_action.vl"
     size_t first_nonws = line_start;
@@ -90828,15 +91415,15 @@ bool lsp_line_bounds(const char* text, int32_t target_line, size_t* out_line_sta
 #line 156 "src/lsp/code_action.vl"
         first_nonws += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_964: __attribute__((unused));
+        __loop_cont_974: __attribute__((unused));
 #else
-        __loop_cont_964: ;
+        __loop_cont_974: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_964: __attribute__((unused));
+    __loop_break_974: __attribute__((unused));
 #else
-    __loop_break_964: ;
+    __loop_break_974: ;
 #endif
 #line 158 "src/lsp/code_action.vl"
     size_t trim_end = line_end;
@@ -90845,15 +91432,15 @@ bool lsp_line_bounds(const char* text, int32_t target_line, size_t* out_line_sta
 #line 160 "src/lsp/code_action.vl"
         trim_end -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_965: __attribute__((unused));
+        __loop_cont_975: __attribute__((unused));
 #else
-        __loop_cont_965: ;
+        __loop_cont_975: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_965: __attribute__((unused));
+    __loop_break_975: __attribute__((unused));
 #else
-    __loop_break_965: ;
+    __loop_break_975: ;
 #endif
 #line 162 "src/lsp/code_action.vl"
     (*(out_line_start)) = line_start;
@@ -90979,15 +91566,15 @@ void lsp_collect_diag_actions(StringBuilder* sb, const char* text, const char* u
 #line 222 "src/lsp/code_action.vl"
                             end_q += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_967: __attribute__((unused));
+                            __loop_cont_977: __attribute__((unused));
 #else
-                            __loop_cont_967: ;
+                            __loop_cont_977: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_967: __attribute__((unused));
+                        __loop_break_977: __attribute__((unused));
 #else
-                        __loop_break_967: ;
+                        __loop_break_977: ;
 #endif
 #line 224 "src/lsp/code_action.vl"
                         if (((end_q > start_q) && (end_q < mlen))) {
@@ -91068,15 +91655,15 @@ void lsp_collect_diag_actions(StringBuilder* sb, const char* text, const char* u
 #line 269 "src/lsp/code_action.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_966: __attribute__((unused));
+        __loop_cont_976: __attribute__((unused));
 #else
-        __loop_cont_966: ;
+        __loop_cont_976: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_966: __attribute__((unused));
+    __loop_break_976: __attribute__((unused));
 #else
-    __loop_break_966: ;
+    __loop_break_976: ;
 #endif
 }
 
@@ -91227,15 +91814,15 @@ void add_fmt_token(FmtTokenList* list, int32_t kind, const char* text, int32_t l
 #line 47 "src/tooling/formatter_token.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_968: __attribute__((unused));
+            __loop_cont_978: __attribute__((unused));
 #else
-            __loop_cont_968: ;
+            __loop_cont_978: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_968: __attribute__((unused));
+        __loop_break_978: __attribute__((unused));
 #else
-        __loop_break_968: ;
+        __loop_break_978: ;
 #endif
 #line 49 "src/tooling/formatter_token.vl"
         list->tokens = new_buf;
@@ -91517,15 +92104,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 142 "src/tooling/formatter_token.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_970: __attribute__((unused));
+                __loop_cont_980: __attribute__((unused));
 #else
-                __loop_cont_970: ;
+                __loop_cont_980: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_970: __attribute__((unused));
+            __loop_break_980: __attribute__((unused));
 #else
-            __loop_break_970: ;
+            __loop_break_980: ;
 #endif
 #line 144 "src/tooling/formatter_token.vl"
             const char* text = copy_slice_to_string(source, start_pos, (i - start_pos));
@@ -91577,15 +92164,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
                     col += 1;
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_971: __attribute__((unused));
+                __loop_cont_981: __attribute__((unused));
 #else
-                __loop_cont_971: ;
+                __loop_cont_981: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_971: __attribute__((unused));
+            __loop_break_981: __attribute__((unused));
 #else
-            __loop_break_971: ;
+            __loop_break_981: ;
 #endif
 #line 169 "src/tooling/formatter_token.vl"
             if (velo_cmp_gt_u_s(depth, 0)) {
@@ -91618,15 +92205,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 182 "src/tooling/formatter_token.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_972: __attribute__((unused));
+                __loop_cont_982: __attribute__((unused));
 #else
-                __loop_cont_972: ;
+                __loop_cont_982: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_972: __attribute__((unused));
+            __loop_break_982: __attribute__((unused));
 #else
-            __loop_break_972: ;
+            __loop_break_982: ;
 #endif
 #line 184 "src/tooling/formatter_token.vl"
             if ((i < n)) {
@@ -91658,7 +92245,7 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 194 "src/tooling/formatter_token.vl"
                 if ((velo_cmp_eq_u_s(source[i], '\n') || velo_cmp_eq_u_s(source[i], '\r'))) {
 #line 195 "src/tooling/formatter_token.vl"
-                    goto __loop_break_973;
+                    goto __loop_break_983;
                 } else {
 #line 197 "src/tooling/formatter_token.vl"
                     i += 1;
@@ -91666,15 +92253,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
                     col += 1;
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_973: __attribute__((unused));
+                __loop_cont_983: __attribute__((unused));
 #else
-                __loop_cont_973: ;
+                __loop_cont_983: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_973: __attribute__((unused));
+            __loop_break_983: __attribute__((unused));
 #else
-            __loop_break_973: ;
+            __loop_break_983: ;
 #endif
 #line 201 "src/tooling/formatter_token.vl"
             if (((i < n) && velo_cmp_eq_u_s(source[i], '"'))) {
@@ -91706,7 +92293,7 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 211 "src/tooling/formatter_token.vl"
                 if ((velo_cmp_eq_u_s(source[i], '\n') || velo_cmp_eq_u_s(source[i], '\r'))) {
 #line 212 "src/tooling/formatter_token.vl"
-                    goto __loop_break_974;
+                    goto __loop_break_984;
                 } else {
 #line 214 "src/tooling/formatter_token.vl"
                     i += 1;
@@ -91714,15 +92301,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
                     col += 1;
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_974: __attribute__((unused));
+                __loop_cont_984: __attribute__((unused));
 #else
-                __loop_cont_974: ;
+                __loop_cont_984: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_974: __attribute__((unused));
+            __loop_break_984: __attribute__((unused));
 #else
-            __loop_break_974: ;
+            __loop_break_984: ;
 #endif
 #line 218 "src/tooling/formatter_token.vl"
             if (((i < n) && velo_cmp_eq_u_s(source[i], '\''))) {
@@ -91745,15 +92332,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 224 "src/tooling/formatter_token.vl"
                 col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_975: __attribute__((unused));
+                __loop_cont_985: __attribute__((unused));
 #else
-                __loop_cont_975: ;
+                __loop_cont_985: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_975: __attribute__((unused));
+            __loop_break_985: __attribute__((unused));
 #else
-            __loop_break_975: ;
+            __loop_break_985: ;
 #endif
 #line 226 "src/tooling/formatter_token.vl"
             size_t tok_len = (i - start_pos);
@@ -91785,15 +92372,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 240 "src/tooling/formatter_token.vl"
                     col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_976: __attribute__((unused));
+                    __loop_cont_986: __attribute__((unused));
 #else
-                    __loop_cont_976: ;
+                    __loop_cont_986: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_976: __attribute__((unused));
+                __loop_break_986: __attribute__((unused));
 #else
-                __loop_break_976: ;
+                __loop_break_986: ;
 #endif
             } else {
 #line 243 "src/tooling/formatter_token.vl"
@@ -91803,15 +92390,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 245 "src/tooling/formatter_token.vl"
                     col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_977: __attribute__((unused));
+                    __loop_cont_987: __attribute__((unused));
 #else
-                    __loop_cont_977: ;
+                    __loop_cont_987: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_977: __attribute__((unused));
+                __loop_break_987: __attribute__((unused));
 #else
-                __loop_break_977: ;
+                __loop_break_987: ;
 #endif
 #line 247 "src/tooling/formatter_token.vl"
                 if (((((i + 1) < n) && velo_cmp_eq_u_s(source[i], '.')) && is_digit(source[(i + 1)]))) {
@@ -91826,15 +92413,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 252 "src/tooling/formatter_token.vl"
                         col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_978: __attribute__((unused));
+                        __loop_cont_988: __attribute__((unused));
 #else
-                        __loop_cont_978: ;
+                        __loop_cont_988: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_978: __attribute__((unused));
+                    __loop_break_988: __attribute__((unused));
 #else
-                    __loop_break_978: ;
+                    __loop_break_988: ;
 #endif
                 }
 #line 255 "src/tooling/formatter_token.vl"
@@ -91857,15 +92444,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 264 "src/tooling/formatter_token.vl"
                         col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_979: __attribute__((unused));
+                        __loop_cont_989: __attribute__((unused));
 #else
-                        __loop_cont_979: ;
+                        __loop_cont_989: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_979: __attribute__((unused));
+                    __loop_break_989: __attribute__((unused));
 #else
-                    __loop_break_979: ;
+                    __loop_break_989: ;
 #endif
                 }
             }
@@ -91878,15 +92465,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
 #line 271 "src/tooling/formatter_token.vl"
                     col += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_980: __attribute__((unused));
+                    __loop_cont_990: __attribute__((unused));
 #else
-                    __loop_cont_980: ;
+                    __loop_cont_990: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_980: __attribute__((unused));
+                __loop_break_990: __attribute__((unused));
 #else
-                __loop_break_980: ;
+                __loop_break_990: ;
 #endif
             }
 #line 274 "src/tooling/formatter_token.vl"
@@ -91932,15 +92519,15 @@ FmtTokenList tokenize_for_fmt(const char* source) {
             col += ((int32_t)(sym_len));
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_969: __attribute__((unused));
+        __loop_cont_979: __attribute__((unused));
 #else
-        __loop_cont_969: ;
+        __loop_cont_979: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_969: __attribute__((unused));
+    __loop_break_979: __attribute__((unused));
 #else
-    __loop_break_969: ;
+    __loop_break_979: ;
 #endif
 #line 299 "src/tooling/formatter_token.vl"
     return list;
@@ -92226,15 +92813,15 @@ const char* cleanup_formatted_text(const char* text) {
 #line 20 "src/tooling/formatter.vl"
                 j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_982: __attribute__((unused));
+                __loop_cont_992: __attribute__((unused));
 #else
-                __loop_cont_982: ;
+                __loop_cont_992: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_982: __attribute__((unused));
+            __loop_break_992: __attribute__((unused));
 #else
-            __loop_break_982: ;
+            __loop_break_992: ;
 #endif
 #line 22 "src/tooling/formatter.vl"
             if (((j < tlen) && (velo_cmp_eq_u_s(text[j], '\n') || velo_cmp_eq_u_s(text[j], '\r')))) {
@@ -92258,30 +92845,30 @@ const char* cleanup_formatted_text(const char* text) {
             i += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_981: __attribute__((unused));
+        __loop_cont_991: __attribute__((unused));
 #else
-        __loop_cont_981: ;
+        __loop_cont_991: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_981: __attribute__((unused));
+    __loop_break_991: __attribute__((unused));
 #else
-    __loop_break_981: ;
+    __loop_break_991: ;
 #endif
 #line 35 "src/tooling/formatter.vl"
     for (int32_t it = 0; ((velo_cmp_gt_u_s(sb.len, 0) && (velo_cmp_eq_u_s(sb.buffer[(sb.len - 1)], '\n') || velo_cmp_eq_u_s(sb.buffer[(sb.len - 1)], '\r')))); it++) {
 #line 36 "src/tooling/formatter.vl"
         sb.len -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_983: __attribute__((unused));
+        __loop_cont_993: __attribute__((unused));
 #else
-        __loop_cont_983: ;
+        __loop_cont_993: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_983: __attribute__((unused));
+    __loop_break_993: __attribute__((unused));
 #else
-    __loop_break_983: ;
+    __loop_break_993: ;
 #endif
 #line 38 "src/tooling/formatter.vl"
     if (velo_cmp_gt_u_s(sb.len, 0)) {
@@ -92371,15 +92958,15 @@ const char* format_source(const char* source) {
 #line 85 "src/tooling/formatter.vl"
                     s += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_985: __attribute__((unused));
+                    __loop_cont_995: __attribute__((unused));
 #else
-                    __loop_cont_985: ;
+                    __loop_cont_995: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_985: __attribute__((unused));
+                __loop_break_995: __attribute__((unused));
 #else
-                __loop_break_985: ;
+                __loop_break_995: ;
 #endif
 #line 87 "src/tooling/formatter.vl"
                 at_line_start = false;
@@ -92423,15 +93010,15 @@ const char* format_source(const char* source) {
             i += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_984: __attribute__((unused));
+        __loop_cont_994: __attribute__((unused));
 #else
-        __loop_cont_984: ;
+        __loop_cont_994: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_984: __attribute__((unused));
+    __loop_break_994: __attribute__((unused));
 #else
-    __loop_break_984: ;
+    __loop_break_994: ;
 #endif
 #line 115 "src/tooling/formatter.vl"
     const char* unformatted = sb_to_string((&(sb)));
@@ -92468,15 +93055,15 @@ void print_fmt_diff(const char* path, const char* original, const char* formatte
 #line 131 "src/tooling/formatter.vl"
                 o_start -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_987: __attribute__((unused));
+                __loop_cont_997: __attribute__((unused));
 #else
-                __loop_cont_987: ;
+                __loop_cont_997: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_987: __attribute__((unused));
+            __loop_break_997: __attribute__((unused));
 #else
-            __loop_break_987: ;
+            __loop_break_997: ;
 #endif
 #line 132 "src/tooling/formatter.vl"
             size_t o_end = o_idx;
@@ -92485,15 +93072,15 @@ void print_fmt_diff(const char* path, const char* original, const char* formatte
 #line 133 "src/tooling/formatter.vl"
                 o_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_988: __attribute__((unused));
+                __loop_cont_998: __attribute__((unused));
 #else
-                __loop_cont_988: ;
+                __loop_cont_998: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_988: __attribute__((unused));
+            __loop_break_998: __attribute__((unused));
 #else
-            __loop_break_988: ;
+            __loop_break_998: ;
 #endif
 #line 134 "src/tooling/formatter.vl"
             size_t f_start = f_idx;
@@ -92502,15 +93089,15 @@ void print_fmt_diff(const char* path, const char* original, const char* formatte
 #line 135 "src/tooling/formatter.vl"
                 f_start -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_989: __attribute__((unused));
+                __loop_cont_999: __attribute__((unused));
 #else
-                __loop_cont_989: ;
+                __loop_cont_999: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_989: __attribute__((unused));
+            __loop_break_999: __attribute__((unused));
 #else
-            __loop_break_989: ;
+            __loop_break_999: ;
 #endif
 #line 136 "src/tooling/formatter.vl"
             size_t f_end = f_idx;
@@ -92519,15 +93106,15 @@ void print_fmt_diff(const char* path, const char* original, const char* formatte
 #line 137 "src/tooling/formatter.vl"
                 f_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_990: __attribute__((unused));
+                __loop_cont_1000: __attribute__((unused));
 #else
-                __loop_cont_990: ;
+                __loop_cont_1000: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_990: __attribute__((unused));
+            __loop_break_1000: __attribute__((unused));
 #else
-            __loop_break_990: ;
+            __loop_break_1000: ;
 #endif
 #line 139 "src/tooling/formatter.vl"
             const char* o_line = copy_slice_to_string(original, o_start, (o_end - o_start));
@@ -92558,15 +93145,15 @@ void print_fmt_diff(const char* path, const char* original, const char* formatte
 #line 152 "src/tooling/formatter.vl"
         f_idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_986: __attribute__((unused));
+        __loop_cont_996: __attribute__((unused));
 #else
-        __loop_cont_986: ;
+        __loop_cont_996: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_986: __attribute__((unused));
+    __loop_break_996: __attribute__((unused));
 #else
-    __loop_break_986: ;
+    __loop_break_996: ;
 #endif
 #line 154 "src/tooling/formatter.vl"
     if (((o_idx < olen) || (f_idx < flen))) {
@@ -92667,15 +93254,15 @@ int32_t format_directory(const char* dir_path, bool check_mode) {
             }
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_991: __attribute__((unused));
+        __loop_cont_1001: __attribute__((unused));
 #else
-        __loop_cont_991: ;
+        __loop_cont_1001: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_991: __attribute__((unused));
+    __loop_break_1001: __attribute__((unused));
 #else
-    __loop_break_991: ;
+    __loop_break_1001: ;
 #endif
 #line 209 "src/tooling/formatter.vl"
     fs_dir_close((&(dir_it)));
@@ -92724,15 +93311,15 @@ int32_t handle_fmt_cmd(int32_t argc, const char** argv) {
 #line 233 "src/tooling/formatter.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_992: __attribute__((unused));
+        __loop_cont_1002: __attribute__((unused));
 #else
-        __loop_cont_992: ;
+        __loop_cont_1002: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_992: __attribute__((unused));
+    __loop_break_1002: __attribute__((unused));
 #else
-    __loop_break_992: ;
+    __loop_break_1002: ;
 #endif
 #line 235 "src/tooling/formatter.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(target_path)), 0)) {
@@ -92849,15 +93436,15 @@ void lsp_handle_formatting(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 55 "src/lsp/formatting.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_993: __attribute__((unused));
+                __loop_cont_1003: __attribute__((unused));
 #else
-                __loop_cont_993: ;
+                __loop_cont_1003: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_993: __attribute__((unused));
+            __loop_break_1003: __attribute__((unused));
 #else
-            __loop_break_993: ;
+            __loop_break_1003: ;
 #endif
 #line 57 "src/lsp/formatting.vl"
             StringBuilder sb = create_sb((((usize)strlen(formatted)) + 256));
@@ -92952,20 +93539,20 @@ void lsp_scan_refs_in_text(StringBuilder* sb, const char* doc_uri, const char* t
 #line 48 "src/lsp/references.vl"
                         hit = false;
 #line 48 "src/lsp/references.vl"
-                        goto __loop_break_995;
+                        goto __loop_break_1005;
                     }
 #line 49 "src/lsp/references.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_995: __attribute__((unused));
+                    __loop_cont_1005: __attribute__((unused));
 #else
-                    __loop_cont_995: ;
+                    __loop_cont_1005: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_995: __attribute__((unused));
+                __loop_break_1005: __attribute__((unused));
 #else
-                __loop_break_995: ;
+                __loop_break_1005: ;
 #endif
 #line 51 "src/lsp/references.vl"
                 if (hit) {
@@ -93014,15 +93601,15 @@ void lsp_scan_refs_in_text(StringBuilder* sb, const char* doc_uri, const char* t
 #line 74 "src/lsp/references.vl"
         ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_994: __attribute__((unused));
+        __loop_cont_1004: __attribute__((unused));
 #else
-        __loop_cont_994: ;
+        __loop_cont_1004: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_994: __attribute__((unused));
+    __loop_break_1004: __attribute__((unused));
 #else
-    __loop_break_994: ;
+    __loop_break_1004: ;
 #endif
 }
 
@@ -93184,20 +93771,20 @@ void lsp_handle_references(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 155 "src/lsp/references.vl"
                                 decl_col0 = (pp->col - 1);
 #line 156 "src/lsp/references.vl"
-                                goto __loop_break_997;
+                                goto __loop_break_1007;
                             }
 #line 158 "src/lsp/references.vl"
                             pp = pp->next;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_997: __attribute__((unused));
+                            __loop_cont_1007: __attribute__((unused));
 #else
-                            __loop_cont_997: ;
+                            __loop_cont_1007: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_997: __attribute__((unused));
+                        __loop_break_1007: __attribute__((unused));
 #else
-                        __loop_break_997: ;
+                        __loop_break_1007: ;
 #endif
 #line 160 "src/lsp/references.vl"
                         if ((in_fn_scope || lsp_decl_has_local(cur->body, name))) {
@@ -93211,21 +93798,21 @@ void lsp_handle_references(LspServerState* state, JsonValue* id_node, JsonValue*
                                 scope_end = (cur->next->line - 1);
                             }
 #line 164 "src/lsp/references.vl"
-                            goto __loop_break_996;
+                            goto __loop_break_1006;
                         }
                     }
 #line 167 "src/lsp/references.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_996: __attribute__((unused));
+                    __loop_cont_1006: __attribute__((unused));
 #else
-                    __loop_cont_996: ;
+                    __loop_cont_1006: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_996: __attribute__((unused));
+                __loop_break_1006: __attribute__((unused));
 #else
-                __loop_break_996: ;
+                __loop_break_1006: ;
 #endif
             }
         }
@@ -93262,15 +93849,15 @@ void lsp_handle_references(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 189 "src/lsp/references.vl"
                 doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_998: __attribute__((unused));
+                __loop_cont_1008: __attribute__((unused));
 #else
-                __loop_cont_998: ;
+                __loop_cont_1008: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_998: __attribute__((unused));
+            __loop_break_1008: __attribute__((unused));
 #else
-            __loop_break_998: ;
+            __loop_break_1008: ;
 #endif
 #line 191 "src/lsp/references.vl"
             WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -93291,15 +93878,15 @@ void lsp_handle_references(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 200 "src/lsp/references.vl"
                 wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_999: __attribute__((unused));
+                __loop_cont_1009: __attribute__((unused));
 #else
-                __loop_cont_999: ;
+                __loop_cont_1009: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_999: __attribute__((unused));
+            __loop_break_1009: __attribute__((unused));
 #else
-            __loop_break_999: ;
+            __loop_break_1009: ;
 #endif
         }
 #line 204 "src/lsp/references.vl"
@@ -93366,20 +93953,20 @@ bool lsp_ws_sym_matches(const char* name, const char* query) {
 #line 39 "src/lsp/workspace_sym.vl"
                 hit = false;
 #line 40 "src/lsp/workspace_sym.vl"
-                goto __loop_break_1001;
+                goto __loop_break_1011;
             }
 #line 42 "src/lsp/workspace_sym.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1001: __attribute__((unused));
+            __loop_cont_1011: __attribute__((unused));
 #else
-            __loop_cont_1001: ;
+            __loop_cont_1011: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1001: __attribute__((unused));
+        __loop_break_1011: __attribute__((unused));
 #else
-        __loop_break_1001: ;
+        __loop_break_1011: ;
 #endif
 #line 44 "src/lsp/workspace_sym.vl"
         if (hit) {
@@ -93389,15 +93976,15 @@ bool lsp_ws_sym_matches(const char* name, const char* query) {
 #line 45 "src/lsp/workspace_sym.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1000: __attribute__((unused));
+        __loop_cont_1010: __attribute__((unused));
 #else
-        __loop_cont_1000: ;
+        __loop_cont_1010: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1000: __attribute__((unused));
+    __loop_break_1010: __attribute__((unused));
 #else
-    __loop_break_1000: ;
+    __loop_break_1010: ;
 #endif
 #line 47 "src/lsp/workspace_sym.vl"
     return false;
@@ -93529,15 +94116,15 @@ void lsp_handle_workspace_symbol(LspServerState* state, JsonValue* id_node, Json
 #line 107 "src/lsp/workspace_sym.vl"
                             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_1003: __attribute__((unused));
+                            __loop_cont_1013: __attribute__((unused));
 #else
-                            __loop_cont_1003: ;
+                            __loop_cont_1013: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_1003: __attribute__((unused));
+                        __loop_break_1013: __attribute__((unused));
 #else
-                        __loop_break_1003: ;
+                        __loop_break_1013: ;
 #endif
                     }
                 }
@@ -93545,15 +94132,15 @@ void lsp_handle_workspace_symbol(LspServerState* state, JsonValue* id_node, Json
 #line 112 "src/lsp/workspace_sym.vl"
             doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1002: __attribute__((unused));
+            __loop_cont_1012: __attribute__((unused));
 #else
-            __loop_cont_1002: ;
+            __loop_cont_1012: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1002: __attribute__((unused));
+        __loop_break_1012: __attribute__((unused));
 #else
-        __loop_break_1002: ;
+        __loop_break_1012: ;
 #endif
 #line 114 "src/lsp/workspace_sym.vl"
         WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -93628,15 +94215,15 @@ void lsp_handle_workspace_symbol(LspServerState* state, JsonValue* id_node, Json
 #line 149 "src/lsp/workspace_sym.vl"
                             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_1005: __attribute__((unused));
+                            __loop_cont_1015: __attribute__((unused));
 #else
-                            __loop_cont_1005: ;
+                            __loop_cont_1015: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_1005: __attribute__((unused));
+                        __loop_break_1015: __attribute__((unused));
 #else
-                        __loop_break_1005: ;
+                        __loop_break_1015: ;
 #endif
                     }
                 }
@@ -93644,15 +94231,15 @@ void lsp_handle_workspace_symbol(LspServerState* state, JsonValue* id_node, Json
 #line 154 "src/lsp/workspace_sym.vl"
             wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1004: __attribute__((unused));
+            __loop_cont_1014: __attribute__((unused));
 #else
-            __loop_cont_1004: ;
+            __loop_cont_1014: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1004: __attribute__((unused));
+        __loop_break_1014: __attribute__((unused));
 #else
-        __loop_break_1004: ;
+        __loop_break_1014: ;
 #endif
 #line 156 "src/lsp/workspace_sym.vl"
         diag_collector_stop();
@@ -93798,20 +94385,20 @@ void lsp_ch_scan_file_incoming(StringBuilder* sb, const char* doc_uri, const cha
 #line 77 "src/lsp/call_hierarchy.vl"
                                 hit = false;
 #line 77 "src/lsp/call_hierarchy.vl"
-                                goto __loop_break_1008;
+                                goto __loop_break_1018;
                             }
 #line 77 "src/lsp/call_hierarchy.vl"
                             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                            __loop_cont_1008: __attribute__((unused));
+                            __loop_cont_1018: __attribute__((unused));
 #else
-                            __loop_cont_1008: ;
+                            __loop_cont_1018: ;
 #endif
                         }
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_break_1008: __attribute__((unused));
+                        __loop_break_1018: __attribute__((unused));
 #else
-                        __loop_break_1008: ;
+                        __loop_break_1018: ;
 #endif
 #line 78 "src/lsp/call_hierarchy.vl"
                         if (hit) {
@@ -93846,15 +94433,15 @@ void lsp_ch_scan_file_incoming(StringBuilder* sb, const char* doc_uri, const cha
 #line 89 "src/lsp/call_hierarchy.vl"
                 ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_1007: __attribute__((unused));
+                __loop_cont_1017: __attribute__((unused));
 #else
-                __loop_cont_1007: ;
+                __loop_cont_1017: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_1007: __attribute__((unused));
+            __loop_break_1017: __attribute__((unused));
 #else
-            __loop_break_1007: ;
+            __loop_break_1017: ;
 #endif
 #line 91 "src/lsp/call_hierarchy.vl"
             if ((rcount > 0)) {
@@ -93887,15 +94474,15 @@ void lsp_ch_scan_file_incoming(StringBuilder* sb, const char* doc_uri, const cha
 #line 103 "src/lsp/call_hierarchy.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1006: __attribute__((unused));
+        __loop_cont_1016: __attribute__((unused));
 #else
-        __loop_cont_1006: ;
+        __loop_cont_1016: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1006: __attribute__((unused));
+    __loop_break_1016: __attribute__((unused));
 #else
-    __loop_break_1006: ;
+    __loop_break_1016: ;
 #endif
 }
 
@@ -94060,15 +94647,15 @@ void lsp_handle_incoming_calls(LspServerState* state, JsonValue* id_node, JsonVa
 #line 170 "src/lsp/call_hierarchy.vl"
             doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1009: __attribute__((unused));
+            __loop_cont_1019: __attribute__((unused));
 #else
-            __loop_cont_1009: ;
+            __loop_cont_1019: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1009: __attribute__((unused));
+        __loop_break_1019: __attribute__((unused));
 #else
-        __loop_break_1009: ;
+        __loop_break_1019: ;
 #endif
 #line 172 "src/lsp/call_hierarchy.vl"
         WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -94089,15 +94676,15 @@ void lsp_handle_incoming_calls(LspServerState* state, JsonValue* id_node, JsonVa
 #line 181 "src/lsp/call_hierarchy.vl"
             wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1010: __attribute__((unused));
+            __loop_cont_1020: __attribute__((unused));
 #else
-            __loop_cont_1010: ;
+            __loop_cont_1020: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1010: __attribute__((unused));
+        __loop_break_1020: __attribute__((unused));
 #else
-        __loop_break_1010: ;
+        __loop_break_1020: ;
 #endif
 #line 183 "src/lsp/call_hierarchy.vl"
         diag_collector_stop();
@@ -94197,20 +94784,20 @@ void lsp_handle_outgoing_calls(LspServerState* state, JsonValue* id_node, JsonVa
 #line 223 "src/lsp/call_hierarchy.vl"
                         target_decl = cur;
 #line 223 "src/lsp/call_hierarchy.vl"
-                        goto __loop_break_1011;
+                        goto __loop_break_1021;
                     }
 #line 225 "src/lsp/call_hierarchy.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1011: __attribute__((unused));
+                    __loop_cont_1021: __attribute__((unused));
 #else
-                    __loop_cont_1011: ;
+                    __loop_cont_1021: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1011: __attribute__((unused));
+                __loop_break_1021: __attribute__((unused));
 #else
-                __loop_break_1011: ;
+                __loop_break_1021: ;
 #endif
 #line 227 "src/lsp/call_hierarchy.vl"
                 if ((target_decl != NULL)) {
@@ -94280,15 +94867,15 @@ void lsp_handle_outgoing_calls(LspServerState* state, JsonValue* id_node, JsonVa
 #line 254 "src/lsp/call_hierarchy.vl"
                         ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_1012: __attribute__((unused));
+                        __loop_cont_1022: __attribute__((unused));
 #else
-                        __loop_cont_1012: ;
+                        __loop_cont_1022: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_1012: __attribute__((unused));
+                    __loop_break_1022: __attribute__((unused));
 #else
-                    __loop_break_1012: ;
+                    __loop_break_1022: ;
 #endif
                 }
             }
@@ -94390,15 +94977,15 @@ void lsp_handle_selection_range(LspServerState* state, JsonValue* id_node, JsonV
 #line 288 "src/lsp/call_hierarchy.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1013: __attribute__((unused));
+            __loop_cont_1023: __attribute__((unused));
 #else
-            __loop_cont_1013: ;
+            __loop_cont_1023: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1013: __attribute__((unused));
+        __loop_break_1023: __attribute__((unused));
 #else
-        __loop_break_1013: ;
+        __loop_break_1023: ;
 #endif
 #line 289 "src/lsp/call_hierarchy.vl"
         StringBuilder sb = create_sb(512);
@@ -94474,15 +95061,15 @@ void lsp_handle_selection_range(LspServerState* state, JsonValue* id_node, JsonV
 #line 315 "src/lsp/call_hierarchy.vl"
             pnode = pnode->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1014: __attribute__((unused));
+            __loop_cont_1024: __attribute__((unused));
 #else
-            __loop_cont_1014: ;
+            __loop_cont_1024: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1014: __attribute__((unused));
+        __loop_break_1024: __attribute__((unused));
 #else
-        __loop_break_1014: ;
+        __loop_break_1024: ;
 #endif
 #line 317 "src/lsp/call_hierarchy.vl"
         sb_append_str((&(sb)), "]}");
@@ -94613,15 +95200,15 @@ void lsp_handle_type_definition(LspServerState* state, JsonValue* id_node, JsonV
 #line 69 "src/lsp/ide_ext.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1015: __attribute__((unused));
+                    __loop_cont_1025: __attribute__((unused));
 #else
-                    __loop_cont_1015: ;
+                    __loop_cont_1025: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1015: __attribute__((unused));
+                __loop_break_1025: __attribute__((unused));
 #else
-                __loop_break_1015: ;
+                __loop_break_1025: ;
 #endif
 #line 71 "src/lsp/ide_ext.vl"
                 if ((enc_act != NULL)) {
@@ -94634,20 +95221,20 @@ void lsp_handle_type_definition(LspServerState* state, JsonValue* id_node, JsonV
 #line 75 "src/lsp/ide_ext.vl"
                             type_name = param->type_name;
 #line 75 "src/lsp/ide_ext.vl"
-                            goto __loop_break_1016;
+                            goto __loop_break_1026;
                         }
 #line 77 "src/lsp/ide_ext.vl"
                         param = param->next;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_1016: __attribute__((unused));
+                        __loop_cont_1026: __attribute__((unused));
 #else
-                        __loop_cont_1016: ;
+                        __loop_cont_1026: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_1016: __attribute__((unused));
+                    __loop_break_1026: __attribute__((unused));
 #else
-                    __loop_break_1016: ;
+                    __loop_break_1026: ;
 #endif
 #line 79 "src/lsp/ide_ext.vl"
                     if ((velo_cmp_eq_u_s(((usize)strlen(type_name)), 0) && (enc_act->body != NULL))) {
@@ -94761,20 +95348,20 @@ void lsp_impl_append_matches_in_text(StringBuilder* sb, const char* doc_uri, con
 #line 124 "src/lsp/ide_ext.vl"
                     matches = true;
 #line 124 "src/lsp/ide_ext.vl"
-                    goto __loop_break_1018;
+                    goto __loop_break_1028;
                 }
 #line 126 "src/lsp/ide_ext.vl"
                 prm = prm->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_1018: __attribute__((unused));
+                __loop_cont_1028: __attribute__((unused));
 #else
-                __loop_cont_1018: ;
+                __loop_cont_1028: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_1018: __attribute__((unused));
+            __loop_break_1028: __attribute__((unused));
 #else
-            __loop_break_1018: ;
+            __loop_break_1028: ;
 #endif
 #line 128 "src/lsp/ide_ext.vl"
             if ((((!matches) && (cur->return_type != NULL)) && slice_eq_str(target_sl, lsp_strip_ptr_type(cur->return_type)))) {
@@ -94813,15 +95400,15 @@ void lsp_impl_append_matches_in_text(StringBuilder* sb, const char* doc_uri, con
 #line 145 "src/lsp/ide_ext.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1017: __attribute__((unused));
+        __loop_cont_1027: __attribute__((unused));
 #else
-        __loop_cont_1017: ;
+        __loop_cont_1027: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1017: __attribute__((unused));
+    __loop_break_1027: __attribute__((unused));
 #else
-    __loop_break_1017: ;
+    __loop_break_1027: ;
 #endif
 }
 
@@ -94915,15 +95502,15 @@ void lsp_handle_implementation(LspServerState* state, JsonValue* id_node, JsonVa
 #line 185 "src/lsp/ide_ext.vl"
             doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1019: __attribute__((unused));
+            __loop_cont_1029: __attribute__((unused));
 #else
-            __loop_cont_1019: ;
+            __loop_cont_1029: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1019: __attribute__((unused));
+        __loop_break_1029: __attribute__((unused));
 #else
-        __loop_break_1019: ;
+        __loop_break_1029: ;
 #endif
 #line 187 "src/lsp/ide_ext.vl"
         WsFileNode* wf = lsp_ws_list_files(state, 100);
@@ -94944,15 +95531,15 @@ void lsp_handle_implementation(LspServerState* state, JsonValue* id_node, JsonVa
 #line 196 "src/lsp/ide_ext.vl"
             wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1020: __attribute__((unused));
+            __loop_cont_1030: __attribute__((unused));
 #else
-            __loop_cont_1020: ;
+            __loop_cont_1030: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1020: __attribute__((unused));
+        __loop_break_1030: __attribute__((unused));
 #else
-        __loop_break_1020: ;
+        __loop_break_1030: ;
 #endif
 #line 198 "src/lsp/ide_ext.vl"
         diag_collector_stop();
@@ -95076,20 +95663,20 @@ void lsp_handle_document_highlight(LspServerState* state, JsonValue* id_node, Js
 #line 245 "src/lsp/ide_ext.vl"
                         hit = false;
 #line 245 "src/lsp/ide_ext.vl"
-                        goto __loop_break_1022;
+                        goto __loop_break_1032;
                     }
 #line 245 "src/lsp/ide_ext.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1022: __attribute__((unused));
+                    __loop_cont_1032: __attribute__((unused));
 #else
-                    __loop_cont_1022: ;
+                    __loop_cont_1032: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1022: __attribute__((unused));
+                __loop_break_1032: __attribute__((unused));
 #else
-                __loop_break_1022: ;
+                __loop_break_1032: ;
 #endif
 #line 246 "src/lsp/ide_ext.vl"
                 if (hit) {
@@ -95139,15 +95726,15 @@ void lsp_handle_document_highlight(LspServerState* state, JsonValue* id_node, Js
 #line 260 "src/lsp/ide_ext.vl"
             ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1021: __attribute__((unused));
+            __loop_cont_1031: __attribute__((unused));
 #else
-            __loop_cont_1021: ;
+            __loop_cont_1031: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1021: __attribute__((unused));
+        __loop_break_1031: __attribute__((unused));
 #else
-        __loop_break_1021: ;
+        __loop_break_1031: ;
 #endif
 #line 262 "src/lsp/ide_ext.vl"
         sb_append_str((&(sb)), "]}");
@@ -95265,15 +95852,15 @@ void lsp_handle_folding_range(LspServerState* state, JsonValue* id_node, JsonVal
 #line 306 "src/lsp/ide_ext.vl"
             ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1023: __attribute__((unused));
+            __loop_cont_1033: __attribute__((unused));
 #else
-            __loop_cont_1023: ;
+            __loop_cont_1033: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1023: __attribute__((unused));
+        __loop_break_1033: __attribute__((unused));
 #else
-        __loop_break_1023: ;
+        __loop_break_1033: ;
 #endif
 #line 308 "src/lsp/ide_ext.vl"
         sb_append_str((&(sb)), "]}");
@@ -95403,15 +95990,15 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
 #line 29 "src/lsp/hints.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1024: __attribute__((unused));
+        __loop_cont_1034: __attribute__((unused));
 #else
-        __loop_cont_1024: ;
+        __loop_cont_1034: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1024: __attribute__((unused));
+    __loop_break_1034: __attribute__((unused));
 #else
-    __loop_break_1024: ;
+    __loop_break_1034: ;
 #endif
 #line 31 "src/lsp/hints.vl"
     if ((cur_l != line0)) {
@@ -95451,7 +96038,7 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
 #line 46 "src/lsp/hints.vl"
                 open_pos = ((int64_t)(p));
 #line 47 "src/lsp/hints.vl"
-                goto __loop_break_1025;
+                goto __loop_break_1035;
             }
 #line 49 "src/lsp/hints.vl"
             if ((depth > 0)) {
@@ -95465,15 +96052,15 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
             commas += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1025: __attribute__((unused));
+        __loop_cont_1035: __attribute__((unused));
 #else
-        __loop_cont_1025: ;
+        __loop_cont_1035: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1025: __attribute__((unused));
+    __loop_break_1035: __attribute__((unused));
 #else
-    __loop_break_1025: ;
+    __loop_break_1035: ;
 #endif
 #line 54 "src/lsp/hints.vl"
     if ((open_pos <= ((int64_t)(line_start)))) {
@@ -95487,15 +96074,15 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
 #line 56 "src/lsp/hints.vl"
         end_id -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1026: __attribute__((unused));
+        __loop_cont_1036: __attribute__((unused));
 #else
-        __loop_cont_1026: ;
+        __loop_cont_1036: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1026: __attribute__((unused));
+    __loop_break_1036: __attribute__((unused));
 #else
-    __loop_break_1026: ;
+    __loop_break_1036: ;
 #endif
 #line 57 "src/lsp/hints.vl"
     size_t start_id = end_id;
@@ -95504,15 +96091,15 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
 #line 58 "src/lsp/hints.vl"
         start_id -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1027: __attribute__((unused));
+        __loop_cont_1037: __attribute__((unused));
 #else
-        __loop_cont_1027: ;
+        __loop_cont_1037: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1027: __attribute__((unused));
+    __loop_break_1037: __attribute__((unused));
 #else
-    __loop_break_1027: ;
+    __loop_break_1037: ;
 #endif
 #line 59 "src/lsp/hints.vl"
     size_t clen = (end_id - start_id);
@@ -95530,15 +96117,15 @@ bool lsp_find_enclosing_call(const char* text, int32_t line0, int32_t char0, uin
 #line 62 "src/lsp/hints.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1028: __attribute__((unused));
+        __loop_cont_1038: __attribute__((unused));
 #else
-        __loop_cont_1028: ;
+        __loop_cont_1038: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1028: __attribute__((unused));
+    __loop_break_1038: __attribute__((unused));
 #else
-    __loop_break_1028: ;
+    __loop_break_1038: ;
 #endif
 #line 63 "src/lsp/hints.vl"
     out_callee[clen] = ((uint8_t)(0));
@@ -95684,15 +96271,15 @@ void lsp_handle_signature_help(LspServerState* state, JsonValue* id_node, JsonVa
 #line 127 "src/lsp/hints.vl"
                 pcur = pcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_1029: __attribute__((unused));
+                __loop_cont_1039: __attribute__((unused));
 #else
-                __loop_cont_1029: ;
+                __loop_cont_1039: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_1029: __attribute__((unused));
+            __loop_break_1039: __attribute__((unused));
 #else
-            __loop_break_1029: ;
+            __loop_break_1039: ;
 #endif
 #line 129 "src/lsp/hints.vl"
             sb_append_str((&(sb)), ") -> ");
@@ -95735,15 +96322,15 @@ void lsp_handle_signature_help(LspServerState* state, JsonValue* id_node, JsonVa
 #line 142 "src/lsp/hints.vl"
                 pcur = pcur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_1030: __attribute__((unused));
+                __loop_cont_1040: __attribute__((unused));
 #else
-                __loop_cont_1030: ;
+                __loop_cont_1040: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_1030: __attribute__((unused));
+            __loop_break_1040: __attribute__((unused));
 #else
-            __loop_break_1030: ;
+            __loop_break_1040: ;
 #endif
 #line 144 "src/lsp/hints.vl"
             sb_append_str((&(sb)), "]}],\"activeSignature\":0,\"activeParameter\":");
@@ -95807,20 +96394,20 @@ void lsp_emit_param_hints_in_expr(StringBuilder* sb, LspServerState* state, Prog
 #line 174 "src/lsp/hints.vl"
                         fcur = d;
 #line 174 "src/lsp/hints.vl"
-                        goto __loop_break_1031;
+                        goto __loop_break_1041;
                     }
 #line 176 "src/lsp/hints.vl"
                     d = d->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1031: __attribute__((unused));
+                    __loop_cont_1041: __attribute__((unused));
 #else
-                    __loop_cont_1031: ;
+                    __loop_cont_1041: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1031: __attribute__((unused));
+                __loop_break_1041: __attribute__((unused));
 #else
-                __loop_break_1031: ;
+                __loop_break_1041: ;
 #endif
             }
 #line 179 "src/lsp/hints.vl"
@@ -95867,15 +96454,15 @@ void lsp_emit_param_hints_in_expr(StringBuilder* sb, LspServerState* state, Prog
 #line 199 "src/lsp/hints.vl"
                     p = p->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1032: __attribute__((unused));
+                    __loop_cont_1042: __attribute__((unused));
 #else
-                    __loop_cont_1032: ;
+                    __loop_cont_1042: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1032: __attribute__((unused));
+                __loop_break_1042: __attribute__((unused));
 #else
-                __loop_break_1032: ;
+                __loop_break_1042: ;
 #endif
             }
         }
@@ -95888,15 +96475,15 @@ void lsp_emit_param_hints_in_expr(StringBuilder* sb, LspServerState* state, Prog
 #line 206 "src/lsp/hints.vl"
             sub_a = sub_a->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1033: __attribute__((unused));
+            __loop_cont_1043: __attribute__((unused));
 #else
-            __loop_cont_1033: ;
+            __loop_cont_1043: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1033: __attribute__((unused));
+        __loop_break_1043: __attribute__((unused));
 #else
-        __loop_break_1033: ;
+        __loop_break_1043: ;
 #endif
 #line 208 "src/lsp/hints.vl"
         return;
@@ -95943,15 +96530,15 @@ int32_t lsp_find_ident_end_col(const char* text, int32_t want_line, const char* 
 #line 224 "src/lsp/hints.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1034: __attribute__((unused));
+        __loop_cont_1044: __attribute__((unused));
 #else
-        __loop_cont_1034: ;
+        __loop_cont_1044: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1034: __attribute__((unused));
+    __loop_break_1044: __attribute__((unused));
 #else
-    __loop_break_1034: ;
+    __loop_break_1044: ;
 #endif
 #line 226 "src/lsp/hints.vl"
     if ((l != want_line)) {
@@ -95967,15 +96554,15 @@ int32_t lsp_find_ident_end_col(const char* text, int32_t want_line, const char* 
 #line 229 "src/lsp/hints.vl"
         le += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1035: __attribute__((unused));
+        __loop_cont_1045: __attribute__((unused));
 #else
-        __loop_cont_1035: ;
+        __loop_cont_1045: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1035: __attribute__((unused));
+    __loop_break_1045: __attribute__((unused));
 #else
-    __loop_break_1035: ;
+    __loop_break_1045: ;
 #endif
 #line 230 "src/lsp/hints.vl"
     size_t c = ls;
@@ -95992,20 +96579,20 @@ int32_t lsp_find_ident_end_col(const char* text, int32_t want_line, const char* 
 #line 235 "src/lsp/hints.vl"
                 hit = false;
 #line 235 "src/lsp/hints.vl"
-                goto __loop_break_1037;
+                goto __loop_break_1047;
             }
 #line 236 "src/lsp/hints.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1037: __attribute__((unused));
+            __loop_cont_1047: __attribute__((unused));
 #else
-            __loop_cont_1037: ;
+            __loop_cont_1047: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1037: __attribute__((unused));
+        __loop_break_1047: __attribute__((unused));
 #else
-        __loop_break_1037: ;
+        __loop_break_1047: ;
 #endif
 #line 238 "src/lsp/hints.vl"
         if (hit) {
@@ -96022,15 +96609,15 @@ int32_t lsp_find_ident_end_col(const char* text, int32_t want_line, const char* 
 #line 243 "src/lsp/hints.vl"
         c += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1036: __attribute__((unused));
+        __loop_cont_1046: __attribute__((unused));
 #else
-        __loop_cont_1036: ;
+        __loop_cont_1046: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1036: __attribute__((unused));
+    __loop_break_1046: __attribute__((unused));
 #else
-    __loop_break_1036: ;
+    __loop_break_1046: ;
 #endif
 #line 245 "src/lsp/hints.vl"
     return (-1);
@@ -96118,15 +96705,15 @@ void lsp_emit_inlay_stmt(StringBuilder* sb, LspServerState* state, ProgramNode* 
 #line 284 "src/lsp/hints.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1038: __attribute__((unused));
+            __loop_cont_1048: __attribute__((unused));
 #else
-            __loop_cont_1038: ;
+            __loop_cont_1048: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1038: __attribute__((unused));
+        __loop_break_1048: __attribute__((unused));
 #else
-        __loop_break_1038: ;
+        __loop_break_1048: ;
 #endif
     } else
 #line 285 "src/lsp/hints.vl"
@@ -96240,15 +96827,15 @@ void lsp_handle_inlay_hint(LspServerState* state, JsonValue* id_node, JsonValue*
 #line 332 "src/lsp/hints.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1039: __attribute__((unused));
+                    __loop_cont_1049: __attribute__((unused));
 #else
-                    __loop_cont_1039: ;
+                    __loop_cont_1049: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1039: __attribute__((unused));
+                __loop_break_1049: __attribute__((unused));
 #else
-                __loop_break_1039: ;
+                __loop_break_1049: ;
 #endif
             }
         }
@@ -96378,20 +96965,20 @@ void lsp_handle_semantic_tokens(LspServerState* state, JsonValue* id_node, JsonV
 #line 55 "src/lsp/semantic_tokens.vl"
                         has_nl = true;
 #line 55 "src/lsp/semantic_tokens.vl"
-                        goto __loop_break_1041;
+                        goto __loop_break_1051;
                     }
 #line 56 "src/lsp/semantic_tokens.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_cont_1041: __attribute__((unused));
+                    __loop_cont_1051: __attribute__((unused));
 #else
-                    __loop_cont_1041: ;
+                    __loop_cont_1051: ;
 #endif
                 }
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_break_1041: __attribute__((unused));
+                __loop_break_1051: __attribute__((unused));
 #else
-                __loop_break_1041: ;
+                __loop_break_1051: ;
 #endif
 #line 58 "src/lsp/semantic_tokens.vl"
                 if ((!has_nl)) {
@@ -96540,15 +97127,15 @@ void lsp_handle_semantic_tokens(LspServerState* state, JsonValue* id_node, JsonV
 #line 104 "src/lsp/semantic_tokens.vl"
             ti += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1040: __attribute__((unused));
+            __loop_cont_1050: __attribute__((unused));
 #else
-            __loop_cont_1040: ;
+            __loop_cont_1050: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1040: __attribute__((unused));
+        __loop_break_1050: __attribute__((unused));
 #else
-        __loop_break_1040: ;
+        __loop_break_1050: ;
 #endif
 #line 106 "src/lsp/semantic_tokens.vl"
         diag_collector_stop();
@@ -97136,7 +97723,7 @@ int32_t handle_lsp_command(void) {
 #line 325 "src/lsp/server.vl"
         if ((msg == NULL)) {
 #line 326 "src/lsp/server.vl"
-            goto __loop_break_1042;
+            goto __loop_break_1052;
         }
 #line 328 "src/lsp/server.vl"
         bool should_exit = lsp_dispatch_message((&(state)), msg);
@@ -97148,18 +97735,18 @@ int32_t handle_lsp_command(void) {
 #line 332 "src/lsp/server.vl"
         if (should_exit) {
 #line 333 "src/lsp/server.vl"
-            goto __loop_break_1042;
+            goto __loop_break_1052;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1042: __attribute__((unused));
+        __loop_cont_1052: __attribute__((unused));
 #else
-        __loop_cont_1042: ;
+        __loop_cont_1052: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1042: __attribute__((unused));
+    __loop_break_1052: __attribute__((unused));
 #else
-    __loop_break_1042: ;
+    __loop_break_1052: ;
 #endif
 #line 337 "src/lsp/server.vl"
     if ((line_buf != NULL)) {
@@ -97187,15 +97774,15 @@ int32_t handle_lsp_command(void) {
 #line 352 "src/lsp/server.vl"
         cur = nxt;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1043: __attribute__((unused));
+        __loop_cont_1053: __attribute__((unused));
 #else
-        __loop_cont_1043: ;
+        __loop_cont_1053: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1043: __attribute__((unused));
+    __loop_break_1053: __attribute__((unused));
 #else
-    __loop_break_1043: ;
+    __loop_break_1053: ;
 #endif
 #line 354 "src/lsp/server.vl"
     state.first_doc = NULL;
@@ -97247,7 +97834,7 @@ ptrdiff_t read_repl_line(uint8_t* buf, size_t max_len) {
 #line 23 "src/tooling/repl.vl"
             if (velo_cmp_gt_u_s(idx, 0)) {
 #line 23 "src/tooling/repl.vl"
-                goto __loop_break_1044;
+                goto __loop_break_1054;
             }
 #line 24 "src/tooling/repl.vl"
             return (-1);
@@ -97255,7 +97842,7 @@ ptrdiff_t read_repl_line(uint8_t* buf, size_t max_len) {
 #line 26 "src/tooling/repl.vl"
         if ((ch == ((uint8_t)(10)))) {
 #line 27 "src/tooling/repl.vl"
-            goto __loop_break_1044;
+            goto __loop_break_1054;
         }
 #line 29 "src/tooling/repl.vl"
         if ((ch != ((uint8_t)(13)))) {
@@ -97265,15 +97852,15 @@ ptrdiff_t read_repl_line(uint8_t* buf, size_t max_len) {
             idx += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1044: __attribute__((unused));
+        __loop_cont_1054: __attribute__((unused));
 #else
-        __loop_cont_1044: ;
+        __loop_cont_1054: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1044: __attribute__((unused));
+    __loop_break_1054: __attribute__((unused));
 #else
-    __loop_break_1044: ;
+    __loop_break_1054: ;
 #endif
 #line 34 "src/tooling/repl.vl"
     buf[idx] = ((uint8_t)(0));
@@ -97302,15 +97889,15 @@ const char* trim_repl_line(const char* s) {
 #line 45 "src/tooling/repl.vl"
         start += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1045: __attribute__((unused));
+        __loop_cont_1055: __attribute__((unused));
 #else
-        __loop_cont_1045: ;
+        __loop_cont_1055: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1045: __attribute__((unused));
+    __loop_break_1055: __attribute__((unused));
 #else
-    __loop_break_1045: ;
+    __loop_break_1055: ;
 #endif
 #line 47 "src/tooling/repl.vl"
     if ((start >= len)) {
@@ -97324,15 +97911,15 @@ const char* trim_repl_line(const char* s) {
 #line 50 "src/tooling/repl.vl"
         end -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1046: __attribute__((unused));
+        __loop_cont_1056: __attribute__((unused));
 #else
-        __loop_cont_1046: ;
+        __loop_cont_1056: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1046: __attribute__((unused));
+    __loop_break_1056: __attribute__((unused));
 #else
-    __loop_break_1046: ;
+    __loop_break_1056: ;
 #endif
 #line 52 "src/tooling/repl.vl"
     return copy_slice_to_string(s, start, (end - start));
@@ -97366,15 +97953,15 @@ bool starts_with_keyword(const char* s, const char* kw) {
 #line 64 "src/tooling/repl.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1047: __attribute__((unused));
+        __loop_cont_1057: __attribute__((unused));
 #else
-        __loop_cont_1047: ;
+        __loop_cont_1057: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1047: __attribute__((unused));
+    __loop_break_1057: __attribute__((unused));
 #else
-    __loop_break_1047: ;
+    __loop_break_1057: ;
 #endif
 #line 66 "src/tooling/repl.vl"
     return true;
@@ -97431,15 +98018,15 @@ bool contains_assignment_op(const char* s) {
 #line 95 "src/tooling/repl.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1048: __attribute__((unused));
+        __loop_cont_1058: __attribute__((unused));
 #else
-        __loop_cont_1048: ;
+        __loop_cont_1058: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1048: __attribute__((unused));
+    __loop_break_1058: __attribute__((unused));
 #else
-    __loop_break_1048: ;
+    __loop_break_1058: ;
 #endif
 #line 97 "src/tooling/repl.vl"
     return false;
@@ -97544,15 +98131,15 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 145 "src/tooling/repl.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1049: __attribute__((unused));
+        __loop_cont_1059: __attribute__((unused));
 #else
-        __loop_cont_1049: ;
+        __loop_cont_1059: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1049: __attribute__((unused));
+    __loop_break_1059: __attribute__((unused));
 #else
-    __loop_break_1049: ;
+    __loop_break_1059: ;
 #endif
 #line 148 "src/tooling/repl.vl"
     const char* opt_flags = resolve_opt_flags(debug_mode, release_mode, opt_level);
@@ -97589,7 +98176,7 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 170 "src/tooling/repl.vl"
             println_str("Goodbye!");
 #line 171 "src/tooling/repl.vl"
-            goto __loop_break_1050;
+            goto __loop_break_1060;
         }
 #line 174 "src/tooling/repl.vl"
         const char* raw_line = ((const char*)(line_buf));
@@ -97598,14 +98185,14 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 176 "src/tooling/repl.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(trimmed)), 0)) {
 #line 177 "src/tooling/repl.vl"
-            goto __loop_cont_1050;
+            goto __loop_cont_1060;
         }
 #line 180 "src/tooling/repl.vl"
         if (((((((((trimmed != NULL && ":quit" != NULL) ? (strcmp(trimmed, ":quit") == 0) : (trimmed == ":quit")) || ((trimmed != NULL && ":exit" != NULL) ? (strcmp(trimmed, ":exit") == 0) : (trimmed == ":exit"))) || ((trimmed != NULL && ":q" != NULL) ? (strcmp(trimmed, ":q") == 0) : (trimmed == ":q"))) || ((trimmed != NULL && "quit" != NULL) ? (strcmp(trimmed, "quit") == 0) : (trimmed == "quit"))) || ((trimmed != NULL && "exit" != NULL) ? (strcmp(trimmed, "exit") == 0) : (trimmed == "exit"))) || ((trimmed != NULL && "quit()" != NULL) ? (strcmp(trimmed, "quit()") == 0) : (trimmed == "quit()"))) || ((trimmed != NULL && "exit()" != NULL) ? (strcmp(trimmed, "exit()") == 0) : (trimmed == "exit()")))) {
 #line 181 "src/tooling/repl.vl"
             println_str("Goodbye!");
 #line 182 "src/tooling/repl.vl"
-            goto __loop_break_1050;
+            goto __loop_break_1060;
         }
 #line 185 "src/tooling/repl.vl"
         if (((trimmed != NULL && ":help" != NULL) ? (strcmp(trimmed, ":help") == 0) : (trimmed == ":help"))) {
@@ -97620,7 +98207,7 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 190 "src/tooling/repl.vl"
             println_str("  :quit, :q      Exit the REPL");
 #line 191 "src/tooling/repl.vl"
-            goto __loop_cont_1050;
+            goto __loop_cont_1060;
         }
 #line 194 "src/tooling/repl.vl"
         if (((trimmed != NULL && ":reset" != NULL) ? (strcmp(trimmed, ":reset") == 0) : (trimmed == ":reset"))) {
@@ -97631,7 +98218,7 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 197 "src/tooling/repl.vl"
             println_str("[Velo REPL] Session reset.");
 #line 198 "src/tooling/repl.vl"
-            goto __loop_cont_1050;
+            goto __loop_cont_1060;
         }
 #line 201 "src/tooling/repl.vl"
         if (((trimmed != NULL && ":vars" != NULL) ? (strcmp(trimmed, ":vars") == 0) : (trimmed == ":vars"))) {
@@ -97653,15 +98240,15 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 210 "src/tooling/repl.vl"
                         ii += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_1051: __attribute__((unused));
+                        __loop_cont_1061: __attribute__((unused));
 #else
-                        __loop_cont_1051: ;
+                        __loop_cont_1061: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_1051: __attribute__((unused));
+                    __loop_break_1061: __attribute__((unused));
 #else
-                    __loop_break_1051: ;
+                    __loop_break_1061: ;
 #endif
                 }
 #line 213 "src/tooling/repl.vl"
@@ -97679,27 +98266,27 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 219 "src/tooling/repl.vl"
                         si += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                        __loop_cont_1052: __attribute__((unused));
+                        __loop_cont_1062: __attribute__((unused));
 #else
-                        __loop_cont_1052: ;
+                        __loop_cont_1062: ;
 #endif
                     }
 #if defined(__GNUC__) || defined(__clang__)
-                    __loop_break_1052: __attribute__((unused));
+                    __loop_break_1062: __attribute__((unused));
 #else
-                    __loop_break_1052: ;
+                    __loop_break_1062: ;
 #endif
                 }
             }
 #line 223 "src/tooling/repl.vl"
-            goto __loop_cont_1050;
+            goto __loop_cont_1060;
         }
 #line 226 "src/tooling/repl.vl"
         if (velo_cmp_eq_u_s(trimmed[0], ':')) {
 #line 227 "src/tooling/repl.vl"
             println_str(velo_str_format("Unknown REPL command '%s'. Type ':help' for available commands.", (const char*)(trimmed)));
 #line 228 "src/tooling/repl.vl"
-            goto __loop_cont_1050;
+            goto __loop_cont_1060;
         }
 #line 232 "src/tooling/repl.vl"
         StringBuilder sb = create_sb(2048);
@@ -97722,15 +98309,15 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 242 "src/tooling/repl.vl"
             ii += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1053: __attribute__((unused));
+            __loop_cont_1063: __attribute__((unused));
 #else
-            __loop_cont_1053: ;
+            __loop_cont_1063: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1053: __attribute__((unused));
+        __loop_break_1063: __attribute__((unused));
 #else
-        __loop_break_1053: ;
+        __loop_break_1063: ;
 #endif
 #line 244 "src/tooling/repl.vl"
         sb_append_char((&(sb)), '\n');
@@ -97756,15 +98343,15 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
 #line 256 "src/tooling/repl.vl"
                 si += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_1054: __attribute__((unused));
+                __loop_cont_1064: __attribute__((unused));
 #else
-                __loop_cont_1054: ;
+                __loop_cont_1064: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_1054: __attribute__((unused));
+            __loop_break_1064: __attribute__((unused));
 #else
-            __loop_break_1054: ;
+            __loop_break_1064: ;
 #endif
 #line 258 "src/tooling/repl.vl"
             if (is_statement(trimmed)) {
@@ -97828,15 +98415,15 @@ int32_t start_repl(int32_t argc, const char** argv, bool unsafe_index, bool no_l
             }
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1050: __attribute__((unused));
+        __loop_cont_1060: __attribute__((unused));
 #else
-        __loop_cont_1050: ;
+        __loop_cont_1060: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1050: __attribute__((unused));
+    __loop_break_1060: __attribute__((unused));
 #else
-    __loop_break_1050: ;
+    __loop_break_1060: ;
 #endif
 #line 295 "src/tooling/repl.vl"
     return 0;
@@ -97941,15 +98528,15 @@ g_velo_os_argv = argv;
 #line 50 "src/main.vl"
         si += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_1055: __attribute__((unused));
+        __loop_cont_1065: __attribute__((unused));
 #else
-        __loop_cont_1055: ;
+        __loop_cont_1065: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_1055: __attribute__((unused));
+    __loop_break_1065: __attribute__((unused));
 #else
-    __loop_break_1055: ;
+    __loop_break_1065: ;
 #endif
 #line 52 "src/main.vl"
     if (json_requested) {
@@ -98050,15 +98637,15 @@ g_velo_os_argv = argv;
 #line 107 "src/main.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1056: __attribute__((unused));
+            __loop_cont_1066: __attribute__((unused));
 #else
-            __loop_cont_1056: ;
+            __loop_cont_1066: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1056: __attribute__((unused));
+        __loop_break_1066: __attribute__((unused));
 #else
-        __loop_break_1056: ;
+        __loop_break_1066: ;
 #endif
 #line 109 "src/main.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
@@ -98167,15 +98754,15 @@ g_velo_os_argv = argv;
 #line 163 "src/main.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1057: __attribute__((unused));
+            __loop_cont_1067: __attribute__((unused));
 #else
-            __loop_cont_1057: ;
+            __loop_cont_1067: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1057: __attribute__((unused));
+        __loop_break_1067: __attribute__((unused));
 #else
-        __loop_break_1057: ;
+        __loop_break_1067: ;
 #endif
 #line 165 "src/main.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
@@ -98266,15 +98853,15 @@ g_velo_os_argv = argv;
 #line 211 "src/main.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1058: __attribute__((unused));
+            __loop_cont_1068: __attribute__((unused));
 #else
-            __loop_cont_1058: ;
+            __loop_cont_1068: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1058: __attribute__((unused));
+        __loop_break_1068: __attribute__((unused));
 #else
-        __loop_break_1058: ;
+        __loop_break_1068: ;
 #endif
 #line 213 "src/main.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(source_file)), 0)) {
@@ -98459,15 +99046,15 @@ g_velo_os_argv = argv;
 #line 261 "src/main.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_1059: __attribute__((unused));
+            __loop_cont_1069: __attribute__((unused));
 #else
-            __loop_cont_1059: ;
+            __loop_cont_1069: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_1059: __attribute__((unused));
+        __loop_break_1069: __attribute__((unused));
 #else
-        __loop_break_1059: ;
+        __loop_break_1069: ;
 #endif
 #line 263 "src/main.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(target_path)), 0)) {

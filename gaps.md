@@ -28,7 +28,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | Phase | Title | Severity | Status | Tasks |
 | :--- | :--- | :--- | :--- | :--- |
 | **89** | TLS 1.3 & X.509 Transport Security Overhaul | P0 | **COMPLETED** | 6 |
-| **90** | Package Manager Supply-Chain & Shell Security | P0 | **OPEN** | 4 |
+| **90** | Package Manager Supply-Chain & Shell Security | P0 | **COMPLETED** | 4 |
 | **91** | Zone Escape Soundness & Codegen Correctness | P0 | **OPEN** | 7 |
 | **92** | LSP Memory Safety & Protocol Compliance | P0 | **OPEN** | 5 |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **OPEN** | 9 |
@@ -97,7 +97,7 @@ and ignored CSPRNG error returns.
 
 ---
 
-# Phase 90: Package Manager Supply-Chain & Shell Security (P0) - [OPEN]
+# Phase 90: Package Manager Supply-Chain & Shell Security (P0) - [COMPLETED]
 
 ## Defect
 
@@ -120,6 +120,17 @@ verification when empty, and hand-serialize unescaped JSON.
 - **90.2** Inspect archive entries (`tar -tf`) before extraction and reject any entry containing `..`, leading `/`, drive prefixes, or symlinks pointing outside `dest_path`.
 - **90.3** Require a non-empty 64-hex-character `expected_sha` in `pkg_install.vl` unless an explicit `--allow-unverified` flag is passed.
 - **90.4** Escape all string values with proper JSON escaping in `pkg_publish.vl:166-173`.
+
+## Completion Record
+
+- **Former Defect:** Package installer and publisher passed `quote_path`-wrapped untrusted strings directly to `system(...)` (shell injection on `/bin/sh` and `cmd.exe`), extracted tarballs without Tar-Slip/symlink validation, silently skipped SHA-256 verification when `expected_sha` was empty, and emitted unescaped JSON (breaking on Windows backslash paths).
+- **Fix Applied:**
+  - `src/backend/pkg_security.vl` (new, 232 lines): Added `pkg_validate_safe_arg` (rejects control chars and shell metacharacters), `pkg_quote_shell_arg` (POSIX single-quoting / Windows quoting), `pkg_tar_bin` (prefers Windows native `C:\Windows\System32\tar.exe` on Windows so MSYS2 GNU `tar` never treats `C:` as an SSH host), `pkg_tar_entry_is_safe` & `pkg_validate_tar_archive` (`tar -tf` + `tar -tvf` inspection rejecting `..`, absolute/drive paths, symlinks, hardlinks, and device nodes), `pkg_is_valid_sha256_hex`, and `pkg_json_escape_str`.
+  - `src/backend/pkg_install.vl` (194 lines) & `src/backend/driver_pkg.vl` (378 lines): Validated and shell-quoted all `curl`/`tar` arguments, enforced 64-hex SHA-256 unless `--allow-unverified` is passed, and validated archive entries before `tar -xf`.
+  - `src/backend/pkg_publish.vl` (202 lines): Validated/quoted `tar -czf` arguments and escaped all JSON string outputs with `pkg_json_escape_str`.
+  - Regenerated `bootstrap.c` from deterministic Gen3 compiler.
+- **Residual Limitation:** Package commands still shell out to `curl` and `tar` via `system(...)` rather than `argv`-based `execvp`/`CreateProcessW`, mitigated by strict metacharacter rejection (`pkg_validate_safe_arg`) and per-OS quoting (`pkg_quote_shell_arg`).
+- **Verification:** Gen2 == Gen3 SHA-256 MATCH (`35b62a904bc063bb7a616205de156e8bcb5666e9fd0c0279810d9ababb332f87`), `bootstrap.c` regenerated and within budget, and `pytest tests/test_pkg_security.py tests/test_pkg_install_fetches.py tests/test_pkg_publish.py tests/test_bootstrap_snapshot.py -v` passed (`27 passed in 48.03s`).
 
 ---
 

@@ -1,8 +1,6 @@
-// Package fetcher and installer for 'velo pkg install' and 'velo pkg update' (Phase 72 / Task 72.3).
-// Fetches git and registry dependencies, verifies archive hashes, unpacks archives,
-// and enforces Security Invariants I72.1, I72.2, I72.3, and I72.4.
-
-extern act system(cmd: string) -> i32
+// Package fetcher and installer for 'velo pkg install' and 'velo pkg update' (Phase 72 / Phase 90).
+// Fetches git and registry dependencies, verifies archive hashes, inspects tarballs against
+// Tar-Slip/symlinks, and enforces Security Invariants I72.1-I72.4 & Phase 90.
 
 use std.io
 use std.fs
@@ -12,15 +10,20 @@ use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "../common/manifest.vl"
 use "../common/manifest_resolve.vl"
+use "pkg_security.vl"
 
-// Executes a shell command via C runtime system().
+// Executes a validated shell command via C runtime system().
 act pkg_install_run_cmd(cmd: string) -> i32 {
     return system(cmd)
 }
 
 // Downloads and extracts a registry package archive into dest_path, verifying its SHA-256 digest.
-act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha: string, insecure: bool) -> bool {
+act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha: string, insecure: bool, allow_unverified: bool) -> bool {
+    if !pkg_validate_safe_arg(archive_url, "archive URL") { return false }
+    if !pkg_validate_safe_arg(dest_path, "destination path") { return false }
+
     let parent_dir = path_dirname_to_str(dest_path)
+    if !pkg_validate_safe_arg(parent_dir, "cache directory") { return false }
     if !fs_exists(parent_dir) {
         fs_create_dir_all(parent_dir)
     }
@@ -40,21 +43,29 @@ act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha:
     }
 
     let name = path_stem_to_str(dest_path)
+    if !pkg_is_valid_sha256_hex(expected_sha) {
+        if !allow_unverified {
+            println_str("[Velo Error] Missing or invalid 64-hex SHA-256 checksum for package '" + name + "'. Pass --allow-unverified to bypass.")
+            return false
+        }
+        println_str("[Velo Warning] Bypassing missing/invalid SHA-256 checksum for '" + name + "' via --allow-unverified.")
+    }
+
     let archive_tmp = path_join_str(parent_dir, name + "_pkg_archive.tmp")
     let curl_err_tmp = path_join_str(parent_dir, name + "_curl_err.tmp")
 
-    // Download archive via curl
+    // Download archive via curl with validated & shell-quoted arguments
     mut curl_sb = create_sb(512)
     sb_append_str(@curl_sb, "curl -sSf -L")
     if insecure {
         sb_append_str(@curl_sb, " -k")
     }
     sb_append_char(@curl_sb, ' ')
-    sb_append_str(@curl_sb, quote_path(archive_url))
+    sb_append_str(@curl_sb, pkg_quote_shell_arg(archive_url))
     sb_append_str(@curl_sb, " -o ")
-    sb_append_str(@curl_sb, quote_path(archive_tmp))
+    sb_append_str(@curl_sb, pkg_quote_shell_arg(archive_tmp))
     sb_append_str(@curl_sb, " 2> ")
-    sb_append_str(@curl_sb, quote_path(curl_err_tmp))
+    sb_append_str(@curl_sb, pkg_quote_shell_arg(curl_err_tmp))
     let curl_cmd = sb_to_string(@curl_sb)
     let curl_res = pkg_install_run_cmd(curl_cmd)
 
@@ -74,7 +85,7 @@ act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha:
         return false
     }
 
-    // Verify archive SHA-256 hash (Security Invariant I72.2 & I72.4)
+    // Verify archive SHA-256 hash (Security Invariant I72.2, I72.4 & Task 90.3)
     mut archive_len: usize = 0
     let archive_bytes = fs_read_bytes(archive_tmp, @archive_len)
     if archive_bytes == null or archive_len == 0 {
@@ -84,12 +95,18 @@ act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha:
     }
 
     let actual_sha = sha256_hash(archive_bytes, archive_len)
-    if str.len(expected_sha) > 0 and actual_sha != expected_sha {
+    if pkg_is_valid_sha256_hex(expected_sha) and actual_sha != expected_sha {
         fs_remove_file_str(archive_tmp)
         println_str("[Velo Error] Package archive checksum verification failed for '" + name + "'.")
         println_str("  Expected: " + expected_sha)
         println_str("  Actual:   " + actual_sha)
         println_str("  Downloaded archive may have been tampered with or corrupted.")
+        return false
+    }
+
+    // Inspect archive entries for Tar-Slip / symlinks before extraction (Task 90.2)
+    if !pkg_validate_tar_archive(archive_tmp, parent_dir, name) {
+        fs_remove_file_str(archive_tmp)
         return false
     }
 
@@ -99,12 +116,13 @@ act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha:
     }
     let tar_err_tmp = path_join_str(parent_dir, name + "_tar_err.tmp")
     mut tar_sb = create_sb(512)
-    sb_append_str(@tar_sb, "tar -xf ")
-    sb_append_str(@tar_sb, quote_path(archive_tmp))
+    sb_append_str(@tar_sb, pkg_tar_bin())
+    sb_append_str(@tar_sb, " -xf ")
+    sb_append_str(@tar_sb, pkg_quote_shell_arg(archive_tmp))
     sb_append_str(@tar_sb, " -C ")
-    sb_append_str(@tar_sb, quote_path(dest_path))
+    sb_append_str(@tar_sb, pkg_quote_shell_arg(dest_path))
     sb_append_str(@tar_sb, " 2> ")
-    sb_append_str(@tar_sb, quote_path(tar_err_tmp))
+    sb_append_str(@tar_sb, pkg_quote_shell_arg(tar_err_tmp))
     let tar_cmd = sb_to_string(@tar_sb)
     let tar_res = pkg_install_run_cmd(tar_cmd)
 
@@ -127,7 +145,7 @@ act manifest_fetch_archive(dest_path: string, archive_url: string, expected_sha:
 }
 
 // Recursively fetches and installs dependencies across multi-level graphs (Phase 72 / Task 72.7).
-act install_dependencies_rec(root_dir: string, m: @PackageManifest, insecure: bool, registry_override: string, depth: i32) -> bool {
+act install_dependencies_rec(root_dir: string, m: @PackageManifest, insecure: bool, allow_unverified: bool, registry_override: string, depth: i32) -> bool {
     if m == null or depth > 8 { return true }
     mut cur = m.first_dep
     loop cur != null {
@@ -142,7 +160,7 @@ act install_dependencies_rec(root_dir: string, m: @PackageManifest, insecure: bo
                     println_str("[Velo Error] Missing archive URL for registry dependency '" + cur.name + "'.")
                     return false
                 }
-                if !manifest_fetch_archive(loc.path, loc.archive_url, loc.expected_hash, insecure) {
+                if !manifest_fetch_archive(loc.path, loc.archive_url, loc.expected_hash, insecure, allow_unverified) {
                     return false
                 }
             }
@@ -157,7 +175,7 @@ act install_dependencies_rec(root_dir: string, m: @PackageManifest, insecure: bo
         if fs_exists(sub_pkg_path) {
             let sub_m = manifest_load(sub_pkg_path)
             if !sub_m.has_error and sub_m.dep_count > 0 {
-                if !install_dependencies_rec(root_dir, @sub_m, insecure, registry_override, depth + 1) {
+                if !install_dependencies_rec(root_dir, @sub_m, insecure, allow_unverified, registry_override, depth + 1) {
                     return false
                 }
             }
@@ -169,8 +187,8 @@ act install_dependencies_rec(root_dir: string, m: @PackageManifest, insecure: bo
 }
 
 // Installs and fetches every dependency declared in the manifest (Security Invariant I72.1).
-act install_all_dependencies(m: @PackageManifest, m_dir: string, insecure: bool, registry_override: string) -> bool {
+act install_all_dependencies(m: @PackageManifest, m_dir: string, insecure: bool, allow_unverified: bool, registry_override: string) -> bool {
     mut base = m_dir
     if str.len(base) == 0 { base = "." }
-    return install_dependencies_rec(base, m, insecure, registry_override, 0)
+    return install_dependencies_rec(base, m, insecure, allow_unverified, registry_override, 0)
 }

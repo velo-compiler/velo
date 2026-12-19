@@ -1,0 +1,235 @@
+// Package manager security helpers (Phase 90):
+// - Shell metacharacter validation and per-OS shell quoting (Task 90.1)
+// - Tar-Slip & symlink archive inspection before extraction (Task 90.2)
+// - Strict 64-hex SHA-256 format verification (Task 90.3)
+// - RFC 8259 JSON string escaping (Task 90.4)
+
+extern act system(cmd: string) -> i32
+
+use std.io
+use std.fs
+use std.path
+use "../common/string_builder.vl"
+use "../common/utils.vl"
+
+// Rejects empty strings, ASCII control characters, and shell metacharacters
+// that can trigger command injection in /bin/sh or cmd.exe.
+act pkg_validate_safe_arg(arg: string, label: string) -> bool {
+    if arg == null or str.len(arg) == 0 {
+        println_str("[Velo Error] Empty argument rejected for " + label + ".")
+        return false
+    }
+    let n = str.len(arg)
+    mut i: usize = 0
+    loop i < n {
+        let c = arg[i]
+        if (c as u8) < (0x20 as u8) or
+           c == ';' or c == '|' or c == '&' or c == '$' or c == '`' or
+           c == '<' or c == '>' or c == '"' or c == '\'' or c == '%' or
+           c == '!' or c == '^' or c == '(' or c == ')' or c == '{' or c == '}' {
+            println_str("[Velo Error] Unsafe shell character rejected in " + label + ": '" + arg + "'")
+            return false
+        }
+        i += 1
+    }
+    return true
+}
+
+// Per-OS shell argument quoting: single-quoting on POSIX, double-quoting on Windows.
+act pkg_quote_shell_arg(arg: string) -> string {
+    if arg == null { return "\"\"" }
+    if velo_host_platform() == "windows" {
+        return quote_path(arg)
+    }
+    let n = str.len(arg)
+    mut sb = create_sb(n + 8)
+    sb_append_char(@sb, '\'')
+    mut i: usize = 0
+    loop i < n {
+        let c = arg[i]
+        if c == '\'' {
+            sb_append_str(@sb, "'\\''")
+        } else {
+            sb_append_char(@sb, c)
+        }
+        i += 1
+    }
+    sb_append_char(@sb, '\'')
+    return sb_to_string(@sb)
+}
+
+// Resolves the tar executable: prefers Windows native bsdtar so MSYS2/Git-Bash GNU tar
+// does not misinterpret drive letters ('C:...') as remote SSH hosts.
+act pkg_tar_bin() -> string {
+    if velo_host_platform() == "windows" {
+        if fs_exists("C:\\Windows\\System32\\tar.exe") {
+            return "C:\\Windows\\System32\\tar.exe"
+        }
+    }
+    return "tar"
+}
+
+// Validates that a SHA-256 digest string is exactly 64 hexadecimal characters.
+act pkg_is_valid_sha256_hex(s: string) -> bool {
+    if s == null or str.len(s) != 64 { return false }
+    mut i: usize = 0
+    loop i < 64 {
+        let c = s[i]
+        let is_hex = (c >= '0' and c <= '9') or (c >= 'a' and c <= 'f') or (c >= 'A' and c <= 'F')
+        if !is_hex { return false }
+        i += 1
+    }
+    return true
+}
+
+// Checks a single tar archive member path against Tar-Slip traversal and absolute paths.
+act pkg_tar_entry_is_safe(entry: string) -> bool {
+    if entry == null or str.len(entry) == 0 { return false }
+    let n = str.len(entry)
+    // Reject leading slash / backslash or Windows drive prefix (e.g. C:\...)
+    if entry[0] == '/' or entry[0] == '\\' { return false }
+    if n >= 2 and entry[1] == ':' { return false }
+
+    // Walk path components split by '/' or '\' and reject any ".." segment
+    mut seg_start: usize = 0
+    mut i: usize = 0
+    loop i <= n {
+        if i == n or entry[i] == '/' or entry[i] == '\\' {
+            let seg_len = i - seg_start
+            if seg_len == 2 and entry[seg_start] == '.' and entry[seg_start + 1] == '.' {
+                return false
+            }
+            seg_start = i + 1
+        }
+        i += 1
+    }
+    return true
+}
+
+// Inspects all entries of a tar archive via 'tar -tf' and 'tar -tvf' before extraction.
+// Rejects path traversal ('..'), absolute/drive paths, symlinks, hardlinks, and device nodes.
+act pkg_validate_tar_archive(archive_path: string, parent_dir: string, name: string) -> bool {
+    if !pkg_validate_safe_arg(archive_path, "archive path") { return false }
+    if !pkg_validate_safe_arg(parent_dir, "parent directory") { return false }
+
+    let list_tmp = path_join_str(parent_dir, name + "_tar_list.tmp")
+    let vlist_tmp = path_join_str(parent_dir, name + "_tar_vlist.tmp")
+    let err_tmp = path_join_str(parent_dir, name + "_tar_check_err.tmp")
+
+    let tar_bin = pkg_tar_bin()
+    // 1. Check exact member paths via 'tar -tf'
+    mut tf_sb = create_sb(512)
+    sb_append_str(@tf_sb, tar_bin)
+    sb_append_str(@tf_sb, " -tf ")
+    sb_append_str(@tf_sb, pkg_quote_shell_arg(archive_path))
+    sb_append_str(@tf_sb, " > ")
+    sb_append_str(@tf_sb, pkg_quote_shell_arg(list_tmp))
+    sb_append_str(@tf_sb, " 2> ")
+    sb_append_str(@tf_sb, pkg_quote_shell_arg(err_tmp))
+    let tf_rc = system(sb_to_string(@tf_sb))
+    if fs_exists(err_tmp) { fs_remove_file_str(err_tmp) }
+
+    if tf_rc != 0 or !fs_exists(list_tmp) {
+        if fs_exists(list_tmp) { fs_remove_file_str(list_tmp) }
+        println_str("[Velo Error] Failed to inspect package archive '" + name + "' prior to extraction.")
+        return false
+    }
+
+    let list_txt = fs_read_to_str(list_tmp)
+    fs_remove_file_str(list_tmp)
+    if list_txt == null {
+        println_str("[Velo Error] Unable to read member list for package archive '" + name + "'.")
+        return false
+    }
+
+    let llen = str.len(list_txt)
+    mut pos: usize = 0
+    loop pos < llen {
+        mut eol = pos
+        loop eol < llen and list_txt[eol] != '\n' { eol += 1 }
+        mut trimmed_end = eol
+        loop trimmed_end > pos and (list_txt[trimmed_end - 1] == '\r' or list_txt[trimmed_end - 1] == ' ') {
+            trimmed_end -= 1
+        }
+        if trimmed_end > pos {
+            let entry = copy_slice_to_string(list_txt, pos, trimmed_end - pos)
+            if !pkg_tar_entry_is_safe(entry) {
+                println_str("[Velo Error] Unsafe archive entry rejected (path traversal) in '" + name + "': " + entry)
+                return false
+            }
+        }
+        pos = eol + 1
+    }
+
+    // 2. Check member types via 'tar -tvf' to reject symlinks ('l'), hardlinks ('h'), devices ('b','c','p')
+    mut tvf_sb = create_sb(512)
+    sb_append_str(@tvf_sb, tar_bin)
+    sb_append_str(@tvf_sb, " -tvf ")
+    sb_append_str(@tvf_sb, pkg_quote_shell_arg(archive_path))
+    sb_append_str(@tvf_sb, " > ")
+    sb_append_str(@tvf_sb, pkg_quote_shell_arg(vlist_tmp))
+    sb_append_str(@tvf_sb, " 2> ")
+    sb_append_str(@tvf_sb, pkg_quote_shell_arg(err_tmp))
+    let tvf_rc = system(sb_to_string(@tvf_sb))
+    if fs_exists(err_tmp) { fs_remove_file_str(err_tmp) }
+
+    if tvf_rc != 0 or !fs_exists(vlist_tmp) {
+        if fs_exists(vlist_tmp) { fs_remove_file_str(vlist_tmp) }
+        println_str("[Velo Error] Failed to inspect archive metadata for '" + name + "'.")
+        return false
+    }
+
+    let vlist_txt = fs_read_to_str(vlist_tmp)
+    fs_remove_file_str(vlist_tmp)
+    if vlist_txt == null { return false }
+
+    let vlen = str.len(vlist_txt)
+    pos = 0
+    loop pos < vlen {
+        mut eol = pos
+        loop eol < vlen and vlist_txt[eol] != '\n' { eol += 1 }
+        if eol > pos {
+            let mode_ch = vlist_txt[pos]
+            if mode_ch == 'l' or mode_ch == 'h' or mode_ch == 'b' or mode_ch == 'c' or mode_ch == 'p' {
+                let bad_line = copy_slice_to_string(vlist_txt, pos, eol - pos)
+                println_str("[Velo Error] Unsafe archive entry rejected (symlink/special file) in '" + name + "': " + bad_line)
+                return false
+            }
+        }
+        pos = eol + 1
+    }
+
+    return true
+}
+
+// Escapes a string into a valid RFC 8259 JSON string body (without surrounding quotes).
+act pkg_json_escape_str(s: string) -> string {
+    if s == null { return "" }
+    let n = str.len(s)
+    mut sb = create_sb(n + 16)
+    let hex_chars = "0123456789abcdef"
+    mut i: usize = 0
+    loop i < n {
+        let c = s[i]
+        let b = c as u8
+        if c == '"' {
+            sb_append_str(@sb, "\\\"")
+        } else if c == '\\' {
+            sb_append_str(@sb, "\\\\")
+        } else if c == '\n' {
+            sb_append_str(@sb, "\\n")
+        } else if c == '\r' {
+            sb_append_str(@sb, "\\r")
+        } else if c == '\t' {
+            sb_append_str(@sb, "\\t")
+        } else if b < (0x20 as u8) {
+            sb_append_str(@sb, "\\u00")
+            sb_append_char(@sb, hex_chars[((b >> 4) & (0x0f as u8)) as usize])
+            sb_append_char(@sb, hex_chars[(b & (0x0f as u8)) as usize])
+        } else {
+            sb_append_char(@sb, c)
+        }
+        i += 1
+    }
+    return sb_to_string(@sb)
+}

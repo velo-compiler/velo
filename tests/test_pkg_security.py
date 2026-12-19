@@ -190,3 +190,145 @@ def test_pkg_help_manual_documents_security_commands():
     assert "velo pkg install" in res_cli_help.stdout
     assert "velo pkg update" in res_cli_help.stdout
 
+
+def test_pkg_phase90_rejects_shell_injection_in_url(tmp_path):
+    """Phase 90.1: Archive URLs containing shell metacharacters must be rejected before curl runs."""
+    if not VELO_EXE.exists():
+        pytest.skip("bin/velo not built")
+
+    import json
+
+    reg_dir = tmp_path / "registry"
+    pkg_reg = reg_dir / "evil_pkg"
+    pkg_reg.mkdir(parents=True, exist_ok=True)
+    marker = tmp_path / "pwned.txt"
+    (pkg_reg / "index.json").write_text(
+        json.dumps({
+            "name": "evil_pkg",
+            "versions": {
+                "1.0.0": {
+                    "url": f"https://example.com/$(echo pwned > {marker.as_posix()}).tar.gz",
+                    "sha256": "a" * 64,
+                }
+            },
+        }),
+        encoding="utf-8",
+    )
+
+    app_dir = tmp_path / "app"
+    app_dir.mkdir(parents=True, exist_ok=True)
+    (app_dir / "main.vl").write_text("act main() -> i32 { return 0 }\n", encoding="utf-8")
+    (app_dir / "velo.pkg").write_text(
+        'pkg "app" {\n    name: "app"\n    version: "0.1.0"\n    entry: "main.vl"\n}\n'
+        'deps {\n    evil_pkg: "^1.0.0"\n}\n',
+        encoding="utf-8",
+    )
+
+    reg_url = reg_dir.resolve().as_uri()
+    res = subprocess.run(
+        [str(VELO_EXE), "pkg", "install", str(app_dir), "--registry", reg_url],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert res.returncode != 0
+    assert not marker.exists(), "Shell injection executed!"
+    out = res.stdout + res.stderr
+    assert "Unsafe shell character rejected" in out
+
+
+def test_pkg_phase90_rejects_tar_slip_and_symlinks(tmp_path):
+    """Phase 90.2: Tarballs containing '../' traversal or symlinks must be rejected before extraction."""
+    if not VELO_EXE.exists():
+        pytest.skip("bin/velo not built")
+
+    import hashlib
+    import io
+    import json
+    import tarfile
+
+    reg_dir = tmp_path / "registry"
+    tarballs_dir = tmp_path / "tarballs"
+    tarballs_dir.mkdir(parents=True, exist_ok=True)
+
+    # Case 1: Path traversal '../escaped.txt'
+    slip_tar = tarballs_dir / "slip-1.0.0.tar.gz"
+    with tarfile.open(slip_tar, "w:gz") as tf:
+        info = tarfile.TarInfo(name="../escaped.txt")
+        payload = b"escaped"
+        info.size = len(payload)
+        tf.addfile(info, io.BytesIO(payload))
+    slip_sha = hashlib.sha256(slip_tar.read_bytes()).hexdigest()
+
+    # Case 2: Symlink member
+    sym_tar = tarballs_dir / "sym-1.0.0.tar.gz"
+    with tarfile.open(sym_tar, "w:gz") as tf:
+        info = tarfile.TarInfo(name="evil_link")
+        info.type = tarfile.SYMTYPE
+        info.linkname = "/etc/passwd"
+        tf.addfile(info)
+    sym_sha = hashlib.sha256(sym_tar.read_bytes()).hexdigest()
+
+    for pkg_name, tar_path, sha in (("slip_pkg", slip_tar, slip_sha), ("sym_pkg", sym_tar, sym_sha)):
+        p_reg = reg_dir / pkg_name
+        p_reg.mkdir(parents=True, exist_ok=True)
+        (p_reg / "index.json").write_text(
+            json.dumps({
+                "name": pkg_name,
+                "versions": {"1.0.0": {"url": tar_path.resolve().as_uri(), "sha256": sha}},
+            }),
+            encoding="utf-8",
+        )
+        app_dir = tmp_path / f"app_{pkg_name}"
+        app_dir.mkdir(parents=True, exist_ok=True)
+        (app_dir / "main.vl").write_text("act main() -> i32 { return 0 }\n", encoding="utf-8")
+        (app_dir / "velo.pkg").write_text(
+            f'pkg "app" {{\n    name: "app"\n    version: "0.1.0"\n    entry: "main.vl"\n}}\n'
+            f'deps {{\n    {pkg_name}: "^1.0.0"\n}}\n',
+            encoding="utf-8",
+        )
+        res = subprocess.run(
+            [str(VELO_EXE), "pkg", "install", str(app_dir), "--registry", reg_dir.resolve().as_uri()],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        assert res.returncode != 0, f"Expected {pkg_name} install to fail:\n{res.stdout}\n{res.stderr}"
+        assert "Unsafe archive entry rejected" in (res.stdout + res.stderr)
+        assert not (app_dir / ".velo_cache" / "deps" / "escaped.txt").exists()
+
+
+def test_pkg_phase90_publish_json_escapes_windows_paths(tmp_path):
+    """Phase 90.4: 'velo pkg publish --json' must emit valid JSON even with Windows backslash paths."""
+    if not VELO_EXE.exists():
+        pytest.skip("bin/velo not built")
+
+    import json
+
+    pkg_dir = tmp_path / "pub_pkg"
+    pkg_dir.mkdir(parents=True, exist_ok=True)
+    (pkg_dir / "main.vl").write_text("act hello() -> i32 { return 1 }\n", encoding="utf-8")
+    (pkg_dir / "velo.pkg").write_text(
+        'pkg "pub_pkg" {\n    name: "pub_pkg"\n    version: "1.2.3"\n    entry: "main.vl"\n}\n',
+        encoding="utf-8",
+    )
+    out_tar = pkg_dir / "sub\\dir" / "pub_pkg-1.2.3.tar.gz"
+    res = subprocess.run(
+        [str(VELO_EXE), "pkg", "publish", str(pkg_dir), "--out", str(out_tar), "--json"],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+    )
+    assert res.returncode == 0, f"velo pkg publish failed:\n{res.stdout}\n{res.stderr}"
+    parsed = json.loads(res.stdout)
+    assert parsed["name"] == "pub_pkg"
+    assert parsed["version"] == "1.2.3"
+    assert len(parsed["sha256"]) == 64
+
+

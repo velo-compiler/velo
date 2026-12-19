@@ -1,7 +1,6 @@
-// Package publishing command: 'velo pkg publish' (Phase 72 / Task 72.6).
+// Package publishing command: 'velo pkg publish' (Phase 72 / Phase 90).
 // Packages declared source files into a tarball, computes SHA-256 digest,
-// and outputs the exact JSON entry to paste into index.json for registry publication via pull request.
-extern act system(cmd: string) -> i32
+// and outputs properly escaped JSON for registry publication via pull request.
 extern act velo_host_getenv(key: string) -> string
 
 use std.io
@@ -11,6 +10,7 @@ use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "../common/manifest.vl"
 use "../common/semver.vl"
+use "pkg_security.vl"
 
 // Handles 'velo pkg publish [path] [--out <tar>] [--url <url>] [--registry <url>] [--json]'.
 act pkg_publish_run(argc: i32, argv: @string) -> i32 {
@@ -116,12 +116,18 @@ act pkg_publish_run(argc: i32, argv: @string) -> i32 {
         fs_create_dir_all(out_dir)
     }
 
-    // Assemble tar -czf command
+    let native_out = path_to_native_str(out_tar)
+    let native_base = path_to_native_str(base_dir)
+    if !pkg_validate_safe_arg(native_out, "output archive path") { return 1 }
+    if !pkg_validate_safe_arg(native_base, "package base directory") { return 1 }
+
+    // Assemble tar -czf command with validated & shell-quoted arguments (Task 90.1)
     mut tar_sb = create_sb(512)
-    sb_append_str(@tar_sb, "tar -czf ")
-    sb_append_str(@tar_sb, quote_path(path_to_native_str(out_tar)))
+    sb_append_str(@tar_sb, pkg_tar_bin())
+    sb_append_str(@tar_sb, " -czf ")
+    sb_append_str(@tar_sb, pkg_quote_shell_arg(native_out))
     sb_append_str(@tar_sb, " -C ")
-    sb_append_str(@tar_sb, quote_path(path_to_native_str(base_dir)))
+    sb_append_str(@tar_sb, pkg_quote_shell_arg(native_base))
     sb_append_str(@tar_sb, " velo.pkg")
     if has_src {
         sb_append_str(@tar_sb, " src")
@@ -130,8 +136,9 @@ act pkg_publish_run(argc: i32, argv: @string) -> i32 {
         sb_append_str(@tar_sb, " std")
     }
     if has_entry and not str.starts_with(m.pkg.entry, "src/") and not str.starts_with(m.pkg.entry, "src\\") and not str.starts_with(m.pkg.entry, "std/") and not str.starts_with(m.pkg.entry, "std\\") {
+        if !pkg_validate_safe_arg(m.pkg.entry, "package entry path") { return 1 }
         sb_append_char(@tar_sb, ' ')
-        sb_append_str(@tar_sb, quote_path(m.pkg.entry))
+        sb_append_str(@tar_sb, pkg_quote_shell_arg(m.pkg.entry))
     }
 
     let tar_cmd = sb_to_string(@tar_sb)
@@ -163,13 +170,19 @@ act pkg_publish_run(argc: i32, argv: @string) -> i32 {
         archive_url = registry_root + "/tarballs/" + m.pkg.name + "-" + m.pkg.version + ".tar.gz"
     }
 
+    let j_name = pkg_json_escape_str(m.pkg.name)
+    let j_ver = pkg_json_escape_str(m.pkg.version)
+    let j_tar = pkg_json_escape_str(out_tar)
+    let j_url = pkg_json_escape_str(archive_url)
+    let j_sha = pkg_json_escape_str(archive_sha)
+
     if json_output {
         println_str("{")
-        println_str("  \"name\": \"" + m.pkg.name + "\",")
-        println_str("  \"version\": \"" + m.pkg.version + "\",")
-        println_str("  \"archive\": \"" + out_tar + "\",")
-        println_str("  \"url\": \"" + archive_url + "\",")
-        println_str("  \"sha256\": \"" + archive_sha + "\"")
+        println_str("  \"name\": \"" + j_name + "\",")
+        println_str("  \"version\": \"" + j_ver + "\",")
+        println_str("  \"archive\": \"" + j_tar + "\",")
+        println_str("  \"url\": \"" + j_url + "\",")
+        println_str("  \"sha256\": \"" + j_sha + "\"")
         println_str("}")
     } else {
         println_str("[Velo] Successfully packaged '" + m.pkg.name + "' v" + m.pkg.version)
@@ -177,9 +190,9 @@ act pkg_publish_run(argc: i32, argv: @string) -> i32 {
         println_str("  SHA-256: " + archive_sha)
         println_str("")
         println_str("Paste this entry into " + m.pkg.name + "/index.json under \"versions\":")
-        println_str("    \"" + m.pkg.version + "\": {")
-        println_str("      \"url\": \"" + archive_url + "\",")
-        println_str("      \"sha256\": \"" + archive_sha + "\"")
+        println_str("    \"" + j_ver + "\": {")
+        println_str("      \"url\": \"" + j_url + "\",")
+        println_str("      \"sha256\": \"" + j_sha + "\"")
         println_str("    }")
         println_str("")
         println_str("Submit a Pull Request to your registry repository to publish this release.")
