@@ -1,7 +1,8 @@
 # CI Status
 
-**CI execution is active.** The repository is published to GitHub (`velo-compiler/velo`),
-and the fast push lane is verified green via GitHub Actions.
+**CI execution is active and green.** The repository is published to GitHub (`velo-compiler/velo`),
+and all 5 declared jobs in `.github/workflows/ci.yml` are verified green via GitHub Actions
+(run #42 on `ea3451c`, 33m 25s total on `windows-2022`).
 
 This file exists so that "CI is green" becomes a checkable claim instead of a
 sentence in a README. `tests/test_ci_evidence.py` parses the table below and
@@ -13,31 +14,32 @@ entry is not an Actions run URL, or when the cited commit is not an ancestor of
 
 | Job | Latest green run | Commit | Date |
 | :--- | :--- | :--- | :--- |
-| `fast` | https://github.com/velo-compiler/velo/actions/runs/45324837246 | `7e30ca6` | 2026-11-24 |
-| `windows-gcc` | not yet — Windows-only workflow (2026-12-16), first run pending | — | — |
-| `windows-msvc` | not yet — Windows-only workflow (2026-12-16), first run pending | — | — |
-| `clean-checkout` | not yet — Windows-only workflow (2026-12-16), first run pending | — | — |
-| `deps-lock` | not yet — Windows-only workflow (2026-12-16), first run pending | — | — |
+| `fast` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+| `deps-lock` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+| `windows-gcc` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+| `windows-msvc` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+| `clean-checkout` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+
+Observed run #42 job durations on `windows-2022` (33m 25s total wall-clock): `fast` 29s, `deps-lock` 5m 14s, `windows-gcc` 22m 13s, `windows-msvc` 20m 12s, `clean-checkout` 33m 0s.
 
 ## Lanes
 
 CI is Windows-only since 2026-12-16 (owner decision; see gaps.md
 "Windows-only GitHub Actions"). Every job runs on push, pull_request, and
 manual dispatch — the Phase 76 / Task 76.6 gating that kept heavy jobs off
-pushes was removed by that decision. The full suite takes ~16 minutes of
-compiler invocations, so a push now starts the heavy Windows jobs too; the
+pushes was removed by that decision. The full workflow takes ~33 minutes
+wall-clock on `windows-2022`, so a push starts the heavy Windows jobs too; the
 `fast` lane remains the seconds-long signal that lands first.
 
 | Lane | Trigger | Selection | Duration |
 | :--- | :--- | :--- | :--- |
-| `fast` | every push, PR, and manual dispatch | `pytest -m fast` | seconds |
-| full suite (`windows-gcc`, `windows-msvc`, `clean-checkout`, `deps-lock`) | every push, PR, and manual dispatch | `pytest` (all tiers) | ~16 minutes |
+| `fast` | every push, PR, and manual dispatch | `pytest -m fast` | ~29s in CI |
+| `deps-lock` | every push, PR, and manual dispatch | package & lockfile suite | ~5m 14s in CI |
+| full suite (`windows-gcc`, `windows-msvc`, `clean-checkout`) | every push, PR, and manual dispatch | `pytest` (all tiers) | ~20–33m in CI |
 
 `slow` is applied by a collection hook in `tests/conftest.py` from a source
 heuristic, not by annotating ~2000 tests by hand; `fast` is an explicit
-`pytestmark` in each module that promises never to invoke a C compiler. Locally
-the fast lane is 39 passed, 1 xfailed in about 3 seconds, against 1995
-deselected.
+`pytestmark` in each module that promises never to invoke a C compiler.
 
 ## What is known without CI
 
@@ -47,7 +49,7 @@ These are verified on the maintainer host and recorded here so the gap between
 | Check | Command | State |
 | :--- | :--- | :--- |
 | Full suite, Windows + MSYS2 gcc | `python -m pytest tests -q` | passes |
-| Fast lane, Windows + MSYS2 gcc | `python -m pytest tests -q -m fast` | passes (39 passed, 1 xfailed, ~3 s) |
+| Fast lane, Windows + MSYS2 gcc | `python -m pytest tests -q -m fast` | passes (~3 s) |
 | Bootstrap fixed point | `python scripts/check_determinism.py` | `SHA-256 MATCH` |
 | Snapshot freshness | `tests/test_bootstrap_snapshot.py` | byte-identical |
 | Line ceiling | `python scripts/count_lines.py` | no file over 400 |

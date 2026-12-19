@@ -4380,7 +4380,7 @@ following are true and each is backed by a committed artifact, not a claim:
    compiler, and run the full suite green; the platform support matrix in
    `docs/COMPATIBILITY.md` matches reality (Phases 70, 76, 83). `[ ]` [PENDING: Phase 70 POSIX porting complete, verified locally for Windows; awaiting remote execution in Phase 76.1]
 3. **CI evidence:** `docs/CI_STATUS.md` links a green run per job on the
-   release commit (Phase 76). `[ ]` [PENDING: docs/CI_STATUS.md and tests/test_ci_evidence.py exist; awaiting remote execution in Phase 76.1]
+   release commit (Phase 76). `[x]` [VERIFIED: GitHub Actions run #42 (https://github.com/velo-compiler/velo/actions/runs/50542034523) on `ea3451c` passed 5/5 declared jobs (`fast`, `deps-lock`, `windows-gcc`, `windows-msvc`, `clean-checkout`) on `windows-2022`; enforced by `tests/test_ci_evidence.py`]
 4. **No lying stubs:** zero stub-return bodies in `std/`; every documented
    function either works or refuses (Phases 75, 83). `[x]` [VERIFIED: tests/test_silent_stubs.py passes 100%]
 5. **Memory safety story:** defined overflow semantics, divide-by-zero

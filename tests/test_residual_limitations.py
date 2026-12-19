@@ -2,8 +2,8 @@
 
 Validates Phase 85 and Section 6 ("Definition of Public Release"):
 - Residual limitation registry integrity in gaps.md
-- Definition of Public Release gates (8 verified, 2 pending external remote)
-- Honest unrun state in docs/CI_STATUS.md
+- Definition of Public Release gates (9 verified, 1 pending non-Windows platforms)
+- Honest CI evidence and residual Windows-only gaps in docs/CI_STATUS.md
 - PID-isolated check capture path (76.4)
 - Path-independent reproducible emit-c directives (79.2)
 """
@@ -62,18 +62,24 @@ def test_definition_of_public_release_gates():
     assert gate_dict["Docs"] == "[x]"
     assert gate_dict["Maintainability"] == "[x]"
 
-    # Gated on remote CI execution (Phase 76.1) must remain [ ] until remote push
+    # Verified on GitHub Actions (run #42 on ea3451c)
+    assert gate_dict["CI evidence"] == "[x]"
+
+    # Gated on Linux/macOS CI execution (Windows-only CI decision, 2026-12-16)
     assert gate_dict["Platforms"] == "[ ]"
-    assert gate_dict["CI evidence"] == "[ ]"
 
 
 def test_ci_status_document_maintains_honesty():
-    """Verify that docs/CI_STATUS.md documents the unrun state rather than claiming false green."""
+    """Verify that docs/CI_STATUS.md records real CI run links and residual Windows-only gaps."""
     assert CI_STATUS_MD.exists(), "docs/CI_STATUS.md must exist"
     content = CI_STATUS_MD.read_text(encoding="utf-8")
 
-    assert "not yet" in content, "docs/CI_STATUS.md must state 'not yet' for jobs awaiting remote runs"
-    assert "git remote" in content or "remote" in content
+    assert "https://github.com/velo-compiler/velo/actions/runs/" in content, (
+        "docs/CI_STATUS.md must link real GitHub Actions runs"
+    )
+    assert "No Linux/macOS execution" in content and "No sanitizer lane" in content, (
+        "docs/CI_STATUS.md must honestly state remaining Windows-only CI gaps"
+    )
 
 
 def test_check_capture_path_is_pid_isolated():

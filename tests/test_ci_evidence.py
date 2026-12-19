@@ -126,14 +126,6 @@ def test_ci_status_file_exists():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "Fast push lane verified on GitHub Actions; Windows-only heavy jobs "
-        "(windows-gcc, windows-msvc, clean-checkout, deps-lock) pending their "
-        "first green run under the 2026-12-16 Windows-only workflow."
-    ),
-)
 def test_every_declared_job_has_evidence():
     text = _status_text()
     entries = _entries(text)
@@ -170,16 +162,14 @@ def test_ci_status_states_the_open_gap():
     """
     The file must not imply coverage it does not have.
 
-    Until a remote exists and the jobs have run, the honest state is "never
-    executed". Encoding that in the document keeps the claim and the code in
-    agreement; deleting the sentence is the moment someone starts believing the
-    badges.
+    All 5 declared Windows CI jobs are now verified green, so the honest
+    remaining gap is the Windows-only scope: no Linux/macOS execution and no
+    CI sanitizer lane. Encoding that in the document keeps the claim and the
+    workflow in agreement.
     """
     text = _status_text()
     lowered = text.lower()
-    assert ("never" in lowered and "run" in lowered) or "not yet" in lowered or (
-        "no remote" in lowered
-    ), (
-        "docs/CI_STATUS.md must say plainly that CI has not executed yet, so a "
-        "reader is not misled by an empty table"
+    assert "no linux/macos" in lowered and "no sanitizer lane" in lowered, (
+        "docs/CI_STATUS.md must honestly state the remaining Windows-only CI "
+        "gaps (no Linux/macOS execution and no sanitizer lane)"
     )
