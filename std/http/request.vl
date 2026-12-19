@@ -38,19 +38,41 @@ view act http_u64_to_str(val: u64) -> string {
     return buf as string
 }
 
-view act http_parse_u64(s: string) -> u64 {
-    if s == null { return 0 as u64 }
+view act http_has_crlf(s: string) -> bool {
+    if s == null { return false }
+    let n = str.len(s)
+    mut i: usize = 0
+    loop i < n {
+        if s[i] == '\r' as u8 or s[i] == '\n' as u8 { return true }
+        i += 1
+    }
+    return false
+}
+
+view act http_parse_u64_checked(s: string, out_val: @u64) -> bool {
+    if s == null or out_val == null { return false }
     let len = str.len(s)
+    if len == 0 { return false }
     mut res: u64 = 0
     mut i: usize = 0
     loop i < len {
         let c = s[i]
-        if c >= '0' as u8 and c <= '9' as u8 {
-            res = res * (10 as u64) + ((c - ('0' as u8)) as u64)
+        if c < '0' as u8 or c > '9' as u8 { return false }
+        let digit = (c - ('0' as u8)) as u64
+        if res > (1844674407370955161 as u64) or (res == (1844674407370955161 as u64) and digit > (5 as u64)) {
+            return false
         }
+        res = res * (10 as u64) + digit
         i += 1
     }
-    return res
+    out_val.@ = res
+    return true
+}
+
+view act http_parse_u64(s: string) -> u64 {
+    mut val: u64 = 0
+    if !http_parse_u64_checked(s, @val) { return 0 as u64 }
+    return val
 }
 
 // Trims whitespace and CRLF from boundaries [start, end)
@@ -195,9 +217,23 @@ view act http_parse_request(raw: string) -> HttpRequest {
         req.body = url_substr(raw, cursor, total_len - cursor)
     }
 
+    let te_header = headers_get(@req.headers, "Transfer-Encoding")
+    if str.len(te_header) > 0 {
+        req.method = "INVALID"
+        req.body = ""
+        req.content_length = 0
+        return req
+    }
     let cl_header = headers_get(@req.headers, "Content-Length")
     if str.len(cl_header) > 0 {
-        req.content_length = http_parse_u64(cl_header) as usize
+        mut parsed_cl: u64 = 0
+        if !http_parse_u64_checked(cl_header, @parsed_cl) {
+            req.method = "INVALID"
+            req.body = ""
+            req.content_length = 0
+            return req
+        }
+        req.content_length = parsed_cl as usize
     } else {
         req.content_length = str.len(req.body)
     }
@@ -247,6 +283,8 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
     let body_len = str.len(req.body)
     let add_host = (str.len(host) > 0 and not headers_has(@req.headers, "Host"))
     let add_cl = (body_len > 0 and not headers_has(@req.headers, "Content-Length"))
+    if http_has_crlf(m_str) or http_has_crlf(p_str) or http_has_crlf(v_str) { return "" }
+    if add_host and http_has_crlf(host) { return "" }
 
     // Exact capacity: request line + optional Host + user headers + optional Content-Length + CRLF + body + NUL.
     mut cap: usize = m_len + 1 + p_len + 1 + v_len + 2 + 2 + body_len + 1
@@ -256,6 +294,7 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
     if req.headers.headers != null {
         mut hi: usize = 0
         loop hi < req.headers.count {
+            if http_has_crlf(req.headers.headers[hi].name) or http_has_crlf(req.headers.headers[hi].value) { return "" }
             cap += str.len(req.headers.headers[hi].name) + str.len(req.headers.headers[hi].value) + 4
             hi += 1
         }

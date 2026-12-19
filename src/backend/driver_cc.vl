@@ -4,9 +4,11 @@ use sys.os
 use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "freestanding.vl"
+use "platform_resolve.vl"
 
 // Probes known Visual Studio installations for vcvars64.bat.
 act find_vcvars() -> string {
+    if velo_host_platform() != PLATFORM_WINDOWS { return null }
     if fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Auxiliary/Build/vcvars64.bat") {
         return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat"
     }
@@ -263,7 +265,8 @@ act assemble_msvc_compile_cmd(c_file_path: string, out_exe_path: string, opt_fla
 // Assembles GCC or Clang compilation command.
 act assemble_gcc_compile_cmd_mode(cc: string, c_file_path: string, out_exe_path: string, opt_flags: string, linker_flags: string, is_freestanding: bool, compile_only: bool, target_triple: string, linker_script: string) -> string {
     mut cmd_sb = create_sb(512)
-    if fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
+    let is_win_host = (velo_host_platform() == PLATFORM_WINDOWS)
+    if is_win_host and fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
         sb_append_str(@cmd_sb, "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ")
     }
     mut actual_cc = cc
@@ -297,7 +300,7 @@ act assemble_gcc_compile_cmd_mode(cc: string, c_file_path: string, out_exe_path:
             sb_append_str(@cmd_sb, env_ldflags)
         }
         if not is_freestanding {
-            if fs_exists("C:/Windows") or fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
+            if is_win_host {
                 sb_append_str(@cmd_sb, " -lws2_32 -ladvapi32")
             } else {
                 sb_append_str(@cmd_sb, " -lm -lpthread")
@@ -328,10 +331,13 @@ act assemble_compiler_cmd(cc: string, c_file_path: string, out_exe_path: string,
 // Assembles executable runner command.
 act assemble_runner_cmd(cc: string, exe_path: string, extra_args: string) -> string {
     mut run_sb = create_sb(256)
-    if cc != "cl" and fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
-        sb_append_str(@run_sb, "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ")
-    } else if fs_exists("C:/Windows") or fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
-        sb_append_str(@run_sb, "call ")
+    let is_win_host = (velo_host_platform() == PLATFORM_WINDOWS)
+    if is_win_host {
+        if cc != "cl" and fs_exists("C:/msys64/ucrt64/bin/gcc.exe") {
+            sb_append_str(@run_sb, "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ")
+        } else {
+            sb_append_str(@run_sb, "call ")
+        }
     }
     sb_append_str(@run_sb, quote_path(path_to_native_str(exe_path)))
     if extra_args != null and str.len(extra_args) > 0 {

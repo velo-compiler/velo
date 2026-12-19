@@ -369,7 +369,9 @@ act pretty_render_block(file: string, line: i32, col: i32, length: usize, messag
     if length > 1 {
         span_len = length
     }
-    mut pad = create_sb(w + (col as usize) + span_len + 32)
+    mut safe_col: usize = 0
+    if col > 0 { safe_col = col as usize }
+    mut pad = create_sb(w + safe_col + span_len + 32)
     pretty_pad_spaces(@pad, w + 1)
     if g_pretty_color { sb_append_str(@pad, "\x1b[1;34m| \x1b[0m") } else { sb_append_str(@pad, "| ") }
     mut caret_pad: usize = 0

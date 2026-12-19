@@ -50,8 +50,8 @@ view act chacha20_qr(w: @u32, a: usize, b: usize, c: usize, d: usize) {
 }
 
 view act chacha20_block(key: @u8, counter: u32, nonce: @u8, out_block: @u8) {
-    let state: @u32 = heap_alloc(16 * 4) as @u32
-    let w: @u32 = heap_alloc(16 * 4) as @u32
+    mut state: [16]u32
+    mut w: [16]u32
 
     // RFC 8439 constants: "expand 32-byte k"
     state[0] = 0x61707865; state[1] = 0x3320646e
@@ -67,30 +67,31 @@ view act chacha20_block(key: @u8, counter: u32, nonce: @u8, out_block: @u8) {
     i = 0
     loop i < 16 { w[i] = state[i]; i += 1 }
 
+    let wp: @u32 = @w[0]
     mut r: usize = 0
     loop r < 10 {
-        chacha20_qr(w, 0, 4, 8, 12); chacha20_qr(w, 1, 5, 9, 13)
-        chacha20_qr(w, 2, 6, 10, 14); chacha20_qr(w, 3, 7, 11, 15)
-        chacha20_qr(w, 0, 5, 10, 15); chacha20_qr(w, 1, 6, 11, 12)
-        chacha20_qr(w, 2, 7, 8, 13); chacha20_qr(w, 3, 4, 9, 14)
+        chacha20_qr(wp, 0, 4, 8, 12); chacha20_qr(wp, 1, 5, 9, 13)
+        chacha20_qr(wp, 2, 6, 10, 14); chacha20_qr(wp, 3, 7, 11, 15)
+        chacha20_qr(wp, 0, 5, 10, 15); chacha20_qr(wp, 1, 6, 11, 12)
+        chacha20_qr(wp, 2, 7, 8, 13); chacha20_qr(wp, 3, 4, 9, 14)
         r += 1
     }
 
     i = 0
     loop i < 16 { chacha20_store32_le(out_block, i * 4, state[i] + w[i]); i += 1 }
-
-    crypto_zero(state as @u8, 16 * 4); crypto_zero(w as @u8, 16 * 4)
-    heap_free(state as @void); heap_free(w as @void)
+    let sp: @u32 = @state[0]
+    crypto_zero(sp as @u8, 16 * 4); crypto_zero(wp as @u8, 16 * 4)
 }
 
 view act chacha20_crypt(key: @u8, counter: u32, nonce: @u8, in_data: @u8, len: usize, out_data: @u8) {
     if len == 0 { return }
-    let block: @u8 = heap_alloc(64) as @u8
+    mut block: [64]u8
+    let block_ptr: @u8 = @block[0]
     mut curr_ctr = counter
     mut offset: usize = 0
 
     loop offset < len {
-        chacha20_block(key, curr_ctr, nonce, block)
+        chacha20_block(key, curr_ctr, nonce, block_ptr)
         curr_ctr += 1
 
         mut chunk_len: usize = 64
@@ -100,8 +101,7 @@ view act chacha20_crypt(key: @u8, counter: u32, nonce: @u8, in_data: @u8, len: u
         offset += chunk_len
     }
 
-    crypto_zero(block, 64)
-    heap_free(block as @void)
+    crypto_zero(block_ptr, 64)
 }
 
 // =========================================================================
@@ -121,7 +121,8 @@ view act poly1305_mac(key: @u8, msg: @u8, msg_len: usize, out_tag: @u8) {
     mut h0: u64 = 0 as u64; mut h1: u64 = 0 as u64; mut h2: u64 = 0 as u64
     mut h3: u64 = 0 as u64; mut h4: u64 = 0 as u64
 
-    let block_buf: @u8 = heap_alloc(17) as @u8
+    mut block_arr: [17]u8
+    let block_buf: @u8 = @block_arr[0]
     mut idx: usize = 0
     loop idx < msg_len {
         mut blen: usize = 16
@@ -157,7 +158,7 @@ view act poly1305_mac(key: @u8, msg: @u8, msg_len: usize, out_tag: @u8) {
         c = h0 >> 26; h0 = h0 & 0x03ffffff; h1 = h1 + c
         idx += 16
     }
-    crypto_zero(block_buf, 17); heap_free(block_buf as @void)
+    crypto_zero(block_buf, 17)
 
     mut c: u64 = h1 >> 26; h1 = h1 & 0x03ffffff; h2 = h2 + c
     c = h2 >> 26; h2 = h2 & 0x03ffffff; h3 = h3 + c
@@ -169,10 +170,11 @@ view act poly1305_mac(key: @u8, msg: @u8, msg_len: usize, out_tag: @u8) {
     let g1 = h1 + c; c = g1 >> 26; let final_g1 = g1 & 0x03ffffff
     let g2 = h2 + c; c = g2 >> 26; let final_g2 = g2 & 0x03ffffff
     let g3 = h3 + c; c = g3 >> 26; let final_g3 = g3 & 0x03ffffff
-    let g4_base = h4 + c
-    if g4_base >= 0x04000000 {
-        h0 = final_g0; h1 = final_g1; h2 = final_g2; h3 = final_g3; h4 = g4_base - 0x04000000
-    }
+    let g4_base = h4 + c; let final_g4 = g4_base & 0x03ffffff
+    let carry: u64 = (g4_base >> 26) & (1 as u64); let mask: u64 = (0 as u64) - carry; let inv_mask: u64 = ~mask
+    h0 = (h0 & inv_mask) | (final_g0 & mask); h1 = (h1 & inv_mask) | (final_g1 & mask)
+    h2 = (h2 & inv_mask) | (final_g2 & mask); h3 = (h3 & inv_mask) | (final_g3 & mask)
+    h4 = (h4 & inv_mask) | (final_g4 & mask)
 
     let ks0 = ((key[16] as u64) | ((key[17] as u64) << 8) | ((key[18] as u64) << 16) | ((key[19] as u64) << 24))
     let ks1 = ((key[20] as u64) | ((key[21] as u64) << 8) | ((key[22] as u64) << 16) | ((key[23] as u64) << 24))

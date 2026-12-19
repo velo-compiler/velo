@@ -14,6 +14,66 @@ view data HttpResponse {
     content_length: usize
 }
 
+// Returns true if Transfer-Encoding value matches "chunked" (ASCII case-insensitive).
+view act http_is_chunked_te(te: string) -> bool {
+    if te == null { return false }
+    let n = str.len(te)
+    if n != 7 { return false }
+    let target = "chunked"
+    mut i: usize = 0
+    loop i < 7 {
+        mut c = te[i]
+        if c >= 'A' as u8 and c <= 'Z' as u8 { c = c + (32 as u8) }
+        if c != target[i] { return false }
+        i += 1
+    }
+    return true
+}
+
+// Decodes an HTTP/1.1 Transfer-Encoding: chunked payload into out_body.
+view act http_decode_chunked_body(raw: string, out_body: @string) -> bool {
+    if raw == null or out_body == null { return false }
+    let total = str.len(raw)
+    mut buf: @u8 = heap_alloc(total + 1)
+    if buf == null { return false }
+    mut pos: usize = 0
+    mut out_len: usize = 0
+    loop pos < total {
+        mut chunk_size: usize = 0
+        mut digits: usize = 0
+        loop pos < total {
+            let c = raw[pos]
+            mut d: usize = 16
+            if c >= '0' as u8 and c <= '9' as u8 { d = (c - ('0' as u8)) as usize }
+            else if c >= 'a' as u8 and c <= 'f' as u8 { d = 10 + ((c - ('a' as u8)) as usize) }
+            else if c >= 'A' as u8 and c <= 'F' as u8 { d = 10 + ((c - ('A' as u8)) as usize) }
+            else { break }
+            if chunk_size > (total / 16) + 1 { heap_free(buf); return false }
+            chunk_size = chunk_size * 16 + d
+            digits += 1
+            pos += 1
+        }
+        if digits == 0 { heap_free(buf); return false }
+        // Skip optional chunk extensions until LF
+        loop pos < total and raw[pos] != '\n' as u8 { pos += 1 }
+        if pos >= total { heap_free(buf); return false }
+        pos += 1
+        if chunk_size == 0 {
+            buf[out_len] = 0 as u8
+            out_body.@ = buf as string
+            return true
+        }
+        if chunk_size > total - pos or out_len + chunk_size > total { heap_free(buf); return false }
+        mut ci: usize = 0
+        loop ci < chunk_size { buf[out_len] = raw[pos]; out_len += 1; pos += 1; ci += 1 }
+        if pos < total and raw[pos] == '\r' as u8 { pos += 1 }
+        if pos >= total or raw[pos] != '\n' as u8 { heap_free(buf); return false }
+        pos += 1
+    }
+    heap_free(buf)
+    return false
+}
+
 // Constructs a new default HTTP response with status and body.
 view act http_response_make(status: u16, body: string) -> HttpResponse {
     mut b = ""
@@ -149,9 +209,39 @@ view act http_parse_response(raw: string) -> HttpResponse {
         res.body = url_substr(raw, cursor, total_len - cursor)
     }
 
+    let te_header = headers_get(@res.headers, "Transfer-Encoding")
+    if str.len(te_header) > 0 {
+        if http_is_chunked_te(te_header) {
+            mut decoded = ""
+            if http_decode_chunked_body(res.body, @decoded) {
+                res.body = decoded
+                res.content_length = str.len(decoded)
+            } else {
+                res.status_code = 502 as u16
+                res.status_text = "BadChunkedEncoding"
+                res.body = ""
+                res.content_length = 0
+            }
+        } else {
+            res.status_code = 501 as u16
+            res.status_text = "UnsupportedTransferEncoding"
+            res.body = ""
+            res.content_length = 0
+        }
+        return res
+    }
+
     let cl_header = headers_get(@res.headers, "Content-Length")
     if str.len(cl_header) > 0 {
-        res.content_length = http_parse_u64(cl_header) as usize
+        mut parsed_cl: u64 = 0
+        if http_parse_u64_checked(cl_header, @parsed_cl) {
+            res.content_length = parsed_cl as usize
+        } else {
+            res.status_code = 502 as u16
+            res.status_text = "InvalidContentLength"
+            res.body = ""
+            res.content_length = 0
+        }
     } else {
         res.content_length = str.len(res.body)
     }
@@ -162,10 +252,12 @@ view act http_parse_response(raw: string) -> HttpResponse {
 // Formats an HttpResponse into standard HTTP/1.1 wire protocol format.
 view act http_format_response(res: @HttpResponse) -> string {
     if res == null { return "" }
+    if http_has_crlf(res.version) or http_has_crlf(res.status_text) { return "" }
     mut cap: usize = 256 + str.len(res.body)
     if res.headers.headers != null {
         mut hi: usize = 0
         loop hi < res.headers.count {
+            if http_has_crlf(res.headers.headers[hi].name) or http_has_crlf(res.headers.headers[hi].value) { return "" }
             cap += str.len(res.headers.headers[hi].name) + str.len(res.headers.headers[hi].value) + 4
             hi += 1
         }

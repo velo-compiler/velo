@@ -476,6 +476,7 @@ struct Parser {
     size_t anon_count;
     int32_t expr_depth;
     int32_t stmt_depth;
+    int32_t type_depth;
 };
 
 struct GenericTemplate {
@@ -1070,14 +1071,14 @@ extern void velo_dir_listing_free(int64_t* out);
 extern bool velo_fs_entry_info_into(const char* path, int64_t* out);
 extern int32_t velo_diag_should_color(void);
 extern void velo_enable_vt_color(void);
+extern const char* velo_host_platform(void);
+extern const char* velo_host_getenv(const char* key);
 extern const char* velo_host_exe_path(void);
 extern bool velo_crypto_secure_eq(void* a, void* b, size_t len);
 extern void velo_crypto_zero(void* ptr, size_t len);
 extern bool velo_crypto_random_fill(void* buf, size_t len);
 extern void velo_crypto_rand_fatal(const char* msg);
 extern void velo_crypto_inject_entropy_failure(int32_t enable);
-extern const char* velo_host_platform(void);
-extern const char* velo_host_getenv(const char* key);
 extern int32_t strcmp(const char* s1, const char* s2);
 extern const char* velo_host_exe_path(void);
 extern int32_t system(const char* cmd);
@@ -1494,6 +1495,18 @@ int32_t SYM_VAR = 1;
 int32_t SYM_PARAM = 2;
 #line 9 "src/analysis/symbol_table.vl"
 int32_t SYM_GLOBAL = 3;
+#line 46 "src/backend/platform_resolve.vl"
+const char* PLATFORM_WINDOWS = "windows";
+#line 47 "src/backend/platform_resolve.vl"
+const char* PLATFORM_LINUX = "linux";
+#line 48 "src/backend/platform_resolve.vl"
+const char* PLATFORM_MACOS = "macos";
+#line 52 "src/backend/platform_resolve.vl"
+const char* SUFFIX_WINDOWS_A = "_windows.vl";
+#line 53 "src/backend/platform_resolve.vl"
+const char* SUFFIX_LINUX_A = "_linux.vl";
+#line 54 "src/backend/platform_resolve.vl"
+const char* SUFFIX_MACOS_A = "_macos.vl";
 #line 4 "std/crypto/hex.vl"
 const char* HEX_CHARS = "0123456789abcdef";
 #line 49 "std/crypto/sha256.vl"
@@ -1522,18 +1535,6 @@ const char* VELO_VERSION = "2.0.0-pre";
 const char* VELO_VERSION_LABEL = "Self-Hosted Native Compiler";
 #line 16 "src/common/version.vl"
 const char* VELO_TARGET_LABEL = "Standard C99 / Native Machine Code";
-#line 46 "src/backend/platform_resolve.vl"
-const char* PLATFORM_WINDOWS = "windows";
-#line 47 "src/backend/platform_resolve.vl"
-const char* PLATFORM_LINUX = "linux";
-#line 48 "src/backend/platform_resolve.vl"
-const char* PLATFORM_MACOS = "macos";
-#line 52 "src/backend/platform_resolve.vl"
-const char* SUFFIX_WINDOWS_A = "_windows.vl";
-#line 53 "src/backend/platform_resolve.vl"
-const char* SUFFIX_LINUX_A = "_linux.vl";
-#line 54 "src/backend/platform_resolve.vl"
-const char* SUFFIX_MACOS_A = "_macos.vl";
 #line 11 "std/json/lexer.vl"
 int32_t JSON_TOK_EOF = 0;
 #line 12 "std/json/lexer.vl"
@@ -2212,6 +2213,7 @@ StmtNode* parse_extern_decl(Parser* p);
 StmtNode* parse_test_decl(Parser* p);
 const char* wrap_type_modifiers(Parser* p, const char* base_type, size_t at_count, bool is_opt, bool allow_or);
 const char* parse_type_annotation_ex(Parser* p, bool allow_or);
+const char* parse_type_annotation_inner(Parser* p, bool allow_or);
 const char* parse_type_annotation(Parser* p);
 const char* parse_type_annotation_no_or(Parser* p);
 StmtNode* parse_top_level_declaration(Parser* p);
@@ -2422,7 +2424,9 @@ bool is_range_endpoint_negative(ExprNode* expr);
 const char* unify_loop_range_type(SymbolTable* st, StmtNode* stmt, const char* start_t, const char* end_t);
 const char* check_range_loop(SymbolTable* st, StmtNode* stmt);
 const char* defer_transfer_keyword(StmtNode* stmt);
+bool defer_body_transfers_inner(StmtNode* stmt, bool in_nested_loop);
 bool defer_body_transfers(StmtNode* stmt);
+const char* find_defer_transfer_keyword_inner(StmtNode* stmt, bool in_nested_loop);
 const char* find_defer_transfer_keyword(StmtNode* stmt);
 const char* math_constant_digits(const char* name);
 const char* math_member_sig(const char* member);
@@ -2754,6 +2758,21 @@ bool freestanding_allow_use(const char* file_path, const char* mod_path, int32_t
 bool is_supported_cc_backend(const char* cc);
 bool is_cross_target_safe_triple(const char* triple);
 void append_cc_target_and_mode_flags(StringBuilder* sb, const char* actual_cc, const char* opt_flags, bool is_freestanding, bool compile_only, const char* target_triple);
+bool is_supported_platform(const char* key);
+const char* current_platform(void);
+const char* target_platform(void);
+size_t platform_suffix_count(void);
+const char* platform_suffix_at(size_t index);
+const char* platform_key_at(size_t index);
+const char* platform_suffix_of(const char* path);
+const char* platform_of_path(const char* path);
+bool is_platform_variant(const char* path);
+bool is_foreign_variant(const char* path, const char* platform);
+const char* candidate_variant_path(const char* neutral_path, const char* platform);
+const char* existing_variant_path(const char* neutral_path, const char* platform);
+bool foreign_variant_exists(const char* neutral_path, const char* platform);
+const char* foreign_variant_name(const char* neutral_path, const char* platform);
+bool file_or_variant_exists(const char* path);
 const char* find_vcvars(void);
 void append_msvc_linker_flags(StringBuilder* sb, const char* linker_flags, bool debug_mode, bool profile_mode);
 void append_include_flag(StringBuilder* sb, bool is_msvc, const char* dir_path);
@@ -2887,21 +2906,6 @@ bool ed25519_unpackneg(int64_t* r, uint8_t* p);
 void ed25519_reduce(uint8_t* r);
 bool ed25519_verify(uint8_t* public_key, uint8_t* msg, size_t msg_len, uint8_t* signature);
 bool ed25519_verify_str(const char* public_key_hex, const char* msg, const char* signature_hex);
-bool is_supported_platform(const char* key);
-const char* current_platform(void);
-const char* target_platform(void);
-size_t platform_suffix_count(void);
-const char* platform_suffix_at(size_t index);
-const char* platform_key_at(size_t index);
-const char* platform_suffix_of(const char* path);
-const char* platform_of_path(const char* path);
-bool is_platform_variant(const char* path);
-bool is_foreign_variant(const char* path, const char* platform);
-const char* candidate_variant_path(const char* neutral_path, const char* platform);
-const char* existing_variant_path(const char* neutral_path, const char* platform);
-bool foreign_variant_exists(const char* neutral_path, const char* platform);
-const char* foreign_variant_name(const char* neutral_path, const char* platform);
-bool file_or_variant_exists(const char* path);
 const char* ensure_cache_dir(void);
 void hash_runtime_header(Sha256State* s, const char* header_name);
 const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const char* linker_flags, const char* cc, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_test, bool is_freestanding, const char* target_triple);
@@ -12755,9 +12759,13 @@ const char* process_string_literal(const char* source, size_t start, size_t len)
 #line 96 "src/common/utils.vl"
                         buf[count] = '\\';
 #line 96 "src/common/utils.vl"
-                        buf[(count + 1)] = '0';
+                        buf[(count + 1)] = 'x';
 #line 96 "src/common/utils.vl"
-                        count += 2;
+                        buf[(count + 2)] = '0';
+#line 96 "src/common/utils.vl"
+                        buf[(count + 3)] = '0';
+#line 96 "src/common/utils.vl"
+                        count += 4;
                     } else {
 #line 97 "src/common/utils.vl"
                         buf[count] = ((uint8_t)(cp));
@@ -12848,9 +12856,13 @@ const char* process_string_literal(const char* source, size_t start, size_t len)
 #line 115 "src/common/utils.vl"
                     buf[count] = '\\';
 #line 115 "src/common/utils.vl"
-                    buf[(count + 1)] = '0';
+                    buf[(count + 1)] = 'x';
 #line 115 "src/common/utils.vl"
-                    count += 2;
+                    buf[(count + 2)] = '0';
+#line 115 "src/common/utils.vl"
+                    buf[(count + 3)] = '0';
+#line 115 "src/common/utils.vl"
+                    count += 4;
                 } else {
 #line 116 "src/common/utils.vl"
                     buf[count] = ((uint8_t)(b));
@@ -15244,51 +15256,58 @@ void pretty_render_block(const char* file, int32_t line, int32_t col, size_t len
         span_len = length;
     }
 #line 372 "src/common/diagnostics.vl"
-    StringBuilder pad = create_sb((((w + ((size_t)(col))) + span_len) + 32));
+    size_t safe_col = 0;
 #line 373 "src/common/diagnostics.vl"
+    if ((col > 0)) {
+#line 373 "src/common/diagnostics.vl"
+        safe_col = ((size_t)(col));
+    }
+#line 374 "src/common/diagnostics.vl"
+    StringBuilder pad = create_sb((((w + safe_col) + span_len) + 32));
+#line 375 "src/common/diagnostics.vl"
     pretty_pad_spaces((&(pad)), (w + 1));
-#line 374 "src/common/diagnostics.vl"
+#line 376 "src/common/diagnostics.vl"
     if (g_pretty_color) {
-#line 374 "src/common/diagnostics.vl"
+#line 376 "src/common/diagnostics.vl"
         sb_append_str((&(pad)), "[1;34m| [0m");
     } else {
-#line 374 "src/common/diagnostics.vl"
+#line 376 "src/common/diagnostics.vl"
         sb_append_str((&(pad)), "| ");
     }
-#line 375 "src/common/diagnostics.vl"
-    size_t caret_pad = 0;
-#line 376 "src/common/diagnostics.vl"
-    if ((col > 1)) {
 #line 377 "src/common/diagnostics.vl"
+    size_t caret_pad = 0;
+#line 378 "src/common/diagnostics.vl"
+    if ((col > 1)) {
+#line 379 "src/common/diagnostics.vl"
         caret_pad = ((size_t)((col - 1)));
     }
-#line 379 "src/common/diagnostics.vl"
+#line 381 "src/common/diagnostics.vl"
     pretty_pad_spaces((&(pad)), caret_pad);
-#line 380 "src/common/diagnostics.vl"
+#line 382 "src/common/diagnostics.vl"
     if (g_pretty_color) {
-#line 381 "src/common/diagnostics.vl"
+#line 383 "src/common/diagnostics.vl"
         if (velo_str_eq(sev, "warning")) {
-#line 381 "src/common/diagnostics.vl"
+#line 383 "src/common/diagnostics.vl"
             sb_append_str((&(pad)), "[33m");
         } else
-#line 382 "src/common/diagnostics.vl"
+#line 384 "src/common/diagnostics.vl"
         if (velo_str_eq(sev, "note")) {
-#line 382 "src/common/diagnostics.vl"
+#line 384 "src/common/diagnostics.vl"
             sb_append_str((&(pad)), "[36m");
         } else {
-#line 383 "src/common/diagnostics.vl"
+#line 385 "src/common/diagnostics.vl"
             sb_append_str((&(pad)), "[31m");
         }
-#line 384 "src/common/diagnostics.vl"
+#line 386 "src/common/diagnostics.vl"
         sb_append_str((&(pad)), "[1m");
     }
-#line 386 "src/common/diagnostics.vl"
-    size_t s = 0;
-#line 387 "src/common/diagnostics.vl"
-    for (int32_t it = 0; ((s < span_len)); it++) {
 #line 388 "src/common/diagnostics.vl"
-        sb_append_char((&(pad)), '^');
+    size_t s = 0;
 #line 389 "src/common/diagnostics.vl"
+    for (int32_t it = 0; ((s < span_len)); it++) {
+#line 390 "src/common/diagnostics.vl"
+        sb_append_char((&(pad)), '^');
+#line 391 "src/common/diagnostics.vl"
         s += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_123: __attribute__((unused));
@@ -15301,12 +15320,12 @@ void pretty_render_block(const char* file, int32_t line, int32_t col, size_t len
 #else
     __loop_break_123: ;
 #endif
-#line 391 "src/common/diagnostics.vl"
+#line 393 "src/common/diagnostics.vl"
     if (g_pretty_color) {
-#line 392 "src/common/diagnostics.vl"
+#line 394 "src/common/diagnostics.vl"
         sb_append_str((&(pad)), "[0m");
     }
-#line 394 "src/common/diagnostics.vl"
+#line 396 "src/common/diagnostics.vl"
     println_str(sb_to_string((&(pad))));
 }
 
@@ -16108,18 +16127,20 @@ void tokenize(Lexer* lex) {
 #line 116 "src/frontend/lexer.vl"
             if ((velo_cmp_gt_u_s(depth, 0) && (!exceeded))) {
 #line 117 "src/frontend/lexer.vl"
-                report_warning("lexer", start_line, start_col, "Unclosed block comment");
+                lex->had_error = true;
 #line 118 "src/frontend/lexer.vl"
-                pretty_render_block(lex->file_path, start_line, start_col, 2, "Unclosed block comment", "warning", lex->source);
+                diag_stage_arg("lexer", "VELO-E0022", start_line, start_col, "Unclosed block comment");
+#line 119 "src/frontend/lexer.vl"
+                pretty_render_block(lex->file_path, start_line, start_col, 2, "Unclosed block comment", "error", lex->source);
             }
         } else
-#line 120 "src/frontend/lexer.vl"
-        if (is_ident_start(c)) {
 #line 121 "src/frontend/lexer.vl"
-            for (int32_t it = 0; (((lex->pos < len) && is_ident_part(src[lex->pos]))); it++) {
+        if (is_ident_start(c)) {
 #line 122 "src/frontend/lexer.vl"
-                lex->pos += 1;
+            for (int32_t it = 0; (((lex->pos < len) && is_ident_part(src[lex->pos]))); it++) {
 #line 123 "src/frontend/lexer.vl"
+                lex->pos += 1;
+#line 124 "src/frontend/lexer.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_137: __attribute__((unused));
@@ -16132,353 +16153,367 @@ void tokenize(Lexer* lex) {
 #else
             __loop_break_137: ;
 #endif
-#line 125 "src/frontend/lexer.vl"
-            size_t tok_len = (lex->pos - start_pos);
 #line 126 "src/frontend/lexer.vl"
+            size_t tok_len = (lex->pos - start_pos);
+#line 127 "src/frontend/lexer.vl"
             int32_t kind = check_keyword(src, start_pos, tok_len);
-#line 128 "src/frontend/lexer.vl"
-            if (((((kind == TOK_SHELF) || (kind == TOK_MAP)) && (lex->last_kind != TOK_HEAP)) && ((lex->pos >= len) || velo_cmp_ne_u_s(src[lex->pos], '[')))) {
 #line 129 "src/frontend/lexer.vl"
+            if (((((kind == TOK_SHELF) || (kind == TOK_MAP)) && (lex->last_kind != TOK_HEAP)) && ((lex->pos >= len) || velo_cmp_ne_u_s(src[lex->pos], '[')))) {
+#line 130 "src/frontend/lexer.vl"
                 kind = TOK_IDENTIFIER;
             }
-#line 131 "src/frontend/lexer.vl"
+#line 132 "src/frontend/lexer.vl"
             add_token(lex, kind, start_pos, tok_len, start_line, start_col);
         } else
-#line 132 "src/frontend/lexer.vl"
-        if (is_digit(c)) {
 #line 133 "src/frontend/lexer.vl"
+        if (is_digit(c)) {
+#line 134 "src/frontend/lexer.vl"
             lex_number(lex, start_pos, start_line, start_col);
         } else
-#line 135 "src/frontend/lexer.vl"
-        if (velo_cmp_eq_u_s(c, '`')) {
 #line 136 "src/frontend/lexer.vl"
+        if (velo_cmp_eq_u_s(c, '`')) {
+#line 137 "src/frontend/lexer.vl"
             lex_raw_string(lex, start_pos, start_line, start_col);
         } else
-#line 138 "src/frontend/lexer.vl"
-        if (velo_cmp_eq_u_s(c, '"')) {
 #line 139 "src/frontend/lexer.vl"
+        if (velo_cmp_eq_u_s(c, '"')) {
+#line 140 "src/frontend/lexer.vl"
             lex_string(lex, start_pos, start_line, start_col);
         } else
-#line 141 "src/frontend/lexer.vl"
-        if (velo_cmp_eq_u_s(c, '\'')) {
 #line 142 "src/frontend/lexer.vl"
+        if (velo_cmp_eq_u_s(c, '\'')) {
+#line 143 "src/frontend/lexer.vl"
             lex_char(lex, start_pos, start_line, start_col);
         } else {
-#line 146 "src/frontend/lexer.vl"
-            size_t op_len = 1;
 #line 147 "src/frontend/lexer.vl"
+            size_t op_len = 1;
+#line 148 "src/frontend/lexer.vl"
             int32_t op_kind = TOK_EOF;
-#line 149 "src/frontend/lexer.vl"
+#line 150 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '@')) {
-#line 149 "src/frontend/lexer.vl"
+#line 150 "src/frontend/lexer.vl"
                 op_kind = TOK_AT;
             } else
-#line 150 "src/frontend/lexer.vl"
+#line 151 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '+')) {
-#line 151 "src/frontend/lexer.vl"
+#line 152 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 151 "src/frontend/lexer.vl"
+#line 152 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 151 "src/frontend/lexer.vl"
+#line 152 "src/frontend/lexer.vl"
                     op_kind = TOK_PLUS_ASSIGN;
                 } else {
-#line 152 "src/frontend/lexer.vl"
+#line 153 "src/frontend/lexer.vl"
                     op_kind = TOK_PLUS;
                 }
             } else
-#line 153 "src/frontend/lexer.vl"
+#line 154 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '-')) {
-#line 154 "src/frontend/lexer.vl"
+#line 155 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 154 "src/frontend/lexer.vl"
+#line 155 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 154 "src/frontend/lexer.vl"
+#line 155 "src/frontend/lexer.vl"
                     op_kind = TOK_ARROW;
                 } else
-#line 155 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 155 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 155 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer.vl"
                     op_kind = TOK_MINUS_ASSIGN;
                 } else {
-#line 156 "src/frontend/lexer.vl"
+#line 157 "src/frontend/lexer.vl"
                     op_kind = TOK_MINUS;
                 }
             } else
-#line 157 "src/frontend/lexer.vl"
+#line 158 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '*')) {
-#line 158 "src/frontend/lexer.vl"
+#line 159 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 158 "src/frontend/lexer.vl"
+#line 159 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 158 "src/frontend/lexer.vl"
+#line 159 "src/frontend/lexer.vl"
                     op_kind = TOK_STAR_ASSIGN;
                 } else {
-#line 159 "src/frontend/lexer.vl"
+#line 160 "src/frontend/lexer.vl"
                     op_kind = TOK_STAR;
                 }
             } else
-#line 160 "src/frontend/lexer.vl"
+#line 161 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '/')) {
-#line 161 "src/frontend/lexer.vl"
+#line 162 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 161 "src/frontend/lexer.vl"
+#line 162 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 161 "src/frontend/lexer.vl"
+#line 162 "src/frontend/lexer.vl"
                     op_kind = TOK_SLASH_ASSIGN;
                 } else {
-#line 162 "src/frontend/lexer.vl"
+#line 163 "src/frontend/lexer.vl"
                     op_kind = TOK_SLASH;
                 }
             } else
-#line 163 "src/frontend/lexer.vl"
+#line 164 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '%')) {
-#line 163 "src/frontend/lexer.vl"
+#line 164 "src/frontend/lexer.vl"
                 op_kind = TOK_PERCENT;
             } else
-#line 164 "src/frontend/lexer.vl"
-            if (velo_cmp_eq_u_s(c, '.')) {
 #line 165 "src/frontend/lexer.vl"
+            if (velo_cmp_eq_u_s(c, '.')) {
+#line 166 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '.'))) {
-#line 166 "src/frontend/lexer.vl"
+#line 167 "src/frontend/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 166 "src/frontend/lexer.vl"
+#line 167 "src/frontend/lexer.vl"
                         op_len = 3;
-#line 166 "src/frontend/lexer.vl"
+#line 167 "src/frontend/lexer.vl"
                         op_kind = TOK_DOTDOTEQ;
                     } else {
-#line 167 "src/frontend/lexer.vl"
+#line 168 "src/frontend/lexer.vl"
                         op_len = 2;
-#line 167 "src/frontend/lexer.vl"
+#line 168 "src/frontend/lexer.vl"
                         op_kind = TOK_DOTDOT;
                     }
                 } else {
-#line 168 "src/frontend/lexer.vl"
+#line 169 "src/frontend/lexer.vl"
                     op_kind = TOK_DOT;
                 }
             } else
-#line 169 "src/frontend/lexer.vl"
+#line 170 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, ':')) {
-#line 170 "src/frontend/lexer.vl"
+#line 171 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 170 "src/frontend/lexer.vl"
+#line 171 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 170 "src/frontend/lexer.vl"
+#line 171 "src/frontend/lexer.vl"
                     op_kind = TOK_COLON_GT;
                 } else {
-#line 171 "src/frontend/lexer.vl"
+#line 172 "src/frontend/lexer.vl"
                     op_kind = TOK_COLON;
                 }
             } else
-#line 173 "src/frontend/lexer.vl"
+#line 174 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, ';')) {
-#line 173 "src/frontend/lexer.vl"
+#line 174 "src/frontend/lexer.vl"
                 op_kind = TOK_SEMICOLON;
             } else
-#line 174 "src/frontend/lexer.vl"
+#line 175 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, ',')) {
-#line 174 "src/frontend/lexer.vl"
+#line 175 "src/frontend/lexer.vl"
                 op_kind = TOK_COMMA;
             } else
-#line 175 "src/frontend/lexer.vl"
+#line 176 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '=')) {
-#line 176 "src/frontend/lexer.vl"
+#line 177 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 176 "src/frontend/lexer.vl"
+#line 177 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 176 "src/frontend/lexer.vl"
+#line 177 "src/frontend/lexer.vl"
                     op_kind = TOK_EQ;
                 } else
-#line 177 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 177 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 177 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer.vl"
                     op_kind = TOK_FAT_ARROW;
                 } else {
-#line 178 "src/frontend/lexer.vl"
+#line 179 "src/frontend/lexer.vl"
                     op_kind = TOK_ASSIGN;
                 }
             } else
-#line 179 "src/frontend/lexer.vl"
+#line 180 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '?')) {
-#line 180 "src/frontend/lexer.vl"
+#line 181 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '?'))) {
-#line 180 "src/frontend/lexer.vl"
+#line 181 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 180 "src/frontend/lexer.vl"
+#line 181 "src/frontend/lexer.vl"
                     op_kind = TOK_DOUBLE_QUESTION;
                 } else {
-#line 181 "src/frontend/lexer.vl"
+#line 182 "src/frontend/lexer.vl"
                     op_kind = TOK_QUESTION;
                 }
             } else
-#line 182 "src/frontend/lexer.vl"
+#line 183 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '!')) {
-#line 183 "src/frontend/lexer.vl"
+#line 184 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 183 "src/frontend/lexer.vl"
+#line 184 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 183 "src/frontend/lexer.vl"
+#line 184 "src/frontend/lexer.vl"
                     op_kind = TOK_NEQ;
                 } else {
-#line 184 "src/frontend/lexer.vl"
+#line 185 "src/frontend/lexer.vl"
                     op_kind = TOK_BANG;
                 }
             } else
-#line 185 "src/frontend/lexer.vl"
-            if (velo_cmp_eq_u_s(c, '<')) {
 #line 186 "src/frontend/lexer.vl"
+            if (velo_cmp_eq_u_s(c, '<')) {
+#line 187 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '<'))) {
-#line 187 "src/frontend/lexer.vl"
+#line 188 "src/frontend/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 187 "src/frontend/lexer.vl"
+#line 188 "src/frontend/lexer.vl"
                         op_len = 3;
-#line 187 "src/frontend/lexer.vl"
+#line 188 "src/frontend/lexer.vl"
                         op_kind = TOK_SHL_ASSIGN;
                     } else {
-#line 188 "src/frontend/lexer.vl"
+#line 189 "src/frontend/lexer.vl"
                         op_len = 2;
-#line 188 "src/frontend/lexer.vl"
+#line 189 "src/frontend/lexer.vl"
                         op_kind = TOK_SHL;
                     }
                 } else
-#line 189 "src/frontend/lexer.vl"
+#line 190 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 189 "src/frontend/lexer.vl"
+#line 190 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 189 "src/frontend/lexer.vl"
+#line 190 "src/frontend/lexer.vl"
                     op_kind = TOK_LTE;
                 } else {
-#line 190 "src/frontend/lexer.vl"
+#line 191 "src/frontend/lexer.vl"
                     op_kind = TOK_LT;
                 }
             } else
-#line 191 "src/frontend/lexer.vl"
-            if (velo_cmp_eq_u_s(c, '>')) {
 #line 192 "src/frontend/lexer.vl"
+            if (velo_cmp_eq_u_s(c, '>')) {
+#line 193 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 193 "src/frontend/lexer.vl"
+#line 194 "src/frontend/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 193 "src/frontend/lexer.vl"
+#line 194 "src/frontend/lexer.vl"
                         op_len = 3;
-#line 193 "src/frontend/lexer.vl"
+#line 194 "src/frontend/lexer.vl"
                         op_kind = TOK_SHR_ASSIGN;
                     } else {
-#line 194 "src/frontend/lexer.vl"
+#line 195 "src/frontend/lexer.vl"
                         op_len = 2;
-#line 194 "src/frontend/lexer.vl"
+#line 195 "src/frontend/lexer.vl"
                         op_kind = TOK_SHR;
                     }
                 } else
-#line 195 "src/frontend/lexer.vl"
+#line 196 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 195 "src/frontend/lexer.vl"
+#line 196 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 195 "src/frontend/lexer.vl"
+#line 196 "src/frontend/lexer.vl"
                     op_kind = TOK_GTE;
                 } else {
-#line 196 "src/frontend/lexer.vl"
+#line 197 "src/frontend/lexer.vl"
                     op_kind = TOK_GT;
                 }
             } else
-#line 197 "src/frontend/lexer.vl"
+#line 198 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '&')) {
-#line 198 "src/frontend/lexer.vl"
+#line 199 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 198 "src/frontend/lexer.vl"
+#line 199 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 198 "src/frontend/lexer.vl"
+#line 199 "src/frontend/lexer.vl"
                     op_kind = TOK_AMP_ASSIGN;
                 } else {
-#line 199 "src/frontend/lexer.vl"
+#line 200 "src/frontend/lexer.vl"
                     op_kind = TOK_AMP;
                 }
             } else
-#line 200 "src/frontend/lexer.vl"
+#line 201 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '|')) {
-#line 201 "src/frontend/lexer.vl"
+#line 202 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 201 "src/frontend/lexer.vl"
+#line 202 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 201 "src/frontend/lexer.vl"
+#line 202 "src/frontend/lexer.vl"
                     op_kind = TOK_PIPE_ASSIGN;
                 } else {
-#line 202 "src/frontend/lexer.vl"
+#line 203 "src/frontend/lexer.vl"
                     op_kind = TOK_PIPE;
                 }
             } else
-#line 203 "src/frontend/lexer.vl"
+#line 204 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '^')) {
-#line 204 "src/frontend/lexer.vl"
+#line 205 "src/frontend/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 204 "src/frontend/lexer.vl"
+#line 205 "src/frontend/lexer.vl"
                     op_len = 2;
-#line 204 "src/frontend/lexer.vl"
+#line 205 "src/frontend/lexer.vl"
                     op_kind = TOK_CARET_ASSIGN;
                 } else {
-#line 205 "src/frontend/lexer.vl"
+#line 206 "src/frontend/lexer.vl"
                     op_kind = TOK_CARET;
                 }
             } else
-#line 206 "src/frontend/lexer.vl"
+#line 207 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '~')) {
-#line 206 "src/frontend/lexer.vl"
+#line 207 "src/frontend/lexer.vl"
                 op_kind = TOK_TILDE;
             } else
-#line 207 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '(')) {
-#line 207 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer.vl"
                 op_kind = TOK_LPAREN;
             } else
-#line 207 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, ')')) {
-#line 207 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer.vl"
                 op_kind = TOK_RPAREN;
             } else
-#line 208 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '{')) {
-#line 208 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer.vl"
                 op_kind = TOK_LBRACE;
             } else
-#line 208 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '}')) {
-#line 208 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer.vl"
                 op_kind = TOK_RBRACE;
             } else
-#line 209 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '[')) {
-#line 209 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer.vl"
                 op_kind = TOK_LBRACKET;
             } else
-#line 209 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, ']')) {
-#line 209 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer.vl"
                 op_kind = TOK_RBRACKET;
             } else
-#line 210 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer.vl"
             if (velo_cmp_eq_u_s(c, '#')) {
-#line 210 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer.vl"
                 op_kind = TOK_HASH;
             }
-#line 212 "src/frontend/lexer.vl"
-            if ((op_kind != TOK_EOF)) {
 #line 213 "src/frontend/lexer.vl"
-                add_token(lex, op_kind, start_pos, op_len, start_line, start_col);
+            if ((op_kind != TOK_EOF)) {
 #line 214 "src/frontend/lexer.vl"
-                lex->pos += op_len;
+                add_token(lex, op_kind, start_pos, op_len, start_line, start_col);
 #line 215 "src/frontend/lexer.vl"
+                lex->pos += op_len;
+#line 216 "src/frontend/lexer.vl"
                 lex->col += ((int32_t)(op_len));
             } else {
-#line 217 "src/frontend/lexer.vl"
-                report_warning("lexer", start_line, start_col, "Unknown character encountered");
 #line 218 "src/frontend/lexer.vl"
-                pretty_render_block(lex->file_path, start_line, start_col, 1, "Unknown character encountered", "warning", lex->source);
+                lex->had_error = true;
 #line 219 "src/frontend/lexer.vl"
-                lex->pos += 1;
+                if (((((velo_cmp_eq_u_s(start_pos, 0) && velo_cmp_eq_u_s(((uint8_t)(c)), 239)) && ((lex->pos + 2) < len)) && velo_cmp_eq_u_s(((uint8_t)(src[(lex->pos + 1)])), 187)) && velo_cmp_eq_u_s(((uint8_t)(src[(lex->pos + 2)])), 191))) {
 #line 220 "src/frontend/lexer.vl"
-                lex->col += 1;
+                    diag_stage_arg("lexer", "VELO-E0023", start_line, start_col, "UTF-8 BOM is not supported; save source files without BOM");
+#line 221 "src/frontend/lexer.vl"
+                    pretty_render_block(lex->file_path, start_line, start_col, 3, "UTF-8 BOM is not supported", "error", lex->source);
+#line 222 "src/frontend/lexer.vl"
+                    lex->pos += 3;
+#line 223 "src/frontend/lexer.vl"
+                    lex->col += 3;
+                } else {
+#line 225 "src/frontend/lexer.vl"
+                    diag_stage_arg("lexer", "VELO-E0024", start_line, start_col, "Unknown character encountered");
+#line 226 "src/frontend/lexer.vl"
+                    pretty_render_block(lex->file_path, start_line, start_col, 1, "Unknown character encountered", "error", lex->source);
+#line 227 "src/frontend/lexer.vl"
+                    lex->pos += 1;
+#line 228 "src/frontend/lexer.vl"
+                    lex->col += 1;
+                }
             }
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -16492,7 +16527,7 @@ void tokenize(Lexer* lex) {
 #else
     __loop_break_134: ;
 #endif
-#line 225 "src/frontend/lexer.vl"
+#line 234 "src/frontend/lexer.vl"
     add_token(lex, TOK_EOF, lex->pos, 0, lex->line, lex->col);
 }
 
@@ -19012,211 +19047,213 @@ ProgramNode* make_program_node(StmtNode* first_decl, size_t count) {
     return prog;
 }
 
-#line 27 "src/frontend/parser_core.vl"
-void init_parser(Parser* p, const char* filename, const char* source, Token* tokens, size_t count) {
 #line 28 "src/frontend/parser_core.vl"
-    diag_register_source(filename, source);
+void init_parser(Parser* p, const char* filename, const char* source, Token* tokens, size_t count) {
 #line 29 "src/frontend/parser_core.vl"
-    p->filename = filename;
+    diag_register_source(filename, source);
 #line 30 "src/frontend/parser_core.vl"
-    p->source = source;
+    p->filename = filename;
 #line 31 "src/frontend/parser_core.vl"
-    p->tokens = tokens;
+    p->source = source;
 #line 32 "src/frontend/parser_core.vl"
-    p->token_count = count;
+    p->tokens = tokens;
 #line 33 "src/frontend/parser_core.vl"
-    p->pos = 0;
+    p->token_count = count;
 #line 34 "src/frontend/parser_core.vl"
-    p->had_error = false;
+    p->pos = 0;
 #line 35 "src/frontend/parser_core.vl"
-    p->anon_counter = 0;
+    p->had_error = false;
 #line 36 "src/frontend/parser_core.vl"
-    p->first_anon = NULL;
+    p->anon_counter = 0;
 #line 37 "src/frontend/parser_core.vl"
-    p->last_anon = NULL;
+    p->first_anon = NULL;
 #line 38 "src/frontend/parser_core.vl"
-    p->anon_count = 0;
+    p->last_anon = NULL;
 #line 39 "src/frontend/parser_core.vl"
-    p->expr_depth = 0;
+    p->anon_count = 0;
 #line 40 "src/frontend/parser_core.vl"
+    p->expr_depth = 0;
+#line 41 "src/frontend/parser_core.vl"
     p->stmt_depth = 0;
+#line 42 "src/frontend/parser_core.vl"
+    p->type_depth = 0;
 }
 
-#line 44 "src/frontend/parser_core.vl"
+#line 46 "src/frontend/parser_core.vl"
 void parser_add_anon_decl(Parser* p, StmtNode* decl) {
-#line 45 "src/frontend/parser_core.vl"
+#line 47 "src/frontend/parser_core.vl"
     if ((decl == NULL)) {
-#line 45 "src/frontend/parser_core.vl"
+#line 47 "src/frontend/parser_core.vl"
         return;
     }
-#line 46 "src/frontend/parser_core.vl"
-    if ((p->first_anon == NULL)) {
-#line 47 "src/frontend/parser_core.vl"
-        p->first_anon = decl;
 #line 48 "src/frontend/parser_core.vl"
+    if ((p->first_anon == NULL)) {
+#line 49 "src/frontend/parser_core.vl"
+        p->first_anon = decl;
+#line 50 "src/frontend/parser_core.vl"
         p->last_anon = decl;
     } else {
-#line 50 "src/frontend/parser_core.vl"
+#line 52 "src/frontend/parser_core.vl"
         p->last_anon->next = decl;
-#line 51 "src/frontend/parser_core.vl"
+#line 53 "src/frontend/parser_core.vl"
         p->last_anon = decl;
     }
-#line 53 "src/frontend/parser_core.vl"
+#line 55 "src/frontend/parser_core.vl"
     p->anon_count += 1;
 }
 
-#line 57 "src/frontend/parser_core.vl"
-const char* parser_next_anon_name(Parser* p) {
-#line 58 "src/frontend/parser_core.vl"
-    int32_t id = p->anon_counter;
 #line 59 "src/frontend/parser_core.vl"
-    p->anon_counter += 1;
+const char* parser_next_anon_name(Parser* p) {
 #line 60 "src/frontend/parser_core.vl"
-    StringBuilder sb = create_sb(32);
+    int32_t id = p->anon_counter;
 #line 61 "src/frontend/parser_core.vl"
-    sb_append_str((&(sb)), "_velo_anon_act_");
+    p->anon_counter += 1;
 #line 62 "src/frontend/parser_core.vl"
-    sb_append_int((&(sb)), id);
+    StringBuilder sb = create_sb(32);
 #line 63 "src/frontend/parser_core.vl"
+    sb_append_str((&(sb)), "_velo_anon_act_");
+#line 64 "src/frontend/parser_core.vl"
+    sb_append_int((&(sb)), id);
+#line 65 "src/frontend/parser_core.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 66 "src/frontend/parser_core.vl"
+#line 68 "src/frontend/parser_core.vl"
 Token parser_peek(Parser* p, size_t offset) {
-#line 67 "src/frontend/parser_core.vl"
+#line 69 "src/frontend/parser_core.vl"
     size_t idx = (p->pos + offset);
-#line 68 "src/frontend/parser_core.vl"
+#line 70 "src/frontend/parser_core.vl"
     if ((idx < p->token_count)) {
-#line 68 "src/frontend/parser_core.vl"
+#line 70 "src/frontend/parser_core.vl"
         return p->tokens[idx];
     }
-#line 69 "src/frontend/parser_core.vl"
+#line 71 "src/frontend/parser_core.vl"
     if (velo_cmp_gt_u_s(p->token_count, 0)) {
-#line 69 "src/frontend/parser_core.vl"
+#line 71 "src/frontend/parser_core.vl"
         return p->tokens[(p->token_count - 1)];
     }
-#line 70 "src/frontend/parser_core.vl"
+#line 72 "src/frontend/parser_core.vl"
     return (Token){ .kind = TOK_EOF, .start = 0, .length = 0, .line = 1, .col = 1 };
 }
 
-#line 73 "src/frontend/parser_core.vl"
-bool parser_is_at_end(Parser* p) {
-#line 74 "src/frontend/parser_core.vl"
-    Token tok = parser_peek(p, 0);
 #line 75 "src/frontend/parser_core.vl"
+bool parser_is_at_end(Parser* p) {
+#line 76 "src/frontend/parser_core.vl"
+    Token tok = parser_peek(p, 0);
+#line 77 "src/frontend/parser_core.vl"
     return (tok.kind == TOK_EOF);
 }
 
-#line 78 "src/frontend/parser_core.vl"
+#line 80 "src/frontend/parser_core.vl"
 Token parser_advance(Parser* p) {
-#line 79 "src/frontend/parser_core.vl"
+#line 81 "src/frontend/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 80 "src/frontend/parser_core.vl"
+#line 82 "src/frontend/parser_core.vl"
     if ((tok.kind != TOK_EOF)) {
-#line 80 "src/frontend/parser_core.vl"
+#line 82 "src/frontend/parser_core.vl"
         p->pos += 1;
     }
-#line 81 "src/frontend/parser_core.vl"
+#line 83 "src/frontend/parser_core.vl"
     return tok;
 }
 
-#line 84 "src/frontend/parser_core.vl"
+#line 86 "src/frontend/parser_core.vl"
 Token parser_previous(Parser* p) {
-#line 85 "src/frontend/parser_core.vl"
+#line 87 "src/frontend/parser_core.vl"
     if (velo_cmp_gt_u_s(p->pos, 0)) {
-#line 85 "src/frontend/parser_core.vl"
+#line 87 "src/frontend/parser_core.vl"
         return p->tokens[(p->pos - 1)];
     }
-#line 86 "src/frontend/parser_core.vl"
+#line 88 "src/frontend/parser_core.vl"
     return parser_peek(p, 0);
 }
 
-#line 90 "src/frontend/parser_core.vl"
+#line 92 "src/frontend/parser_core.vl"
 bool is_contextual_ident_tok(int32_t k) {
-#line 91 "src/frontend/parser_core.vl"
-    if ((((((k == TOK_IDENTIFIER) || (k == TOK_KIND)) || (k == TOK_OP)) || (k == TOK_DATA)) || (k == TOK_TEST))) {
-#line 91 "src/frontend/parser_core.vl"
-        return true;
-    }
-#line 92 "src/frontend/parser_core.vl"
-    if ((((((k == TOK_USE) || (k == TOK_ACT)) || (k == TOK_LOOP)) || (k == TOK_ZONE)) || (k == TOK_DEFER))) {
-#line 92 "src/frontend/parser_core.vl"
-        return true;
-    }
 #line 93 "src/frontend/parser_core.vl"
-    if (((((((((k == TOK_RETURN) || (k == TOK_BREAK)) || (k == TOK_CONTINUE)) || (k == TOK_ON)) || (k == TOK_EXTERN)) || (k == TOK_FAIL)) || (k == TOK_UNSAFE)) || (k == TOK_ASM))) {
+    if ((((((k == TOK_IDENTIFIER) || (k == TOK_KIND)) || (k == TOK_OP)) || (k == TOK_DATA)) || (k == TOK_TEST))) {
 #line 93 "src/frontend/parser_core.vl"
         return true;
     }
 #line 94 "src/frontend/parser_core.vl"
+    if ((((((k == TOK_USE) || (k == TOK_ACT)) || (k == TOK_LOOP)) || (k == TOK_ZONE)) || (k == TOK_DEFER))) {
+#line 94 "src/frontend/parser_core.vl"
+        return true;
+    }
+#line 95 "src/frontend/parser_core.vl"
+    if (((((((((k == TOK_RETURN) || (k == TOK_BREAK)) || (k == TOK_CONTINUE)) || (k == TOK_ON)) || (k == TOK_EXTERN)) || (k == TOK_FAIL)) || (k == TOK_UNSAFE)) || (k == TOK_ASM))) {
+#line 95 "src/frontend/parser_core.vl"
+        return true;
+    }
+#line 96 "src/frontend/parser_core.vl"
     return false;
 }
 
-#line 98 "src/frontend/parser_core.vl"
+#line 100 "src/frontend/parser_core.vl"
 bool parser_check(Parser* p, int32_t kind) {
-#line 99 "src/frontend/parser_core.vl"
+#line 101 "src/frontend/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 100 "src/frontend/parser_core.vl"
+#line 102 "src/frontend/parser_core.vl"
     if (((kind == TOK_IDENTIFIER) && ((((tok.kind == TOK_KIND) || (tok.kind == TOK_OP)) || (tok.kind == TOK_DATA)) || (tok.kind == TOK_TEST)))) {
-#line 100 "src/frontend/parser_core.vl"
+#line 102 "src/frontend/parser_core.vl"
         return true;
     }
-#line 101 "src/frontend/parser_core.vl"
+#line 103 "src/frontend/parser_core.vl"
     return (tok.kind == kind);
 }
 
-#line 105 "src/frontend/parser_core.vl"
+#line 107 "src/frontend/parser_core.vl"
 Token parser_consume_ident(Parser* p, const char* err_msg) {
-#line 106 "src/frontend/parser_core.vl"
+#line 108 "src/frontend/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 107 "src/frontend/parser_core.vl"
+#line 109 "src/frontend/parser_core.vl"
     if (is_contextual_ident_tok(tok.kind)) {
-#line 107 "src/frontend/parser_core.vl"
+#line 109 "src/frontend/parser_core.vl"
         return parser_advance(p);
     }
-#line 108 "src/frontend/parser_core.vl"
-    report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
-#line 109 "src/frontend/parser_core.vl"
-    p->had_error = true;
 #line 110 "src/frontend/parser_core.vl"
+    report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
+#line 111 "src/frontend/parser_core.vl"
+    p->had_error = true;
+#line 112 "src/frontend/parser_core.vl"
     return tok;
 }
 
-#line 113 "src/frontend/parser_core.vl"
-bool parser_match(Parser* p, int32_t kind) {
-#line 114 "src/frontend/parser_core.vl"
-    if (parser_check(p, kind)) {
 #line 115 "src/frontend/parser_core.vl"
-        parser_advance(p);
+bool parser_match(Parser* p, int32_t kind) {
 #line 116 "src/frontend/parser_core.vl"
+    if (parser_check(p, kind)) {
+#line 117 "src/frontend/parser_core.vl"
+        parser_advance(p);
+#line 118 "src/frontend/parser_core.vl"
         return true;
     }
-#line 118 "src/frontend/parser_core.vl"
+#line 120 "src/frontend/parser_core.vl"
     return false;
 }
 
-#line 121 "src/frontend/parser_core.vl"
+#line 123 "src/frontend/parser_core.vl"
 Token parser_consume(Parser* p, int32_t kind, const char* err_msg) {
-#line 122 "src/frontend/parser_core.vl"
+#line 124 "src/frontend/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 123 "src/frontend/parser_core.vl"
+#line 125 "src/frontend/parser_core.vl"
     if (parser_check(p, kind)) {
-#line 123 "src/frontend/parser_core.vl"
+#line 125 "src/frontend/parser_core.vl"
         return parser_advance(p);
     }
-#line 124 "src/frontend/parser_core.vl"
-    report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
-#line 125 "src/frontend/parser_core.vl"
-    p->had_error = true;
 #line 126 "src/frontend/parser_core.vl"
+    report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
+#line 127 "src/frontend/parser_core.vl"
+    p->had_error = true;
+#line 128 "src/frontend/parser_core.vl"
     return tok;
 }
 
-#line 130 "src/frontend/parser_core.vl"
-void parser_skip_newlines(Parser* p) {
-#line 131 "src/frontend/parser_core.vl"
-    for (int32_t it = 0; ((parser_check(p, TOK_NEWLINE) || parser_check(p, TOK_SEMICOLON))); it++) {
 #line 132 "src/frontend/parser_core.vl"
+void parser_skip_newlines(Parser* p) {
+#line 133 "src/frontend/parser_core.vl"
+    for (int32_t it = 0; ((parser_check(p, TOK_NEWLINE) || parser_check(p, TOK_SEMICOLON))); it++) {
+#line 134 "src/frontend/parser_core.vl"
         parser_advance(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_159: __attribute__((unused));
@@ -19231,53 +19268,53 @@ void parser_skip_newlines(Parser* p) {
 #endif
 }
 
-#line 137 "src/frontend/parser_core.vl"
+#line 139 "src/frontend/parser_core.vl"
 const char* get_string_literal_text(const char* source, Token tok) {
-#line 138 "src/frontend/parser_core.vl"
+#line 140 "src/frontend/parser_core.vl"
     return process_string_literal(source, tok.start, tok.length);
 }
 
-#line 142 "src/frontend/parser_core.vl"
-bool is_struct_literal(Parser* p) {
-#line 143 "src/frontend/parser_core.vl"
-    Token tok0 = parser_peek(p, 0);
 #line 144 "src/frontend/parser_core.vl"
-    Token tok1 = parser_peek(p, 1);
+bool is_struct_literal(Parser* p) {
 #line 145 "src/frontend/parser_core.vl"
-    if ((tok0.kind != TOK_IDENTIFIER)) {
-#line 145 "src/frontend/parser_core.vl"
-        return false;
-    }
+    Token tok0 = parser_peek(p, 0);
 #line 146 "src/frontend/parser_core.vl"
-    uint8_t first_char = p->source[tok0.start];
+    Token tok1 = parser_peek(p, 1);
 #line 147 "src/frontend/parser_core.vl"
-    if ((velo_cmp_lt_u_s(first_char, 'A') || velo_cmp_gt_u_s(first_char, 'Z'))) {
+    if ((tok0.kind != TOK_IDENTIFIER)) {
 #line 147 "src/frontend/parser_core.vl"
         return false;
     }
+#line 148 "src/frontend/parser_core.vl"
+    uint8_t first_char = p->source[tok0.start];
 #line 149 "src/frontend/parser_core.vl"
-    size_t idx = 1;
-#line 150 "src/frontend/parser_core.vl"
-    if ((tok1.kind == TOK_LBRACKET)) {
+    if ((velo_cmp_lt_u_s(first_char, 'A') || velo_cmp_gt_u_s(first_char, 'Z'))) {
+#line 149 "src/frontend/parser_core.vl"
+        return false;
+    }
 #line 151 "src/frontend/parser_core.vl"
-        size_t depth = 1;
+    size_t idx = 1;
 #line 152 "src/frontend/parser_core.vl"
-        idx = 2;
+    if ((tok1.kind == TOK_LBRACKET)) {
 #line 153 "src/frontend/parser_core.vl"
-        for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
+        size_t depth = 1;
 #line 154 "src/frontend/parser_core.vl"
+        idx = 2;
+#line 155 "src/frontend/parser_core.vl"
+        for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
+#line 156 "src/frontend/parser_core.vl"
             Token t = parser_peek(p, idx);
-#line 155 "src/frontend/parser_core.vl"
+#line 157 "src/frontend/parser_core.vl"
             if ((t.kind == TOK_LBRACKET)) {
-#line 155 "src/frontend/parser_core.vl"
+#line 157 "src/frontend/parser_core.vl"
                 depth += 1;
             } else
-#line 156 "src/frontend/parser_core.vl"
+#line 158 "src/frontend/parser_core.vl"
             if ((t.kind == TOK_RBRACKET)) {
-#line 156 "src/frontend/parser_core.vl"
+#line 158 "src/frontend/parser_core.vl"
                 depth -= 1;
             }
-#line 157 "src/frontend/parser_core.vl"
+#line 159 "src/frontend/parser_core.vl"
             idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_160: __attribute__((unused));
@@ -19290,46 +19327,46 @@ bool is_struct_literal(Parser* p) {
 #else
         __loop_break_160: ;
 #endif
-#line 159 "src/frontend/parser_core.vl"
+#line 161 "src/frontend/parser_core.vl"
         if (velo_cmp_gt_u_s(depth, 0)) {
-#line 159 "src/frontend/parser_core.vl"
+#line 161 "src/frontend/parser_core.vl"
             return false;
         }
     }
-#line 162 "src/frontend/parser_core.vl"
+#line 164 "src/frontend/parser_core.vl"
     Token brace_tok = parser_peek(p, idx);
-#line 163 "src/frontend/parser_core.vl"
+#line 165 "src/frontend/parser_core.vl"
     if ((brace_tok.kind != TOK_LBRACE)) {
-#line 163 "src/frontend/parser_core.vl"
+#line 165 "src/frontend/parser_core.vl"
         return false;
     }
-#line 164 "src/frontend/parser_core.vl"
-    idx += 1;
 #line 166 "src/frontend/parser_core.vl"
-    for (int32_t it = 0; (((p->pos + idx) < p->token_count)); it++) {
-#line 167 "src/frontend/parser_core.vl"
-        Token t = parser_peek(p, idx);
+    idx += 1;
 #line 168 "src/frontend/parser_core.vl"
+    for (int32_t it = 0; (((p->pos + idx) < p->token_count)); it++) {
+#line 169 "src/frontend/parser_core.vl"
+        Token t = parser_peek(p, idx);
+#line 170 "src/frontend/parser_core.vl"
         if (((t.kind != TOK_NEWLINE) && (t.kind != TOK_SEMICOLON))) {
-#line 169 "src/frontend/parser_core.vl"
+#line 171 "src/frontend/parser_core.vl"
             if ((t.kind == TOK_RBRACE)) {
-#line 169 "src/frontend/parser_core.vl"
+#line 171 "src/frontend/parser_core.vl"
                 return true;
             }
-#line 170 "src/frontend/parser_core.vl"
+#line 172 "src/frontend/parser_core.vl"
             if (is_contextual_ident_tok(t.kind)) {
-#line 171 "src/frontend/parser_core.vl"
+#line 173 "src/frontend/parser_core.vl"
                 Token next_t = parser_peek(p, (idx + 1));
-#line 172 "src/frontend/parser_core.vl"
+#line 174 "src/frontend/parser_core.vl"
                 if ((next_t.kind == TOK_COLON)) {
-#line 172 "src/frontend/parser_core.vl"
+#line 174 "src/frontend/parser_core.vl"
                     return true;
                 }
             }
-#line 174 "src/frontend/parser_core.vl"
+#line 176 "src/frontend/parser_core.vl"
             return false;
         }
-#line 176 "src/frontend/parser_core.vl"
+#line 178 "src/frontend/parser_core.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_161: __attribute__((unused));
@@ -19342,36 +19379,36 @@ bool is_struct_literal(Parser* p) {
 #else
     __loop_break_161: ;
 #endif
-#line 178 "src/frontend/parser_core.vl"
+#line 180 "src/frontend/parser_core.vl"
     return false;
 }
 
-#line 182 "src/frontend/parser_core.vl"
+#line 184 "src/frontend/parser_core.vl"
 bool is_generic_call(Parser* p) {
-#line 183 "src/frontend/parser_core.vl"
+#line 185 "src/frontend/parser_core.vl"
     if ((!parser_check(p, TOK_LBRACKET))) {
-#line 183 "src/frontend/parser_core.vl"
+#line 185 "src/frontend/parser_core.vl"
         return false;
     }
-#line 184 "src/frontend/parser_core.vl"
-    size_t depth = 1;
-#line 185 "src/frontend/parser_core.vl"
-    size_t idx = 1;
 #line 186 "src/frontend/parser_core.vl"
-    for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
+    size_t depth = 1;
 #line 187 "src/frontend/parser_core.vl"
+    size_t idx = 1;
+#line 188 "src/frontend/parser_core.vl"
+    for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
+#line 189 "src/frontend/parser_core.vl"
         Token t = parser_peek(p, idx);
-#line 188 "src/frontend/parser_core.vl"
+#line 190 "src/frontend/parser_core.vl"
         if ((t.kind == TOK_LBRACKET)) {
-#line 188 "src/frontend/parser_core.vl"
+#line 190 "src/frontend/parser_core.vl"
             depth += 1;
         } else
-#line 189 "src/frontend/parser_core.vl"
+#line 191 "src/frontend/parser_core.vl"
         if ((t.kind == TOK_RBRACKET)) {
-#line 189 "src/frontend/parser_core.vl"
+#line 191 "src/frontend/parser_core.vl"
             depth -= 1;
         }
-#line 190 "src/frontend/parser_core.vl"
+#line 192 "src/frontend/parser_core.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_162: __attribute__((unused));
@@ -19384,14 +19421,14 @@ bool is_generic_call(Parser* p) {
 #else
     __loop_break_162: ;
 #endif
-#line 192 "src/frontend/parser_core.vl"
+#line 194 "src/frontend/parser_core.vl"
     if (velo_cmp_gt_u_s(depth, 0)) {
-#line 192 "src/frontend/parser_core.vl"
+#line 194 "src/frontend/parser_core.vl"
         return false;
     }
-#line 193 "src/frontend/parser_core.vl"
+#line 195 "src/frontend/parser_core.vl"
     Token next_tok = parser_peek(p, idx);
-#line 194 "src/frontend/parser_core.vl"
+#line 196 "src/frontend/parser_core.vl"
     return (next_tok.kind == TOK_LPAREN);
 }
 
@@ -23569,17 +23606,40 @@ const char* wrap_type_modifiers(Parser* p, const char* base_type, size_t at_coun
 #line 47 "src/frontend/parser.vl"
 const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
 #line 48 "src/frontend/parser.vl"
-    bool is_opt = false;
+    if ((p->type_depth >= 128)) {
 #line 49 "src/frontend/parser.vl"
-    if (parser_match(p, TOK_QUESTION)) {
+        Token tok = parser_peek(p, 0);
 #line 50 "src/frontend/parser.vl"
+        report_parse(p, p->filename, tok.line, tok.col, tok.length, "Type annotation nesting exceeds maximum depth of 128");
+#line 51 "src/frontend/parser.vl"
+        p->had_error = true;
+#line 52 "src/frontend/parser.vl"
+        return "void";
+    }
+#line 54 "src/frontend/parser.vl"
+    p->type_depth += 1;
+#line 55 "src/frontend/parser.vl"
+    const char* res = parse_type_annotation_inner(p, allow_or);
+#line 56 "src/frontend/parser.vl"
+    p->type_depth -= 1;
+#line 57 "src/frontend/parser.vl"
+    return res;
+}
+
+#line 60 "src/frontend/parser.vl"
+const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
+#line 61 "src/frontend/parser.vl"
+    bool is_opt = false;
+#line 62 "src/frontend/parser.vl"
+    if (parser_match(p, TOK_QUESTION)) {
+#line 63 "src/frontend/parser.vl"
         is_opt = true;
     }
-#line 52 "src/frontend/parser.vl"
+#line 65 "src/frontend/parser.vl"
     size_t at_count = 0;
-#line 53 "src/frontend/parser.vl"
+#line 66 "src/frontend/parser.vl"
     for (int32_t it = 0; (parser_match(p, TOK_AT)); it++) {
-#line 54 "src/frontend/parser.vl"
+#line 67 "src/frontend/parser.vl"
         at_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_220: __attribute__((unused));
@@ -23592,32 +23652,32 @@ const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
 #else
     __loop_break_220: ;
 #endif
-#line 57 "src/frontend/parser.vl"
+#line 70 "src/frontend/parser.vl"
     if (parser_match(p, TOK_ACT)) {
-#line 58 "src/frontend/parser.vl"
+#line 71 "src/frontend/parser.vl"
         parser_consume(p, TOK_LPAREN, "Expected '(' after 'act' in function type");
-#line 59 "src/frontend/parser.vl"
+#line 72 "src/frontend/parser.vl"
         StringBuilder sb = create_sb(64);
-#line 60 "src/frontend/parser.vl"
+#line 73 "src/frontend/parser.vl"
         sb_append_str((&(sb)), "act(");
-#line 61 "src/frontend/parser.vl"
+#line 74 "src/frontend/parser.vl"
         size_t count = 0;
-#line 62 "src/frontend/parser.vl"
+#line 75 "src/frontend/parser.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 63 "src/frontend/parser.vl"
+#line 76 "src/frontend/parser.vl"
             const char* atype = parse_type_annotation_ex(p, false);
-#line 64 "src/frontend/parser.vl"
+#line 77 "src/frontend/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 65 "src/frontend/parser.vl"
+#line 78 "src/frontend/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 67 "src/frontend/parser.vl"
+#line 80 "src/frontend/parser.vl"
             sb_append_str((&(sb)), atype);
-#line 68 "src/frontend/parser.vl"
+#line 81 "src/frontend/parser.vl"
             count += 1;
-#line 69 "src/frontend/parser.vl"
+#line 82 "src/frontend/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 70 "src/frontend/parser.vl"
+#line 83 "src/frontend/parser.vl"
                 goto __loop_break_221;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23631,89 +23691,89 @@ const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
 #else
         __loop_break_221: ;
 #endif
-#line 73 "src/frontend/parser.vl"
+#line 86 "src/frontend/parser.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after parameter types in function type");
-#line 74 "src/frontend/parser.vl"
+#line 87 "src/frontend/parser.vl"
         sb_append_str((&(sb)), ") -> ");
-#line 75 "src/frontend/parser.vl"
+#line 88 "src/frontend/parser.vl"
         const char* ret_type = "void";
-#line 76 "src/frontend/parser.vl"
+#line 89 "src/frontend/parser.vl"
         if (parser_match(p, TOK_ARROW)) {
-#line 77 "src/frontend/parser.vl"
+#line 90 "src/frontend/parser.vl"
             ret_type = parse_type_annotation_ex(p, true);
         }
-#line 79 "src/frontend/parser.vl"
+#line 92 "src/frontend/parser.vl"
         sb_append_str((&(sb)), ret_type);
-#line 80 "src/frontend/parser.vl"
+#line 93 "src/frontend/parser.vl"
         const char* act_str = sb_to_string((&(sb)));
-#line 81 "src/frontend/parser.vl"
+#line 94 "src/frontend/parser.vl"
         return wrap_type_modifiers(p, act_str, at_count, is_opt, false);
     }
-#line 85 "src/frontend/parser.vl"
+#line 98 "src/frontend/parser.vl"
     if (parser_match(p, TOK_LBRACKET)) {
-#line 86 "src/frontend/parser.vl"
+#line 99 "src/frontend/parser.vl"
         Token size_tok = parser_consume(p, TOK_INT_LIT, "Expected array size inside '['");
-#line 87 "src/frontend/parser.vl"
+#line 100 "src/frontend/parser.vl"
         const char* size_str = copy_slice_to_string(p->source, size_tok.start, size_tok.length);
-#line 88 "src/frontend/parser.vl"
+#line 101 "src/frontend/parser.vl"
         IntLiteral lit = parse_decimal_int_literal(p->source, size_tok.start, size_tok.length);
-#line 89 "src/frontend/parser.vl"
+#line 102 "src/frontend/parser.vl"
         if ((lit.overflow || (lit.val > 2147483647ULL))) {
-#line 90 "src/frontend/parser.vl"
+#line 103 "src/frontend/parser.vl"
             report_parse(p, p->filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length exceeds 32-bit integer range");
-#line 91 "src/frontend/parser.vl"
+#line 104 "src/frontend/parser.vl"
             p->had_error = true;
         } else
-#line 92 "src/frontend/parser.vl"
+#line 105 "src/frontend/parser.vl"
         if ((lit.val == 0ULL)) {
-#line 93 "src/frontend/parser.vl"
+#line 106 "src/frontend/parser.vl"
             report_parse(p, p->filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length must be greater than zero");
-#line 94 "src/frontend/parser.vl"
+#line 107 "src/frontend/parser.vl"
             p->had_error = true;
         }
-#line 96 "src/frontend/parser.vl"
+#line 109 "src/frontend/parser.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' after array size");
-#line 97 "src/frontend/parser.vl"
+#line 110 "src/frontend/parser.vl"
         const char* elem_type = parse_type_annotation_ex(p, false);
-#line 98 "src/frontend/parser.vl"
+#line 111 "src/frontend/parser.vl"
         StringBuilder sb = create_sb(((((usize)strlen(size_str)) + ((usize)strlen(elem_type))) + 4));
-#line 99 "src/frontend/parser.vl"
+#line 112 "src/frontend/parser.vl"
         sb_append_char((&(sb)), '[');
-#line 100 "src/frontend/parser.vl"
+#line 113 "src/frontend/parser.vl"
         sb_append_str((&(sb)), size_str);
-#line 101 "src/frontend/parser.vl"
+#line 114 "src/frontend/parser.vl"
         sb_append_char((&(sb)), ']');
-#line 102 "src/frontend/parser.vl"
+#line 115 "src/frontend/parser.vl"
         sb_append_str((&(sb)), elem_type);
-#line 103 "src/frontend/parser.vl"
+#line 116 "src/frontend/parser.vl"
         const char* arr_res = sb_to_string((&(sb)));
-#line 104 "src/frontend/parser.vl"
+#line 117 "src/frontend/parser.vl"
         return wrap_type_modifiers(p, arr_res, at_count, is_opt, allow_or);
     }
-#line 108 "src/frontend/parser.vl"
+#line 121 "src/frontend/parser.vl"
     if (parser_match(p, TOK_LPAREN)) {
-#line 109 "src/frontend/parser.vl"
+#line 122 "src/frontend/parser.vl"
         StringBuilder sb = create_sb(64);
-#line 110 "src/frontend/parser.vl"
+#line 123 "src/frontend/parser.vl"
         sb_append_char((&(sb)), '(');
-#line 111 "src/frontend/parser.vl"
+#line 124 "src/frontend/parser.vl"
         size_t count = 0;
-#line 112 "src/frontend/parser.vl"
+#line 125 "src/frontend/parser.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 113 "src/frontend/parser.vl"
+#line 126 "src/frontend/parser.vl"
             const char* elem_t = parse_type_annotation_ex(p, false);
-#line 114 "src/frontend/parser.vl"
+#line 127 "src/frontend/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 115 "src/frontend/parser.vl"
+#line 128 "src/frontend/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 117 "src/frontend/parser.vl"
+#line 130 "src/frontend/parser.vl"
             sb_append_str((&(sb)), elem_t);
-#line 118 "src/frontend/parser.vl"
+#line 131 "src/frontend/parser.vl"
             count += 1;
-#line 119 "src/frontend/parser.vl"
+#line 132 "src/frontend/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 120 "src/frontend/parser.vl"
+#line 133 "src/frontend/parser.vl"
                 goto __loop_break_222;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23727,146 +23787,146 @@ const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
 #else
         __loop_break_222: ;
 #endif
-#line 123 "src/frontend/parser.vl"
+#line 136 "src/frontend/parser.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after tuple element types");
-#line 124 "src/frontend/parser.vl"
+#line 137 "src/frontend/parser.vl"
         sb_append_char((&(sb)), ')');
-#line 125 "src/frontend/parser.vl"
+#line 138 "src/frontend/parser.vl"
         const char* tup_res = sb_to_string((&(sb)));
-#line 126 "src/frontend/parser.vl"
+#line 139 "src/frontend/parser.vl"
         if ((velo_cmp_eq_u_s(count, 1) && velo_cmp_gt_u_s(((usize)strlen(tup_res)), 2))) {
-#line 127 "src/frontend/parser.vl"
+#line 140 "src/frontend/parser.vl"
             tup_res = copy_slice_to_string(tup_res, 1, (((usize)strlen(tup_res)) - 2));
         }
-#line 129 "src/frontend/parser.vl"
+#line 142 "src/frontend/parser.vl"
         return wrap_type_modifiers(p, tup_res, at_count, is_opt, allow_or);
     }
-#line 133 "src/frontend/parser.vl"
+#line 146 "src/frontend/parser.vl"
     int32_t base_tok_kind = TOK_IDENTIFIER;
-#line 134 "src/frontend/parser.vl"
+#line 147 "src/frontend/parser.vl"
     if (parser_check(p, TOK_SHELF)) {
-#line 135 "src/frontend/parser.vl"
+#line 148 "src/frontend/parser.vl"
         base_tok_kind = TOK_SHELF;
     }
-#line 138 "src/frontend/parser.vl"
+#line 151 "src/frontend/parser.vl"
     if (parser_check(p, TOK_RING)) {
-#line 138 "src/frontend/parser.vl"
+#line 151 "src/frontend/parser.vl"
         base_tok_kind = TOK_RING;
     }
-#line 139 "src/frontend/parser.vl"
+#line 152 "src/frontend/parser.vl"
     if (parser_check(p, TOK_BITSET)) {
-#line 139 "src/frontend/parser.vl"
+#line 152 "src/frontend/parser.vl"
         base_tok_kind = TOK_BITSET;
     }
-#line 140 "src/frontend/parser.vl"
+#line 153 "src/frontend/parser.vl"
     if (parser_check(p, TOK_MAP)) {
-#line 140 "src/frontend/parser.vl"
+#line 153 "src/frontend/parser.vl"
         base_tok_kind = TOK_MAP;
     }
-#line 142 "src/frontend/parser.vl"
+#line 155 "src/frontend/parser.vl"
     bool heap_prefix = false;
-#line 143 "src/frontend/parser.vl"
+#line 156 "src/frontend/parser.vl"
     if (parser_check(p, TOK_HEAP)) {
-#line 144 "src/frontend/parser.vl"
+#line 157 "src/frontend/parser.vl"
         parser_advance(p);
-#line 145 "src/frontend/parser.vl"
+#line 158 "src/frontend/parser.vl"
         heap_prefix = true;
-#line 146 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser.vl"
         if (parser_check(p, TOK_SHELF)) {
-#line 146 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser.vl"
             base_tok_kind = TOK_SHELF;
         } else
-#line 146 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser.vl"
         if (parser_check(p, TOK_MAP)) {
-#line 146 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser.vl"
             base_tok_kind = TOK_MAP;
         } else {
-#line 146 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser.vl"
             base_tok_kind = TOK_IDENTIFIER;
         }
     }
-#line 148 "src/frontend/parser.vl"
+#line 161 "src/frontend/parser.vl"
     Token type_tok = parser_consume(p, base_tok_kind, "Expected type name");
-#line 149 "src/frontend/parser.vl"
+#line 162 "src/frontend/parser.vl"
     const char* raw_name = copy_slice_to_string(p->source, type_tok.start, type_tok.length);
-#line 150 "src/frontend/parser.vl"
+#line 163 "src/frontend/parser.vl"
     if (velo_str_eq(raw_name, "map")) {
-#line 150 "src/frontend/parser.vl"
+#line 163 "src/frontend/parser.vl"
         raw_name = "Map";
     }
-#line 152 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser.vl"
     const char* base_name = raw_name;
-#line 153 "src/frontend/parser.vl"
+#line 166 "src/frontend/parser.vl"
     if (heap_prefix) {
-#line 154 "src/frontend/parser.vl"
+#line 167 "src/frontend/parser.vl"
         StringBuilder hsb = create_sb((((usize)strlen(raw_name)) + 8));
-#line 155 "src/frontend/parser.vl"
+#line 168 "src/frontend/parser.vl"
         sb_append_str((&(hsb)), "heap ");
-#line 156 "src/frontend/parser.vl"
+#line 169 "src/frontend/parser.vl"
         sb_append_str((&(hsb)), raw_name);
-#line 157 "src/frontend/parser.vl"
+#line 170 "src/frontend/parser.vl"
         base_name = sb_to_string((&(hsb)));
     }
-#line 161 "src/frontend/parser.vl"
+#line 174 "src/frontend/parser.vl"
     if ((((base_tok_kind == TOK_SHELF) && (!heap_prefix)) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 162 "src/frontend/parser.vl"
+#line 175 "src/frontend/parser.vl"
         report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'shelf' needs an element type: use shelf[T]");
-#line 163 "src/frontend/parser.vl"
+#line 176 "src/frontend/parser.vl"
         p->had_error = true;
     }
-#line 166 "src/frontend/parser.vl"
+#line 179 "src/frontend/parser.vl"
     if ((heap_prefix && (!parser_check(p, TOK_LBRACKET)))) {
-#line 167 "src/frontend/parser.vl"
+#line 180 "src/frontend/parser.vl"
         if (velo_str_eq(raw_name, "Map")) {
-#line 168 "src/frontend/parser.vl"
+#line 181 "src/frontend/parser.vl"
             report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'heap Map' needs key and value types: use heap Map[K, V]");
         } else {
-#line 170 "src/frontend/parser.vl"
+#line 183 "src/frontend/parser.vl"
             report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'heap shelf' needs an element type: use heap shelf[T]");
         }
-#line 172 "src/frontend/parser.vl"
-        p->had_error = true;
-    }
-#line 175 "src/frontend/parser.vl"
-    if (((base_tok_kind == TOK_RING) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 176 "src/frontend/parser.vl"
-        report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'ring' needs an element type: use ring[T]");
-#line 177 "src/frontend/parser.vl"
-        p->had_error = true;
-    }
-#line 180 "src/frontend/parser.vl"
-    if (((velo_str_eq(raw_name, "Map") && (!heap_prefix)) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 181 "src/frontend/parser.vl"
-        report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'Map' needs key and value types: use Map[K, V]");
-#line 182 "src/frontend/parser.vl"
-        p->had_error = true;
-    }
-#line 184 "src/frontend/parser.vl"
-    if (parser_match(p, TOK_LBRACKET)) {
 #line 185 "src/frontend/parser.vl"
-        StringBuilder sb = create_sb(64);
-#line 186 "src/frontend/parser.vl"
-        sb_append_str((&(sb)), base_name);
-#line 187 "src/frontend/parser.vl"
-        sb_append_char((&(sb)), '[');
+        p->had_error = true;
+    }
 #line 188 "src/frontend/parser.vl"
-        size_t count = 0;
+    if (((base_tok_kind == TOK_RING) && (!parser_check(p, TOK_LBRACKET)))) {
 #line 189 "src/frontend/parser.vl"
-        for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
+        report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'ring' needs an element type: use ring[T]");
 #line 190 "src/frontend/parser.vl"
+        p->had_error = true;
+    }
+#line 193 "src/frontend/parser.vl"
+    if (((velo_str_eq(raw_name, "Map") && (!heap_prefix)) && (!parser_check(p, TOK_LBRACKET)))) {
+#line 194 "src/frontend/parser.vl"
+        report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'Map' needs key and value types: use Map[K, V]");
+#line 195 "src/frontend/parser.vl"
+        p->had_error = true;
+    }
+#line 197 "src/frontend/parser.vl"
+    if (parser_match(p, TOK_LBRACKET)) {
+#line 198 "src/frontend/parser.vl"
+        StringBuilder sb = create_sb(64);
+#line 199 "src/frontend/parser.vl"
+        sb_append_str((&(sb)), base_name);
+#line 200 "src/frontend/parser.vl"
+        sb_append_char((&(sb)), '[');
+#line 201 "src/frontend/parser.vl"
+        size_t count = 0;
+#line 202 "src/frontend/parser.vl"
+        for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
+#line 203 "src/frontend/parser.vl"
             const char* atype = parse_type_annotation(p);
-#line 191 "src/frontend/parser.vl"
+#line 204 "src/frontend/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 192 "src/frontend/parser.vl"
+#line 205 "src/frontend/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 194 "src/frontend/parser.vl"
+#line 207 "src/frontend/parser.vl"
             sb_append_str((&(sb)), atype);
-#line 195 "src/frontend/parser.vl"
+#line 208 "src/frontend/parser.vl"
             count += 1;
-#line 196 "src/frontend/parser.vl"
+#line 209 "src/frontend/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 197 "src/frontend/parser.vl"
+#line 210 "src/frontend/parser.vl"
                 goto __loop_break_223;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23880,169 +23940,169 @@ const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
 #else
         __loop_break_223: ;
 #endif
-#line 200 "src/frontend/parser.vl"
+#line 213 "src/frontend/parser.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' after type arguments");
-#line 201 "src/frontend/parser.vl"
+#line 214 "src/frontend/parser.vl"
         sb_append_char((&(sb)), ']');
-#line 202 "src/frontend/parser.vl"
+#line 215 "src/frontend/parser.vl"
         base_name = sb_to_string((&(sb)));
     }
-#line 205 "src/frontend/parser.vl"
+#line 218 "src/frontend/parser.vl"
     return wrap_type_modifiers(p, base_name, at_count, is_opt, allow_or);
 }
 
-#line 208 "src/frontend/parser.vl"
+#line 221 "src/frontend/parser.vl"
 const char* parse_type_annotation(Parser* p) {
-#line 209 "src/frontend/parser.vl"
+#line 222 "src/frontend/parser.vl"
     return parse_type_annotation_ex(p, true);
 }
 
-#line 212 "src/frontend/parser.vl"
+#line 225 "src/frontend/parser.vl"
 const char* parse_type_annotation_no_or(Parser* p) {
-#line 213 "src/frontend/parser.vl"
+#line 226 "src/frontend/parser.vl"
     return parse_type_annotation_ex(p, false);
 }
 
-#line 217 "src/frontend/parser.vl"
+#line 230 "src/frontend/parser.vl"
 StmtNode* parse_top_level_declaration(Parser* p) {
-#line 218 "src/frontend/parser.vl"
+#line 231 "src/frontend/parser.vl"
     parser_skip_newlines(p);
-#line 219 "src/frontend/parser.vl"
+#line 232 "src/frontend/parser.vl"
     if (parser_is_at_end(p)) {
-#line 220 "src/frontend/parser.vl"
+#line 233 "src/frontend/parser.vl"
         return NULL;
     }
-#line 223 "src/frontend/parser.vl"
+#line 236 "src/frontend/parser.vl"
     bool is_view = false;
-#line 224 "src/frontend/parser.vl"
+#line 237 "src/frontend/parser.vl"
     if (parser_match(p, TOK_VIEW)) {
-#line 225 "src/frontend/parser.vl"
+#line 238 "src/frontend/parser.vl"
         is_view = true;
-#line 226 "src/frontend/parser.vl"
+#line 239 "src/frontend/parser.vl"
         parser_skip_newlines(p);
     }
-#line 229 "src/frontend/parser.vl"
+#line 242 "src/frontend/parser.vl"
     if (parser_check(p, TOK_USE)) {
-#line 230 "src/frontend/parser.vl"
+#line 243 "src/frontend/parser.vl"
         if (is_view) {
-#line 231 "src/frontend/parser.vl"
+#line 244 "src/frontend/parser.vl"
             report_parse(p, p->filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'use'");
-#line 232 "src/frontend/parser.vl"
+#line 245 "src/frontend/parser.vl"
             p->had_error = true;
         }
-#line 234 "src/frontend/parser.vl"
+#line 247 "src/frontend/parser.vl"
         return parse_use_decl(p);
     }
-#line 236 "src/frontend/parser.vl"
+#line 249 "src/frontend/parser.vl"
     if (parser_check(p, TOK_TEST)) {
-#line 237 "src/frontend/parser.vl"
+#line 250 "src/frontend/parser.vl"
         if (is_view) {
-#line 238 "src/frontend/parser.vl"
+#line 251 "src/frontend/parser.vl"
             report_parse(p, p->filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'test'");
-#line 239 "src/frontend/parser.vl"
+#line 252 "src/frontend/parser.vl"
             p->had_error = true;
         }
-#line 241 "src/frontend/parser.vl"
+#line 254 "src/frontend/parser.vl"
         return parse_test_decl(p);
     }
-#line 244 "src/frontend/parser.vl"
+#line 257 "src/frontend/parser.vl"
     StmtNode* decl = NULL;
-#line 245 "src/frontend/parser.vl"
+#line 258 "src/frontend/parser.vl"
     if (parser_check(p, TOK_DATA)) {
-#line 245 "src/frontend/parser.vl"
+#line 258 "src/frontend/parser.vl"
         decl = parse_data_decl(p);
     } else
-#line 246 "src/frontend/parser.vl"
+#line 259 "src/frontend/parser.vl"
     if (parser_check(p, TOK_PACT)) {
-#line 246 "src/frontend/parser.vl"
+#line 259 "src/frontend/parser.vl"
         decl = parse_pact_decl(p);
     } else
-#line 247 "src/frontend/parser.vl"
+#line 260 "src/frontend/parser.vl"
     if (parser_check(p, TOK_KIND)) {
-#line 247 "src/frontend/parser.vl"
+#line 260 "src/frontend/parser.vl"
         decl = parse_kind_decl(p);
     } else
-#line 248 "src/frontend/parser.vl"
+#line 261 "src/frontend/parser.vl"
     if (parser_check(p, TOK_ACT)) {
-#line 248 "src/frontend/parser.vl"
+#line 261 "src/frontend/parser.vl"
         decl = parse_function_decl(p);
     } else
-#line 249 "src/frontend/parser.vl"
+#line 262 "src/frontend/parser.vl"
     if (parser_check(p, TOK_EXTERN)) {
-#line 249 "src/frontend/parser.vl"
+#line 262 "src/frontend/parser.vl"
         decl = parse_extern_decl(p);
     } else
-#line 250 "src/frontend/parser.vl"
+#line 263 "src/frontend/parser.vl"
     if ((parser_check(p, TOK_LET) || parser_check(p, TOK_MUT))) {
-#line 250 "src/frontend/parser.vl"
+#line 263 "src/frontend/parser.vl"
         decl = parse_statement(p);
     } else {
-#line 253 "src/frontend/parser.vl"
+#line 266 "src/frontend/parser.vl"
         Token top_tok = parser_peek(p, 0);
-#line 254 "src/frontend/parser.vl"
+#line 267 "src/frontend/parser.vl"
         if (((top_tok.kind == TOK_IDENTIFIER) && velo_cmp_eq_u_s(top_tok.length, 3))) {
-#line 255 "src/frontend/parser.vl"
+#line 268 "src/frontend/parser.vl"
             const char* src = p->source;
-#line 256 "src/frontend/parser.vl"
+#line 269 "src/frontend/parser.vl"
             if (((velo_cmp_eq_u_s(src[top_tok.start], 'a') && velo_cmp_eq_u_s(src[(top_tok.start + 1)], 'k')) && velo_cmp_eq_u_s(src[(top_tok.start + 2)], 'a'))) {
-#line 257 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser.vl"
                 decl = parse_type_alias_decl(p);
             }
         }
     }
-#line 262 "src/frontend/parser.vl"
+#line 275 "src/frontend/parser.vl"
     if ((decl != NULL)) {
-#line 263 "src/frontend/parser.vl"
+#line 276 "src/frontend/parser.vl"
         decl->is_view = is_view;
-#line 264 "src/frontend/parser.vl"
+#line 277 "src/frontend/parser.vl"
         decl->file_path = p->filename;
-#line 265 "src/frontend/parser.vl"
+#line 278 "src/frontend/parser.vl"
         return decl;
     }
-#line 268 "src/frontend/parser.vl"
+#line 281 "src/frontend/parser.vl"
     Token tok = parser_peek(p, 0);
-#line 269 "src/frontend/parser.vl"
+#line 282 "src/frontend/parser.vl"
     report_parse(p, p->filename, tok.line, tok.col, tok.length, "Unexpected top-level token");
-#line 270 "src/frontend/parser.vl"
+#line 283 "src/frontend/parser.vl"
     p->had_error = true;
-#line 271 "src/frontend/parser.vl"
+#line 284 "src/frontend/parser.vl"
     parser_advance(p);
-#line 272 "src/frontend/parser.vl"
+#line 285 "src/frontend/parser.vl"
     return NULL;
 }
 
-#line 276 "src/frontend/parser.vl"
+#line 289 "src/frontend/parser.vl"
 ProgramNode* parse_program(Parser* p) {
-#line 277 "src/frontend/parser.vl"
+#line 290 "src/frontend/parser.vl"
     parser_skip_newlines(p);
-#line 278 "src/frontend/parser.vl"
+#line 291 "src/frontend/parser.vl"
     StmtNode* first_decl = NULL;
-#line 279 "src/frontend/parser.vl"
+#line 292 "src/frontend/parser.vl"
     StmtNode* last_decl = NULL;
-#line 280 "src/frontend/parser.vl"
+#line 293 "src/frontend/parser.vl"
     size_t count = 0;
-#line 282 "src/frontend/parser.vl"
+#line 295 "src/frontend/parser.vl"
     for (int32_t it = 0; ((!parser_is_at_end(p))); it++) {
-#line 283 "src/frontend/parser.vl"
+#line 296 "src/frontend/parser.vl"
         StmtNode* decl = parse_top_level_declaration(p);
-#line 284 "src/frontend/parser.vl"
+#line 297 "src/frontend/parser.vl"
         if ((decl != NULL)) {
-#line 285 "src/frontend/parser.vl"
+#line 298 "src/frontend/parser.vl"
             if ((first_decl == NULL)) {
-#line 286 "src/frontend/parser.vl"
+#line 299 "src/frontend/parser.vl"
                 first_decl = decl;
-#line 287 "src/frontend/parser.vl"
+#line 300 "src/frontend/parser.vl"
                 last_decl = decl;
             } else {
-#line 289 "src/frontend/parser.vl"
+#line 302 "src/frontend/parser.vl"
                 last_decl->next = decl;
-#line 290 "src/frontend/parser.vl"
+#line 303 "src/frontend/parser.vl"
                 last_decl = decl;
             }
-#line 292 "src/frontend/parser.vl"
+#line 305 "src/frontend/parser.vl"
             count += 1;
         }
-#line 294 "src/frontend/parser.vl"
+#line 307 "src/frontend/parser.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_224: __attribute__((unused));
@@ -24055,20 +24115,20 @@ ProgramNode* parse_program(Parser* p) {
 #else
     __loop_break_224: ;
 #endif
-#line 298 "src/frontend/parser.vl"
+#line 311 "src/frontend/parser.vl"
     if ((p->first_anon != NULL)) {
-#line 299 "src/frontend/parser.vl"
+#line 312 "src/frontend/parser.vl"
         if ((first_decl == NULL)) {
-#line 300 "src/frontend/parser.vl"
+#line 313 "src/frontend/parser.vl"
             first_decl = p->first_anon;
         } else {
-#line 302 "src/frontend/parser.vl"
+#line 315 "src/frontend/parser.vl"
             last_decl->next = p->first_anon;
         }
-#line 304 "src/frontend/parser.vl"
+#line 317 "src/frontend/parser.vl"
         count += p->anon_count;
     }
-#line 307 "src/frontend/parser.vl"
+#line 320 "src/frontend/parser.vl"
     return make_program_node(first_decl, count);
 }
 
@@ -33794,34 +33854,39 @@ const char* defer_transfer_keyword(StmtNode* stmt) {
 }
 
 #line 42 "src/analysis/defer_checks.vl"
-bool defer_body_transfers(StmtNode* stmt) {
+bool defer_body_transfers_inner(StmtNode* stmt, bool in_nested_loop) {
 #line 43 "src/analysis/defer_checks.vl"
     if ((stmt == NULL)) {
 #line 43 "src/analysis/defer_checks.vl"
         return false;
     }
 #line 44 "src/analysis/defer_checks.vl"
-    if (((((stmt->kind == STMT_RETURN) || (stmt->kind == STMT_BREAK)) || (stmt->kind == STMT_CONTINUE)) || (stmt->kind == STMT_FAIL))) {
+    if (((stmt->kind == STMT_RETURN) || (stmt->kind == STMT_FAIL))) {
 #line 44 "src/analysis/defer_checks.vl"
         return true;
     }
-#line 46 "src/analysis/defer_checks.vl"
-    if ((stmt->kind == STMT_DEFER)) {
-#line 46 "src/analysis/defer_checks.vl"
-        return defer_body_transfers(stmt->deferred_stmt);
+#line 45 "src/analysis/defer_checks.vl"
+    if (((stmt->kind == STMT_BREAK) || (stmt->kind == STMT_CONTINUE))) {
+#line 45 "src/analysis/defer_checks.vl"
+        return (!in_nested_loop);
     }
-#line 48 "src/analysis/defer_checks.vl"
-    if ((stmt->kind == STMT_BLOCK)) {
+#line 47 "src/analysis/defer_checks.vl"
+    if ((stmt->kind == STMT_DEFER)) {
+#line 47 "src/analysis/defer_checks.vl"
+        return defer_body_transfers_inner(stmt->deferred_stmt, false);
+    }
 #line 49 "src/analysis/defer_checks.vl"
-        StmtNode* cur = stmt->first_stmt;
+    if ((stmt->kind == STMT_BLOCK)) {
 #line 50 "src/analysis/defer_checks.vl"
+        StmtNode* cur = stmt->first_stmt;
+#line 51 "src/analysis/defer_checks.vl"
         for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 51 "src/analysis/defer_checks.vl"
-            if (defer_body_transfers(cur)) {
-#line 51 "src/analysis/defer_checks.vl"
+#line 52 "src/analysis/defer_checks.vl"
+            if (defer_body_transfers_inner(cur, in_nested_loop)) {
+#line 52 "src/analysis/defer_checks.vl"
                 return true;
             }
-#line 52 "src/analysis/defer_checks.vl"
+#line 53 "src/analysis/defer_checks.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_321: __attribute__((unused));
@@ -33834,36 +33899,36 @@ bool defer_body_transfers(StmtNode* stmt) {
 #else
         __loop_break_321: ;
 #endif
-#line 54 "src/analysis/defer_checks.vl"
+#line 55 "src/analysis/defer_checks.vl"
         return false;
     }
-#line 57 "src/analysis/defer_checks.vl"
+#line 58 "src/analysis/defer_checks.vl"
     if ((stmt->kind == STMT_IF)) {
-#line 58 "src/analysis/defer_checks.vl"
-        if (defer_body_transfers(stmt->body)) {
-#line 58 "src/analysis/defer_checks.vl"
-            return true;
-        }
 #line 59 "src/analysis/defer_checks.vl"
-        if (((stmt->else_branch != NULL) && defer_body_transfers(stmt->else_branch))) {
+        if (defer_body_transfers_inner(stmt->body, in_nested_loop)) {
 #line 59 "src/analysis/defer_checks.vl"
             return true;
         }
 #line 60 "src/analysis/defer_checks.vl"
+        if (((stmt->else_branch != NULL) && defer_body_transfers_inner(stmt->else_branch, in_nested_loop))) {
+#line 60 "src/analysis/defer_checks.vl"
+            return true;
+        }
+#line 61 "src/analysis/defer_checks.vl"
         return false;
     }
-#line 63 "src/analysis/defer_checks.vl"
-    if ((stmt->kind == STMT_MATCH)) {
 #line 64 "src/analysis/defer_checks.vl"
-        CaseNode* c = stmt->first_case;
+    if ((stmt->kind == STMT_MATCH)) {
 #line 65 "src/analysis/defer_checks.vl"
+        CaseNode* c = stmt->first_case;
+#line 66 "src/analysis/defer_checks.vl"
         for (int32_t it = 0; ((c != NULL)); it++) {
-#line 66 "src/analysis/defer_checks.vl"
-            if (defer_body_transfers(c->body)) {
-#line 66 "src/analysis/defer_checks.vl"
+#line 67 "src/analysis/defer_checks.vl"
+            if (defer_body_transfers_inner(c->body, in_nested_loop)) {
+#line 67 "src/analysis/defer_checks.vl"
                 return true;
             }
-#line 67 "src/analysis/defer_checks.vl"
+#line 68 "src/analysis/defer_checks.vl"
             c = c->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_322: __attribute__((unused));
@@ -33876,49 +33941,70 @@ bool defer_body_transfers(StmtNode* stmt) {
 #else
         __loop_break_322: ;
 #endif
-#line 69 "src/analysis/defer_checks.vl"
+#line 70 "src/analysis/defer_checks.vl"
         return false;
     }
-#line 72 "src/analysis/defer_checks.vl"
-    if ((((stmt->kind == STMT_LOOP) || (stmt->kind == STMT_ZONE)) || (stmt->kind == STMT_UNSAFE))) {
 #line 73 "src/analysis/defer_checks.vl"
-        return defer_body_transfers(stmt->body);
+    if ((stmt->kind == STMT_LOOP)) {
+#line 74 "src/analysis/defer_checks.vl"
+        return defer_body_transfers_inner(stmt->body, true);
     }
-#line 76 "src/analysis/defer_checks.vl"
+#line 77 "src/analysis/defer_checks.vl"
+    if (((stmt->kind == STMT_ZONE) || (stmt->kind == STMT_UNSAFE))) {
+#line 78 "src/analysis/defer_checks.vl"
+        return defer_body_transfers_inner(stmt->body, in_nested_loop);
+    }
+#line 81 "src/analysis/defer_checks.vl"
     return false;
 }
 
-#line 81 "src/analysis/defer_checks.vl"
-const char* find_defer_transfer_keyword(StmtNode* stmt) {
-#line 82 "src/analysis/defer_checks.vl"
+#line 84 "src/analysis/defer_checks.vl"
+bool defer_body_transfers(StmtNode* stmt) {
+#line 85 "src/analysis/defer_checks.vl"
+    return defer_body_transfers_inner(stmt, false);
+}
+
+#line 90 "src/analysis/defer_checks.vl"
+const char* find_defer_transfer_keyword_inner(StmtNode* stmt, bool in_nested_loop) {
+#line 91 "src/analysis/defer_checks.vl"
     if ((stmt == NULL)) {
-#line 82 "src/analysis/defer_checks.vl"
+#line 91 "src/analysis/defer_checks.vl"
         return "statement";
     }
-#line 83 "src/analysis/defer_checks.vl"
-    if (((((stmt->kind == STMT_RETURN) || (stmt->kind == STMT_BREAK)) || (stmt->kind == STMT_CONTINUE)) || (stmt->kind == STMT_FAIL))) {
-#line 84 "src/analysis/defer_checks.vl"
+#line 92 "src/analysis/defer_checks.vl"
+    if (((stmt->kind == STMT_RETURN) || (stmt->kind == STMT_FAIL))) {
+#line 93 "src/analysis/defer_checks.vl"
         return defer_transfer_keyword(stmt);
     }
-#line 86 "src/analysis/defer_checks.vl"
-    if ((stmt->kind == STMT_DEFER)) {
-#line 86 "src/analysis/defer_checks.vl"
-        return find_defer_transfer_keyword(stmt->deferred_stmt);
+#line 95 "src/analysis/defer_checks.vl"
+    if (((stmt->kind == STMT_BREAK) || (stmt->kind == STMT_CONTINUE))) {
+#line 96 "src/analysis/defer_checks.vl"
+        if ((!in_nested_loop)) {
+#line 96 "src/analysis/defer_checks.vl"
+            return defer_transfer_keyword(stmt);
+        }
+#line 97 "src/analysis/defer_checks.vl"
+        return "statement";
     }
-#line 87 "src/analysis/defer_checks.vl"
+#line 99 "src/analysis/defer_checks.vl"
+    if ((stmt->kind == STMT_DEFER)) {
+#line 99 "src/analysis/defer_checks.vl"
+        return find_defer_transfer_keyword_inner(stmt->deferred_stmt, false);
+    }
+#line 100 "src/analysis/defer_checks.vl"
     if ((stmt->kind == STMT_BLOCK)) {
-#line 88 "src/analysis/defer_checks.vl"
+#line 101 "src/analysis/defer_checks.vl"
         StmtNode* cur = stmt->first_stmt;
-#line 89 "src/analysis/defer_checks.vl"
+#line 102 "src/analysis/defer_checks.vl"
         for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 90 "src/analysis/defer_checks.vl"
-            const char* kw = find_defer_transfer_keyword(cur);
-#line 91 "src/analysis/defer_checks.vl"
+#line 103 "src/analysis/defer_checks.vl"
+            const char* kw = find_defer_transfer_keyword_inner(cur, in_nested_loop);
+#line 104 "src/analysis/defer_checks.vl"
             if (velo_str_neq(kw, "statement")) {
-#line 91 "src/analysis/defer_checks.vl"
+#line 104 "src/analysis/defer_checks.vl"
                 return kw;
             }
-#line 92 "src/analysis/defer_checks.vl"
+#line 105 "src/analysis/defer_checks.vl"
             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_323: __attribute__((unused));
@@ -33931,40 +34017,40 @@ const char* find_defer_transfer_keyword(StmtNode* stmt) {
 #else
         __loop_break_323: ;
 #endif
-#line 94 "src/analysis/defer_checks.vl"
+#line 107 "src/analysis/defer_checks.vl"
         return "statement";
     }
-#line 96 "src/analysis/defer_checks.vl"
+#line 109 "src/analysis/defer_checks.vl"
     if ((stmt->kind == STMT_IF)) {
-#line 97 "src/analysis/defer_checks.vl"
-        const char* kw = find_defer_transfer_keyword(stmt->body);
-#line 98 "src/analysis/defer_checks.vl"
+#line 110 "src/analysis/defer_checks.vl"
+        const char* kw = find_defer_transfer_keyword_inner(stmt->body, in_nested_loop);
+#line 111 "src/analysis/defer_checks.vl"
         if (velo_str_neq(kw, "statement")) {
-#line 98 "src/analysis/defer_checks.vl"
+#line 111 "src/analysis/defer_checks.vl"
             return kw;
         }
-#line 99 "src/analysis/defer_checks.vl"
+#line 112 "src/analysis/defer_checks.vl"
         if ((stmt->else_branch != NULL)) {
-#line 99 "src/analysis/defer_checks.vl"
-            return find_defer_transfer_keyword(stmt->else_branch);
+#line 112 "src/analysis/defer_checks.vl"
+            return find_defer_transfer_keyword_inner(stmt->else_branch, in_nested_loop);
         }
-#line 100 "src/analysis/defer_checks.vl"
+#line 113 "src/analysis/defer_checks.vl"
         return "statement";
     }
-#line 102 "src/analysis/defer_checks.vl"
+#line 115 "src/analysis/defer_checks.vl"
     if ((stmt->kind == STMT_MATCH)) {
-#line 103 "src/analysis/defer_checks.vl"
+#line 116 "src/analysis/defer_checks.vl"
         CaseNode* c = stmt->first_case;
-#line 104 "src/analysis/defer_checks.vl"
+#line 117 "src/analysis/defer_checks.vl"
         for (int32_t it = 0; ((c != NULL)); it++) {
-#line 105 "src/analysis/defer_checks.vl"
-            const char* kw = find_defer_transfer_keyword(c->body);
-#line 106 "src/analysis/defer_checks.vl"
+#line 118 "src/analysis/defer_checks.vl"
+            const char* kw = find_defer_transfer_keyword_inner(c->body, in_nested_loop);
+#line 119 "src/analysis/defer_checks.vl"
             if (velo_str_neq(kw, "statement")) {
-#line 106 "src/analysis/defer_checks.vl"
+#line 119 "src/analysis/defer_checks.vl"
                 return kw;
             }
-#line 107 "src/analysis/defer_checks.vl"
+#line 120 "src/analysis/defer_checks.vl"
             c = c->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_324: __attribute__((unused));
@@ -33977,16 +34063,27 @@ const char* find_defer_transfer_keyword(StmtNode* stmt) {
 #else
         __loop_break_324: ;
 #endif
-#line 109 "src/analysis/defer_checks.vl"
+#line 122 "src/analysis/defer_checks.vl"
         return "statement";
     }
-#line 111 "src/analysis/defer_checks.vl"
-    if ((((stmt->kind == STMT_LOOP) || (stmt->kind == STMT_ZONE)) || (stmt->kind == STMT_UNSAFE))) {
-#line 112 "src/analysis/defer_checks.vl"
-        return find_defer_transfer_keyword(stmt->body);
+#line 124 "src/analysis/defer_checks.vl"
+    if ((stmt->kind == STMT_LOOP)) {
+#line 125 "src/analysis/defer_checks.vl"
+        return find_defer_transfer_keyword_inner(stmt->body, true);
     }
-#line 114 "src/analysis/defer_checks.vl"
+#line 127 "src/analysis/defer_checks.vl"
+    if (((stmt->kind == STMT_ZONE) || (stmt->kind == STMT_UNSAFE))) {
+#line 128 "src/analysis/defer_checks.vl"
+        return find_defer_transfer_keyword_inner(stmt->body, in_nested_loop);
+    }
+#line 130 "src/analysis/defer_checks.vl"
     return "statement";
+}
+
+#line 133 "src/analysis/defer_checks.vl"
+const char* find_defer_transfer_keyword(StmtNode* stmt) {
+#line 134 "src/analysis/defer_checks.vl"
+    return find_defer_transfer_keyword_inner(stmt, false);
 }
 
 #line 23 "src/analysis/math_checks.vl"
@@ -63935,158 +64032,128 @@ void append_cc_target_and_mode_flags(StringBuilder* sb, const char* actual_cc, c
     }
 }
 
-#line 9 "src/backend/driver_cc.vl"
-const char* find_vcvars(void) {
-#line 10 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 11 "src/backend/driver_cc.vl"
-        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat";
+#line 65 "src/backend/platform_resolve.vl"
+bool is_supported_platform(const char* key) {
+#line 66 "src/backend/platform_resolve.vl"
+    if ((key == NULL)) {
+#line 66 "src/backend/platform_resolve.vl"
+        return false;
     }
-#line 13 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 14 "src/backend/driver_cc.vl"
-        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat";
+#line 67 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(key, PLATFORM_WINDOWS)) {
+#line 67 "src/backend/platform_resolve.vl"
+        return true;
     }
-#line 16 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 17 "src/backend/driver_cc.vl"
-        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat";
+#line 68 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(key, PLATFORM_LINUX)) {
+#line 68 "src/backend/platform_resolve.vl"
+        return true;
     }
-#line 19 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 20 "src/backend/driver_cc.vl"
-        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat";
+#line 69 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(key, PLATFORM_MACOS)) {
+#line 69 "src/backend/platform_resolve.vl"
+        return true;
     }
-#line 22 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Community/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 23 "src/backend/driver_cc.vl"
-        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat";
-    }
-#line 25 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 26 "src/backend/driver_cc.vl"
-        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat";
-    }
-#line 28 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Enterprise/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 29 "src/backend/driver_cc.vl"
-        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat";
-    }
-#line 31 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/VC/Auxiliary/Build/vcvars64.bat")) {
-#line 32 "src/backend/driver_cc.vl"
-        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat";
-    }
-#line 34 "src/backend/driver_cc.vl"
-    return NULL;
+#line 70 "src/backend/platform_resolve.vl"
+    return false;
 }
 
-#line 38 "src/backend/driver_cc.vl"
-void append_msvc_linker_flags(StringBuilder* sb, const char* linker_flags, bool debug_mode, bool profile_mode) {
-#line 39 "src/backend/driver_cc.vl"
-    if (((((linker_flags == NULL) || velo_cmp_eq_u_s(((usize)strlen(linker_flags)), 0)) && (!debug_mode)) && (!profile_mode))) {
-#line 40 "src/backend/driver_cc.vl"
-        return;
+#line 76 "src/backend/platform_resolve.vl"
+const char* current_platform(void) {
+#line 77 "src/backend/platform_resolve.vl"
+    const char* key = velo_host_platform();
+#line 78 "src/backend/platform_resolve.vl"
+    if (((key != NULL) && is_supported_platform(key))) {
+#line 78 "src/backend/platform_resolve.vl"
+        return key;
     }
-#line 42 "src/backend/driver_cc.vl"
-    sb_append_str(sb, " /link");
-#line 43 "src/backend/driver_cc.vl"
-    if ((debug_mode || profile_mode)) {
-#line 44 "src/backend/driver_cc.vl"
-        sb_append_str(sb, " /DEBUG");
+#line 79 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 94 "src/backend/platform_resolve.vl"
+const char* target_platform(void) {
+#line 95 "src/backend/platform_resolve.vl"
+    const char* override = velo_host_getenv("VELO_TARGET_PLATFORM");
+#line 96 "src/backend/platform_resolve.vl"
+    if (((override != NULL) && is_supported_platform(override))) {
+#line 96 "src/backend/platform_resolve.vl"
+        return override;
     }
-#line 46 "src/backend/driver_cc.vl"
-    if (profile_mode) {
-#line 47 "src/backend/driver_cc.vl"
-        sb_append_str(sb, " /PROFILE");
+#line 97 "src/backend/platform_resolve.vl"
+    return current_platform();
+}
+
+#line 101 "src/backend/platform_resolve.vl"
+size_t platform_suffix_count(void) {
+#line 102 "src/backend/platform_resolve.vl"
+    return 3;
+}
+
+#line 107 "src/backend/platform_resolve.vl"
+const char* platform_suffix_at(size_t index) {
+#line 108 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 0)) {
+#line 108 "src/backend/platform_resolve.vl"
+        return SUFFIX_WINDOWS_A;
     }
-#line 49 "src/backend/driver_cc.vl"
-    if (((linker_flags == NULL) || velo_cmp_eq_u_s(((usize)strlen(linker_flags)), 0))) {
-#line 50 "src/backend/driver_cc.vl"
-        return;
+#line 109 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 1)) {
+#line 109 "src/backend/platform_resolve.vl"
+        return SUFFIX_LINUX_A;
     }
-#line 52 "src/backend/driver_cc.vl"
-    size_t len = ((usize)strlen(linker_flags));
-#line 53 "src/backend/driver_cc.vl"
+#line 110 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 2)) {
+#line 110 "src/backend/platform_resolve.vl"
+        return SUFFIX_MACOS_A;
+    }
+#line 111 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 115 "src/backend/platform_resolve.vl"
+const char* platform_key_at(size_t index) {
+#line 116 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 0)) {
+#line 116 "src/backend/platform_resolve.vl"
+        return PLATFORM_WINDOWS;
+    }
+#line 117 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 1)) {
+#line 117 "src/backend/platform_resolve.vl"
+        return PLATFORM_LINUX;
+    }
+#line 118 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(index, 2)) {
+#line 118 "src/backend/platform_resolve.vl"
+        return PLATFORM_MACOS;
+    }
+#line 119 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 124 "src/backend/platform_resolve.vl"
+const char* platform_suffix_of(const char* path) {
+#line 125 "src/backend/platform_resolve.vl"
+    if ((path == NULL)) {
+#line 125 "src/backend/platform_resolve.vl"
+        return "";
+    }
+#line 126 "src/backend/platform_resolve.vl"
     size_t i = 0;
-#line 54 "src/backend/driver_cc.vl"
-    for (int32_t it = 0; ((i < len)); it++) {
-#line 55 "src/backend/driver_cc.vl"
-        for (int32_t it = 0; (((i < len) && velo_cmp_eq_u_s(linker_flags[i], ' '))); it++) {
-#line 56 "src/backend/driver_cc.vl"
-            i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_621: __attribute__((unused));
-#else
-            __loop_cont_621: ;
-#endif
+#line 127 "src/backend/platform_resolve.vl"
+    size_t total = platform_suffix_count();
+#line 128 "src/backend/platform_resolve.vl"
+    for (int32_t it = 0; ((i < total)); it++) {
+#line 129 "src/backend/platform_resolve.vl"
+        const char* suf = platform_suffix_at(i);
+#line 130 "src/backend/platform_resolve.vl"
+        if (velo_str_ends_with(path, suf)) {
+#line 130 "src/backend/platform_resolve.vl"
+            return suf;
         }
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_break_621: __attribute__((unused));
-#else
-        __loop_break_621: ;
-#endif
-#line 58 "src/backend/driver_cc.vl"
-        if ((i >= len)) {
-#line 59 "src/backend/driver_cc.vl"
-            goto __loop_break_620;
-        }
-#line 61 "src/backend/driver_cc.vl"
-        size_t start = i;
-#line 62 "src/backend/driver_cc.vl"
-        bool in_quotes = false;
-#line 63 "src/backend/driver_cc.vl"
-        for (int32_t it = 0; (((i < len) && (in_quotes || velo_cmp_ne_u_s(linker_flags[i], ' ')))); it++) {
-#line 64 "src/backend/driver_cc.vl"
-            if (velo_cmp_eq_u_s(linker_flags[i], '"')) {
-#line 65 "src/backend/driver_cc.vl"
-                in_quotes = (!in_quotes);
-            }
-#line 67 "src/backend/driver_cc.vl"
-            i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_622: __attribute__((unused));
-#else
-            __loop_cont_622: ;
-#endif
-        }
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_break_622: __attribute__((unused));
-#else
-        __loop_break_622: ;
-#endif
-#line 69 "src/backend/driver_cc.vl"
-        const char* token = copy_slice_to_string(linker_flags, start, (i - start));
-#line 70 "src/backend/driver_cc.vl"
-        size_t tlen = ((usize)strlen(token));
-#line 71 "src/backend/driver_cc.vl"
-        sb_append_char(sb, ' ');
-#line 72 "src/backend/driver_cc.vl"
-        if (((velo_cmp_gt_u_s(tlen, 2) && velo_cmp_eq_u_s(token[0], '-')) && velo_cmp_eq_u_s(token[1], 'L'))) {
-#line 73 "src/backend/driver_cc.vl"
-            sb_append_str(sb, "/LIBPATH:");
-#line 74 "src/backend/driver_cc.vl"
-            const char* raw_dir = copy_slice_to_string(token, 2, (tlen - 2));
-#line 75 "src/backend/driver_cc.vl"
-            sb_append_str(sb, quote_path(path_to_native_str(raw_dir)));
-        } else
-#line 76 "src/backend/driver_cc.vl"
-        if (((velo_cmp_gt_u_s(tlen, 2) && velo_cmp_eq_u_s(token[0], '-')) && velo_cmp_eq_u_s(token[1], 'l'))) {
-#line 77 "src/backend/driver_cc.vl"
-            const char* lib_name = copy_slice_to_string(token, 2, (tlen - 2));
-#line 78 "src/backend/driver_cc.vl"
-            size_t llen = ((usize)strlen(lib_name));
-#line 79 "src/backend/driver_cc.vl"
-            sb_append_str(sb, lib_name);
-#line 80 "src/backend/driver_cc.vl"
-            if ((!((((velo_cmp_gt_u_s(llen, 4) && velo_cmp_eq_u_s(lib_name[(llen - 4)], '.')) && velo_cmp_eq_u_s(lib_name[(llen - 3)], 'l')) && velo_cmp_eq_u_s(lib_name[(llen - 2)], 'i')) && velo_cmp_eq_u_s(lib_name[(llen - 1)], 'b')))) {
-#line 81 "src/backend/driver_cc.vl"
-                sb_append_str(sb, ".lib");
-            }
-        } else {
-#line 84 "src/backend/driver_cc.vl"
-            sb_append_str(sb, token);
-        }
+#line 131 "src/backend/platform_resolve.vl"
+        i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_620: __attribute__((unused));
 #else
@@ -64098,422 +64165,812 @@ void append_msvc_linker_flags(StringBuilder* sb, const char* linker_flags, bool 
 #else
     __loop_break_620: ;
 #endif
+#line 133 "src/backend/platform_resolve.vl"
+    return "";
 }
 
-#line 90 "src/backend/driver_cc.vl"
-void append_include_flag(StringBuilder* sb, bool is_msvc, const char* dir_path) {
-#line 91 "src/backend/driver_cc.vl"
-    if (fs_exists(dir_path)) {
+#line 137 "src/backend/platform_resolve.vl"
+const char* platform_of_path(const char* path) {
+#line 138 "src/backend/platform_resolve.vl"
+    const char* suf = platform_suffix_of(path);
+#line 139 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(suf)), 0)) {
+#line 139 "src/backend/platform_resolve.vl"
+        return "";
+    }
+#line 140 "src/backend/platform_resolve.vl"
+    size_t i = 0;
+#line 141 "src/backend/platform_resolve.vl"
+    size_t total = platform_suffix_count();
+#line 142 "src/backend/platform_resolve.vl"
+    for (int32_t it = 0; ((i < total)); it++) {
+#line 143 "src/backend/platform_resolve.vl"
+        if (velo_str_eq(platform_suffix_at(i), suf)) {
+#line 143 "src/backend/platform_resolve.vl"
+            return platform_key_at(i);
+        }
+#line 144 "src/backend/platform_resolve.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_621: __attribute__((unused));
+#else
+        __loop_cont_621: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_621: __attribute__((unused));
+#else
+    __loop_break_621: ;
+#endif
+#line 146 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 150 "src/backend/platform_resolve.vl"
+bool is_platform_variant(const char* path) {
+#line 151 "src/backend/platform_resolve.vl"
+    return velo_cmp_gt_u_s(((usize)strlen(platform_suffix_of(path))), 0);
+}
+
+#line 156 "src/backend/platform_resolve.vl"
+bool is_foreign_variant(const char* path, const char* platform) {
+#line 157 "src/backend/platform_resolve.vl"
+    const char* owner = platform_of_path(path);
+#line 158 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(owner)), 0)) {
+#line 158 "src/backend/platform_resolve.vl"
+        return false;
+    }
+#line 159 "src/backend/platform_resolve.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(platform)), 0)) {
+#line 159 "src/backend/platform_resolve.vl"
+        return false;
+    }
+#line 160 "src/backend/platform_resolve.vl"
+    return velo_str_neq(owner, platform);
+}
+
+#line 166 "src/backend/platform_resolve.vl"
+const char* candidate_variant_path(const char* neutral_path, const char* platform) {
+#line 167 "src/backend/platform_resolve.vl"
+    if (((neutral_path == NULL) || (!velo_str_ends_with(neutral_path, ".vl")))) {
+#line 167 "src/backend/platform_resolve.vl"
+        return "";
+    }
+#line 168 "src/backend/platform_resolve.vl"
+    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
+#line 169 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(platform, PLATFORM_WINDOWS)) {
+#line 169 "src/backend/platform_resolve.vl"
+        return velo_str_concat(stem, SUFFIX_WINDOWS_A);
+    }
+#line 170 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(platform, PLATFORM_LINUX)) {
+#line 170 "src/backend/platform_resolve.vl"
+        return velo_str_concat(stem, SUFFIX_LINUX_A);
+    }
+#line 171 "src/backend/platform_resolve.vl"
+    if (velo_str_eq(platform, PLATFORM_MACOS)) {
+#line 171 "src/backend/platform_resolve.vl"
+        return velo_str_concat(stem, SUFFIX_MACOS_A);
+    }
+#line 172 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 176 "src/backend/platform_resolve.vl"
+const char* existing_variant_path(const char* neutral_path, const char* platform) {
+#line 177 "src/backend/platform_resolve.vl"
+    const char* candidate = candidate_variant_path(neutral_path, platform);
+#line 178 "src/backend/platform_resolve.vl"
+    if ((velo_cmp_gt_u_s(((usize)strlen(candidate)), 0) && fs_exists(candidate))) {
+#line 178 "src/backend/platform_resolve.vl"
+        return candidate;
+    }
+#line 179 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 185 "src/backend/platform_resolve.vl"
+bool foreign_variant_exists(const char* neutral_path, const char* platform) {
+#line 186 "src/backend/platform_resolve.vl"
+    if ((!velo_str_ends_with(neutral_path, ".vl"))) {
+#line 186 "src/backend/platform_resolve.vl"
+        return false;
+    }
+#line 187 "src/backend/platform_resolve.vl"
+    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
+#line 188 "src/backend/platform_resolve.vl"
+    size_t i = 0;
+#line 189 "src/backend/platform_resolve.vl"
+    size_t total = platform_suffix_count();
+#line 190 "src/backend/platform_resolve.vl"
+    for (int32_t it = 0; ((i < total)); it++) {
+#line 191 "src/backend/platform_resolve.vl"
+        const char* owner = platform_key_at(i);
+#line 192 "src/backend/platform_resolve.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(owner)), 0) && velo_str_neq(owner, platform))) {
+#line 193 "src/backend/platform_resolve.vl"
+            const char* candidate = velo_str_concat(stem, platform_suffix_at(i));
+#line 194 "src/backend/platform_resolve.vl"
+            if (fs_exists(candidate)) {
+#line 194 "src/backend/platform_resolve.vl"
+                return true;
+            }
+        }
+#line 196 "src/backend/platform_resolve.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_622: __attribute__((unused));
+#else
+        __loop_cont_622: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_622: __attribute__((unused));
+#else
+    __loop_break_622: ;
+#endif
+#line 198 "src/backend/platform_resolve.vl"
+    return false;
+}
+
+#line 202 "src/backend/platform_resolve.vl"
+const char* foreign_variant_name(const char* neutral_path, const char* platform) {
+#line 203 "src/backend/platform_resolve.vl"
+    if ((!velo_str_ends_with(neutral_path, ".vl"))) {
+#line 203 "src/backend/platform_resolve.vl"
+        return "";
+    }
+#line 204 "src/backend/platform_resolve.vl"
+    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
+#line 205 "src/backend/platform_resolve.vl"
+    size_t i = 0;
+#line 206 "src/backend/platform_resolve.vl"
+    size_t total = platform_suffix_count();
+#line 207 "src/backend/platform_resolve.vl"
+    for (int32_t it = 0; ((i < total)); it++) {
+#line 208 "src/backend/platform_resolve.vl"
+        const char* owner = platform_key_at(i);
+#line 209 "src/backend/platform_resolve.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(owner)), 0) && velo_str_neq(owner, platform))) {
+#line 210 "src/backend/platform_resolve.vl"
+            const char* candidate = velo_str_concat(stem, platform_suffix_at(i));
+#line 211 "src/backend/platform_resolve.vl"
+            if (fs_exists(candidate)) {
+#line 211 "src/backend/platform_resolve.vl"
+                return candidate;
+            }
+        }
+#line 213 "src/backend/platform_resolve.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_623: __attribute__((unused));
+#else
+        __loop_cont_623: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_623: __attribute__((unused));
+#else
+    __loop_break_623: ;
+#endif
+#line 215 "src/backend/platform_resolve.vl"
+    return "";
+}
+
+#line 219 "src/backend/platform_resolve.vl"
+bool file_or_variant_exists(const char* path) {
+#line 220 "src/backend/platform_resolve.vl"
+    if ((path == NULL)) {
+#line 220 "src/backend/platform_resolve.vl"
+        return false;
+    }
+#line 221 "src/backend/platform_resolve.vl"
+    if (fs_exists(path)) {
+#line 221 "src/backend/platform_resolve.vl"
+        return true;
+    }
+#line 222 "src/backend/platform_resolve.vl"
+    const char* platform = target_platform();
+#line 223 "src/backend/platform_resolve.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(existing_variant_path(path, platform))), 0)) {
+#line 223 "src/backend/platform_resolve.vl"
+        return true;
+    }
+#line 224 "src/backend/platform_resolve.vl"
+    return foreign_variant_exists(path, platform);
+}
+
+#line 10 "src/backend/driver_cc.vl"
+const char* find_vcvars(void) {
+#line 11 "src/backend/driver_cc.vl"
+    if (velo_str_neq(velo_host_platform(), PLATFORM_WINDOWS)) {
+#line 11 "src/backend/driver_cc.vl"
+        return NULL;
+    }
+#line 12 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Community/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 13 "src/backend/driver_cc.vl"
+        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 15 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Professional/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 16 "src/backend/driver_cc.vl"
+        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 18 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 19 "src/backend/driver_cc.vl"
+        return "C:\\Program Files\\Microsoft Visual Studio\\2022\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 21 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 22 "src/backend/driver_cc.vl"
+        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 24 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Community/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 25 "src/backend/driver_cc.vl"
+        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Community\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 27 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Professional/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 28 "src/backend/driver_cc.vl"
+        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Professional\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 30 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/Enterprise/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 31 "src/backend/driver_cc.vl"
+        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\Enterprise\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 33 "src/backend/driver_cc.vl"
+    if (fs_exists("C:/Program Files (x86)/Microsoft Visual Studio/2019/BuildTools/VC/Auxiliary/Build/vcvars64.bat")) {
+#line 34 "src/backend/driver_cc.vl"
+        return "C:\\Program Files (x86)\\Microsoft Visual Studio\\2019\\BuildTools\\VC\\Auxiliary\\Build\\vcvars64.bat";
+    }
+#line 36 "src/backend/driver_cc.vl"
+    return NULL;
+}
+
+#line 40 "src/backend/driver_cc.vl"
+void append_msvc_linker_flags(StringBuilder* sb, const char* linker_flags, bool debug_mode, bool profile_mode) {
+#line 41 "src/backend/driver_cc.vl"
+    if (((((linker_flags == NULL) || velo_cmp_eq_u_s(((usize)strlen(linker_flags)), 0)) && (!debug_mode)) && (!profile_mode))) {
+#line 42 "src/backend/driver_cc.vl"
+        return;
+    }
+#line 44 "src/backend/driver_cc.vl"
+    sb_append_str(sb, " /link");
+#line 45 "src/backend/driver_cc.vl"
+    if ((debug_mode || profile_mode)) {
+#line 46 "src/backend/driver_cc.vl"
+        sb_append_str(sb, " /DEBUG");
+    }
+#line 48 "src/backend/driver_cc.vl"
+    if (profile_mode) {
+#line 49 "src/backend/driver_cc.vl"
+        sb_append_str(sb, " /PROFILE");
+    }
+#line 51 "src/backend/driver_cc.vl"
+    if (((linker_flags == NULL) || velo_cmp_eq_u_s(((usize)strlen(linker_flags)), 0))) {
+#line 52 "src/backend/driver_cc.vl"
+        return;
+    }
+#line 54 "src/backend/driver_cc.vl"
+    size_t len = ((usize)strlen(linker_flags));
+#line 55 "src/backend/driver_cc.vl"
+    size_t i = 0;
+#line 56 "src/backend/driver_cc.vl"
+    for (int32_t it = 0; ((i < len)); it++) {
+#line 57 "src/backend/driver_cc.vl"
+        for (int32_t it = 0; (((i < len) && velo_cmp_eq_u_s(linker_flags[i], ' '))); it++) {
+#line 58 "src/backend/driver_cc.vl"
+            i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_625: __attribute__((unused));
+#else
+            __loop_cont_625: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_625: __attribute__((unused));
+#else
+        __loop_break_625: ;
+#endif
+#line 60 "src/backend/driver_cc.vl"
+        if ((i >= len)) {
+#line 61 "src/backend/driver_cc.vl"
+            goto __loop_break_624;
+        }
+#line 63 "src/backend/driver_cc.vl"
+        size_t start = i;
+#line 64 "src/backend/driver_cc.vl"
+        bool in_quotes = false;
+#line 65 "src/backend/driver_cc.vl"
+        for (int32_t it = 0; (((i < len) && (in_quotes || velo_cmp_ne_u_s(linker_flags[i], ' ')))); it++) {
+#line 66 "src/backend/driver_cc.vl"
+            if (velo_cmp_eq_u_s(linker_flags[i], '"')) {
+#line 67 "src/backend/driver_cc.vl"
+                in_quotes = (!in_quotes);
+            }
+#line 69 "src/backend/driver_cc.vl"
+            i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_626: __attribute__((unused));
+#else
+            __loop_cont_626: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_626: __attribute__((unused));
+#else
+        __loop_break_626: ;
+#endif
+#line 71 "src/backend/driver_cc.vl"
+        const char* token = copy_slice_to_string(linker_flags, start, (i - start));
+#line 72 "src/backend/driver_cc.vl"
+        size_t tlen = ((usize)strlen(token));
+#line 73 "src/backend/driver_cc.vl"
+        sb_append_char(sb, ' ');
+#line 74 "src/backend/driver_cc.vl"
+        if (((velo_cmp_gt_u_s(tlen, 2) && velo_cmp_eq_u_s(token[0], '-')) && velo_cmp_eq_u_s(token[1], 'L'))) {
+#line 75 "src/backend/driver_cc.vl"
+            sb_append_str(sb, "/LIBPATH:");
+#line 76 "src/backend/driver_cc.vl"
+            const char* raw_dir = copy_slice_to_string(token, 2, (tlen - 2));
+#line 77 "src/backend/driver_cc.vl"
+            sb_append_str(sb, quote_path(path_to_native_str(raw_dir)));
+        } else
+#line 78 "src/backend/driver_cc.vl"
+        if (((velo_cmp_gt_u_s(tlen, 2) && velo_cmp_eq_u_s(token[0], '-')) && velo_cmp_eq_u_s(token[1], 'l'))) {
+#line 79 "src/backend/driver_cc.vl"
+            const char* lib_name = copy_slice_to_string(token, 2, (tlen - 2));
+#line 80 "src/backend/driver_cc.vl"
+            size_t llen = ((usize)strlen(lib_name));
+#line 81 "src/backend/driver_cc.vl"
+            sb_append_str(sb, lib_name);
+#line 82 "src/backend/driver_cc.vl"
+            if ((!((((velo_cmp_gt_u_s(llen, 4) && velo_cmp_eq_u_s(lib_name[(llen - 4)], '.')) && velo_cmp_eq_u_s(lib_name[(llen - 3)], 'l')) && velo_cmp_eq_u_s(lib_name[(llen - 2)], 'i')) && velo_cmp_eq_u_s(lib_name[(llen - 1)], 'b')))) {
+#line 83 "src/backend/driver_cc.vl"
+                sb_append_str(sb, ".lib");
+            }
+        } else {
+#line 86 "src/backend/driver_cc.vl"
+            sb_append_str(sb, token);
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_624: __attribute__((unused));
+#else
+        __loop_cont_624: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_624: __attribute__((unused));
+#else
+    __loop_break_624: ;
+#endif
+}
+
 #line 92 "src/backend/driver_cc.vl"
-        if (is_msvc) {
+void append_include_flag(StringBuilder* sb, bool is_msvc, const char* dir_path) {
 #line 93 "src/backend/driver_cc.vl"
+    if (fs_exists(dir_path)) {
+#line 94 "src/backend/driver_cc.vl"
+        if (is_msvc) {
+#line 95 "src/backend/driver_cc.vl"
             sb_append_str(sb, " /I ");
         } else {
-#line 95 "src/backend/driver_cc.vl"
+#line 97 "src/backend/driver_cc.vl"
             sb_append_str(sb, " -I ");
         }
-#line 97 "src/backend/driver_cc.vl"
+#line 99 "src/backend/driver_cc.vl"
         sb_append_str(sb, quote_path(path_to_native_str(dir_path)));
     }
 }
 
-#line 115 "src/backend/driver_cc.vl"
-bool append_binary_relative_include(StringBuilder* sb, bool is_msvc, const char* include_name) {
-#line 116 "src/backend/driver_cc.vl"
-    const char* exe = velo_host_exe_path();
 #line 117 "src/backend/driver_cc.vl"
-    if (((exe == NULL) || velo_cmp_eq_u_s(((usize)strlen(exe)), 0))) {
+bool append_binary_relative_include(StringBuilder* sb, bool is_msvc, const char* include_name) {
 #line 118 "src/backend/driver_cc.vl"
-        return false;
-    }
+    const char* exe = velo_host_exe_path();
+#line 119 "src/backend/driver_cc.vl"
+    if (((exe == NULL) || velo_cmp_eq_u_s(((usize)strlen(exe)), 0))) {
 #line 120 "src/backend/driver_cc.vl"
-    const char* exe_dir = path_dirname_to_str(exe);
-#line 121 "src/backend/driver_cc.vl"
-    if (((exe_dir == NULL) || velo_cmp_eq_u_s(((usize)strlen(exe_dir)), 0))) {
-#line 122 "src/backend/driver_cc.vl"
         return false;
     }
+#line 122 "src/backend/driver_cc.vl"
+    const char* exe_dir = path_dirname_to_str(exe);
+#line 123 "src/backend/driver_cc.vl"
+    if (((exe_dir == NULL) || velo_cmp_eq_u_s(((usize)strlen(exe_dir)), 0))) {
 #line 124 "src/backend/driver_cc.vl"
-    bool found = false;
-#line 125 "src/backend/driver_cc.vl"
-    const char* beside = path_join_str(exe_dir, include_name);
+        return false;
+    }
 #line 126 "src/backend/driver_cc.vl"
-    if (fs_exists(beside)) {
+    bool found = false;
 #line 127 "src/backend/driver_cc.vl"
-        append_include_flag(sb, is_msvc, beside);
+    const char* beside = path_join_str(exe_dir, include_name);
 #line 128 "src/backend/driver_cc.vl"
+    if (fs_exists(beside)) {
+#line 129 "src/backend/driver_cc.vl"
+        append_include_flag(sb, is_msvc, beside);
+#line 130 "src/backend/driver_cc.vl"
         found = true;
     }
-#line 130 "src/backend/driver_cc.vl"
-    const char* up_one = path_dirname_to_str(exe_dir);
-#line 131 "src/backend/driver_cc.vl"
-    if (((up_one != NULL) && velo_cmp_gt_u_s(((usize)strlen(up_one)), 0))) {
 #line 132 "src/backend/driver_cc.vl"
-        const char* one_up = path_join_str(up_one, include_name);
+    const char* up_one = path_dirname_to_str(exe_dir);
 #line 133 "src/backend/driver_cc.vl"
-        if (fs_exists(one_up)) {
+    if (((up_one != NULL) && velo_cmp_gt_u_s(((usize)strlen(up_one)), 0))) {
 #line 134 "src/backend/driver_cc.vl"
-            append_include_flag(sb, is_msvc, one_up);
+        const char* one_up = path_join_str(up_one, include_name);
 #line 135 "src/backend/driver_cc.vl"
+        if (fs_exists(one_up)) {
+#line 136 "src/backend/driver_cc.vl"
+            append_include_flag(sb, is_msvc, one_up);
+#line 137 "src/backend/driver_cc.vl"
             found = true;
         }
-#line 137 "src/backend/driver_cc.vl"
-        const char* up_two = path_dirname_to_str(up_one);
-#line 138 "src/backend/driver_cc.vl"
-        if (((up_two != NULL) && velo_cmp_gt_u_s(((usize)strlen(up_two)), 0))) {
 #line 139 "src/backend/driver_cc.vl"
-            const char* two_up = path_join_str(up_two, include_name);
+        const char* up_two = path_dirname_to_str(up_one);
 #line 140 "src/backend/driver_cc.vl"
-            if (fs_exists(two_up)) {
+        if (((up_two != NULL) && velo_cmp_gt_u_s(((usize)strlen(up_two)), 0))) {
 #line 141 "src/backend/driver_cc.vl"
-                append_include_flag(sb, is_msvc, two_up);
+            const char* two_up = path_join_str(up_two, include_name);
 #line 142 "src/backend/driver_cc.vl"
+            if (fs_exists(two_up)) {
+#line 143 "src/backend/driver_cc.vl"
+                append_include_flag(sb, is_msvc, two_up);
+#line 144 "src/backend/driver_cc.vl"
                 found = true;
             }
         }
     }
-#line 146 "src/backend/driver_cc.vl"
+#line 148 "src/backend/driver_cc.vl"
     return found;
 }
 
-#line 150 "src/backend/driver_cc.vl"
+#line 152 "src/backend/driver_cc.vl"
 void append_runtime_includes(StringBuilder* sb, bool is_msvc) {
-#line 162 "src/backend/driver_cc.vl"
-    bool resolved = append_binary_relative_include(sb, is_msvc, "runtime");
-#line 163 "src/backend/driver_cc.vl"
-    if (append_binary_relative_include(sb, is_msvc, "velo/runtime")) {
 #line 164 "src/backend/driver_cc.vl"
+    bool resolved = append_binary_relative_include(sb, is_msvc, "runtime");
+#line 165 "src/backend/driver_cc.vl"
+    if (append_binary_relative_include(sb, is_msvc, "velo/runtime")) {
+#line 166 "src/backend/driver_cc.vl"
         resolved = true;
     }
-#line 166 "src/backend/driver_cc.vl"
-    if ((!resolved)) {
-#line 167 "src/backend/driver_cc.vl"
-        if (is_msvc) {
 #line 168 "src/backend/driver_cc.vl"
+    if ((!resolved)) {
+#line 169 "src/backend/driver_cc.vl"
+        if (is_msvc) {
+#line 170 "src/backend/driver_cc.vl"
             sb_append_str(sb, " /I \"runtime\" /I \"velo/runtime\"");
         } else {
-#line 170 "src/backend/driver_cc.vl"
+#line 172 "src/backend/driver_cc.vl"
             sb_append_str(sb, " -I \"runtime\" -I \"velo/runtime\"");
         }
     }
-#line 174 "src/backend/driver_cc.vl"
-    const char* env_inc = velo_os_get_env("VELO_INCLUDE");
-#line 175 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_inc)), 0)) {
 #line 176 "src/backend/driver_cc.vl"
+    const char* env_inc = velo_os_get_env("VELO_INCLUDE");
+#line 177 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_inc)), 0)) {
+#line 178 "src/backend/driver_cc.vl"
         append_include_flag(sb, is_msvc, env_inc);
     }
-#line 179 "src/backend/driver_cc.vl"
-    const char* env_home = velo_os_get_env("VELO_HOME");
-#line 180 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_home)), 0)) {
 #line 181 "src/backend/driver_cc.vl"
-        append_include_flag(sb, is_msvc, path_join_str(env_home, "include"));
+    const char* env_home = velo_os_get_env("VELO_HOME");
 #line 182 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_home)), 0)) {
+#line 183 "src/backend/driver_cc.vl"
+        append_include_flag(sb, is_msvc, path_join_str(env_home, "include"));
+#line 184 "src/backend/driver_cc.vl"
         append_include_flag(sb, is_msvc, path_join_str(env_home, "runtime"));
     }
-#line 185 "src/backend/driver_cc.vl"
-    const char* u_prof = velo_os_get_env("USERPROFILE");
-#line 186 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(u_prof)), 0)) {
 #line 187 "src/backend/driver_cc.vl"
-        append_include_flag(sb, is_msvc, path_join_str(u_prof, ".velo/include"));
+    const char* u_prof = velo_os_get_env("USERPROFILE");
 #line 188 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(u_prof)), 0)) {
+#line 189 "src/backend/driver_cc.vl"
+        append_include_flag(sb, is_msvc, path_join_str(u_prof, ".velo/include"));
+#line 190 "src/backend/driver_cc.vl"
         append_include_flag(sb, is_msvc, path_join_str(u_prof, ".velo/runtime"));
     }
-#line 191 "src/backend/driver_cc.vl"
-    const char* h_prof = velo_os_get_env("HOME");
-#line 192 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(h_prof)), 0)) {
 #line 193 "src/backend/driver_cc.vl"
-        append_include_flag(sb, is_msvc, path_join_str(h_prof, ".velo/include"));
+    const char* h_prof = velo_os_get_env("HOME");
 #line 194 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(h_prof)), 0)) {
+#line 195 "src/backend/driver_cc.vl"
+        append_include_flag(sb, is_msvc, path_join_str(h_prof, ".velo/include"));
+#line 196 "src/backend/driver_cc.vl"
         append_include_flag(sb, is_msvc, path_join_str(h_prof, ".velo/runtime"));
     }
-#line 197 "src/backend/driver_cc.vl"
+#line 199 "src/backend/driver_cc.vl"
     append_include_flag(sb, is_msvc, "/usr/local/include/velo");
-#line 198 "src/backend/driver_cc.vl"
+#line 200 "src/backend/driver_cc.vl"
     append_include_flag(sb, is_msvc, "/usr/include/velo");
 }
 
-#line 202 "src/backend/driver_cc.vl"
-const char* assemble_msvc_compile_cmd_mode(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool compile_only) {
-#line 203 "src/backend/driver_cc.vl"
-    StringBuilder cmd_sb = create_sb(512);
 #line 204 "src/backend/driver_cc.vl"
-    const char* vscmd_ver = velo_os_get_env("VSCMD_VER");
+const char* assemble_msvc_compile_cmd_mode(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool compile_only) {
 #line 205 "src/backend/driver_cc.vl"
-    if (((vscmd_ver == NULL) || velo_cmp_eq_u_s(((usize)strlen(vscmd_ver)), 0))) {
+    StringBuilder cmd_sb = create_sb(512);
 #line 206 "src/backend/driver_cc.vl"
-        const char* vcvars = find_vcvars();
+    const char* vscmd_ver = velo_os_get_env("VSCMD_VER");
 #line 207 "src/backend/driver_cc.vl"
-        if ((vcvars != NULL)) {
+    if (((vscmd_ver == NULL) || velo_cmp_eq_u_s(((usize)strlen(vscmd_ver)), 0))) {
 #line 208 "src/backend/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), "call ");
+        const char* vcvars = find_vcvars();
 #line 209 "src/backend/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), quote_path(vcvars));
+        if ((vcvars != NULL)) {
 #line 210 "src/backend/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), "call ");
+#line 211 "src/backend/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), quote_path(vcvars));
+#line 212 "src/backend/driver_cc.vl"
             sb_append_str((&(cmd_sb)), " >nul && ");
         }
     }
-#line 213 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), "cl /nologo /TC /W3 /wd4090 /wd4996 /D_CRT_SECURE_NO_WARNINGS ");
-#line 214 "src/backend/driver_cc.vl"
-    append_runtime_includes((&(cmd_sb)), true);
 #line 215 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " ");
+    sb_append_str((&(cmd_sb)), "cl /nologo /TC /W3 /wd4090 /wd4996 /D_CRT_SECURE_NO_WARNINGS ");
 #line 216 "src/backend/driver_cc.vl"
-    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+    append_runtime_includes((&(cmd_sb)), true);
 #line 217 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+    sb_append_str((&(cmd_sb)), " ");
 #line 218 "src/backend/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), env_cflags);
+    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
 #line 219 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+#line 220 "src/backend/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), env_cflags);
+#line 221 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), " ");
     }
-#line 221 "src/backend/driver_cc.vl"
-    bool is_debug = false;
-#line 222 "src/backend/driver_cc.vl"
-    bool is_profile = false;
 #line 223 "src/backend/driver_cc.vl"
-    if (((opt_flags != NULL) && velo_str_contains(opt_flags, "-pg"))) {
+    bool is_debug = false;
 #line 224 "src/backend/driver_cc.vl"
+    bool is_profile = false;
+#line 225 "src/backend/driver_cc.vl"
+    if (((opt_flags != NULL) && velo_str_contains(opt_flags, "-pg"))) {
+#line 226 "src/backend/driver_cc.vl"
         is_profile = true;
     }
-#line 226 "src/backend/driver_cc.vl"
+#line 228 "src/backend/driver_cc.vl"
     if (((opt_flags == NULL) || velo_cmp_eq_u_s(((usize)strlen(opt_flags)), 0))) {
-#line 227 "src/backend/driver_cc.vl"
+#line 229 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O2 ");
     } else
-#line 228 "src/backend/driver_cc.vl"
-    if ((velo_str_contains(opt_flags, "-O0") || velo_str_contains(opt_flags, "-g"))) {
-#line 229 "src/backend/driver_cc.vl"
-        is_debug = true;
 #line 230 "src/backend/driver_cc.vl"
+    if ((velo_str_contains(opt_flags, "-O0") || velo_str_contains(opt_flags, "-g"))) {
+#line 231 "src/backend/driver_cc.vl"
+        is_debug = true;
+#line 232 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Od /Zi /DVELO_DEBUG ");
     } else
-#line 231 "src/backend/driver_cc.vl"
+#line 233 "src/backend/driver_cc.vl"
     if (velo_str_contains(opt_flags, "-O1")) {
-#line 232 "src/backend/driver_cc.vl"
+#line 234 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O1 ");
     } else {
-#line 234 "src/backend/driver_cc.vl"
+#line 236 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O2 ");
     }
-#line 236 "src/backend/driver_cc.vl"
+#line 238 "src/backend/driver_cc.vl"
     if ((is_profile && (!is_debug))) {
-#line 237 "src/backend/driver_cc.vl"
+#line 239 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Zi ");
     }
-#line 239 "src/backend/driver_cc.vl"
+#line 241 "src/backend/driver_cc.vl"
     if (velo_str_contains(opt_flags, "-DVELO_UNSAFE_HEAP")) {
-#line 240 "src/backend/driver_cc.vl"
+#line 242 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/DVELO_UNSAFE_HEAP ");
     }
-#line 242 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 243 "src/backend/driver_cc.vl"
-    if (compile_only) {
 #line 244 "src/backend/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " /c /Fo:");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 245 "src/backend/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+    if (compile_only) {
 #line 246 "src/backend/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " /c /Fo:");
+#line 247 "src/backend/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+#line 248 "src/backend/driver_cc.vl"
         return sb_to_string((&(cmd_sb)));
     }
-#line 248 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " /Fe:");
-#line 249 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 250 "src/backend/driver_cc.vl"
-    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
+    sb_append_str((&(cmd_sb)), " /Fe:");
 #line 251 "src/backend/driver_cc.vl"
-    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 252 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
 #line 253 "src/backend/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " ");
+    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
 #line 254 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 255 "src/backend/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " ");
+#line 256 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), env_ldflags);
     }
-#line 256 "src/backend/driver_cc.vl"
+#line 258 "src/backend/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 259 "src/backend/driver_cc.vl"
+#line 261 "src/backend/driver_cc.vl"
 const char* assemble_msvc_compile_cmd(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 260 "src/backend/driver_cc.vl"
+#line 262 "src/backend/driver_cc.vl"
     return assemble_msvc_compile_cmd_mode(c_file_path, out_exe_path, opt_flags, linker_flags, false);
 }
 
-#line 264 "src/backend/driver_cc.vl"
-const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 265 "src/backend/driver_cc.vl"
-    StringBuilder cmd_sb = create_sb(512);
 #line 266 "src/backend/driver_cc.vl"
-    if (fs_exists("C:/msys64/ucrt64/bin/gcc.exe")) {
+const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
 #line 267 "src/backend/driver_cc.vl"
+    StringBuilder cmd_sb = create_sb(512);
+#line 268 "src/backend/driver_cc.vl"
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 269 "src/backend/driver_cc.vl"
+    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 270 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
     }
-#line 269 "src/backend/driver_cc.vl"
-    const char* actual_cc = cc;
-#line 270 "src/backend/driver_cc.vl"
-    if (velo_str_eq(actual_cc, "gcc")) {
-#line 271 "src/backend/driver_cc.vl"
-        const char* env_cc = velo_os_get_env("CC");
 #line 272 "src/backend/driver_cc.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+    const char* actual_cc = cc;
 #line 273 "src/backend/driver_cc.vl"
+    if (velo_str_eq(actual_cc, "gcc")) {
+#line 274 "src/backend/driver_cc.vl"
+        const char* env_cc = velo_os_get_env("CC");
+#line 275 "src/backend/driver_cc.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+#line 276 "src/backend/driver_cc.vl"
             actual_cc = "clang";
         }
     }
-#line 276 "src/backend/driver_cc.vl"
-    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
-#line 277 "src/backend/driver_cc.vl"
-    append_runtime_includes((&(cmd_sb)), false);
-#line 278 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " ");
 #line 279 "src/backend/driver_cc.vl"
-    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
 #line 280 "src/backend/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+    append_runtime_includes((&(cmd_sb)), false);
 #line 281 "src/backend/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), env_cflags);
+    sb_append_str((&(cmd_sb)), " ");
 #line 282 "src/backend/driver_cc.vl"
+    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+#line 283 "src/backend/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+#line 284 "src/backend/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), env_cflags);
+#line 285 "src/backend/driver_cc.vl"
         sb_append_str((&(cmd_sb)), " ");
     }
-#line 284 "src/backend/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 285 "src/backend/driver_cc.vl"
-    if ((!compile_only)) {
-#line 286 "src/backend/driver_cc.vl"
-        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
 #line 287 "src/backend/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 288 "src/backend/driver_cc.vl"
+    if ((!compile_only)) {
+#line 289 "src/backend/driver_cc.vl"
+        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+#line 290 "src/backend/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 291 "src/backend/driver_cc.vl"
             sb_append_str((&(cmd_sb)), linker_flags);
         }
-#line 290 "src/backend/driver_cc.vl"
+#line 293 "src/backend/driver_cc.vl"
         if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
-#line 291 "src/backend/driver_cc.vl"
+#line 294 "src/backend/driver_cc.vl"
             sb_append_str((&(cmd_sb)), " -T ");
-#line 292 "src/backend/driver_cc.vl"
+#line 295 "src/backend/driver_cc.vl"
             sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(linker_script)));
         }
-#line 294 "src/backend/driver_cc.vl"
-        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 295 "src/backend/driver_cc.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
-#line 296 "src/backend/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
 #line 297 "src/backend/driver_cc.vl"
+        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+#line 298 "src/backend/driver_cc.vl"
+        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 299 "src/backend/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 300 "src/backend/driver_cc.vl"
             sb_append_str((&(cmd_sb)), env_ldflags);
         }
-#line 299 "src/backend/driver_cc.vl"
+#line 302 "src/backend/driver_cc.vl"
         if ((!is_freestanding)) {
-#line 300 "src/backend/driver_cc.vl"
-            if ((fs_exists("C:/Windows") || fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
-#line 301 "src/backend/driver_cc.vl"
+#line 303 "src/backend/driver_cc.vl"
+            if (is_win_host) {
+#line 304 "src/backend/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lws2_32 -ladvapi32");
             } else {
-#line 303 "src/backend/driver_cc.vl"
+#line 306 "src/backend/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lm -lpthread");
             }
         }
     }
-#line 307 "src/backend/driver_cc.vl"
+#line 310 "src/backend/driver_cc.vl"
     sb_append_str((&(cmd_sb)), " -o ");
-#line 308 "src/backend/driver_cc.vl"
+#line 311 "src/backend/driver_cc.vl"
     sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
-#line 309 "src/backend/driver_cc.vl"
+#line 312 "src/backend/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 312 "src/backend/driver_cc.vl"
+#line 315 "src/backend/driver_cc.vl"
 const char* assemble_gcc_compile_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 313 "src/backend/driver_cc.vl"
+#line 316 "src/backend/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 317 "src/backend/driver_cc.vl"
+#line 320 "src/backend/driver_cc.vl"
 const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 318 "src/backend/driver_cc.vl"
+#line 321 "src/backend/driver_cc.vl"
     if (velo_str_eq(cc, "cl")) {
-#line 319 "src/backend/driver_cc.vl"
+#line 322 "src/backend/driver_cc.vl"
         return assemble_msvc_compile_cmd_mode(c_file_path, out_path, opt_flags, linker_flags, compile_only);
     }
-#line 321 "src/backend/driver_cc.vl"
+#line 324 "src/backend/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_path, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 }
 
-#line 324 "src/backend/driver_cc.vl"
+#line 327 "src/backend/driver_cc.vl"
 const char* assemble_compiler_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 325 "src/backend/driver_cc.vl"
+#line 328 "src/backend/driver_cc.vl"
     return assemble_compiler_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 329 "src/backend/driver_cc.vl"
-const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
-#line 330 "src/backend/driver_cc.vl"
-    StringBuilder run_sb = create_sb(256);
-#line 331 "src/backend/driver_cc.vl"
-    if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
 #line 332 "src/backend/driver_cc.vl"
-        sb_append_str((&(run_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
-    } else
+const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
 #line 333 "src/backend/driver_cc.vl"
-    if ((fs_exists("C:/Windows") || fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+    StringBuilder run_sb = create_sb(256);
 #line 334 "src/backend/driver_cc.vl"
-        sb_append_str((&(run_sb)), "call ");
-    }
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 335 "src/backend/driver_cc.vl"
+    if (is_win_host) {
 #line 336 "src/backend/driver_cc.vl"
-    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
+        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
 #line 337 "src/backend/driver_cc.vl"
-    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
-#line 338 "src/backend/driver_cc.vl"
-        sb_append_str((&(run_sb)), " ");
+            sb_append_str((&(run_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
+        } else {
 #line 339 "src/backend/driver_cc.vl"
+            sb_append_str((&(run_sb)), "call ");
+        }
+    }
+#line 342 "src/backend/driver_cc.vl"
+    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
+#line 343 "src/backend/driver_cc.vl"
+    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
+#line 344 "src/backend/driver_cc.vl"
+        sb_append_str((&(run_sb)), " ");
+#line 345 "src/backend/driver_cc.vl"
         sb_append_str((&(run_sb)), extra_args);
     }
-#line 341 "src/backend/driver_cc.vl"
+#line 347 "src/backend/driver_cc.vl"
     return sb_to_string((&(run_sb)));
 }
 
-#line 345 "src/backend/driver_cc.vl"
+#line 351 "src/backend/driver_cc.vl"
 const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
-#line 346 "src/backend/driver_cc.vl"
+#line 352 "src/backend/driver_cc.vl"
     StringBuilder sb = create_sb(64);
-#line 347 "src/backend/driver_cc.vl"
+#line 353 "src/backend/driver_cc.vl"
     if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
-#line 348 "src/backend/driver_cc.vl"
+#line 354 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), "-O");
-#line 349 "src/backend/driver_cc.vl"
+#line 355 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), opt_level);
     } else
-#line 350 "src/backend/driver_cc.vl"
+#line 356 "src/backend/driver_cc.vl"
     if (debug_mode) {
-#line 351 "src/backend/driver_cc.vl"
+#line 357 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), "-O0");
     } else
-#line 352 "src/backend/driver_cc.vl"
+#line 358 "src/backend/driver_cc.vl"
     if (release_mode) {
-#line 353 "src/backend/driver_cc.vl"
+#line 359 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), "-O3");
     } else {
-#line 355 "src/backend/driver_cc.vl"
+#line 361 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), "-O2");
     }
-#line 357 "src/backend/driver_cc.vl"
+#line 363 "src/backend/driver_cc.vl"
     if (debug_mode) {
-#line 358 "src/backend/driver_cc.vl"
+#line 364 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), " -g -DVELO_DEBUG");
     }
-#line 360 "src/backend/driver_cc.vl"
+#line 366 "src/backend/driver_cc.vl"
     if (release_mode) {
-#line 361 "src/backend/driver_cc.vl"
+#line 367 "src/backend/driver_cc.vl"
         sb_append_str((&(sb)), " -flto");
     }
-#line 363 "src/backend/driver_cc.vl"
+#line 369 "src/backend/driver_cc.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -64573,15 +65030,15 @@ const char* bytes_to_hex(uint8_t* bytes, size_t len) {
 #line 39 "std/crypto/hex.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_623: __attribute__((unused));
+        __loop_cont_627: __attribute__((unused));
 #else
-        __loop_cont_623: ;
+        __loop_cont_627: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_623: __attribute__((unused));
+    __loop_break_627: __attribute__((unused));
 #else
-    __loop_break_623: ;
+    __loop_break_627: ;
 #endif
 #line 41 "std/crypto/hex.vl"
     out[(len * 2)] = ((uint8_t)(0));
@@ -64625,15 +65082,15 @@ size_t hex_to_bytes(const char* hex_str, uint8_t* out_bytes, size_t max_len) {
 #line 63 "std/crypto/hex.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_624: __attribute__((unused));
+        __loop_cont_628: __attribute__((unused));
 #else
-        __loop_cont_624: ;
+        __loop_cont_628: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_624: __attribute__((unused));
+    __loop_break_628: __attribute__((unused));
 #else
-    __loop_break_624: ;
+    __loop_break_628: ;
 #endif
 #line 65 "std/crypto/hex.vl"
     return limit;
@@ -64843,15 +65300,15 @@ void sha256_transform(Sha256State* s, uint8_t* block) {
 #line 84 "std/crypto/sha256.vl"
         t += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_625: __attribute__((unused));
+        __loop_cont_629: __attribute__((unused));
 #else
-        __loop_cont_625: ;
+        __loop_cont_629: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_625: __attribute__((unused));
+    __loop_break_629: __attribute__((unused));
 #else
-    __loop_break_625: ;
+    __loop_break_629: ;
 #endif
 #line 87 "std/crypto/sha256.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(t, 64)); it++) {
@@ -64860,15 +65317,15 @@ void sha256_transform(Sha256State* s, uint8_t* block) {
 #line 89 "std/crypto/sha256.vl"
         t += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_626: __attribute__((unused));
+        __loop_cont_630: __attribute__((unused));
 #else
-        __loop_cont_626: ;
+        __loop_cont_630: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_626: __attribute__((unused));
+    __loop_break_630: __attribute__((unused));
 #else
-    __loop_break_626: ;
+    __loop_break_630: ;
 #endif
 #line 92 "std/crypto/sha256.vl"
     uint32_t a = s->h0;
@@ -64913,15 +65370,15 @@ void sha256_transform(Sha256State* s, uint8_t* block) {
 #line 107 "std/crypto/sha256.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_627: __attribute__((unused));
+        __loop_cont_631: __attribute__((unused));
 #else
-        __loop_cont_627: ;
+        __loop_cont_631: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_627: __attribute__((unused));
+    __loop_break_631: __attribute__((unused));
 #else
-    __loop_break_627: ;
+    __loop_break_631: ;
 #endif
 #line 110 "std/crypto/sha256.vl"
     s->h0 = (s->h0 + a);
@@ -65004,15 +65461,15 @@ void sha256_update(Sha256State* s, uint8_t* data, size_t len) {
 #line 147 "std/crypto/sha256.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_628: __attribute__((unused));
+        __loop_cont_632: __attribute__((unused));
 #else
-        __loop_cont_628: ;
+        __loop_cont_632: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_628: __attribute__((unused));
+    __loop_break_632: __attribute__((unused));
 #else
-    __loop_break_628: ;
+    __loop_break_632: ;
 #endif
 }
 
@@ -65054,15 +65511,15 @@ void sha256_final(Sha256State* s, uint8_t* out_digest) {
 #line 171 "std/crypto/sha256.vl"
             s->buf_len += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_629: __attribute__((unused));
+            __loop_cont_633: __attribute__((unused));
 #else
-            __loop_cont_629: ;
+            __loop_cont_633: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_629: __attribute__((unused));
+        __loop_break_633: __attribute__((unused));
 #else
-        __loop_break_629: ;
+        __loop_break_633: ;
 #endif
 #line 173 "std/crypto/sha256.vl"
         sha256_transform(s, s->buf);
@@ -65076,15 +65533,15 @@ void sha256_final(Sha256State* s, uint8_t* out_digest) {
 #line 179 "std/crypto/sha256.vl"
         s->buf_len += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_630: __attribute__((unused));
+        __loop_cont_634: __attribute__((unused));
 #else
-        __loop_cont_630: ;
+        __loop_cont_634: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_630: __attribute__((unused));
+    __loop_break_634: __attribute__((unused));
 #else
-    __loop_break_630: ;
+    __loop_break_634: ;
 #endif
 #line 183 "std/crypto/sha256.vl"
     uint64_t total_bits = (s->total_bytes * ((uint64_t)(8)));
@@ -65161,15 +65618,15 @@ void sha256_final(Sha256State* s, uint8_t* out_digest) {
 #line 212 "std/crypto/sha256.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_631: __attribute__((unused));
+        __loop_cont_635: __attribute__((unused));
 #else
-        __loop_cont_631: ;
+        __loop_cont_635: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_631: __attribute__((unused));
+    __loop_break_635: __attribute__((unused));
 #else
-    __loop_break_631: ;
+    __loop_break_635: ;
 #endif
 #line 215 "std/crypto/sha256.vl"
     if ((s->buf != NULL)) {
@@ -65263,30 +65720,30 @@ void crc32_ensure_table(void) {
 #line 21 "std/crypto/crc32.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_633: __attribute__((unused));
+            __loop_cont_637: __attribute__((unused));
 #else
-            __loop_cont_633: ;
+            __loop_cont_637: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_633: __attribute__((unused));
+        __loop_break_637: __attribute__((unused));
 #else
-        __loop_break_633: ;
+        __loop_break_637: ;
 #endif
 #line 23 "std/crypto/crc32.vl"
         g_crc32_table[i] = c;
 #line 24 "std/crypto/crc32.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_632: __attribute__((unused));
+        __loop_cont_636: __attribute__((unused));
 #else
-        __loop_cont_632: ;
+        __loop_cont_636: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_632: __attribute__((unused));
+    __loop_break_636: __attribute__((unused));
 #else
-    __loop_break_632: ;
+    __loop_break_636: ;
 #endif
 }
 
@@ -65318,15 +65775,15 @@ uint32_t crc32_update(uint32_t crc, uint8_t* data, size_t len) {
 #line 42 "std/crypto/crc32.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_634: __attribute__((unused));
+        __loop_cont_638: __attribute__((unused));
 #else
-        __loop_cont_634: ;
+        __loop_cont_638: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_634: __attribute__((unused));
+    __loop_break_638: __attribute__((unused));
 #else
-    __loop_break_634: ;
+    __loop_break_638: ;
 #endif
 #line 44 "std/crypto/crc32.vl"
     return c;
@@ -65684,30 +66141,30 @@ void sha512_transform(Sha512State* s, uint8_t* block) {
 #line 89 "std/crypto/sha512.vl"
             b += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_636: __attribute__((unused));
+            __loop_cont_640: __attribute__((unused));
 #else
-            __loop_cont_636: ;
+            __loop_cont_640: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_636: __attribute__((unused));
+        __loop_break_640: __attribute__((unused));
 #else
-        __loop_break_636: ;
+        __loop_break_640: ;
 #endif
 #line 91 "std/crypto/sha512.vl"
         w[t] = word;
 #line 92 "std/crypto/sha512.vl"
         t += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_635: __attribute__((unused));
+        __loop_cont_639: __attribute__((unused));
 #else
-        __loop_cont_635: ;
+        __loop_cont_639: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_635: __attribute__((unused));
+    __loop_break_639: __attribute__((unused));
 #else
-    __loop_break_635: ;
+    __loop_break_639: ;
 #endif
 #line 95 "std/crypto/sha512.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(t, 80)); it++) {
@@ -65716,15 +66173,15 @@ void sha512_transform(Sha512State* s, uint8_t* block) {
 #line 97 "std/crypto/sha512.vl"
         t += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_637: __attribute__((unused));
+        __loop_cont_641: __attribute__((unused));
 #else
-        __loop_cont_637: ;
+        __loop_cont_641: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_637: __attribute__((unused));
+    __loop_break_641: __attribute__((unused));
 #else
-    __loop_break_637: ;
+    __loop_break_641: ;
 #endif
 #line 100 "std/crypto/sha512.vl"
     uint64_t a = s->h0;
@@ -65769,15 +66226,15 @@ void sha512_transform(Sha512State* s, uint8_t* block) {
 #line 115 "std/crypto/sha512.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_638: __attribute__((unused));
+        __loop_cont_642: __attribute__((unused));
 #else
-        __loop_cont_638: ;
+        __loop_cont_642: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_638: __attribute__((unused));
+    __loop_break_642: __attribute__((unused));
 #else
-    __loop_break_638: ;
+    __loop_break_642: ;
 #endif
 #line 118 "std/crypto/sha512.vl"
     s->h0 = (s->h0 + a);
@@ -65862,15 +66319,15 @@ void sha512_update(Sha512State* s, uint8_t* data, size_t len) {
 #line 156 "std/crypto/sha512.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_639: __attribute__((unused));
+        __loop_cont_643: __attribute__((unused));
 #else
-        __loop_cont_639: ;
+        __loop_cont_643: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_639: __attribute__((unused));
+    __loop_break_643: __attribute__((unused));
 #else
-    __loop_break_639: ;
+    __loop_break_643: ;
 #endif
 }
 
@@ -65912,15 +66369,15 @@ void sha512_final(Sha512State* s, uint8_t* out_digest) {
 #line 180 "std/crypto/sha512.vl"
             s->buf_len += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_640: __attribute__((unused));
+            __loop_cont_644: __attribute__((unused));
 #else
-            __loop_cont_640: ;
+            __loop_cont_644: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_640: __attribute__((unused));
+        __loop_break_644: __attribute__((unused));
 #else
-        __loop_break_640: ;
+        __loop_break_644: ;
 #endif
 #line 182 "std/crypto/sha512.vl"
         sha512_transform(s, s->buf);
@@ -65934,15 +66391,15 @@ void sha512_final(Sha512State* s, uint8_t* out_digest) {
 #line 188 "std/crypto/sha512.vl"
         s->buf_len += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_641: __attribute__((unused));
+        __loop_cont_645: __attribute__((unused));
 #else
-        __loop_cont_641: ;
+        __loop_cont_645: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_641: __attribute__((unused));
+    __loop_break_645: __attribute__((unused));
 #else
-    __loop_break_641: ;
+    __loop_break_645: ;
 #endif
 #line 192 "std/crypto/sha512.vl"
     uint64_t total_bits_hi = (s->total_bytes >> ((uint64_t)(61)));
@@ -65961,15 +66418,15 @@ void sha512_final(Sha512State* s, uint8_t* out_digest) {
 #line 199 "std/crypto/sha512.vl"
         bi += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_642: __attribute__((unused));
+        __loop_cont_646: __attribute__((unused));
 #else
-        __loop_cont_642: ;
+        __loop_cont_646: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_642: __attribute__((unused));
+    __loop_break_646: __attribute__((unused));
 #else
-    __loop_break_642: ;
+    __loop_break_646: ;
 #endif
 #line 202 "std/crypto/sha512.vl"
     sha512_transform(s, s->buf);
@@ -66028,28 +66485,28 @@ void sha512_final(Sha512State* s, uint8_t* out_digest) {
 #line 221 "std/crypto/sha512.vl"
             b += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_644: __attribute__((unused));
+            __loop_cont_648: __attribute__((unused));
 #else
-            __loop_cont_644: ;
+            __loop_cont_648: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_644: __attribute__((unused));
+        __loop_break_648: __attribute__((unused));
 #else
-        __loop_break_644: ;
+        __loop_break_648: ;
 #endif
 #line 223 "std/crypto/sha512.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_643: __attribute__((unused));
+        __loop_cont_647: __attribute__((unused));
 #else
-        __loop_cont_643: ;
+        __loop_cont_647: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_643: __attribute__((unused));
+    __loop_break_647: __attribute__((unused));
 #else
-    __loop_break_643: ;
+    __loop_break_647: ;
 #endif
 #line 226 "std/crypto/sha512.vl"
     if ((s->buf != NULL)) {
@@ -66146,15 +66603,15 @@ void hmac_sha512(uint8_t* key, size_t key_len, uint8_t* data, size_t data_len, u
 #line 287 "std/crypto/sha512.vl"
                 ki += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_645: __attribute__((unused));
+                __loop_cont_649: __attribute__((unused));
 #else
-                __loop_cont_645: ;
+                __loop_cont_649: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_645: __attribute__((unused));
+            __loop_break_649: __attribute__((unused));
 #else
-            __loop_break_645: ;
+            __loop_break_649: ;
 #endif
         }
     }
@@ -66173,15 +66630,15 @@ void hmac_sha512(uint8_t* key, size_t key_len, uint8_t* data, size_t data_len, u
 #line 299 "std/crypto/sha512.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_646: __attribute__((unused));
+        __loop_cont_650: __attribute__((unused));
 #else
-        __loop_cont_646: ;
+        __loop_cont_650: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_646: __attribute__((unused));
+    __loop_break_650: __attribute__((unused));
 #else
-    __loop_break_646: ;
+    __loop_break_650: ;
 #endif
 #line 302 "std/crypto/sha512.vl"
     Sha512State inner_state;
@@ -66406,15 +66863,15 @@ void hmac_sha256(uint8_t* key, size_t key_len, uint8_t* data, size_t data_len, u
 #line 23 "std/crypto/hmac.vl"
                 ki += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_647: __attribute__((unused));
+                __loop_cont_651: __attribute__((unused));
 #else
-                __loop_cont_647: ;
+                __loop_cont_651: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_647: __attribute__((unused));
+            __loop_break_651: __attribute__((unused));
 #else
-            __loop_break_647: ;
+            __loop_break_651: ;
 #endif
         }
     }
@@ -66433,15 +66890,15 @@ void hmac_sha256(uint8_t* key, size_t key_len, uint8_t* data, size_t data_len, u
 #line 35 "std/crypto/hmac.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_648: __attribute__((unused));
+        __loop_cont_652: __attribute__((unused));
 #else
-        __loop_cont_648: ;
+        __loop_cont_652: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_648: __attribute__((unused));
+    __loop_break_652: __attribute__((unused));
 #else
-    __loop_break_648: ;
+    __loop_break_652: ;
 #endif
 #line 38 "std/crypto/hmac.vl"
     Sha256State inner_state;
@@ -66683,15 +67140,15 @@ void crypto_unsafe_fallback_bytes(uint8_t* buf, size_t len) {
 #line 50 "std/crypto/rand.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_649: __attribute__((unused));
+        __loop_cont_653: __attribute__((unused));
 #else
-        __loop_cont_649: ;
+        __loop_cont_653: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_649: __attribute__((unused));
+    __loop_break_653: __attribute__((unused));
 #else
-    __loop_break_649: ;
+    __loop_break_653: ;
 #endif
 }
 
@@ -66842,77 +67299,82 @@ uint64_t crypto_random_range(uint64_t min, uint64_t max) {
         return min;
     }
 #line 145 "std/crypto/rand.vl"
-    uint64_t range = ((max - min) + 1);
-#line 147 "std/crypto/rand.vl"
-    uint64_t limit = (((uint64_t)(0xFFFFFFFFFFFFFFFFULL)) - (((uint64_t)(0xFFFFFFFFFFFFFFFFULL)) % velo_div_guard(range)));
+    if (((min == ((uint64_t)(0))) && (max == ((uint64_t)(0xFFFFFFFFFFFFFFFFULL))))) {
+#line 146 "std/crypto/rand.vl"
+        return crypto_random_u64();
+    }
 #line 148 "std/crypto/rand.vl"
-    uint64_t r = crypto_random_u64();
-#line 149 "std/crypto/rand.vl"
-    for (int32_t it = 0; ((r >= limit)); it++) {
+    uint64_t range = ((max - min) + 1);
 #line 150 "std/crypto/rand.vl"
+    uint64_t limit = (((uint64_t)(0xFFFFFFFFFFFFFFFFULL)) - (((uint64_t)(0xFFFFFFFFFFFFFFFFULL)) % velo_div_guard(range)));
+#line 151 "std/crypto/rand.vl"
+    uint64_t r = crypto_random_u64();
+#line 152 "std/crypto/rand.vl"
+    for (int32_t it = 0; ((r >= limit)); it++) {
+#line 153 "std/crypto/rand.vl"
         r = crypto_random_u64();
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_650: __attribute__((unused));
+        __loop_cont_654: __attribute__((unused));
 #else
-        __loop_cont_650: ;
+        __loop_cont_654: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_650: __attribute__((unused));
+    __loop_break_654: __attribute__((unused));
 #else
-    __loop_break_650: ;
+    __loop_break_654: ;
 #endif
-#line 152 "std/crypto/rand.vl"
+#line 155 "std/crypto/rand.vl"
     return (min + (r % velo_div_guard(range)));
 }
 
-#line 156 "std/crypto/rand.vl"
+#line 159 "std/crypto/rand.vl"
 _Velo_Or_string_string crypto_random_hex_try(size_t byte_count) {
-#line 157 "std/crypto/rand.vl"
+#line 160 "std/crypto/rand.vl"
     if (velo_cmp_eq_u_s(byte_count, 0)) {
-#line 158 "std/crypto/rand.vl"
+#line 161 "std/crypto/rand.vl"
         return (_Velo_Or_string_string){ .ok = true, .as = { .val = "" } };
     }
-#line 160 "std/crypto/rand.vl"
+#line 163 "std/crypto/rand.vl"
     uint8_t* buf = heap_alloc(byte_count);
-#line 161 "std/crypto/rand.vl"
+#line 164 "std/crypto/rand.vl"
     if ((buf == NULL)) {
-#line 162 "std/crypto/rand.vl"
+#line 165 "std/crypto/rand.vl"
         return (_Velo_Or_string_string){ .ok = false, .as = { .err = "out of memory" } };
     }
-#line 164 "std/crypto/rand.vl"
-    _Velo_Or_bool_string res = crypto_random_bytes(buf, byte_count);
-#line 165 "std/crypto/rand.vl"
-    if ((!(res).ok)) {
-#line 166 "std/crypto/rand.vl"
-        crypto_zero(buf, byte_count);
 #line 167 "std/crypto/rand.vl"
-        heap_free(buf);
+    _Velo_Or_bool_string res = crypto_random_bytes(buf, byte_count);
 #line 168 "std/crypto/rand.vl"
+    if ((!(res).ok)) {
+#line 169 "std/crypto/rand.vl"
+        crypto_zero(buf, byte_count);
+#line 170 "std/crypto/rand.vl"
+        heap_free(buf);
+#line 171 "std/crypto/rand.vl"
         return (_Velo_Or_string_string){ .ok = false, .as = { .err = (res).as.err } };
     }
-#line 170 "std/crypto/rand.vl"
-    const char* hex_res = bytes_to_hex(buf, byte_count);
-#line 171 "std/crypto/rand.vl"
-    crypto_zero(buf, byte_count);
-#line 172 "std/crypto/rand.vl"
-    heap_free(buf);
 #line 173 "std/crypto/rand.vl"
+    const char* hex_res = bytes_to_hex(buf, byte_count);
+#line 174 "std/crypto/rand.vl"
+    crypto_zero(buf, byte_count);
+#line 175 "std/crypto/rand.vl"
+    heap_free(buf);
+#line 176 "std/crypto/rand.vl"
     return (_Velo_Or_string_string){ .ok = true, .as = { .val = hex_res } };
 }
 
-#line 178 "std/crypto/rand.vl"
-const char* crypto_random_hex(size_t byte_count) {
-#line 179 "std/crypto/rand.vl"
-    _Velo_Or_string_string res = crypto_random_hex_try(byte_count);
-#line 180 "std/crypto/rand.vl"
-    if ((!(res).ok)) {
 #line 181 "std/crypto/rand.vl"
-        velo_crypto_rand_fatal("crypto_random_hex: OS entropy source unavailable");
+const char* crypto_random_hex(size_t byte_count) {
 #line 182 "std/crypto/rand.vl"
+    _Velo_Or_string_string res = crypto_random_hex_try(byte_count);
+#line 183 "std/crypto/rand.vl"
+    if ((!(res).ok)) {
+#line 184 "std/crypto/rand.vl"
+        velo_crypto_rand_fatal("crypto_random_hex: OS entropy source unavailable");
+#line 185 "std/crypto/rand.vl"
         return "";
     }
-#line 184 "std/crypto/rand.vl"
+#line 187 "std/crypto/rand.vl"
     return (res).as.val;
 }
 
@@ -66971,9 +67433,9 @@ void chacha20_qr(uint32_t* w, size_t a, size_t b, size_t c, size_t d) {
 #line 52 "std/crypto/chacha20poly1305.vl"
 void chacha20_block(uint8_t* key, uint32_t counter, uint8_t* nonce, uint8_t* out_block) {
 #line 53 "std/crypto/chacha20poly1305.vl"
-    uint32_t* state = ((uint32_t*)(heap_alloc((16 * 4))));
+    uint32_t state[16] = {0};
 #line 54 "std/crypto/chacha20poly1305.vl"
-    uint32_t* w = ((uint32_t*)(heap_alloc((16 * 4))));
+    uint32_t w[16] = {0};
 #line 57 "std/crypto/chacha20poly1305.vl"
     state[0] = 0x61707865;
 #line 57 "std/crypto/chacha20poly1305.vl"
@@ -66987,19 +67449,19 @@ void chacha20_block(uint8_t* key, uint32_t counter, uint8_t* nonce, uint8_t* out
 #line 61 "std/crypto/chacha20poly1305.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(i, 8)); it++) {
 #line 61 "std/crypto/chacha20poly1305.vl"
-        state[(4 + i)] = chacha20_load32_le(key, (i * 4));
+        state[velo_arr_idx((4 + i), 16)] = chacha20_load32_le(key, (i * 4));
 #line 61 "std/crypto/chacha20poly1305.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_651: __attribute__((unused));
+        __loop_cont_655: __attribute__((unused));
 #else
-        __loop_cont_651: ;
+        __loop_cont_655: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_651: __attribute__((unused));
+    __loop_break_655: __attribute__((unused));
 #else
-    __loop_break_651: ;
+    __loop_break_655: ;
 #endif
 #line 62 "std/crypto/chacha20poly1305.vl"
     state[12] = counter;
@@ -67014,80 +67476,80 @@ void chacha20_block(uint8_t* key, uint32_t counter, uint8_t* nonce, uint8_t* out
 #line 68 "std/crypto/chacha20poly1305.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(i, 16)); it++) {
 #line 68 "std/crypto/chacha20poly1305.vl"
-        w[i] = state[i];
+        w[velo_arr_idx(i, 16)] = state[velo_arr_idx(i, 16)];
 #line 68 "std/crypto/chacha20poly1305.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_652: __attribute__((unused));
+        __loop_cont_656: __attribute__((unused));
 #else
-        __loop_cont_652: ;
+        __loop_cont_656: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_652: __attribute__((unused));
+    __loop_break_656: __attribute__((unused));
 #else
-    __loop_break_652: ;
+    __loop_break_656: ;
 #endif
 #line 70 "std/crypto/chacha20poly1305.vl"
-    size_t r = 0;
+    uint32_t* wp = (&(w[0]));
 #line 71 "std/crypto/chacha20poly1305.vl"
+    size_t r = 0;
+#line 72 "std/crypto/chacha20poly1305.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(r, 10)); it++) {
-#line 72 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 0, 4, 8, 12);
-#line 72 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 1, 5, 9, 13);
 #line 73 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 2, 6, 10, 14);
+        chacha20_qr(wp, 0, 4, 8, 12);
 #line 73 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 3, 7, 11, 15);
+        chacha20_qr(wp, 1, 5, 9, 13);
 #line 74 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 0, 5, 10, 15);
+        chacha20_qr(wp, 2, 6, 10, 14);
 #line 74 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 1, 6, 11, 12);
+        chacha20_qr(wp, 3, 7, 11, 15);
 #line 75 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 2, 7, 8, 13);
+        chacha20_qr(wp, 0, 5, 10, 15);
 #line 75 "std/crypto/chacha20poly1305.vl"
-        chacha20_qr(w, 3, 4, 9, 14);
+        chacha20_qr(wp, 1, 6, 11, 12);
 #line 76 "std/crypto/chacha20poly1305.vl"
+        chacha20_qr(wp, 2, 7, 8, 13);
+#line 76 "std/crypto/chacha20poly1305.vl"
+        chacha20_qr(wp, 3, 4, 9, 14);
+#line 77 "std/crypto/chacha20poly1305.vl"
         r += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_653: __attribute__((unused));
+        __loop_cont_657: __attribute__((unused));
 #else
-        __loop_cont_653: ;
+        __loop_cont_657: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_653: __attribute__((unused));
+    __loop_break_657: __attribute__((unused));
 #else
-    __loop_break_653: ;
+    __loop_break_657: ;
 #endif
-#line 79 "std/crypto/chacha20poly1305.vl"
+#line 80 "std/crypto/chacha20poly1305.vl"
     i = 0;
-#line 80 "std/crypto/chacha20poly1305.vl"
+#line 81 "std/crypto/chacha20poly1305.vl"
     for (int32_t it = 0; (velo_cmp_lt_u_s(i, 16)); it++) {
-#line 80 "std/crypto/chacha20poly1305.vl"
-        chacha20_store32_le(out_block, (i * 4), (state[i] + w[i]));
-#line 80 "std/crypto/chacha20poly1305.vl"
+#line 81 "std/crypto/chacha20poly1305.vl"
+        chacha20_store32_le(out_block, (i * 4), (state[velo_arr_idx(i, 16)] + w[velo_arr_idx(i, 16)]));
+#line 81 "std/crypto/chacha20poly1305.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_654: __attribute__((unused));
+        __loop_cont_658: __attribute__((unused));
 #else
-        __loop_cont_654: ;
+        __loop_cont_658: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_654: __attribute__((unused));
+    __loop_break_658: __attribute__((unused));
 #else
-    __loop_break_654: ;
+    __loop_break_658: ;
 #endif
 #line 82 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(((uint8_t*)(state)), (16 * 4));
-#line 82 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(((uint8_t*)(w)), (16 * 4));
+    uint32_t* sp = (&(state[0]));
 #line 83 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(state)));
+    crypto_zero(((uint8_t*)(sp)), (16 * 4));
 #line 83 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(w)));
+    crypto_zero(((uint8_t*)(wp)), (16 * 4));
 }
 
 #line 86 "std/crypto/chacha20poly1305.vl"
@@ -67098,60 +67560,60 @@ void chacha20_crypt(uint8_t* key, uint32_t counter, uint8_t* nonce, uint8_t* in_
         return;
     }
 #line 88 "std/crypto/chacha20poly1305.vl"
-    uint8_t* block = ((uint8_t*)(heap_alloc(64)));
+    uint8_t block[64] = {0};
 #line 89 "std/crypto/chacha20poly1305.vl"
-    uint32_t curr_ctr = counter;
+    uint8_t* block_ptr = (&(block[0]));
 #line 90 "std/crypto/chacha20poly1305.vl"
+    uint32_t curr_ctr = counter;
+#line 91 "std/crypto/chacha20poly1305.vl"
     size_t offset = 0;
-#line 92 "std/crypto/chacha20poly1305.vl"
-    for (int32_t it = 0; ((offset < len)); it++) {
 #line 93 "std/crypto/chacha20poly1305.vl"
-        chacha20_block(key, curr_ctr, nonce, block);
+    for (int32_t it = 0; ((offset < len)); it++) {
 #line 94 "std/crypto/chacha20poly1305.vl"
+        chacha20_block(key, curr_ctr, nonce, block_ptr);
+#line 95 "std/crypto/chacha20poly1305.vl"
         curr_ctr += 1;
-#line 96 "std/crypto/chacha20poly1305.vl"
+#line 97 "std/crypto/chacha20poly1305.vl"
         size_t chunk_len = 64;
-#line 97 "std/crypto/chacha20poly1305.vl"
+#line 98 "std/crypto/chacha20poly1305.vl"
         if (((offset + chunk_len) > len)) {
-#line 97 "std/crypto/chacha20poly1305.vl"
+#line 98 "std/crypto/chacha20poly1305.vl"
             chunk_len = (len - offset);
         }
-#line 98 "std/crypto/chacha20poly1305.vl"
+#line 99 "std/crypto/chacha20poly1305.vl"
         size_t i = 0;
-#line 99 "std/crypto/chacha20poly1305.vl"
+#line 100 "std/crypto/chacha20poly1305.vl"
         for (int32_t it = 0; ((i < chunk_len)); it++) {
-#line 99 "std/crypto/chacha20poly1305.vl"
-            out_data[(offset + i)] = (in_data[(offset + i)] ^ block[i]);
-#line 99 "std/crypto/chacha20poly1305.vl"
+#line 100 "std/crypto/chacha20poly1305.vl"
+            out_data[(offset + i)] = (in_data[(offset + i)] ^ block[velo_arr_idx(i, 64)]);
+#line 100 "std/crypto/chacha20poly1305.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_656: __attribute__((unused));
+            __loop_cont_660: __attribute__((unused));
 #else
-            __loop_cont_656: ;
+            __loop_cont_660: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_656: __attribute__((unused));
+        __loop_break_660: __attribute__((unused));
 #else
-        __loop_break_656: ;
+        __loop_break_660: ;
 #endif
-#line 100 "std/crypto/chacha20poly1305.vl"
+#line 101 "std/crypto/chacha20poly1305.vl"
         offset += chunk_len;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_655: __attribute__((unused));
+        __loop_cont_659: __attribute__((unused));
 #else
-        __loop_cont_655: ;
+        __loop_cont_659: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_655: __attribute__((unused));
+    __loop_break_659: __attribute__((unused));
 #else
-    __loop_break_655: ;
+    __loop_break_659: ;
 #endif
-#line 103 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(block, 64);
 #line 104 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(block)));
+    crypto_zero(block_ptr, 64);
 }
 
 #line 111 "std/crypto/chacha20poly1305.vl"
@@ -67185,336 +67647,121 @@ void poly1305_mac(uint8_t* key, uint8_t* msg, size_t msg_len, uint8_t* out_tag) 
 #line 122 "std/crypto/chacha20poly1305.vl"
     uint64_t h4 = ((uint64_t)(0));
 #line 124 "std/crypto/chacha20poly1305.vl"
-    uint8_t* block_buf = ((uint8_t*)(heap_alloc(17)));
+    uint8_t block_arr[17] = {0};
 #line 125 "std/crypto/chacha20poly1305.vl"
-    size_t idx = 0;
+    uint8_t* block_buf = (&(block_arr[0]));
 #line 126 "std/crypto/chacha20poly1305.vl"
-    for (int32_t it = 0; ((idx < msg_len)); it++) {
+    size_t idx = 0;
 #line 127 "std/crypto/chacha20poly1305.vl"
+    for (int32_t it = 0; ((idx < msg_len)); it++) {
+#line 128 "std/crypto/chacha20poly1305.vl"
         size_t blen = 16;
-#line 128 "std/crypto/chacha20poly1305.vl"
+#line 129 "std/crypto/chacha20poly1305.vl"
         if (((idx + blen) > msg_len)) {
-#line 128 "std/crypto/chacha20poly1305.vl"
+#line 129 "std/crypto/chacha20poly1305.vl"
             blen = (msg_len - idx);
         }
-#line 129 "std/crypto/chacha20poly1305.vl"
-        crypto_zero(block_buf, 17);
 #line 130 "std/crypto/chacha20poly1305.vl"
+        crypto_zero(block_buf, 17);
+#line 131 "std/crypto/chacha20poly1305.vl"
         size_t bi = 0;
-#line 131 "std/crypto/chacha20poly1305.vl"
+#line 132 "std/crypto/chacha20poly1305.vl"
         for (int32_t it = 0; ((bi < blen)); it++) {
-#line 131 "std/crypto/chacha20poly1305.vl"
+#line 132 "std/crypto/chacha20poly1305.vl"
             block_buf[bi] = msg[(idx + bi)];
-#line 131 "std/crypto/chacha20poly1305.vl"
+#line 132 "std/crypto/chacha20poly1305.vl"
             bi += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_658: __attribute__((unused));
+            __loop_cont_662: __attribute__((unused));
 #else
-            __loop_cont_658: ;
+            __loop_cont_662: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_658: __attribute__((unused));
+        __loop_break_662: __attribute__((unused));
 #else
-        __loop_break_658: ;
+        __loop_break_662: ;
 #endif
-#line 132 "std/crypto/chacha20poly1305.vl"
+#line 133 "std/crypto/chacha20poly1305.vl"
         block_buf[blen] = ((uint8_t)(1));
-#line 134 "std/crypto/chacha20poly1305.vl"
-        uint64_t w0 = (((((uint64_t)(block_buf[0])) | (((uint64_t)(block_buf[1])) << 8)) | (((uint64_t)(block_buf[2])) << 16)) | (((uint64_t)(block_buf[3])) << 24));
 #line 135 "std/crypto/chacha20poly1305.vl"
-        uint64_t w1 = (((((uint64_t)(block_buf[4])) | (((uint64_t)(block_buf[5])) << 8)) | (((uint64_t)(block_buf[6])) << 16)) | (((uint64_t)(block_buf[7])) << 24));
+        uint64_t w0 = (((((uint64_t)(block_buf[0])) | (((uint64_t)(block_buf[1])) << 8)) | (((uint64_t)(block_buf[2])) << 16)) | (((uint64_t)(block_buf[3])) << 24));
 #line 136 "std/crypto/chacha20poly1305.vl"
-        uint64_t w2 = (((((uint64_t)(block_buf[8])) | (((uint64_t)(block_buf[9])) << 8)) | (((uint64_t)(block_buf[10])) << 16)) | (((uint64_t)(block_buf[11])) << 24));
+        uint64_t w1 = (((((uint64_t)(block_buf[4])) | (((uint64_t)(block_buf[5])) << 8)) | (((uint64_t)(block_buf[6])) << 16)) | (((uint64_t)(block_buf[7])) << 24));
 #line 137 "std/crypto/chacha20poly1305.vl"
-        uint64_t w3 = (((((uint64_t)(block_buf[12])) | (((uint64_t)(block_buf[13])) << 8)) | (((uint64_t)(block_buf[14])) << 16)) | (((uint64_t)(block_buf[15])) << 24));
+        uint64_t w2 = (((((uint64_t)(block_buf[8])) | (((uint64_t)(block_buf[9])) << 8)) | (((uint64_t)(block_buf[10])) << 16)) | (((uint64_t)(block_buf[11])) << 24));
 #line 138 "std/crypto/chacha20poly1305.vl"
+        uint64_t w3 = (((((uint64_t)(block_buf[12])) | (((uint64_t)(block_buf[13])) << 8)) | (((uint64_t)(block_buf[14])) << 16)) | (((uint64_t)(block_buf[15])) << 24));
+#line 139 "std/crypto/chacha20poly1305.vl"
         uint64_t w4 = ((uint64_t)(block_buf[16]));
-#line 140 "std/crypto/chacha20poly1305.vl"
+#line 141 "std/crypto/chacha20poly1305.vl"
         uint64_t m0 = (w0 & 0x03ffffff);
-#line 140 "std/crypto/chacha20poly1305.vl"
+#line 141 "std/crypto/chacha20poly1305.vl"
         uint64_t m1 = (((w0 >> 26) | (w1 << 6)) & 0x03ffffff);
-#line 141 "std/crypto/chacha20poly1305.vl"
-        uint64_t m2 = (((w1 >> 20) | (w2 << 12)) & 0x03ffffff);
-#line 141 "std/crypto/chacha20poly1305.vl"
-        uint64_t m3 = (((w2 >> 14) | (w3 << 18)) & 0x03ffffff);
 #line 142 "std/crypto/chacha20poly1305.vl"
+        uint64_t m2 = (((w1 >> 20) | (w2 << 12)) & 0x03ffffff);
+#line 142 "std/crypto/chacha20poly1305.vl"
+        uint64_t m3 = (((w2 >> 14) | (w3 << 18)) & 0x03ffffff);
+#line 143 "std/crypto/chacha20poly1305.vl"
         uint64_t m4 = ((w3 >> 8) | (w4 << 24));
-#line 144 "std/crypto/chacha20poly1305.vl"
+#line 145 "std/crypto/chacha20poly1305.vl"
         h0 = (h0 + m0);
-#line 144 "std/crypto/chacha20poly1305.vl"
+#line 145 "std/crypto/chacha20poly1305.vl"
         h1 = (h1 + m1);
-#line 144 "std/crypto/chacha20poly1305.vl"
+#line 145 "std/crypto/chacha20poly1305.vl"
         h2 = (h2 + m2);
-#line 144 "std/crypto/chacha20poly1305.vl"
+#line 145 "std/crypto/chacha20poly1305.vl"
         h3 = (h3 + m3);
-#line 144 "std/crypto/chacha20poly1305.vl"
+#line 145 "std/crypto/chacha20poly1305.vl"
         h4 = (h4 + m4);
-#line 146 "std/crypto/chacha20poly1305.vl"
-        uint64_t d0 = (((((h0 * r0) + (h1 * s4)) + (h2 * s3)) + (h3 * s2)) + (h4 * s1));
 #line 147 "std/crypto/chacha20poly1305.vl"
-        uint64_t d1 = (((((h0 * r1) + (h1 * r0)) + (h2 * s4)) + (h3 * s3)) + (h4 * s2));
+        uint64_t d0 = (((((h0 * r0) + (h1 * s4)) + (h2 * s3)) + (h3 * s2)) + (h4 * s1));
 #line 148 "std/crypto/chacha20poly1305.vl"
-        uint64_t d2 = (((((h0 * r2) + (h1 * r1)) + (h2 * r0)) + (h3 * s4)) + (h4 * s3));
+        uint64_t d1 = (((((h0 * r1) + (h1 * r0)) + (h2 * s4)) + (h3 * s3)) + (h4 * s2));
 #line 149 "std/crypto/chacha20poly1305.vl"
-        uint64_t d3 = (((((h0 * r3) + (h1 * r2)) + (h2 * r1)) + (h3 * r0)) + (h4 * s4));
+        uint64_t d2 = (((((h0 * r2) + (h1 * r1)) + (h2 * r0)) + (h3 * s4)) + (h4 * s3));
 #line 150 "std/crypto/chacha20poly1305.vl"
+        uint64_t d3 = (((((h0 * r3) + (h1 * r2)) + (h2 * r1)) + (h3 * r0)) + (h4 * s4));
+#line 151 "std/crypto/chacha20poly1305.vl"
         uint64_t d4 = (((((h0 * r4) + (h1 * r3)) + (h2 * r2)) + (h3 * r1)) + (h4 * r0));
-#line 152 "std/crypto/chacha20poly1305.vl"
+#line 153 "std/crypto/chacha20poly1305.vl"
         uint64_t c = (d0 >> 26);
-#line 152 "std/crypto/chacha20poly1305.vl"
+#line 153 "std/crypto/chacha20poly1305.vl"
         h0 = (d0 & 0x03ffffff);
-#line 152 "std/crypto/chacha20poly1305.vl"
+#line 153 "std/crypto/chacha20poly1305.vl"
         uint64_t d1_c = (d1 + c);
-#line 153 "std/crypto/chacha20poly1305.vl"
+#line 154 "std/crypto/chacha20poly1305.vl"
         c = (d1_c >> 26);
-#line 153 "std/crypto/chacha20poly1305.vl"
+#line 154 "std/crypto/chacha20poly1305.vl"
         h1 = (d1_c & 0x03ffffff);
-#line 153 "std/crypto/chacha20poly1305.vl"
+#line 154 "std/crypto/chacha20poly1305.vl"
         uint64_t d2_c = (d2 + c);
-#line 154 "std/crypto/chacha20poly1305.vl"
+#line 155 "std/crypto/chacha20poly1305.vl"
         c = (d2_c >> 26);
-#line 154 "std/crypto/chacha20poly1305.vl"
+#line 155 "std/crypto/chacha20poly1305.vl"
         h2 = (d2_c & 0x03ffffff);
-#line 154 "std/crypto/chacha20poly1305.vl"
+#line 155 "std/crypto/chacha20poly1305.vl"
         uint64_t d3_c = (d3 + c);
-#line 155 "std/crypto/chacha20poly1305.vl"
+#line 156 "std/crypto/chacha20poly1305.vl"
         c = (d3_c >> 26);
-#line 155 "std/crypto/chacha20poly1305.vl"
+#line 156 "std/crypto/chacha20poly1305.vl"
         h3 = (d3_c & 0x03ffffff);
-#line 155 "std/crypto/chacha20poly1305.vl"
+#line 156 "std/crypto/chacha20poly1305.vl"
         uint64_t d4_c = (d4 + c);
-#line 156 "std/crypto/chacha20poly1305.vl"
+#line 157 "std/crypto/chacha20poly1305.vl"
         c = (d4_c >> 26);
-#line 156 "std/crypto/chacha20poly1305.vl"
+#line 157 "std/crypto/chacha20poly1305.vl"
         h4 = (d4_c & 0x03ffffff);
-#line 156 "std/crypto/chacha20poly1305.vl"
+#line 157 "std/crypto/chacha20poly1305.vl"
         h0 = (h0 + (c * ((uint64_t)(5))));
-#line 157 "std/crypto/chacha20poly1305.vl"
-        c = (h0 >> 26);
-#line 157 "std/crypto/chacha20poly1305.vl"
-        h0 = (h0 & 0x03ffffff);
-#line 157 "std/crypto/chacha20poly1305.vl"
-        h1 = (h1 + c);
 #line 158 "std/crypto/chacha20poly1305.vl"
+        c = (h0 >> 26);
+#line 158 "std/crypto/chacha20poly1305.vl"
+        h0 = (h0 & 0x03ffffff);
+#line 158 "std/crypto/chacha20poly1305.vl"
+        h1 = (h1 + c);
+#line 159 "std/crypto/chacha20poly1305.vl"
         idx += 16;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_657: __attribute__((unused));
-#else
-        __loop_cont_657: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_657: __attribute__((unused));
-#else
-    __loop_break_657: ;
-#endif
-#line 160 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(block_buf, 17);
-#line 160 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(block_buf)));
-#line 162 "std/crypto/chacha20poly1305.vl"
-    uint64_t c = (h1 >> 26);
-#line 162 "std/crypto/chacha20poly1305.vl"
-    h1 = (h1 & 0x03ffffff);
-#line 162 "std/crypto/chacha20poly1305.vl"
-    h2 = (h2 + c);
-#line 163 "std/crypto/chacha20poly1305.vl"
-    c = (h2 >> 26);
-#line 163 "std/crypto/chacha20poly1305.vl"
-    h2 = (h2 & 0x03ffffff);
-#line 163 "std/crypto/chacha20poly1305.vl"
-    h3 = (h3 + c);
-#line 164 "std/crypto/chacha20poly1305.vl"
-    c = (h3 >> 26);
-#line 164 "std/crypto/chacha20poly1305.vl"
-    h3 = (h3 & 0x03ffffff);
-#line 164 "std/crypto/chacha20poly1305.vl"
-    h4 = (h4 + c);
-#line 165 "std/crypto/chacha20poly1305.vl"
-    c = (h4 >> 26);
-#line 165 "std/crypto/chacha20poly1305.vl"
-    h4 = (h4 & 0x03ffffff);
-#line 165 "std/crypto/chacha20poly1305.vl"
-    h0 = (h0 + (c * ((uint64_t)(5))));
-#line 166 "std/crypto/chacha20poly1305.vl"
-    c = (h0 >> 26);
-#line 166 "std/crypto/chacha20poly1305.vl"
-    h0 = (h0 & 0x03ffffff);
-#line 166 "std/crypto/chacha20poly1305.vl"
-    h1 = (h1 + c);
-#line 168 "std/crypto/chacha20poly1305.vl"
-    uint64_t g0 = (h0 + ((uint64_t)(5)));
-#line 168 "std/crypto/chacha20poly1305.vl"
-    c = (g0 >> 26);
-#line 168 "std/crypto/chacha20poly1305.vl"
-    uint64_t final_g0 = (g0 & 0x03ffffff);
-#line 169 "std/crypto/chacha20poly1305.vl"
-    uint64_t g1 = (h1 + c);
-#line 169 "std/crypto/chacha20poly1305.vl"
-    c = (g1 >> 26);
-#line 169 "std/crypto/chacha20poly1305.vl"
-    uint64_t final_g1 = (g1 & 0x03ffffff);
-#line 170 "std/crypto/chacha20poly1305.vl"
-    uint64_t g2 = (h2 + c);
-#line 170 "std/crypto/chacha20poly1305.vl"
-    c = (g2 >> 26);
-#line 170 "std/crypto/chacha20poly1305.vl"
-    uint64_t final_g2 = (g2 & 0x03ffffff);
-#line 171 "std/crypto/chacha20poly1305.vl"
-    uint64_t g3 = (h3 + c);
-#line 171 "std/crypto/chacha20poly1305.vl"
-    c = (g3 >> 26);
-#line 171 "std/crypto/chacha20poly1305.vl"
-    uint64_t final_g3 = (g3 & 0x03ffffff);
-#line 172 "std/crypto/chacha20poly1305.vl"
-    uint64_t g4_base = (h4 + c);
-#line 173 "std/crypto/chacha20poly1305.vl"
-    if (velo_cmp_ge_u_s(g4_base, 0x04000000)) {
-#line 174 "std/crypto/chacha20poly1305.vl"
-        h0 = final_g0;
-#line 174 "std/crypto/chacha20poly1305.vl"
-        h1 = final_g1;
-#line 174 "std/crypto/chacha20poly1305.vl"
-        h2 = final_g2;
-#line 174 "std/crypto/chacha20poly1305.vl"
-        h3 = final_g3;
-#line 174 "std/crypto/chacha20poly1305.vl"
-        h4 = (g4_base - 0x04000000);
-    }
-#line 177 "std/crypto/chacha20poly1305.vl"
-    uint64_t ks0 = (((((uint64_t)(key[16])) | (((uint64_t)(key[17])) << 8)) | (((uint64_t)(key[18])) << 16)) | (((uint64_t)(key[19])) << 24));
-#line 178 "std/crypto/chacha20poly1305.vl"
-    uint64_t ks1 = (((((uint64_t)(key[20])) | (((uint64_t)(key[21])) << 8)) | (((uint64_t)(key[22])) << 16)) | (((uint64_t)(key[23])) << 24));
-#line 179 "std/crypto/chacha20poly1305.vl"
-    uint64_t ks2 = (((((uint64_t)(key[24])) | (((uint64_t)(key[25])) << 8)) | (((uint64_t)(key[26])) << 16)) | (((uint64_t)(key[27])) << 24));
-#line 180 "std/crypto/chacha20poly1305.vl"
-    uint64_t ks3 = (((((uint64_t)(key[28])) | (((uint64_t)(key[29])) << 8)) | (((uint64_t)(key[30])) << 16)) | (((uint64_t)(key[31])) << 24));
-#line 182 "std/crypto/chacha20poly1305.vl"
-    uint64_t f0 = ((h0 | (h1 << 26)) & 0xffffffffLL);
-#line 182 "std/crypto/chacha20poly1305.vl"
-    uint64_t f1 = (((h1 >> 6) | (h2 << 20)) & 0xffffffffLL);
-#line 183 "std/crypto/chacha20poly1305.vl"
-    uint64_t f2 = (((h2 >> 12) | (h3 << 14)) & 0xffffffffLL);
-#line 183 "std/crypto/chacha20poly1305.vl"
-    uint64_t f3 = (((h3 >> 18) | (h4 << 8)) & 0xffffffffLL);
-#line 185 "std/crypto/chacha20poly1305.vl"
-    uint64_t t0 = (f0 + ks0);
-#line 185 "std/crypto/chacha20poly1305.vl"
-    c = (t0 >> 32);
-#line 185 "std/crypto/chacha20poly1305.vl"
-    uint64_t t1 = ((f1 + ks1) + c);
-#line 186 "std/crypto/chacha20poly1305.vl"
-    c = (t1 >> 32);
-#line 186 "std/crypto/chacha20poly1305.vl"
-    uint64_t t2 = ((f2 + ks2) + c);
-#line 186 "std/crypto/chacha20poly1305.vl"
-    c = (t2 >> 32);
-#line 186 "std/crypto/chacha20poly1305.vl"
-    uint64_t t3 = ((f3 + ks3) + c);
-#line 188 "std/crypto/chacha20poly1305.vl"
-    chacha20_store32_le(out_tag, 0, ((uint32_t)((t0 & 0xffffffffLL))));
-#line 189 "std/crypto/chacha20poly1305.vl"
-    chacha20_store32_le(out_tag, 4, ((uint32_t)((t1 & 0xffffffffLL))));
-#line 190 "std/crypto/chacha20poly1305.vl"
-    chacha20_store32_le(out_tag, 8, ((uint32_t)((t2 & 0xffffffffLL))));
-#line 191 "std/crypto/chacha20poly1305.vl"
-    chacha20_store32_le(out_tag, 12, ((uint32_t)((t3 & 0xffffffffLL))));
-}
-
-#line 198 "std/crypto/chacha20poly1305.vl"
-uint8_t* chacha20poly1305_build_mac_data(uint8_t* aad, size_t aad_len, uint8_t* ct, size_t ct_len, size_t* out_len) {
-#line 199 "std/crypto/chacha20poly1305.vl"
-    size_t pad_aad = 0;
-#line 200 "std/crypto/chacha20poly1305.vl"
-    if (velo_cmp_ne_u_s((aad_len % 16), 0)) {
-#line 200 "std/crypto/chacha20poly1305.vl"
-        pad_aad = (16 - (aad_len % 16));
-    }
-#line 201 "std/crypto/chacha20poly1305.vl"
-    size_t pad_ct = 0;
-#line 202 "std/crypto/chacha20poly1305.vl"
-    if (velo_cmp_ne_u_s((ct_len % 16), 0)) {
-#line 202 "std/crypto/chacha20poly1305.vl"
-        pad_ct = (16 - (ct_len % 16));
-    }
-#line 204 "std/crypto/chacha20poly1305.vl"
-    size_t total = ((((aad_len + pad_aad) + ct_len) + pad_ct) + 16);
-#line 205 "std/crypto/chacha20poly1305.vl"
-    out_len[0] = total;
-#line 206 "std/crypto/chacha20poly1305.vl"
-    uint8_t* buf = ((uint8_t*)(heap_alloc(total)));
-#line 207 "std/crypto/chacha20poly1305.vl"
-    if ((buf == NULL)) {
-#line 207 "std/crypto/chacha20poly1305.vl"
-        return NULL;
-    }
-#line 208 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(buf, total);
-#line 210 "std/crypto/chacha20poly1305.vl"
-    size_t offset = 0;
-#line 211 "std/crypto/chacha20poly1305.vl"
-    if ((velo_cmp_gt_u_s(aad_len, 0) && (aad != NULL))) {
-#line 212 "std/crypto/chacha20poly1305.vl"
-        size_t i = 0;
-#line 213 "std/crypto/chacha20poly1305.vl"
-        for (int32_t it = 0; ((i < aad_len)); it++) {
-#line 213 "std/crypto/chacha20poly1305.vl"
-            buf[(offset + i)] = aad[i];
-#line 213 "std/crypto/chacha20poly1305.vl"
-            i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_659: __attribute__((unused));
-#else
-            __loop_cont_659: ;
-#endif
-        }
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_break_659: __attribute__((unused));
-#else
-        __loop_break_659: ;
-#endif
-#line 214 "std/crypto/chacha20poly1305.vl"
-        offset += aad_len;
-    }
-#line 216 "std/crypto/chacha20poly1305.vl"
-    offset += pad_aad;
-#line 218 "std/crypto/chacha20poly1305.vl"
-    if ((velo_cmp_gt_u_s(ct_len, 0) && (ct != NULL))) {
-#line 219 "std/crypto/chacha20poly1305.vl"
-        size_t i = 0;
-#line 220 "std/crypto/chacha20poly1305.vl"
-        for (int32_t it = 0; ((i < ct_len)); it++) {
-#line 220 "std/crypto/chacha20poly1305.vl"
-            buf[(offset + i)] = ct[i];
-#line 220 "std/crypto/chacha20poly1305.vl"
-            i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_660: __attribute__((unused));
-#else
-            __loop_cont_660: ;
-#endif
-        }
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_break_660: __attribute__((unused));
-#else
-        __loop_break_660: ;
-#endif
-#line 221 "std/crypto/chacha20poly1305.vl"
-        offset += ct_len;
-    }
-#line 223 "std/crypto/chacha20poly1305.vl"
-    offset += pad_ct;
-#line 225 "std/crypto/chacha20poly1305.vl"
-    uint64_t aad_u64 = ((uint64_t)(aad_len));
-#line 226 "std/crypto/chacha20poly1305.vl"
-    size_t b = 0;
-#line 227 "std/crypto/chacha20poly1305.vl"
-    for (int32_t it = 0; (velo_cmp_lt_u_s(b, 8)); it++) {
-#line 227 "std/crypto/chacha20poly1305.vl"
-        buf[(offset + b)] = ((uint8_t)(((aad_u64 >> ((uint64_t)((b * 8)))) & 0xff)));
-#line 227 "std/crypto/chacha20poly1305.vl"
-        b += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_661: __attribute__((unused));
 #else
@@ -67526,244 +67773,188 @@ uint8_t* chacha20poly1305_build_mac_data(uint8_t* aad, size_t aad_len, uint8_t* 
 #else
     __loop_break_661: ;
 #endif
-#line 228 "std/crypto/chacha20poly1305.vl"
-    offset += 8;
-#line 230 "std/crypto/chacha20poly1305.vl"
-    uint64_t ct_u64 = ((uint64_t)(ct_len));
-#line 231 "std/crypto/chacha20poly1305.vl"
-    b = 0;
-#line 232 "std/crypto/chacha20poly1305.vl"
-    for (int32_t it = 0; (velo_cmp_lt_u_s(b, 8)); it++) {
-#line 232 "std/crypto/chacha20poly1305.vl"
-        buf[(offset + b)] = ((uint8_t)(((ct_u64 >> ((uint64_t)((b * 8)))) & 0xff)));
-#line 232 "std/crypto/chacha20poly1305.vl"
-        b += 1;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_662: __attribute__((unused));
-#else
-        __loop_cont_662: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_662: __attribute__((unused));
-#else
-    __loop_break_662: ;
-#endif
-#line 234 "std/crypto/chacha20poly1305.vl"
-    return buf;
+#line 161 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(block_buf, 17);
+#line 163 "std/crypto/chacha20poly1305.vl"
+    uint64_t c = (h1 >> 26);
+#line 163 "std/crypto/chacha20poly1305.vl"
+    h1 = (h1 & 0x03ffffff);
+#line 163 "std/crypto/chacha20poly1305.vl"
+    h2 = (h2 + c);
+#line 164 "std/crypto/chacha20poly1305.vl"
+    c = (h2 >> 26);
+#line 164 "std/crypto/chacha20poly1305.vl"
+    h2 = (h2 & 0x03ffffff);
+#line 164 "std/crypto/chacha20poly1305.vl"
+    h3 = (h3 + c);
+#line 165 "std/crypto/chacha20poly1305.vl"
+    c = (h3 >> 26);
+#line 165 "std/crypto/chacha20poly1305.vl"
+    h3 = (h3 & 0x03ffffff);
+#line 165 "std/crypto/chacha20poly1305.vl"
+    h4 = (h4 + c);
+#line 166 "std/crypto/chacha20poly1305.vl"
+    c = (h4 >> 26);
+#line 166 "std/crypto/chacha20poly1305.vl"
+    h4 = (h4 & 0x03ffffff);
+#line 166 "std/crypto/chacha20poly1305.vl"
+    h0 = (h0 + (c * ((uint64_t)(5))));
+#line 167 "std/crypto/chacha20poly1305.vl"
+    c = (h0 >> 26);
+#line 167 "std/crypto/chacha20poly1305.vl"
+    h0 = (h0 & 0x03ffffff);
+#line 167 "std/crypto/chacha20poly1305.vl"
+    h1 = (h1 + c);
+#line 169 "std/crypto/chacha20poly1305.vl"
+    uint64_t g0 = (h0 + ((uint64_t)(5)));
+#line 169 "std/crypto/chacha20poly1305.vl"
+    c = (g0 >> 26);
+#line 169 "std/crypto/chacha20poly1305.vl"
+    uint64_t final_g0 = (g0 & 0x03ffffff);
+#line 170 "std/crypto/chacha20poly1305.vl"
+    uint64_t g1 = (h1 + c);
+#line 170 "std/crypto/chacha20poly1305.vl"
+    c = (g1 >> 26);
+#line 170 "std/crypto/chacha20poly1305.vl"
+    uint64_t final_g1 = (g1 & 0x03ffffff);
+#line 171 "std/crypto/chacha20poly1305.vl"
+    uint64_t g2 = (h2 + c);
+#line 171 "std/crypto/chacha20poly1305.vl"
+    c = (g2 >> 26);
+#line 171 "std/crypto/chacha20poly1305.vl"
+    uint64_t final_g2 = (g2 & 0x03ffffff);
+#line 172 "std/crypto/chacha20poly1305.vl"
+    uint64_t g3 = (h3 + c);
+#line 172 "std/crypto/chacha20poly1305.vl"
+    c = (g3 >> 26);
+#line 172 "std/crypto/chacha20poly1305.vl"
+    uint64_t final_g3 = (g3 & 0x03ffffff);
+#line 173 "std/crypto/chacha20poly1305.vl"
+    uint64_t g4_base = (h4 + c);
+#line 173 "std/crypto/chacha20poly1305.vl"
+    uint64_t final_g4 = (g4_base & 0x03ffffff);
+#line 174 "std/crypto/chacha20poly1305.vl"
+    uint64_t carry = ((g4_base >> 26) & ((uint64_t)(1)));
+#line 174 "std/crypto/chacha20poly1305.vl"
+    uint64_t mask = (((uint64_t)(0)) - carry);
+#line 174 "std/crypto/chacha20poly1305.vl"
+    uint64_t inv_mask = (~mask);
+#line 175 "std/crypto/chacha20poly1305.vl"
+    h0 = ((h0 & inv_mask) | (final_g0 & mask));
+#line 175 "std/crypto/chacha20poly1305.vl"
+    h1 = ((h1 & inv_mask) | (final_g1 & mask));
+#line 176 "std/crypto/chacha20poly1305.vl"
+    h2 = ((h2 & inv_mask) | (final_g2 & mask));
+#line 176 "std/crypto/chacha20poly1305.vl"
+    h3 = ((h3 & inv_mask) | (final_g3 & mask));
+#line 177 "std/crypto/chacha20poly1305.vl"
+    h4 = ((h4 & inv_mask) | (final_g4 & mask));
+#line 179 "std/crypto/chacha20poly1305.vl"
+    uint64_t ks0 = (((((uint64_t)(key[16])) | (((uint64_t)(key[17])) << 8)) | (((uint64_t)(key[18])) << 16)) | (((uint64_t)(key[19])) << 24));
+#line 180 "std/crypto/chacha20poly1305.vl"
+    uint64_t ks1 = (((((uint64_t)(key[20])) | (((uint64_t)(key[21])) << 8)) | (((uint64_t)(key[22])) << 16)) | (((uint64_t)(key[23])) << 24));
+#line 181 "std/crypto/chacha20poly1305.vl"
+    uint64_t ks2 = (((((uint64_t)(key[24])) | (((uint64_t)(key[25])) << 8)) | (((uint64_t)(key[26])) << 16)) | (((uint64_t)(key[27])) << 24));
+#line 182 "std/crypto/chacha20poly1305.vl"
+    uint64_t ks3 = (((((uint64_t)(key[28])) | (((uint64_t)(key[29])) << 8)) | (((uint64_t)(key[30])) << 16)) | (((uint64_t)(key[31])) << 24));
+#line 184 "std/crypto/chacha20poly1305.vl"
+    uint64_t f0 = ((h0 | (h1 << 26)) & 0xffffffffLL);
+#line 184 "std/crypto/chacha20poly1305.vl"
+    uint64_t f1 = (((h1 >> 6) | (h2 << 20)) & 0xffffffffLL);
+#line 185 "std/crypto/chacha20poly1305.vl"
+    uint64_t f2 = (((h2 >> 12) | (h3 << 14)) & 0xffffffffLL);
+#line 185 "std/crypto/chacha20poly1305.vl"
+    uint64_t f3 = (((h3 >> 18) | (h4 << 8)) & 0xffffffffLL);
+#line 187 "std/crypto/chacha20poly1305.vl"
+    uint64_t t0 = (f0 + ks0);
+#line 187 "std/crypto/chacha20poly1305.vl"
+    c = (t0 >> 32);
+#line 187 "std/crypto/chacha20poly1305.vl"
+    uint64_t t1 = ((f1 + ks1) + c);
+#line 188 "std/crypto/chacha20poly1305.vl"
+    c = (t1 >> 32);
+#line 188 "std/crypto/chacha20poly1305.vl"
+    uint64_t t2 = ((f2 + ks2) + c);
+#line 188 "std/crypto/chacha20poly1305.vl"
+    c = (t2 >> 32);
+#line 188 "std/crypto/chacha20poly1305.vl"
+    uint64_t t3 = ((f3 + ks3) + c);
+#line 190 "std/crypto/chacha20poly1305.vl"
+    chacha20_store32_le(out_tag, 0, ((uint32_t)((t0 & 0xffffffffLL))));
+#line 191 "std/crypto/chacha20poly1305.vl"
+    chacha20_store32_le(out_tag, 4, ((uint32_t)((t1 & 0xffffffffLL))));
+#line 192 "std/crypto/chacha20poly1305.vl"
+    chacha20_store32_le(out_tag, 8, ((uint32_t)((t2 & 0xffffffffLL))));
+#line 193 "std/crypto/chacha20poly1305.vl"
+    chacha20_store32_le(out_tag, 12, ((uint32_t)((t3 & 0xffffffffLL))));
 }
 
-#line 237 "std/crypto/chacha20poly1305.vl"
-void chacha20poly1305_encrypt(uint8_t* key, uint8_t* nonce, uint8_t* aad, size_t aad_len, uint8_t* plaintext, size_t pt_len, uint8_t* out_ciphertext, uint8_t* out_tag) {
-#line 238 "std/crypto/chacha20poly1305.vl"
-    uint8_t* poly_key_block = ((uint8_t*)(heap_alloc(64)));
-#line 239 "std/crypto/chacha20poly1305.vl"
-    chacha20_block(key, 0, nonce, poly_key_block);
-#line 241 "std/crypto/chacha20poly1305.vl"
-    if (((velo_cmp_gt_u_s(pt_len, 0) && (plaintext != NULL)) && (out_ciphertext != NULL))) {
-#line 242 "std/crypto/chacha20poly1305.vl"
-        chacha20_crypt(key, 1, nonce, plaintext, pt_len, out_ciphertext);
+#line 200 "std/crypto/chacha20poly1305.vl"
+uint8_t* chacha20poly1305_build_mac_data(uint8_t* aad, size_t aad_len, uint8_t* ct, size_t ct_len, size_t* out_len) {
+#line 201 "std/crypto/chacha20poly1305.vl"
+    size_t pad_aad = 0;
+#line 202 "std/crypto/chacha20poly1305.vl"
+    if (velo_cmp_ne_u_s((aad_len % 16), 0)) {
+#line 202 "std/crypto/chacha20poly1305.vl"
+        pad_aad = (16 - (aad_len % 16));
     }
-#line 245 "std/crypto/chacha20poly1305.vl"
-    size_t mac_data_len = 0;
-#line 246 "std/crypto/chacha20poly1305.vl"
-    uint8_t* mac_data = chacha20poly1305_build_mac_data(aad, aad_len, out_ciphertext, pt_len, (&(mac_data_len)));
-#line 248 "std/crypto/chacha20poly1305.vl"
-    if ((mac_data != NULL)) {
-#line 249 "std/crypto/chacha20poly1305.vl"
-        poly1305_mac(poly_key_block, mac_data, mac_data_len, out_tag);
-#line 250 "std/crypto/chacha20poly1305.vl"
-        crypto_zero(mac_data, mac_data_len);
-#line 251 "std/crypto/chacha20poly1305.vl"
-        heap_free(((void*)(mac_data)));
+#line 203 "std/crypto/chacha20poly1305.vl"
+    size_t pad_ct = 0;
+#line 204 "std/crypto/chacha20poly1305.vl"
+    if (velo_cmp_ne_u_s((ct_len % 16), 0)) {
+#line 204 "std/crypto/chacha20poly1305.vl"
+        pad_ct = (16 - (ct_len % 16));
     }
-#line 254 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(poly_key_block, 64);
-#line 255 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(poly_key_block)));
-}
-
-#line 258 "std/crypto/chacha20poly1305.vl"
-bool chacha20poly1305_decrypt(uint8_t* key, uint8_t* nonce, uint8_t* aad, size_t aad_len, uint8_t* ciphertext, size_t ct_len, uint8_t* expected_tag, uint8_t* out_plaintext) {
-#line 259 "std/crypto/chacha20poly1305.vl"
-    uint8_t* poly_key_block = ((uint8_t*)(heap_alloc(64)));
-#line 260 "std/crypto/chacha20poly1305.vl"
-    chacha20_block(key, 0, nonce, poly_key_block);
-#line 262 "std/crypto/chacha20poly1305.vl"
-    size_t mac_data_len = 0;
-#line 263 "std/crypto/chacha20poly1305.vl"
-    uint8_t* mac_data = chacha20poly1305_build_mac_data(aad, aad_len, ciphertext, ct_len, (&(mac_data_len)));
-#line 264 "std/crypto/chacha20poly1305.vl"
-    if ((mac_data == NULL)) {
-#line 265 "std/crypto/chacha20poly1305.vl"
-        crypto_zero(poly_key_block, 64);
-#line 266 "std/crypto/chacha20poly1305.vl"
-        heap_free(((void*)(poly_key_block)));
-#line 267 "std/crypto/chacha20poly1305.vl"
-        return false;
-    }
-#line 270 "std/crypto/chacha20poly1305.vl"
-    uint8_t* computed_tag = ((uint8_t*)(heap_alloc(16)));
-#line 271 "std/crypto/chacha20poly1305.vl"
-    poly1305_mac(poly_key_block, mac_data, mac_data_len, computed_tag);
-#line 273 "std/crypto/chacha20poly1305.vl"
-    bool valid = crypto_secure_eq(computed_tag, expected_tag, 16);
-#line 275 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(poly_key_block, 64);
-#line 275 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(mac_data, mac_data_len);
-#line 275 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(computed_tag, 16);
-#line 276 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(poly_key_block)));
-#line 276 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(mac_data)));
-#line 276 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(computed_tag)));
-#line 278 "std/crypto/chacha20poly1305.vl"
-    if ((!valid)) {
-#line 278 "std/crypto/chacha20poly1305.vl"
-        return false;
-    }
-#line 280 "std/crypto/chacha20poly1305.vl"
-    if (((velo_cmp_gt_u_s(ct_len, 0) && (ciphertext != NULL)) && (out_plaintext != NULL))) {
-#line 281 "std/crypto/chacha20poly1305.vl"
-        chacha20_crypt(key, 1, nonce, ciphertext, ct_len, out_plaintext);
-    }
-#line 283 "std/crypto/chacha20poly1305.vl"
-    return true;
-}
-
-#line 291 "std/crypto/chacha20poly1305.vl"
-_Velo_Or_bool_string chacha20poly1305_random_nonce(uint8_t* out_nonce) {
-#line 292 "std/crypto/chacha20poly1305.vl"
-    if ((out_nonce == NULL)) {
-#line 292 "std/crypto/chacha20poly1305.vl"
-        return (_Velo_Or_bool_string){ .ok = false, .as = { .err = "null nonce buffer" } };
-    }
-#line 293 "std/crypto/chacha20poly1305.vl"
-    _Velo_Or_bool_string res = crypto_random_bytes(out_nonce, 12);
-#line 294 "std/crypto/chacha20poly1305.vl"
-    if ((!(res).ok)) {
-#line 294 "std/crypto/chacha20poly1305.vl"
-        return (_Velo_Or_bool_string){ .ok = false, .as = { .err = (res).as.err } };
-    }
-#line 295 "std/crypto/chacha20poly1305.vl"
-    return (_Velo_Or_bool_string){ .ok = true, .as = { .val = true } };
-}
-
-#line 299 "std/crypto/chacha20poly1305.vl"
-const char* chacha20poly1305_random_nonce_hex(void) {
-#line 300 "std/crypto/chacha20poly1305.vl"
-    uint8_t* buf = ((uint8_t*)(heap_alloc(12)));
-#line 301 "std/crypto/chacha20poly1305.vl"
+#line 206 "std/crypto/chacha20poly1305.vl"
+    size_t total = ((((aad_len + pad_aad) + ct_len) + pad_ct) + 16);
+#line 207 "std/crypto/chacha20poly1305.vl"
+    out_len[0] = total;
+#line 208 "std/crypto/chacha20poly1305.vl"
+    uint8_t* buf = ((uint8_t*)(heap_alloc(total)));
+#line 209 "std/crypto/chacha20poly1305.vl"
     if ((buf == NULL)) {
-#line 301 "std/crypto/chacha20poly1305.vl"
-        return "";
-    }
-#line 302 "std/crypto/chacha20poly1305.vl"
-    _Velo_Or_bool_string res = crypto_random_bytes(buf, 12);
-#line 303 "std/crypto/chacha20poly1305.vl"
-    if ((!(res).ok)) {
-#line 304 "std/crypto/chacha20poly1305.vl"
-        crypto_zero(buf, 12);
-#line 304 "std/crypto/chacha20poly1305.vl"
-        heap_free(((void*)(buf)));
-#line 305 "std/crypto/chacha20poly1305.vl"
-        return "";
-    }
-#line 307 "std/crypto/chacha20poly1305.vl"
-    const char* hex = bytes_to_hex(buf, 12);
-#line 308 "std/crypto/chacha20poly1305.vl"
-    crypto_zero(buf, 12);
-#line 308 "std/crypto/chacha20poly1305.vl"
-    heap_free(((void*)(buf)));
-#line 309 "std/crypto/chacha20poly1305.vl"
-    return hex;
-}
-
-#line 313 "std/crypto/chacha20poly1305.vl"
-ChaCha20Poly1305Handle* chacha20poly1305_handle_new(uint8_t* key, size_t key_len, uint8_t* nonce, size_t nonce_len) {
-#line 314 "std/crypto/chacha20poly1305.vl"
-    if (((key == NULL) || velo_cmp_ne_u_s(key_len, 32))) {
-#line 314 "std/crypto/chacha20poly1305.vl"
+#line 209 "std/crypto/chacha20poly1305.vl"
         return NULL;
     }
-#line 315 "std/crypto/chacha20poly1305.vl"
-    ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(heap_alloc(sizeof(ChaCha20Poly1305Handle))));
-#line 316 "std/crypto/chacha20poly1305.vl"
-    if ((h == NULL)) {
-#line 316 "std/crypto/chacha20poly1305.vl"
-        return NULL;
-    }
-#line 318 "std/crypto/chacha20poly1305.vl"
-    h->key = ((uint8_t*)(heap_alloc(32)));
-#line 319 "std/crypto/chacha20poly1305.vl"
-    h->nonce = ((uint8_t*)(heap_alloc(12)));
-#line 320 "std/crypto/chacha20poly1305.vl"
-    if (((h->key == NULL) || (h->nonce == NULL))) {
-#line 321 "std/crypto/chacha20poly1305.vl"
-        if ((h->key != NULL)) {
-#line 321 "std/crypto/chacha20poly1305.vl"
-            crypto_zero(h->key, 32);
-#line 321 "std/crypto/chacha20poly1305.vl"
-            heap_free(((void*)(h->key)));
-        }
-#line 322 "std/crypto/chacha20poly1305.vl"
-        if ((h->nonce != NULL)) {
-#line 322 "std/crypto/chacha20poly1305.vl"
-            crypto_zero(h->nonce, 12);
-#line 322 "std/crypto/chacha20poly1305.vl"
-            heap_free(((void*)(h->nonce)));
-        }
-#line 323 "std/crypto/chacha20poly1305.vl"
-        heap_free(((void*)(h)));
-#line 324 "std/crypto/chacha20poly1305.vl"
-        return NULL;
-    }
-#line 327 "std/crypto/chacha20poly1305.vl"
-    size_t i = 0;
-#line 328 "std/crypto/chacha20poly1305.vl"
-    for (int32_t it = 0; (velo_cmp_lt_u_s(i, 32)); it++) {
-#line 328 "std/crypto/chacha20poly1305.vl"
-        h->key[i] = key[i];
-#line 328 "std/crypto/chacha20poly1305.vl"
-        i += 1;
+#line 210 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(buf, total);
+#line 212 "std/crypto/chacha20poly1305.vl"
+    size_t offset = 0;
+#line 213 "std/crypto/chacha20poly1305.vl"
+    if ((velo_cmp_gt_u_s(aad_len, 0) && (aad != NULL))) {
+#line 214 "std/crypto/chacha20poly1305.vl"
+        size_t i = 0;
+#line 215 "std/crypto/chacha20poly1305.vl"
+        for (int32_t it = 0; ((i < aad_len)); it++) {
+#line 215 "std/crypto/chacha20poly1305.vl"
+            buf[(offset + i)] = aad[i];
+#line 215 "std/crypto/chacha20poly1305.vl"
+            i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_663: __attribute__((unused));
+            __loop_cont_663: __attribute__((unused));
 #else
-        __loop_cont_663: ;
+            __loop_cont_663: ;
 #endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_663: __attribute__((unused));
-#else
-    __loop_break_663: ;
-#endif
-#line 330 "std/crypto/chacha20poly1305.vl"
-    if ((nonce != NULL)) {
-#line 331 "std/crypto/chacha20poly1305.vl"
-        if (velo_cmp_ne_u_s(nonce_len, 12)) {
-#line 332 "std/crypto/chacha20poly1305.vl"
-            crypto_zero(h->key, 32);
-#line 332 "std/crypto/chacha20poly1305.vl"
-            crypto_zero(h->nonce, 12);
-#line 333 "std/crypto/chacha20poly1305.vl"
-            heap_free(((void*)(h->key)));
-#line 333 "std/crypto/chacha20poly1305.vl"
-            heap_free(((void*)(h->nonce)));
-#line 333 "std/crypto/chacha20poly1305.vl"
-            heap_free(((void*)(h)));
-#line 334 "std/crypto/chacha20poly1305.vl"
-            return NULL;
         }
-#line 336 "std/crypto/chacha20poly1305.vl"
-        i = 0;
-#line 337 "std/crypto/chacha20poly1305.vl"
-        for (int32_t it = 0; (velo_cmp_lt_u_s(i, 12)); it++) {
-#line 337 "std/crypto/chacha20poly1305.vl"
-            h->nonce[i] = nonce[i];
-#line 337 "std/crypto/chacha20poly1305.vl"
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_663: __attribute__((unused));
+#else
+        __loop_break_663: ;
+#endif
+#line 216 "std/crypto/chacha20poly1305.vl"
+        offset += aad_len;
+    }
+#line 218 "std/crypto/chacha20poly1305.vl"
+    offset += pad_aad;
+#line 220 "std/crypto/chacha20poly1305.vl"
+    if ((velo_cmp_gt_u_s(ct_len, 0) && (ct != NULL))) {
+#line 221 "std/crypto/chacha20poly1305.vl"
+        size_t i = 0;
+#line 222 "std/crypto/chacha20poly1305.vl"
+        for (int32_t it = 0; ((i < ct_len)); it++) {
+#line 222 "std/crypto/chacha20poly1305.vl"
+            buf[(offset + i)] = ct[i];
+#line 222 "std/crypto/chacha20poly1305.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_664: __attribute__((unused));
@@ -67776,121 +67967,397 @@ ChaCha20Poly1305Handle* chacha20poly1305_handle_new(uint8_t* key, size_t key_len
 #else
         __loop_break_664: ;
 #endif
-    } else {
-#line 339 "std/crypto/chacha20poly1305.vl"
-        _Velo_Or_bool_string res = crypto_random_bytes(h->nonce, 12);
-#line 340 "std/crypto/chacha20poly1305.vl"
-        if ((!(res).ok)) {
-#line 341 "std/crypto/chacha20poly1305.vl"
+#line 223 "std/crypto/chacha20poly1305.vl"
+        offset += ct_len;
+    }
+#line 225 "std/crypto/chacha20poly1305.vl"
+    offset += pad_ct;
+#line 227 "std/crypto/chacha20poly1305.vl"
+    uint64_t aad_u64 = ((uint64_t)(aad_len));
+#line 228 "std/crypto/chacha20poly1305.vl"
+    size_t b = 0;
+#line 229 "std/crypto/chacha20poly1305.vl"
+    for (int32_t it = 0; (velo_cmp_lt_u_s(b, 8)); it++) {
+#line 229 "std/crypto/chacha20poly1305.vl"
+        buf[(offset + b)] = ((uint8_t)(((aad_u64 >> ((uint64_t)((b * 8)))) & 0xff)));
+#line 229 "std/crypto/chacha20poly1305.vl"
+        b += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_665: __attribute__((unused));
+#else
+        __loop_cont_665: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_665: __attribute__((unused));
+#else
+    __loop_break_665: ;
+#endif
+#line 230 "std/crypto/chacha20poly1305.vl"
+    offset += 8;
+#line 232 "std/crypto/chacha20poly1305.vl"
+    uint64_t ct_u64 = ((uint64_t)(ct_len));
+#line 233 "std/crypto/chacha20poly1305.vl"
+    b = 0;
+#line 234 "std/crypto/chacha20poly1305.vl"
+    for (int32_t it = 0; (velo_cmp_lt_u_s(b, 8)); it++) {
+#line 234 "std/crypto/chacha20poly1305.vl"
+        buf[(offset + b)] = ((uint8_t)(((ct_u64 >> ((uint64_t)((b * 8)))) & 0xff)));
+#line 234 "std/crypto/chacha20poly1305.vl"
+        b += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_666: __attribute__((unused));
+#else
+        __loop_cont_666: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_666: __attribute__((unused));
+#else
+    __loop_break_666: ;
+#endif
+#line 236 "std/crypto/chacha20poly1305.vl"
+    return buf;
+}
+
+#line 239 "std/crypto/chacha20poly1305.vl"
+void chacha20poly1305_encrypt(uint8_t* key, uint8_t* nonce, uint8_t* aad, size_t aad_len, uint8_t* plaintext, size_t pt_len, uint8_t* out_ciphertext, uint8_t* out_tag) {
+#line 240 "std/crypto/chacha20poly1305.vl"
+    uint8_t* poly_key_block = ((uint8_t*)(heap_alloc(64)));
+#line 241 "std/crypto/chacha20poly1305.vl"
+    chacha20_block(key, 0, nonce, poly_key_block);
+#line 243 "std/crypto/chacha20poly1305.vl"
+    if (((velo_cmp_gt_u_s(pt_len, 0) && (plaintext != NULL)) && (out_ciphertext != NULL))) {
+#line 244 "std/crypto/chacha20poly1305.vl"
+        chacha20_crypt(key, 1, nonce, plaintext, pt_len, out_ciphertext);
+    }
+#line 247 "std/crypto/chacha20poly1305.vl"
+    size_t mac_data_len = 0;
+#line 248 "std/crypto/chacha20poly1305.vl"
+    uint8_t* mac_data = chacha20poly1305_build_mac_data(aad, aad_len, out_ciphertext, pt_len, (&(mac_data_len)));
+#line 250 "std/crypto/chacha20poly1305.vl"
+    if ((mac_data != NULL)) {
+#line 251 "std/crypto/chacha20poly1305.vl"
+        poly1305_mac(poly_key_block, mac_data, mac_data_len, out_tag);
+#line 252 "std/crypto/chacha20poly1305.vl"
+        crypto_zero(mac_data, mac_data_len);
+#line 253 "std/crypto/chacha20poly1305.vl"
+        heap_free(((void*)(mac_data)));
+    }
+#line 256 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(poly_key_block, 64);
+#line 257 "std/crypto/chacha20poly1305.vl"
+    heap_free(((void*)(poly_key_block)));
+}
+
+#line 260 "std/crypto/chacha20poly1305.vl"
+bool chacha20poly1305_decrypt(uint8_t* key, uint8_t* nonce, uint8_t* aad, size_t aad_len, uint8_t* ciphertext, size_t ct_len, uint8_t* expected_tag, uint8_t* out_plaintext) {
+#line 261 "std/crypto/chacha20poly1305.vl"
+    uint8_t* poly_key_block = ((uint8_t*)(heap_alloc(64)));
+#line 262 "std/crypto/chacha20poly1305.vl"
+    chacha20_block(key, 0, nonce, poly_key_block);
+#line 264 "std/crypto/chacha20poly1305.vl"
+    size_t mac_data_len = 0;
+#line 265 "std/crypto/chacha20poly1305.vl"
+    uint8_t* mac_data = chacha20poly1305_build_mac_data(aad, aad_len, ciphertext, ct_len, (&(mac_data_len)));
+#line 266 "std/crypto/chacha20poly1305.vl"
+    if ((mac_data == NULL)) {
+#line 267 "std/crypto/chacha20poly1305.vl"
+        crypto_zero(poly_key_block, 64);
+#line 268 "std/crypto/chacha20poly1305.vl"
+        heap_free(((void*)(poly_key_block)));
+#line 269 "std/crypto/chacha20poly1305.vl"
+        return false;
+    }
+#line 272 "std/crypto/chacha20poly1305.vl"
+    uint8_t* computed_tag = ((uint8_t*)(heap_alloc(16)));
+#line 273 "std/crypto/chacha20poly1305.vl"
+    poly1305_mac(poly_key_block, mac_data, mac_data_len, computed_tag);
+#line 275 "std/crypto/chacha20poly1305.vl"
+    bool valid = crypto_secure_eq(computed_tag, expected_tag, 16);
+#line 277 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(poly_key_block, 64);
+#line 277 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(mac_data, mac_data_len);
+#line 277 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(computed_tag, 16);
+#line 278 "std/crypto/chacha20poly1305.vl"
+    heap_free(((void*)(poly_key_block)));
+#line 278 "std/crypto/chacha20poly1305.vl"
+    heap_free(((void*)(mac_data)));
+#line 278 "std/crypto/chacha20poly1305.vl"
+    heap_free(((void*)(computed_tag)));
+#line 280 "std/crypto/chacha20poly1305.vl"
+    if ((!valid)) {
+#line 280 "std/crypto/chacha20poly1305.vl"
+        return false;
+    }
+#line 282 "std/crypto/chacha20poly1305.vl"
+    if (((velo_cmp_gt_u_s(ct_len, 0) && (ciphertext != NULL)) && (out_plaintext != NULL))) {
+#line 283 "std/crypto/chacha20poly1305.vl"
+        chacha20_crypt(key, 1, nonce, ciphertext, ct_len, out_plaintext);
+    }
+#line 285 "std/crypto/chacha20poly1305.vl"
+    return true;
+}
+
+#line 293 "std/crypto/chacha20poly1305.vl"
+_Velo_Or_bool_string chacha20poly1305_random_nonce(uint8_t* out_nonce) {
+#line 294 "std/crypto/chacha20poly1305.vl"
+    if ((out_nonce == NULL)) {
+#line 294 "std/crypto/chacha20poly1305.vl"
+        return (_Velo_Or_bool_string){ .ok = false, .as = { .err = "null nonce buffer" } };
+    }
+#line 295 "std/crypto/chacha20poly1305.vl"
+    _Velo_Or_bool_string res = crypto_random_bytes(out_nonce, 12);
+#line 296 "std/crypto/chacha20poly1305.vl"
+    if ((!(res).ok)) {
+#line 296 "std/crypto/chacha20poly1305.vl"
+        return (_Velo_Or_bool_string){ .ok = false, .as = { .err = (res).as.err } };
+    }
+#line 297 "std/crypto/chacha20poly1305.vl"
+    return (_Velo_Or_bool_string){ .ok = true, .as = { .val = true } };
+}
+
+#line 301 "std/crypto/chacha20poly1305.vl"
+const char* chacha20poly1305_random_nonce_hex(void) {
+#line 302 "std/crypto/chacha20poly1305.vl"
+    uint8_t* buf = ((uint8_t*)(heap_alloc(12)));
+#line 303 "std/crypto/chacha20poly1305.vl"
+    if ((buf == NULL)) {
+#line 303 "std/crypto/chacha20poly1305.vl"
+        return "";
+    }
+#line 304 "std/crypto/chacha20poly1305.vl"
+    _Velo_Or_bool_string res = crypto_random_bytes(buf, 12);
+#line 305 "std/crypto/chacha20poly1305.vl"
+    if ((!(res).ok)) {
+#line 306 "std/crypto/chacha20poly1305.vl"
+        crypto_zero(buf, 12);
+#line 306 "std/crypto/chacha20poly1305.vl"
+        heap_free(((void*)(buf)));
+#line 307 "std/crypto/chacha20poly1305.vl"
+        return "";
+    }
+#line 309 "std/crypto/chacha20poly1305.vl"
+    const char* hex = bytes_to_hex(buf, 12);
+#line 310 "std/crypto/chacha20poly1305.vl"
+    crypto_zero(buf, 12);
+#line 310 "std/crypto/chacha20poly1305.vl"
+    heap_free(((void*)(buf)));
+#line 311 "std/crypto/chacha20poly1305.vl"
+    return hex;
+}
+
+#line 315 "std/crypto/chacha20poly1305.vl"
+ChaCha20Poly1305Handle* chacha20poly1305_handle_new(uint8_t* key, size_t key_len, uint8_t* nonce, size_t nonce_len) {
+#line 316 "std/crypto/chacha20poly1305.vl"
+    if (((key == NULL) || velo_cmp_ne_u_s(key_len, 32))) {
+#line 316 "std/crypto/chacha20poly1305.vl"
+        return NULL;
+    }
+#line 317 "std/crypto/chacha20poly1305.vl"
+    ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(heap_alloc(sizeof(ChaCha20Poly1305Handle))));
+#line 318 "std/crypto/chacha20poly1305.vl"
+    if ((h == NULL)) {
+#line 318 "std/crypto/chacha20poly1305.vl"
+        return NULL;
+    }
+#line 320 "std/crypto/chacha20poly1305.vl"
+    h->key = ((uint8_t*)(heap_alloc(32)));
+#line 321 "std/crypto/chacha20poly1305.vl"
+    h->nonce = ((uint8_t*)(heap_alloc(12)));
+#line 322 "std/crypto/chacha20poly1305.vl"
+    if (((h->key == NULL) || (h->nonce == NULL))) {
+#line 323 "std/crypto/chacha20poly1305.vl"
+        if ((h->key != NULL)) {
+#line 323 "std/crypto/chacha20poly1305.vl"
             crypto_zero(h->key, 32);
-#line 341 "std/crypto/chacha20poly1305.vl"
-            crypto_zero(h->nonce, 12);
-#line 342 "std/crypto/chacha20poly1305.vl"
+#line 323 "std/crypto/chacha20poly1305.vl"
             heap_free(((void*)(h->key)));
-#line 342 "std/crypto/chacha20poly1305.vl"
+        }
+#line 324 "std/crypto/chacha20poly1305.vl"
+        if ((h->nonce != NULL)) {
+#line 324 "std/crypto/chacha20poly1305.vl"
+            crypto_zero(h->nonce, 12);
+#line 324 "std/crypto/chacha20poly1305.vl"
             heap_free(((void*)(h->nonce)));
-#line 342 "std/crypto/chacha20poly1305.vl"
+        }
+#line 325 "std/crypto/chacha20poly1305.vl"
+        heap_free(((void*)(h)));
+#line 326 "std/crypto/chacha20poly1305.vl"
+        return NULL;
+    }
+#line 329 "std/crypto/chacha20poly1305.vl"
+    size_t i = 0;
+#line 330 "std/crypto/chacha20poly1305.vl"
+    for (int32_t it = 0; (velo_cmp_lt_u_s(i, 32)); it++) {
+#line 330 "std/crypto/chacha20poly1305.vl"
+        h->key[i] = key[i];
+#line 330 "std/crypto/chacha20poly1305.vl"
+        i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_cont_667: __attribute__((unused));
+#else
+        __loop_cont_667: ;
+#endif
+    }
+#if defined(__GNUC__) || defined(__clang__)
+    __loop_break_667: __attribute__((unused));
+#else
+    __loop_break_667: ;
+#endif
+#line 332 "std/crypto/chacha20poly1305.vl"
+    if ((nonce != NULL)) {
+#line 333 "std/crypto/chacha20poly1305.vl"
+        if (velo_cmp_ne_u_s(nonce_len, 12)) {
+#line 334 "std/crypto/chacha20poly1305.vl"
+            crypto_zero(h->key, 32);
+#line 334 "std/crypto/chacha20poly1305.vl"
+            crypto_zero(h->nonce, 12);
+#line 335 "std/crypto/chacha20poly1305.vl"
+            heap_free(((void*)(h->key)));
+#line 335 "std/crypto/chacha20poly1305.vl"
+            heap_free(((void*)(h->nonce)));
+#line 335 "std/crypto/chacha20poly1305.vl"
             heap_free(((void*)(h)));
+#line 336 "std/crypto/chacha20poly1305.vl"
+            return NULL;
+        }
+#line 338 "std/crypto/chacha20poly1305.vl"
+        i = 0;
+#line 339 "std/crypto/chacha20poly1305.vl"
+        for (int32_t it = 0; (velo_cmp_lt_u_s(i, 12)); it++) {
+#line 339 "std/crypto/chacha20poly1305.vl"
+            h->nonce[i] = nonce[i];
+#line 339 "std/crypto/chacha20poly1305.vl"
+            i += 1;
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_668: __attribute__((unused));
+#else
+            __loop_cont_668: ;
+#endif
+        }
+#if defined(__GNUC__) || defined(__clang__)
+        __loop_break_668: __attribute__((unused));
+#else
+        __loop_break_668: ;
+#endif
+    } else {
+#line 341 "std/crypto/chacha20poly1305.vl"
+        _Velo_Or_bool_string res = crypto_random_bytes(h->nonce, 12);
+#line 342 "std/crypto/chacha20poly1305.vl"
+        if ((!(res).ok)) {
 #line 343 "std/crypto/chacha20poly1305.vl"
+            crypto_zero(h->key, 32);
+#line 343 "std/crypto/chacha20poly1305.vl"
+            crypto_zero(h->nonce, 12);
+#line 344 "std/crypto/chacha20poly1305.vl"
+            heap_free(((void*)(h->key)));
+#line 344 "std/crypto/chacha20poly1305.vl"
+            heap_free(((void*)(h->nonce)));
+#line 344 "std/crypto/chacha20poly1305.vl"
+            heap_free(((void*)(h)));
+#line 345 "std/crypto/chacha20poly1305.vl"
             return NULL;
         }
     }
-#line 347 "std/crypto/chacha20poly1305.vl"
+#line 349 "std/crypto/chacha20poly1305.vl"
     h->used = false;
-#line 348 "std/crypto/chacha20poly1305.vl"
+#line 350 "std/crypto/chacha20poly1305.vl"
     return h;
 }
 
-#line 353 "std/crypto/chacha20poly1305.vl"
-uint8_t* chacha20poly1305_handle_seal(ChaCha20Poly1305Handle* handle, uint8_t* plaintext, size_t pt_len, uint8_t* aad, size_t aad_len, uint8_t* out_tag) {
-#line 354 "std/crypto/chacha20poly1305.vl"
-    if ((handle == NULL)) {
-#line 354 "std/crypto/chacha20poly1305.vl"
-        return NULL;
-    }
 #line 355 "std/crypto/chacha20poly1305.vl"
-    ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(handle));
+uint8_t* chacha20poly1305_handle_seal(ChaCha20Poly1305Handle* handle, uint8_t* plaintext, size_t pt_len, uint8_t* aad, size_t aad_len, uint8_t* out_tag) {
 #line 356 "std/crypto/chacha20poly1305.vl"
-    if (h->used) {
+    if ((handle == NULL)) {
+#line 356 "std/crypto/chacha20poly1305.vl"
+        return NULL;
+    }
+#line 357 "std/crypto/chacha20poly1305.vl"
+    ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(handle));
 #line 358 "std/crypto/chacha20poly1305.vl"
-        return NULL;
-    }
+    if (h->used) {
 #line 360 "std/crypto/chacha20poly1305.vl"
-    h->used = true;
-#line 362 "std/crypto/chacha20poly1305.vl"
-    size_t alloc_len = ((velo_cmp_gt_u_s(pt_len, 0)) ? (pt_len) : (((size_t)(1))));
-#line 363 "std/crypto/chacha20poly1305.vl"
-    uint8_t* ct = ((uint8_t*)(heap_alloc(alloc_len)));
-#line 364 "std/crypto/chacha20poly1305.vl"
-    if ((ct == NULL)) {
-#line 364 "std/crypto/chacha20poly1305.vl"
         return NULL;
     }
+#line 362 "std/crypto/chacha20poly1305.vl"
+    h->used = true;
+#line 364 "std/crypto/chacha20poly1305.vl"
+    size_t alloc_len = ((velo_cmp_gt_u_s(pt_len, 0)) ? (pt_len) : (((size_t)(1))));
+#line 365 "std/crypto/chacha20poly1305.vl"
+    uint8_t* ct = ((uint8_t*)(heap_alloc(alloc_len)));
 #line 366 "std/crypto/chacha20poly1305.vl"
+    if ((ct == NULL)) {
+#line 366 "std/crypto/chacha20poly1305.vl"
+        return NULL;
+    }
+#line 368 "std/crypto/chacha20poly1305.vl"
     chacha20poly1305_encrypt(h->key, h->nonce, aad, aad_len, plaintext, pt_len, ct, out_tag);
-#line 367 "std/crypto/chacha20poly1305.vl"
+#line 369 "std/crypto/chacha20poly1305.vl"
     return ct;
 }
 
-#line 371 "std/crypto/chacha20poly1305.vl"
+#line 373 "std/crypto/chacha20poly1305.vl"
 bool chacha20poly1305_handle_open(ChaCha20Poly1305Handle* handle, uint8_t* ciphertext, size_t ct_len, uint8_t* aad, size_t aad_len, uint8_t* tag, uint8_t* out_plaintext) {
-#line 372 "std/crypto/chacha20poly1305.vl"
+#line 374 "std/crypto/chacha20poly1305.vl"
     if ((handle == NULL)) {
-#line 372 "std/crypto/chacha20poly1305.vl"
+#line 374 "std/crypto/chacha20poly1305.vl"
         return false;
     }
-#line 373 "std/crypto/chacha20poly1305.vl"
+#line 375 "std/crypto/chacha20poly1305.vl"
     ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(handle));
-#line 374 "std/crypto/chacha20poly1305.vl"
+#line 376 "std/crypto/chacha20poly1305.vl"
     return chacha20poly1305_decrypt(h->key, h->nonce, aad, aad_len, ciphertext, ct_len, tag, out_plaintext);
 }
 
-#line 378 "std/crypto/chacha20poly1305.vl"
+#line 380 "std/crypto/chacha20poly1305.vl"
 uint8_t* chacha20poly1305_handle_nonce(ChaCha20Poly1305Handle* handle) {
-#line 379 "std/crypto/chacha20poly1305.vl"
+#line 381 "std/crypto/chacha20poly1305.vl"
     if ((handle == NULL)) {
-#line 379 "std/crypto/chacha20poly1305.vl"
+#line 381 "std/crypto/chacha20poly1305.vl"
         return NULL;
     }
-#line 380 "std/crypto/chacha20poly1305.vl"
+#line 382 "std/crypto/chacha20poly1305.vl"
     return ((ChaCha20Poly1305Handle*)(handle))->nonce;
 }
 
-#line 384 "std/crypto/chacha20poly1305.vl"
+#line 386 "std/crypto/chacha20poly1305.vl"
 bool chacha20poly1305_handle_is_used(ChaCha20Poly1305Handle* handle) {
-#line 385 "std/crypto/chacha20poly1305.vl"
+#line 387 "std/crypto/chacha20poly1305.vl"
     if ((handle == NULL)) {
-#line 385 "std/crypto/chacha20poly1305.vl"
+#line 387 "std/crypto/chacha20poly1305.vl"
         return true;
     }
-#line 386 "std/crypto/chacha20poly1305.vl"
+#line 388 "std/crypto/chacha20poly1305.vl"
     return ((ChaCha20Poly1305Handle*)(handle))->used;
 }
 
-#line 390 "std/crypto/chacha20poly1305.vl"
+#line 392 "std/crypto/chacha20poly1305.vl"
 void chacha20poly1305_handle_free(ChaCha20Poly1305Handle* handle) {
-#line 391 "std/crypto/chacha20poly1305.vl"
+#line 393 "std/crypto/chacha20poly1305.vl"
     if ((handle == NULL)) {
-#line 391 "std/crypto/chacha20poly1305.vl"
+#line 393 "std/crypto/chacha20poly1305.vl"
         return;
     }
-#line 392 "std/crypto/chacha20poly1305.vl"
+#line 394 "std/crypto/chacha20poly1305.vl"
     ChaCha20Poly1305Handle* h = ((ChaCha20Poly1305Handle*)(handle));
-#line 393 "std/crypto/chacha20poly1305.vl"
+#line 395 "std/crypto/chacha20poly1305.vl"
     if ((h->key != NULL)) {
-#line 393 "std/crypto/chacha20poly1305.vl"
+#line 395 "std/crypto/chacha20poly1305.vl"
         crypto_zero(h->key, 32);
-#line 393 "std/crypto/chacha20poly1305.vl"
+#line 395 "std/crypto/chacha20poly1305.vl"
         heap_free(((void*)(h->key)));
     }
-#line 394 "std/crypto/chacha20poly1305.vl"
+#line 396 "std/crypto/chacha20poly1305.vl"
     if ((h->nonce != NULL)) {
-#line 394 "std/crypto/chacha20poly1305.vl"
+#line 396 "std/crypto/chacha20poly1305.vl"
         crypto_zero(h->nonce, 12);
-#line 394 "std/crypto/chacha20poly1305.vl"
+#line 396 "std/crypto/chacha20poly1305.vl"
         heap_free(((void*)(h->nonce)));
     }
-#line 395 "std/crypto/chacha20poly1305.vl"
+#line 397 "std/crypto/chacha20poly1305.vl"
     heap_free(((void*)(h)));
 }
 
@@ -67958,15 +68425,15 @@ bool hkdf_sha256_expand(uint8_t* prk, size_t prk_len, uint8_t* info, size_t info
 #line 40 "std/crypto/hkdf.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_666: __attribute__((unused));
+                __loop_cont_670: __attribute__((unused));
 #else
-                __loop_cont_666: ;
+                __loop_cont_670: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_666: __attribute__((unused));
+            __loop_break_670: __attribute__((unused));
 #else
-            __loop_break_666: ;
+            __loop_break_670: ;
 #endif
         }
 #line 42 "std/crypto/hkdf.vl"
@@ -67982,15 +68449,15 @@ bool hkdf_sha256_expand(uint8_t* prk, size_t prk_len, uint8_t* info, size_t info
 #line 44 "std/crypto/hkdf.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-                __loop_cont_667: __attribute__((unused));
+                __loop_cont_671: __attribute__((unused));
 #else
-                __loop_cont_667: ;
+                __loop_cont_671: ;
 #endif
             }
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_break_667: __attribute__((unused));
+            __loop_break_671: __attribute__((unused));
 #else
-            __loop_break_667: ;
+            __loop_break_671: ;
 #endif
         }
 #line 46 "std/crypto/hkdf.vl"
@@ -68017,30 +68484,30 @@ bool hkdf_sha256_expand(uint8_t* prk, size_t prk_len, uint8_t* info, size_t info
 #line 59 "std/crypto/hkdf.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_668: __attribute__((unused));
+            __loop_cont_672: __attribute__((unused));
 #else
-            __loop_cont_668: ;
+            __loop_cont_672: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_668: __attribute__((unused));
+        __loop_break_672: __attribute__((unused));
 #else
-        __loop_break_668: ;
+        __loop_break_672: ;
 #endif
 #line 61 "std/crypto/hkdf.vl"
         okm_pos += copy_len;
 #line 62 "std/crypto/hkdf.vl"
         round += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_665: __attribute__((unused));
+        __loop_cont_669: __attribute__((unused));
 #else
-        __loop_cont_665: ;
+        __loop_cont_669: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_665: __attribute__((unused));
+    __loop_break_669: __attribute__((unused));
 #else
-    __loop_break_665: ;
+    __loop_break_669: ;
 #endif
 #line 65 "std/crypto/hkdf.vl"
     crypto_zero(t, 32);
@@ -68116,15 +68583,15 @@ bool tls13_hkdf_expand_label(uint8_t* secret, const char* label, uint8_t* contex
 #line 106 "std/crypto/hkdf.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_669: __attribute__((unused));
+        __loop_cont_673: __attribute__((unused));
 #else
-        __loop_cont_669: ;
+        __loop_cont_673: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_669: __attribute__((unused));
+    __loop_break_673: __attribute__((unused));
 #else
-    __loop_break_669: ;
+    __loop_break_673: ;
 #endif
 #line 107 "std/crypto/hkdf.vl"
     i = 0;
@@ -68137,15 +68604,15 @@ bool tls13_hkdf_expand_label(uint8_t* secret, const char* label, uint8_t* contex
 #line 108 "std/crypto/hkdf.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_670: __attribute__((unused));
+        __loop_cont_674: __attribute__((unused));
 #else
-        __loop_cont_670: ;
+        __loop_cont_674: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_670: __attribute__((unused));
+    __loop_break_674: __attribute__((unused));
 #else
-    __loop_break_670: ;
+    __loop_break_674: ;
 #endif
 #line 111 "std/crypto/hkdf.vl"
     hkdf_label[pos] = ((uint8_t)(context_len));
@@ -68164,15 +68631,15 @@ bool tls13_hkdf_expand_label(uint8_t* secret, const char* label, uint8_t* contex
 #line 115 "std/crypto/hkdf.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_671: __attribute__((unused));
+            __loop_cont_675: __attribute__((unused));
 #else
-            __loop_cont_671: ;
+            __loop_cont_675: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_671: __attribute__((unused));
+        __loop_break_675: __attribute__((unused));
 #else
-        __loop_break_671: ;
+        __loop_break_675: ;
 #endif
     }
 #line 118 "std/crypto/hkdf.vl"
@@ -68214,15 +68681,15 @@ void x25519_car(int64_t* o) {
 #line 28 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_672: __attribute__((unused));
+        __loop_cont_676: __attribute__((unused));
 #else
-        __loop_cont_672: ;
+        __loop_cont_676: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_672: __attribute__((unused));
+    __loop_break_676: __attribute__((unused));
 #else
-    __loop_break_672: ;
+    __loop_break_676: ;
 #endif
 }
 
@@ -68243,15 +68710,15 @@ void x25519_sel(int64_t* p, int64_t* q, int32_t b) {
 #line 39 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_673: __attribute__((unused));
+        __loop_cont_677: __attribute__((unused));
 #else
-        __loop_cont_673: ;
+        __loop_cont_677: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_673: __attribute__((unused));
+    __loop_break_677: __attribute__((unused));
 #else
-    __loop_break_673: ;
+    __loop_break_677: ;
 #endif
 }
 
@@ -68270,15 +68737,15 @@ void x25519_pack(uint8_t* out_bytes, int64_t* n) {
 #line 47 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_674: __attribute__((unused));
+        __loop_cont_678: __attribute__((unused));
 #else
-        __loop_cont_674: ;
+        __loop_cont_678: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_674: __attribute__((unused));
+    __loop_break_678: __attribute__((unused));
 #else
-    __loop_break_674: ;
+    __loop_break_678: ;
 #endif
 #line 49 "std/crypto/x25519.vl"
     x25519_car(t);
@@ -68303,15 +68770,15 @@ void x25519_pack(uint8_t* out_bytes, int64_t* n) {
 #line 60 "std/crypto/x25519.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_676: __attribute__((unused));
+            __loop_cont_680: __attribute__((unused));
 #else
-            __loop_cont_676: ;
+            __loop_cont_680: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_676: __attribute__((unused));
+        __loop_break_680: __attribute__((unused));
 #else
-        __loop_break_676: ;
+        __loop_break_680: ;
 #endif
 #line 62 "std/crypto/x25519.vl"
         m[15] = ((t[15] - ((int64_t)(0x7fff))) - ((m[14] >> 16) & ((int64_t)(1))));
@@ -68324,15 +68791,15 @@ void x25519_pack(uint8_t* out_bytes, int64_t* n) {
 #line 66 "std/crypto/x25519.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_675: __attribute__((unused));
+        __loop_cont_679: __attribute__((unused));
 #else
-        __loop_cont_675: ;
+        __loop_cont_679: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_675: __attribute__((unused));
+    __loop_break_679: __attribute__((unused));
 #else
-    __loop_break_675: ;
+    __loop_break_679: ;
 #endif
 #line 69 "std/crypto/x25519.vl"
     i = 0;
@@ -68345,15 +68812,15 @@ void x25519_pack(uint8_t* out_bytes, int64_t* n) {
 #line 73 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_677: __attribute__((unused));
+        __loop_cont_681: __attribute__((unused));
 #else
-        __loop_cont_677: ;
+        __loop_cont_681: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_677: __attribute__((unused));
+    __loop_break_681: __attribute__((unused));
 #else
-    __loop_break_677: ;
+    __loop_break_681: ;
 #endif
 #line 76 "std/crypto/x25519.vl"
     crypto_zero(((uint8_t*)(t)), (16 * 8));
@@ -68380,15 +68847,15 @@ void x25519_unpack(int64_t* o, uint8_t* in_bytes) {
 #line 88 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_678: __attribute__((unused));
+        __loop_cont_682: __attribute__((unused));
 #else
-        __loop_cont_678: ;
+        __loop_cont_682: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_678: __attribute__((unused));
+    __loop_break_682: __attribute__((unused));
 #else
-    __loop_break_678: ;
+    __loop_break_682: ;
 #endif
 #line 90 "std/crypto/x25519.vl"
     o[15] &= ((int64_t)(0x7fff));
@@ -68405,15 +68872,15 @@ void x25519_add(int64_t* o, int64_t* a, int64_t* b) {
 #line 95 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_679: __attribute__((unused));
+        __loop_cont_683: __attribute__((unused));
 #else
-        __loop_cont_679: ;
+        __loop_cont_683: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_679: __attribute__((unused));
+    __loop_break_683: __attribute__((unused));
 #else
-    __loop_break_679: ;
+    __loop_break_683: ;
 #endif
 }
 
@@ -68428,15 +68895,15 @@ void x25519_sub(int64_t* o, int64_t* a, int64_t* b) {
 #line 100 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_680: __attribute__((unused));
+        __loop_cont_684: __attribute__((unused));
 #else
-        __loop_cont_680: ;
+        __loop_cont_684: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_680: __attribute__((unused));
+    __loop_break_684: __attribute__((unused));
 #else
-    __loop_break_680: ;
+    __loop_break_684: ;
 #endif
 }
 
@@ -68459,28 +68926,28 @@ void x25519_mul(int64_t* o, int64_t* a, int64_t* b) {
 #line 112 "std/crypto/x25519.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_682: __attribute__((unused));
+            __loop_cont_686: __attribute__((unused));
 #else
-            __loop_cont_682: ;
+            __loop_cont_686: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_682: __attribute__((unused));
+        __loop_break_686: __attribute__((unused));
 #else
-        __loop_break_682: ;
+        __loop_break_686: ;
 #endif
 #line 114 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_681: __attribute__((unused));
+        __loop_cont_685: __attribute__((unused));
 #else
-        __loop_cont_681: ;
+        __loop_cont_685: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_681: __attribute__((unused));
+    __loop_break_685: __attribute__((unused));
 #else
-    __loop_break_681: ;
+    __loop_break_685: ;
 #endif
 #line 117 "std/crypto/x25519.vl"
     i = 0;
@@ -68491,15 +68958,15 @@ void x25519_mul(int64_t* o, int64_t* a, int64_t* b) {
 #line 120 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_683: __attribute__((unused));
+        __loop_cont_687: __attribute__((unused));
 #else
-        __loop_cont_683: ;
+        __loop_cont_687: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_683: __attribute__((unused));
+    __loop_break_687: __attribute__((unused));
 #else
-    __loop_break_683: ;
+    __loop_break_687: ;
 #endif
 #line 123 "std/crypto/x25519.vl"
     i = 0;
@@ -68510,15 +68977,15 @@ void x25519_mul(int64_t* o, int64_t* a, int64_t* b) {
 #line 124 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_684: __attribute__((unused));
+        __loop_cont_688: __attribute__((unused));
 #else
-        __loop_cont_684: ;
+        __loop_cont_688: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_684: __attribute__((unused));
+    __loop_break_688: __attribute__((unused));
 #else
-    __loop_break_684: ;
+    __loop_break_688: ;
 #endif
 #line 126 "std/crypto/x25519.vl"
     x25519_car(o);
@@ -68549,15 +69016,15 @@ void x25519_inv(int64_t* o, int64_t* inp) {
 #line 140 "std/crypto/x25519.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_685: __attribute__((unused));
+        __loop_cont_689: __attribute__((unused));
 #else
-        __loop_cont_685: ;
+        __loop_cont_689: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_685: __attribute__((unused));
+    __loop_break_689: __attribute__((unused));
 #else
-    __loop_break_685: ;
+    __loop_break_689: ;
 #endif
 #line 142 "std/crypto/x25519.vl"
     int32_t a = 253;
@@ -68573,15 +69040,15 @@ void x25519_inv(int64_t* o, int64_t* inp) {
 #line 148 "std/crypto/x25519.vl"
         a -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_686: __attribute__((unused));
+        __loop_cont_690: __attribute__((unused));
 #else
-        __loop_cont_686: ;
+        __loop_cont_690: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_686: __attribute__((unused));
+    __loop_break_690: __attribute__((unused));
 #else
-    __loop_break_686: ;
+    __loop_break_690: ;
 #endif
 #line 151 "std/crypto/x25519.vl"
     k = 0;
@@ -68592,15 +69059,15 @@ void x25519_inv(int64_t* o, int64_t* inp) {
 #line 152 "std/crypto/x25519.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_687: __attribute__((unused));
+        __loop_cont_691: __attribute__((unused));
 #else
-        __loop_cont_687: ;
+        __loop_cont_691: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_687: __attribute__((unused));
+    __loop_break_691: __attribute__((unused));
 #else
-    __loop_break_687: ;
+    __loop_break_691: ;
 #endif
 #line 154 "std/crypto/x25519.vl"
     crypto_zero(((uint8_t*)(c)), (16 * 8));
@@ -68621,15 +69088,15 @@ void x25519_pow2523(int64_t* o, int64_t* inp) {
 #line 161 "std/crypto/x25519.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_688: __attribute__((unused));
+        __loop_cont_692: __attribute__((unused));
 #else
-        __loop_cont_688: ;
+        __loop_cont_692: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_688: __attribute__((unused));
+    __loop_break_692: __attribute__((unused));
 #else
-    __loop_break_688: ;
+    __loop_break_692: ;
 #endif
 #line 163 "std/crypto/x25519.vl"
     int32_t a = 250;
@@ -68645,15 +69112,15 @@ void x25519_pow2523(int64_t* o, int64_t* inp) {
 #line 169 "std/crypto/x25519.vl"
         a -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_689: __attribute__((unused));
+        __loop_cont_693: __attribute__((unused));
 #else
-        __loop_cont_689: ;
+        __loop_cont_693: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_689: __attribute__((unused));
+    __loop_break_693: __attribute__((unused));
 #else
-    __loop_break_689: ;
+    __loop_break_693: ;
 #endif
 #line 172 "std/crypto/x25519.vl"
     k = 0;
@@ -68664,15 +69131,15 @@ void x25519_pow2523(int64_t* o, int64_t* inp) {
 #line 173 "std/crypto/x25519.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_690: __attribute__((unused));
+        __loop_cont_694: __attribute__((unused));
 #else
-        __loop_cont_690: ;
+        __loop_cont_694: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_690: __attribute__((unused));
+    __loop_break_694: __attribute__((unused));
 #else
-    __loop_break_690: ;
+    __loop_break_694: ;
 #endif
 #line 175 "std/crypto/x25519.vl"
     crypto_zero(((uint8_t*)(c)), (16 * 8));
@@ -68738,15 +69205,15 @@ bool x25519_scalarmult(uint8_t* scalar, uint8_t* point, uint8_t* out_shared) {
 #line 210 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_691: __attribute__((unused));
+        __loop_cont_695: __attribute__((unused));
 #else
-        __loop_cont_691: ;
+        __loop_cont_695: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_691: __attribute__((unused));
+    __loop_break_695: __attribute__((unused));
 #else
-    __loop_break_691: ;
+    __loop_break_695: ;
 #endif
 #line 211 "std/crypto/x25519.vl"
     z[0] &= ((uint8_t)(248));
@@ -68773,15 +69240,15 @@ bool x25519_scalarmult(uint8_t* scalar, uint8_t* point, uint8_t* out_shared) {
 #line 218 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_692: __attribute__((unused));
+        __loop_cont_696: __attribute__((unused));
 #else
-        __loop_cont_692: ;
+        __loop_cont_696: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_692: __attribute__((unused));
+    __loop_break_696: __attribute__((unused));
 #else
-    __loop_break_692: ;
+    __loop_break_696: ;
 #endif
 #line 219 "std/crypto/x25519.vl"
     int64_t* c = ((int64_t*)(heap_alloc((16 * 8))));
@@ -68862,15 +69329,15 @@ bool x25519_scalarmult(uint8_t* scalar, uint8_t* point, uint8_t* out_shared) {
 #line 245 "std/crypto/x25519.vl"
         bit_idx -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_693: __attribute__((unused));
+        __loop_cont_697: __attribute__((unused));
 #else
-        __loop_cont_693: ;
+        __loop_cont_697: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_693: __attribute__((unused));
+    __loop_break_697: __attribute__((unused));
 #else
-    __loop_break_693: ;
+    __loop_break_697: ;
 #endif
 #line 248 "std/crypto/x25519.vl"
     int64_t* inv_c = ((int64_t*)(heap_alloc((16 * 8))));
@@ -68893,15 +69360,15 @@ bool x25519_scalarmult(uint8_t* scalar, uint8_t* point, uint8_t* out_shared) {
 #line 256 "std/crypto/x25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_694: __attribute__((unused));
+        __loop_cont_698: __attribute__((unused));
 #else
-        __loop_cont_694: ;
+        __loop_cont_698: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_694: __attribute__((unused));
+    __loop_break_698: __attribute__((unused));
 #else
-    __loop_break_694: ;
+    __loop_break_698: ;
 #endif
 #line 258 "std/crypto/x25519.vl"
     crypto_zero(z, 32);
@@ -69107,15 +69574,15 @@ void ed25519_ensure_constants(void) {
 #line 44 "std/crypto/ed25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_695: __attribute__((unused));
+        __loop_cont_699: __attribute__((unused));
 #else
-        __loop_cont_695: ;
+        __loop_cont_699: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_695: __attribute__((unused));
+    __loop_break_699: __attribute__((unused));
 #else
-    __loop_break_695: ;
+    __loop_break_699: ;
 #endif
 #line 46 "std/crypto/ed25519.vl"
     g_ed_i = ((int64_t*)(heap_alloc((16 * 8))));
@@ -69202,15 +69669,15 @@ void ed25519_set(int64_t* r, int64_t* a) {
 #line 63 "std/crypto/ed25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_696: __attribute__((unused));
+        __loop_cont_700: __attribute__((unused));
 #else
-        __loop_cont_696: ;
+        __loop_cont_700: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_696: __attribute__((unused));
+    __loop_break_700: __attribute__((unused));
 #else
-    __loop_break_696: ;
+    __loop_break_700: ;
 #endif
 }
 
@@ -69319,15 +69786,15 @@ void ed25519_cswap(int64_t* p, int64_t* q, int32_t b) {
 #line 110 "std/crypto/ed25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_697: __attribute__((unused));
+        __loop_cont_701: __attribute__((unused));
 #else
-        __loop_cont_697: ;
+        __loop_cont_701: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_697: __attribute__((unused));
+    __loop_break_701: __attribute__((unused));
 #else
-    __loop_break_697: ;
+    __loop_break_701: ;
 #endif
 }
 
@@ -69386,15 +69853,15 @@ void ed25519_scalarmult(int64_t* p, int64_t* q, uint8_t* s) {
 #line 143 "std/crypto/ed25519.vl"
         i -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_698: __attribute__((unused));
+        __loop_cont_702: __attribute__((unused));
 #else
-        __loop_cont_698: ;
+        __loop_cont_702: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_698: __attribute__((unused));
+    __loop_break_702: __attribute__((unused));
 #else
-    __loop_break_698: ;
+    __loop_break_702: ;
 #endif
 }
 
@@ -69552,15 +70019,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 221 "std/crypto/ed25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_699: __attribute__((unused));
+        __loop_cont_703: __attribute__((unused));
 #else
-        __loop_cont_699: ;
+        __loop_cont_703: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_699: __attribute__((unused));
+    __loop_break_703: __attribute__((unused));
 #else
-    __loop_break_699: ;
+    __loop_break_703: ;
 #endif
 #line 223 "std/crypto/ed25519.vl"
     int64_t carry = 0;
@@ -69585,15 +70052,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 233 "std/crypto/ed25519.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-            __loop_cont_701: __attribute__((unused));
+            __loop_cont_705: __attribute__((unused));
 #else
-            __loop_cont_701: ;
+            __loop_cont_705: ;
 #endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_break_701: __attribute__((unused));
+        __loop_break_705: __attribute__((unused));
 #else
-        __loop_break_701: ;
+        __loop_break_705: ;
 #endif
 #line 235 "std/crypto/ed25519.vl"
         x[(ui - 12)] += carry;
@@ -69602,15 +70069,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 237 "std/crypto/ed25519.vl"
         step_i -= 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_700: __attribute__((unused));
+        __loop_cont_704: __attribute__((unused));
 #else
-        __loop_cont_700: ;
+        __loop_cont_704: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_700: __attribute__((unused));
+    __loop_break_704: __attribute__((unused));
 #else
-    __loop_break_700: ;
+    __loop_break_704: ;
 #endif
 #line 240 "std/crypto/ed25519.vl"
     carry = ((int64_t)(0));
@@ -69627,15 +70094,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 246 "std/crypto/ed25519.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_702: __attribute__((unused));
+        __loop_cont_706: __attribute__((unused));
 #else
-        __loop_cont_702: ;
+        __loop_cont_706: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_702: __attribute__((unused));
+    __loop_break_706: __attribute__((unused));
 #else
-    __loop_break_702: ;
+    __loop_break_706: ;
 #endif
 #line 248 "std/crypto/ed25519.vl"
     j = 0;
@@ -69646,15 +70113,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 251 "std/crypto/ed25519.vl"
         j += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_703: __attribute__((unused));
+        __loop_cont_707: __attribute__((unused));
 #else
-        __loop_cont_703: ;
+        __loop_cont_707: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_703: __attribute__((unused));
+    __loop_break_707: __attribute__((unused));
 #else
-    __loop_break_703: ;
+    __loop_break_707: ;
 #endif
 #line 253 "std/crypto/ed25519.vl"
     i = 0;
@@ -69667,15 +70134,15 @@ void ed25519_reduce(uint8_t* r) {
 #line 257 "std/crypto/ed25519.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_704: __attribute__((unused));
+        __loop_cont_708: __attribute__((unused));
 #else
-        __loop_cont_704: ;
+        __loop_cont_708: ;
 #endif
     }
 #if defined(__GNUC__) || defined(__clang__)
-    __loop_break_704: __attribute__((unused));
+    __loop_break_708: __attribute__((unused));
 #else
-    __loop_break_704: ;
+    __loop_break_708: ;
 #endif
 #line 259 "std/crypto/ed25519.vl"
     heap_free(((void*)(x)));
@@ -69797,356 +70264,6 @@ bool ed25519_verify_str(const char* public_key_hex, const char* msg, const char*
     heap_free(((void*)(sig)));
 #line 326 "std/crypto/ed25519.vl"
     return valid;
-}
-
-#line 65 "src/backend/platform_resolve.vl"
-bool is_supported_platform(const char* key) {
-#line 66 "src/backend/platform_resolve.vl"
-    if ((key == NULL)) {
-#line 66 "src/backend/platform_resolve.vl"
-        return false;
-    }
-#line 67 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(key, PLATFORM_WINDOWS)) {
-#line 67 "src/backend/platform_resolve.vl"
-        return true;
-    }
-#line 68 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(key, PLATFORM_LINUX)) {
-#line 68 "src/backend/platform_resolve.vl"
-        return true;
-    }
-#line 69 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(key, PLATFORM_MACOS)) {
-#line 69 "src/backend/platform_resolve.vl"
-        return true;
-    }
-#line 70 "src/backend/platform_resolve.vl"
-    return false;
-}
-
-#line 76 "src/backend/platform_resolve.vl"
-const char* current_platform(void) {
-#line 77 "src/backend/platform_resolve.vl"
-    const char* key = velo_host_platform();
-#line 78 "src/backend/platform_resolve.vl"
-    if (((key != NULL) && is_supported_platform(key))) {
-#line 78 "src/backend/platform_resolve.vl"
-        return key;
-    }
-#line 79 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 94 "src/backend/platform_resolve.vl"
-const char* target_platform(void) {
-#line 95 "src/backend/platform_resolve.vl"
-    const char* override = velo_host_getenv("VELO_TARGET_PLATFORM");
-#line 96 "src/backend/platform_resolve.vl"
-    if (((override != NULL) && is_supported_platform(override))) {
-#line 96 "src/backend/platform_resolve.vl"
-        return override;
-    }
-#line 97 "src/backend/platform_resolve.vl"
-    return current_platform();
-}
-
-#line 101 "src/backend/platform_resolve.vl"
-size_t platform_suffix_count(void) {
-#line 102 "src/backend/platform_resolve.vl"
-    return 3;
-}
-
-#line 107 "src/backend/platform_resolve.vl"
-const char* platform_suffix_at(size_t index) {
-#line 108 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 0)) {
-#line 108 "src/backend/platform_resolve.vl"
-        return SUFFIX_WINDOWS_A;
-    }
-#line 109 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 1)) {
-#line 109 "src/backend/platform_resolve.vl"
-        return SUFFIX_LINUX_A;
-    }
-#line 110 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 2)) {
-#line 110 "src/backend/platform_resolve.vl"
-        return SUFFIX_MACOS_A;
-    }
-#line 111 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 115 "src/backend/platform_resolve.vl"
-const char* platform_key_at(size_t index) {
-#line 116 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 0)) {
-#line 116 "src/backend/platform_resolve.vl"
-        return PLATFORM_WINDOWS;
-    }
-#line 117 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 1)) {
-#line 117 "src/backend/platform_resolve.vl"
-        return PLATFORM_LINUX;
-    }
-#line 118 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(index, 2)) {
-#line 118 "src/backend/platform_resolve.vl"
-        return PLATFORM_MACOS;
-    }
-#line 119 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 124 "src/backend/platform_resolve.vl"
-const char* platform_suffix_of(const char* path) {
-#line 125 "src/backend/platform_resolve.vl"
-    if ((path == NULL)) {
-#line 125 "src/backend/platform_resolve.vl"
-        return "";
-    }
-#line 126 "src/backend/platform_resolve.vl"
-    size_t i = 0;
-#line 127 "src/backend/platform_resolve.vl"
-    size_t total = platform_suffix_count();
-#line 128 "src/backend/platform_resolve.vl"
-    for (int32_t it = 0; ((i < total)); it++) {
-#line 129 "src/backend/platform_resolve.vl"
-        const char* suf = platform_suffix_at(i);
-#line 130 "src/backend/platform_resolve.vl"
-        if (velo_str_ends_with(path, suf)) {
-#line 130 "src/backend/platform_resolve.vl"
-            return suf;
-        }
-#line 131 "src/backend/platform_resolve.vl"
-        i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_705: __attribute__((unused));
-#else
-        __loop_cont_705: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_705: __attribute__((unused));
-#else
-    __loop_break_705: ;
-#endif
-#line 133 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 137 "src/backend/platform_resolve.vl"
-const char* platform_of_path(const char* path) {
-#line 138 "src/backend/platform_resolve.vl"
-    const char* suf = platform_suffix_of(path);
-#line 139 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(suf)), 0)) {
-#line 139 "src/backend/platform_resolve.vl"
-        return "";
-    }
-#line 140 "src/backend/platform_resolve.vl"
-    size_t i = 0;
-#line 141 "src/backend/platform_resolve.vl"
-    size_t total = platform_suffix_count();
-#line 142 "src/backend/platform_resolve.vl"
-    for (int32_t it = 0; ((i < total)); it++) {
-#line 143 "src/backend/platform_resolve.vl"
-        if (velo_str_eq(platform_suffix_at(i), suf)) {
-#line 143 "src/backend/platform_resolve.vl"
-            return platform_key_at(i);
-        }
-#line 144 "src/backend/platform_resolve.vl"
-        i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_706: __attribute__((unused));
-#else
-        __loop_cont_706: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_706: __attribute__((unused));
-#else
-    __loop_break_706: ;
-#endif
-#line 146 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 150 "src/backend/platform_resolve.vl"
-bool is_platform_variant(const char* path) {
-#line 151 "src/backend/platform_resolve.vl"
-    return velo_cmp_gt_u_s(((usize)strlen(platform_suffix_of(path))), 0);
-}
-
-#line 156 "src/backend/platform_resolve.vl"
-bool is_foreign_variant(const char* path, const char* platform) {
-#line 157 "src/backend/platform_resolve.vl"
-    const char* owner = platform_of_path(path);
-#line 158 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(owner)), 0)) {
-#line 158 "src/backend/platform_resolve.vl"
-        return false;
-    }
-#line 159 "src/backend/platform_resolve.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(platform)), 0)) {
-#line 159 "src/backend/platform_resolve.vl"
-        return false;
-    }
-#line 160 "src/backend/platform_resolve.vl"
-    return velo_str_neq(owner, platform);
-}
-
-#line 166 "src/backend/platform_resolve.vl"
-const char* candidate_variant_path(const char* neutral_path, const char* platform) {
-#line 167 "src/backend/platform_resolve.vl"
-    if (((neutral_path == NULL) || (!velo_str_ends_with(neutral_path, ".vl")))) {
-#line 167 "src/backend/platform_resolve.vl"
-        return "";
-    }
-#line 168 "src/backend/platform_resolve.vl"
-    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
-#line 169 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(platform, PLATFORM_WINDOWS)) {
-#line 169 "src/backend/platform_resolve.vl"
-        return velo_str_concat(stem, SUFFIX_WINDOWS_A);
-    }
-#line 170 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(platform, PLATFORM_LINUX)) {
-#line 170 "src/backend/platform_resolve.vl"
-        return velo_str_concat(stem, SUFFIX_LINUX_A);
-    }
-#line 171 "src/backend/platform_resolve.vl"
-    if (velo_str_eq(platform, PLATFORM_MACOS)) {
-#line 171 "src/backend/platform_resolve.vl"
-        return velo_str_concat(stem, SUFFIX_MACOS_A);
-    }
-#line 172 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 176 "src/backend/platform_resolve.vl"
-const char* existing_variant_path(const char* neutral_path, const char* platform) {
-#line 177 "src/backend/platform_resolve.vl"
-    const char* candidate = candidate_variant_path(neutral_path, platform);
-#line 178 "src/backend/platform_resolve.vl"
-    if ((velo_cmp_gt_u_s(((usize)strlen(candidate)), 0) && fs_exists(candidate))) {
-#line 178 "src/backend/platform_resolve.vl"
-        return candidate;
-    }
-#line 179 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 185 "src/backend/platform_resolve.vl"
-bool foreign_variant_exists(const char* neutral_path, const char* platform) {
-#line 186 "src/backend/platform_resolve.vl"
-    if ((!velo_str_ends_with(neutral_path, ".vl"))) {
-#line 186 "src/backend/platform_resolve.vl"
-        return false;
-    }
-#line 187 "src/backend/platform_resolve.vl"
-    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
-#line 188 "src/backend/platform_resolve.vl"
-    size_t i = 0;
-#line 189 "src/backend/platform_resolve.vl"
-    size_t total = platform_suffix_count();
-#line 190 "src/backend/platform_resolve.vl"
-    for (int32_t it = 0; ((i < total)); it++) {
-#line 191 "src/backend/platform_resolve.vl"
-        const char* owner = platform_key_at(i);
-#line 192 "src/backend/platform_resolve.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(owner)), 0) && velo_str_neq(owner, platform))) {
-#line 193 "src/backend/platform_resolve.vl"
-            const char* candidate = velo_str_concat(stem, platform_suffix_at(i));
-#line 194 "src/backend/platform_resolve.vl"
-            if (fs_exists(candidate)) {
-#line 194 "src/backend/platform_resolve.vl"
-                return true;
-            }
-        }
-#line 196 "src/backend/platform_resolve.vl"
-        i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_707: __attribute__((unused));
-#else
-        __loop_cont_707: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_707: __attribute__((unused));
-#else
-    __loop_break_707: ;
-#endif
-#line 198 "src/backend/platform_resolve.vl"
-    return false;
-}
-
-#line 202 "src/backend/platform_resolve.vl"
-const char* foreign_variant_name(const char* neutral_path, const char* platform) {
-#line 203 "src/backend/platform_resolve.vl"
-    if ((!velo_str_ends_with(neutral_path, ".vl"))) {
-#line 203 "src/backend/platform_resolve.vl"
-        return "";
-    }
-#line 204 "src/backend/platform_resolve.vl"
-    const char* stem = copy_slice_to_string(neutral_path, 0, (((usize)strlen(neutral_path)) - 3));
-#line 205 "src/backend/platform_resolve.vl"
-    size_t i = 0;
-#line 206 "src/backend/platform_resolve.vl"
-    size_t total = platform_suffix_count();
-#line 207 "src/backend/platform_resolve.vl"
-    for (int32_t it = 0; ((i < total)); it++) {
-#line 208 "src/backend/platform_resolve.vl"
-        const char* owner = platform_key_at(i);
-#line 209 "src/backend/platform_resolve.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(owner)), 0) && velo_str_neq(owner, platform))) {
-#line 210 "src/backend/platform_resolve.vl"
-            const char* candidate = velo_str_concat(stem, platform_suffix_at(i));
-#line 211 "src/backend/platform_resolve.vl"
-            if (fs_exists(candidate)) {
-#line 211 "src/backend/platform_resolve.vl"
-                return candidate;
-            }
-        }
-#line 213 "src/backend/platform_resolve.vl"
-        i += 1;
-#if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_708: __attribute__((unused));
-#else
-        __loop_cont_708: ;
-#endif
-    }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_708: __attribute__((unused));
-#else
-    __loop_break_708: ;
-#endif
-#line 215 "src/backend/platform_resolve.vl"
-    return "";
-}
-
-#line 219 "src/backend/platform_resolve.vl"
-bool file_or_variant_exists(const char* path) {
-#line 220 "src/backend/platform_resolve.vl"
-    if ((path == NULL)) {
-#line 220 "src/backend/platform_resolve.vl"
-        return false;
-    }
-#line 221 "src/backend/platform_resolve.vl"
-    if (fs_exists(path)) {
-#line 221 "src/backend/platform_resolve.vl"
-        return true;
-    }
-#line 222 "src/backend/platform_resolve.vl"
-    const char* platform = target_platform();
-#line 223 "src/backend/platform_resolve.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(existing_variant_path(path, platform))), 0)) {
-#line 223 "src/backend/platform_resolve.vl"
-        return true;
-    }
-#line 224 "src/backend/platform_resolve.vl"
-    return foreign_variant_exists(path, platform);
 }
 
 #line 19 "src/backend/driver_cache.vl"
@@ -93659,12 +93776,12 @@ const char* format_source(const char* source) {
 #line 103 "src/tooling/formatter.vl"
             sb_append_str((&(sb)), text);
 #line 105 "src/tooling/formatter.vl"
-            if (velo_str_eq(text, "{")) {
+            if (((velo_str_eq(text, "{") || velo_str_eq(text, "(")) || velo_str_eq(text, "["))) {
 #line 106 "src/tooling/formatter.vl"
                 indent_level += 1;
             } else
 #line 107 "src/tooling/formatter.vl"
-            if (velo_str_eq(text, "}")) {
+            if (((velo_str_eq(text, "}") || velo_str_eq(text, ")")) || velo_str_eq(text, "]"))) {
 #line 108 "src/tooling/formatter.vl"
                 if ((indent_level > 0)) {
 #line 108 "src/tooling/formatter.vl"
@@ -93910,10 +94027,17 @@ int32_t format_directory(const char* dir_path, bool check_mode) {
 #line 203 "src/tooling/formatter.vl"
             if ((entry->is_file && velo_str_ends_with(name, ".vl"))) {
 #line 204 "src/tooling/formatter.vl"
-                int32_t file_rc = format_file(full_path, check_mode);
+                int32_t file_rc = 0;
 #line 205 "src/tooling/formatter.vl"
+                {
+                    size_t __zone_wm_1 = velo_zone_push();
+#line 206 "src/tooling/formatter.vl"
+                    file_rc = format_file(full_path, check_mode);
+                    velo_zone_pop(__zone_wm_1);
+                }
+#line 208 "src/tooling/formatter.vl"
                 if ((file_rc != 0)) {
-#line 205 "src/tooling/formatter.vl"
+#line 208 "src/tooling/formatter.vl"
                     had_unformatted = 1;
                 }
             }
@@ -93929,51 +94053,51 @@ int32_t format_directory(const char* dir_path, bool check_mode) {
 #else
     __loop_break_1005: ;
 #endif
-#line 209 "src/tooling/formatter.vl"
+#line 212 "src/tooling/formatter.vl"
     fs_dir_close((&(dir_it)));
-#line 210 "src/tooling/formatter.vl"
+#line 213 "src/tooling/formatter.vl"
     return had_unformatted;
 }
 
-#line 214 "src/tooling/formatter.vl"
-int32_t handle_fmt_cmd(int32_t argc, const char** argv) {
-#line 215 "src/tooling/formatter.vl"
-    bool check_mode = false;
-#line 216 "src/tooling/formatter.vl"
-    const char* target_path = "";
 #line 217 "src/tooling/formatter.vl"
-    int32_t i = 2;
+int32_t handle_fmt_cmd(int32_t argc, const char** argv) {
 #line 218 "src/tooling/formatter.vl"
-    for (int32_t it = 0; ((i < argc)); it++) {
+    bool check_mode = false;
 #line 219 "src/tooling/formatter.vl"
-        const char* arg = argv[i];
+    const char* target_path = "";
 #line 220 "src/tooling/formatter.vl"
-        if (velo_str_eq(arg, "--check")) {
+    int32_t i = 2;
 #line 221 "src/tooling/formatter.vl"
+    for (int32_t it = 0; ((i < argc)); it++) {
+#line 222 "src/tooling/formatter.vl"
+        const char* arg = argv[i];
+#line 223 "src/tooling/formatter.vl"
+        if (velo_str_eq(arg, "--check")) {
+#line 224 "src/tooling/formatter.vl"
             check_mode = true;
         } else
-#line 222 "src/tooling/formatter.vl"
+#line 225 "src/tooling/formatter.vl"
         if ((velo_str_eq(arg, "--write") || velo_str_eq(arg, "-w"))) {
         } else
-#line 224 "src/tooling/formatter.vl"
-        if ((velo_str_eq(arg, "--help") || velo_str_eq(arg, "-h"))) {
-#line 225 "src/tooling/formatter.vl"
-            println_str("Usage: velo fmt [path] [--check]");
-#line 226 "src/tooling/formatter.vl"
-            println_str("Formats Velo source files with canonical indentation and spacing.");
 #line 227 "src/tooling/formatter.vl"
-            println_str("Options:");
+        if ((velo_str_eq(arg, "--help") || velo_str_eq(arg, "-h"))) {
 #line 228 "src/tooling/formatter.vl"
-            println_str("  --check    Verify formatting without modifying files (exits 1 if unformatted)");
+            println_str("Usage: velo fmt [path] [--check]");
 #line 229 "src/tooling/formatter.vl"
+            println_str("Formats Velo source files with canonical indentation and spacing.");
+#line 230 "src/tooling/formatter.vl"
+            println_str("Options:");
+#line 231 "src/tooling/formatter.vl"
+            println_str("  --check    Verify formatting without modifying files (exits 1 if unformatted)");
+#line 232 "src/tooling/formatter.vl"
             return 0;
         } else
-#line 230 "src/tooling/formatter.vl"
+#line 233 "src/tooling/formatter.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(target_path)), 0)) {
-#line 231 "src/tooling/formatter.vl"
+#line 234 "src/tooling/formatter.vl"
             target_path = arg;
         }
-#line 233 "src/tooling/formatter.vl"
+#line 236 "src/tooling/formatter.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_1006: __attribute__((unused));
@@ -93986,38 +94110,38 @@ int32_t handle_fmt_cmd(int32_t argc, const char** argv) {
 #else
     __loop_break_1006: ;
 #endif
-#line 235 "src/tooling/formatter.vl"
+#line 238 "src/tooling/formatter.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(target_path)), 0)) {
-#line 236 "src/tooling/formatter.vl"
+#line 239 "src/tooling/formatter.vl"
         target_path = ".";
     }
-#line 238 "src/tooling/formatter.vl"
-    if (fs_is_dir(target_path)) {
-#line 239 "src/tooling/formatter.vl"
-        int32_t rc = format_directory(target_path, check_mode);
-#line 240 "src/tooling/formatter.vl"
-        if (((rc == 0) && check_mode)) {
 #line 241 "src/tooling/formatter.vl"
+    if (fs_is_dir(target_path)) {
+#line 242 "src/tooling/formatter.vl"
+        int32_t rc = format_directory(target_path, check_mode);
+#line 243 "src/tooling/formatter.vl"
+        if (((rc == 0) && check_mode)) {
+#line 244 "src/tooling/formatter.vl"
             println_str("[Velo fmt] All files properly formatted.");
         }
-#line 243 "src/tooling/formatter.vl"
+#line 246 "src/tooling/formatter.vl"
         return rc;
     }
-#line 245 "src/tooling/formatter.vl"
-    if (fs_is_file(target_path)) {
-#line 246 "src/tooling/formatter.vl"
-        int32_t rc = format_file(target_path, check_mode);
-#line 247 "src/tooling/formatter.vl"
-        if (((rc == 0) && check_mode)) {
 #line 248 "src/tooling/formatter.vl"
+    if (fs_is_file(target_path)) {
+#line 249 "src/tooling/formatter.vl"
+        int32_t rc = format_file(target_path, check_mode);
+#line 250 "src/tooling/formatter.vl"
+        if (((rc == 0) && check_mode)) {
+#line 251 "src/tooling/formatter.vl"
             println_str(velo_str_format("[Velo fmt] File is properly formatted: %s", (const char*)(target_path)));
         }
-#line 250 "src/tooling/formatter.vl"
+#line 253 "src/tooling/formatter.vl"
         return rc;
     }
-#line 252 "src/tooling/formatter.vl"
+#line 255 "src/tooling/formatter.vl"
     println_str(velo_str_format("[Velo Error] Path not found: %s", (const char*)(target_path)));
-#line 253 "src/tooling/formatter.vl"
+#line 256 "src/tooling/formatter.vl"
     return 1;
 }
 

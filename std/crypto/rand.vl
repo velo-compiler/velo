@@ -142,6 +142,9 @@ view act crypto_random_range(min: u64, max: u64) -> u64 {
     if min >= max {
         return min
     }
+    if min == (0 as u64) and max == (0xFFFFFFFFFFFFFFFF as u64) {
+        return crypto_random_u64()
+    }
     let range: u64 = (max - min) + 1
     // Rejection sampling threshold to eliminate modulo bias
     let limit: u64 = (0xFFFFFFFFFFFFFFFF as u64) - ((0xFFFFFFFFFFFFFFFF as u64) % range)

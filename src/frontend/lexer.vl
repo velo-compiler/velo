@@ -114,8 +114,9 @@ act tokenize(lex: @Lexer) {
                 }
             }
             if depth > 0 and not exceeded {
-                report_warning("lexer", start_line, start_col, "Unclosed block comment")
-                pretty_render_block(lex.file_path, start_line, start_col, 2, "Unclosed block comment", "warning", lex.source)
+                lex.had_error = true
+                diag_stage_arg("lexer", "VELO-E0022", start_line, start_col, "Unclosed block comment")
+                pretty_render_block(lex.file_path, start_line, start_col, 2, "Unclosed block comment", "error", lex.source)
             }
         } else if is_ident_start(c) { // identifier or keyword: keyword table at check_keyword
             loop lex.pos < len and is_ident_part(src[lex.pos]) {
@@ -214,10 +215,18 @@ act tokenize(lex: @Lexer) {
                 lex.pos += op_len
                 lex.col += (op_len as i32)
             } else {
-                report_warning("lexer", start_line, start_col, "Unknown character encountered")
-                pretty_render_block(lex.file_path, start_line, start_col, 1, "Unknown character encountered", "warning", lex.source)
-                lex.pos += 1
-                lex.col += 1
+                lex.had_error = true
+                if start_pos == 0 and (c as u8) == 239 and lex.pos + 2 < len and (src[lex.pos + 1] as u8) == 187 and (src[lex.pos + 2] as u8) == 191 {
+                    diag_stage_arg("lexer", "VELO-E0023", start_line, start_col, "UTF-8 BOM is not supported; save source files without BOM")
+                    pretty_render_block(lex.file_path, start_line, start_col, 3, "UTF-8 BOM is not supported", "error", lex.source)
+                    lex.pos += 3
+                    lex.col += 3
+                } else {
+                    diag_stage_arg("lexer", "VELO-E0024", start_line, start_col, "Unknown character encountered")
+                    pretty_render_block(lex.file_path, start_line, start_col, 1, "Unknown character encountered", "error", lex.source)
+                    lex.pos += 1
+                    lex.col += 1
+                }
             }
         }
     }

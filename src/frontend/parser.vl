@@ -45,6 +45,19 @@ act wrap_type_modifiers(p: @Parser, base_type: string, at_count: usize, is_opt: 
 
 // Parses type annotations with pointer prefixes, function pointer types, and generic arguments.
 act parse_type_annotation_ex(p: @Parser, allow_or: bool) -> string {
+    if p.type_depth >= 128 {
+        let tok = parser_peek(p, 0)
+        report_parse(p, p.filename, tok.line, tok.col, tok.length, "Type annotation nesting exceeds maximum depth of 128")
+        p.had_error = true
+        return "void"
+    }
+    p.type_depth += 1
+    let res = parse_type_annotation_inner(p, allow_or)
+    p.type_depth -= 1
+    return res
+}
+
+act parse_type_annotation_inner(p: @Parser, allow_or: bool) -> string {
     mut is_opt = false
     if parser_match(p, TOK_QUESTION) {
         is_opt = true

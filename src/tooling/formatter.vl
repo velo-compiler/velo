@@ -102,9 +102,9 @@ act format_source(source: string) -> string {
 
             sb_append_str(@sb, text)
 
-            if text == "{" {
+            if text == "{" or text == "(" or text == "[" {
                 indent_level += 1
-            } else if text == "}" {
+            } else if text == "}" or text == ")" or text == "]" {
                 if indent_level > 0 { indent_level -= 1 }
             }
 
@@ -201,7 +201,10 @@ act format_directory(dir_path: string, check_mode: bool) -> i32 {
                 let sub_rc = format_directory(full_path, check_mode)
                 if sub_rc != 0 { had_unformatted = 1 }
             } else if entry.is_file and str.ends_with(name, ".vl") {
-                let file_rc = format_file(full_path, check_mode)
+                mut file_rc: i32 = 0
+                zone {
+                    file_rc = format_file(full_path, check_mode)
+                }
                 if file_rc != 0 { had_unformatted = 1 }
             }
         }

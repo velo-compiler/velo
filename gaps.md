@@ -32,7 +32,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | **91** | Zone Escape Soundness & Codegen Correctness | P0 | **COMPLETED** | 7 |
 | **92** | LSP Memory Safety & Protocol Compliance | P0 | **COMPLETED** | 5 |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **COMPLETED** | 9 |
-| **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **PARTIAL (94.1–94.2, 94.5–94.8 DONE)** | 12 |
+| **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **COMPLETED** | 12 |
 
 ---
 
@@ -267,7 +267,7 @@ in string replace, and POSIX shim defects.
 
 ---
 
-# Phase 94: HTTP Safety, Crypto Hardening, Compiler & Hygiene (P1/P2) - [PARTIAL — 94.1–94.2, 94.5–94.8 DONE, 94.3–94.4, 94.9–94.12 OPEN]
+# Phase 94: HTTP Safety, Crypto Hardening, Compiler & Hygiene (P1/P2) - [COMPLETED]
 
 ## Defect
 
@@ -295,16 +295,16 @@ frontend/analysis/driver, formatter, and repository root hygiene.
 
 - **94.1 [DONE]** Fix `http_format_request` capacity calculation to include `req.method`, `req.path`, `req.version`, `host`, and fixed header overhead, and eliminate the `len_str` heap leak via in-place `http_write_u64_into()`.
 - **94.2 [DONE]** Handle `new_buf == null` / cap overflow in `http_request_with_tls` via `http_resp_buf_grow()` by aborting with a 500 `OutOfMemory` response instead of writing past `resp_buf`, guard `chunk_buf`/empty `wire_req`, and free `q_buf`.
-- **94.3** Reject `\r`/`\n` in HTTP request lines/headers, validate strict decimal digits + overflow in `http_parse_u64`, and handle or explicitly reject `Transfer-Encoding: chunked`.
-- **94.4** Replace the secret-dependent `if` in Poly1305 finalization with a constant-time mask, stack/reuse buffers in `chacha20_block`, and guard `crypto_random_range(0, UINT64_MAX)`.
+- **94.3 [DONE]** Reject `\r`/`\n` in HTTP request lines/headers, validate strict decimal digits + overflow in `http_parse_u64`, and handle or explicitly reject `Transfer-Encoding: chunked`.
+- **94.4 [DONE]** Replace the secret-dependent `if` in Poly1305 finalization with a constant-time mask, stack/reuse buffers in `chacha20_block`, and guard `crypto_random_range(0, UINT64_MAX)`.
 - **94.5 [DONE]** Validate non-`dyn` `as` cast target types and enforce `--strict-safety` on integer-to-pointer casts in `type_checker.vl`.
 - **94.6 [DONE]** Cache `let target_ty = infer_expr_type(st, expr.callee.target)` once in `type_checker.vl:198-211`.
 - **94.7 [DONE]** Add a monomorphization instantiation/depth cap in `monomorphize.vl` and preserve named variant fields in `mono_instantiate_kind`.
 - **94.8 [DONE]** Include `runtime/velo_runtime.h` (and `velo_freestanding.h`), `VELO_CFLAGS`/`VELO_LDFLAGS`, `is_freestanding`, and `target_triple` in `compute_closure_hash`, and omit `.exe` on POSIX in `make_cached_exe_path`.
-- **94.9** Replace hardcoded `"C:/Windows"` / MSYS2 probes in `driver_cc.vl` with `velo_host_platform()`.
-- **94.10** Set `lex.had_error = true` on unclosed block comments and invalid tokens/BOM; add recursion depth limit to `parse_type_annotation_ex`; guard `col < 0` in `diagnostics.vl`; allow `break`/`continue` targeting loops nested inside `defer`; emit `\x00` instead of `\0` in `process_string_literal`.
-- **94.11** Track `(` and `[` indentation (or stop dedenting `)`/`]`) in `formatter.vl`, and wrap each file in `format_directory` in a `zone {}`.
-- **94.12** Remove leftover untracked build artifacts at repo root and ensure `.gitignore` covers `*.tmp`, `*.obj`, `*.o`, and `velokv.aof`.
+- **94.9 [DONE]** Replace hardcoded `"C:/Windows"` / MSYS2 probes in `driver_cc.vl` with `velo_host_platform()`.
+- **94.10 [DONE]** Set `lex.had_error = true` on unclosed block comments and invalid tokens/BOM; add recursion depth limit to `parse_type_annotation_ex`; guard `col < 0` in `diagnostics.vl`; allow `break`/`continue` targeting loops nested inside `defer`; emit `\x00` instead of `\0` in `process_string_literal`.
+- **94.11 [DONE]** Track `(` and `[` indentation (or stop dedenting `)`/`]`) in `formatter.vl`, and wrap each file in `format_directory` in a `zone {}`.
+- **94.12 [DONE]** Remove leftover untracked build artifacts at repo root and ensure `.gitignore` covers `*.tmp`, `*.obj`, `*.o`, and `velokv.aof`.
 
 ## Completion Record (Tasks 94.1–94.2)
 
@@ -321,5 +321,18 @@ frontend/analysis/driver, formatter, and repository root hygiene.
   - `src/analysis/monomorphize_types.vl` (246 lines), `src/analysis/monomorphize.vl` (297 lines), `src/backend/driver.vl` (399 lines): Added `MONO_MAX_INSTANTIATIONS` (`1024`) and `MONO_MAX_DEPTH` (`64`) with `[VELO-E0044]` error reporting and clean `null` handling; preserved and substituted named variant fields in `mono_instantiate_kind` and Pass 2.
   - `src/backend/driver_cache.vl` (215 lines) & `src/backend/driver_run.vl` (319 lines): Hashed `VELO_CFLAGS`, `VELO_LDFLAGS`, `is_freestanding`, `target_triple`, and `runtime/velo_runtime.h` / `runtime/velo_freestanding.h` in `compute_closure_hash`; omitted `.exe` on non-Windows hosts via `velo_host_platform()`.
   - Added `tests/test_phase94_compiler_cache.py` (4 regression tests) and regenerated `bootstrap.c` from deterministic Gen3 compiler.
-- **Residual Limitation**: Tasks 94.3–94.4 and 94.9–94.12 remain open for Wave 3.
+- **Residual Limitation**: None for 94.5–94.8.
 - **Verification**: Gen2 == Gen3 SHA-256 MATCH (`9134cb25917e4d42ee1b8f1ae9db54f0337bf5f210900687670d73f8db89e7ac`), `bootstrap.c` regenerated within budget (3,659,325 bytes, 99,741 lines), and `pytest tests/test_phase94_compiler_cache.py tests/test_content_hashed_cache.py tests/test_freestanding_driver.py tests/test_bootstrap_snapshot.py -v` passed (`22 passed in 58.69s`).
+
+## Completion Record (Tasks 94.3–94.4, 94.9–94.12)
+
+- **Former Defect**: HTTP formatting lacked CRLF injection guards, `http_parse_u64` ignored non-digits and overflowed silently, and `Transfer-Encoding: chunked` was ignored; `poly1305_mac` had a secret-dependent branch, `chacha20_block` heap-allocated per 64-byte block, and `crypto_random_range(0, UINT64_MAX)` divided by zero; `driver_cc.vl` probed `C:/Windows` / MSYS2 directly instead of `velo_host_platform()`; unclosed block comments and invalid tokens/BOM only warned without setting `lex.had_error`, `parse_type_annotation_ex` had no recursion cap, `diagnostics.vl` wrapped negative `col`, `defer_checks.vl` rejected `break`/`continue` inside loops nested in `defer`, and `process_string_literal` emitted `\0`; `formatter.vl` mis-dedented `)`/`]` and lacked per-file `zone {}`; leftover root build artifacts cluttered the workspace.
+- **Fix Applied**:
+  - `std/http/request.vl` (384 lines) & `std/http/response.vl` (342 lines): Added `http_has_crlf` guards, `http_parse_u64_checked` strict digit + overflow validation, explicit rejection of `Transfer-Encoding` in `http_parse_request`, and `http_decode_chunked_body` (with `502 BadChunkedEncoding` / `501 UnsupportedTransferEncoding` fail-closed handling) in `http_parse_response`.
+  - `std/crypto/chacha20poly1305.vl` (398 lines) & `std/crypto/rand.vl` (188 lines): Replaced `if g4_base >= 0x04000000` with a constant-time bitmask, switched `chacha20_block`/`chacha20_crypt`/`poly1305_mac` working buffers to zeroed stack arrays, and guarded `crypto_random_range(0, UINT64_MAX)`.
+  - `src/backend/driver_cc.vl` (370 lines): Gated Windows/MSYS2/MSVC logic on `velo_host_platform() == PLATFORM_WINDOWS`.
+  - `src/frontend/lexer.vl` (235 lines), `src/frontend/parser_core.vl` (197 lines), `src/frontend/parser.vl` (321 lines), `src/common/diagnostics.vl` (397 lines), `src/analysis/defer_checks.vl` (135 lines), `src/common/utils.vl` (185 lines): Set `lex.had_error = true` with `VELO-E0022`/`E0023`/`E0024` on unclosed block comments, UTF-8 BOM, and unknown chars; added 128-level `type_depth` guard in `parse_type_annotation_ex`; clamped `col < 0` in `pretty_render_block`; tracked `in_nested_loop` in `defer_checks.vl`; emitted `\x00` in `process_string_literal`.
+  - `src/tooling/formatter.vl` (257 lines): Tracked `(`/`[` symmetrically with `)`/`]` and wrapped each `format_file` call in `format_directory` inside a `zone {}`.
+  - Removed 13 leftover untracked root build artifacts (`*.obj`, `boot.o`, `kernel.o`, `velokv.aof`, `velo_check_capture_*.tmp`) and verified `.gitignore` coverage; added `tests/test_phase94_final_wave.py` and regenerated `bootstrap.c` from deterministic Gen3 compiler.
+- **Residual Limitation**: `http_parse_request` intentionally rejects incoming `Transfer-Encoding: chunked` requests (`method = "INVALID"`) rather than buffering chunked request streams; `http_parse_response` decodes chunked responses in full.
+- **Verification**: Gen2 == Gen3 SHA-256 MATCH (`9f018da6accf79e21e79fd30549470948993db17967bc99f120bc9f45f1b9660`), `bootstrap.c` regenerated within budget (3,666,804 bytes, 99,932 lines), and `pytest tests/test_phase94_final_wave.py tests/test_bootstrap_snapshot.py -v` passed (`12 passed in 52.93s`).
