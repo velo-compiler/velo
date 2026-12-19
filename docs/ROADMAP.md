@@ -15,8 +15,8 @@
 ## 📊 High-Level Release Status
 
 - **Current Baseline:** Self-hosted native compiler (`2.0.0-pre`, Stage 2 canonical).
-- **Phase Completion:** **25/25 Phases Closed** (100%).
-- **Task Execution:** **35/35 Tasks Delivered** (100%).
+- **Phase Completion:** **26/26 Phases Closed** (100%).
+- **Task Execution:** **36/36 Tasks Delivered** (100%).
 - **Open / Active Phases:** 0 (None).
 
 ---
@@ -66,6 +66,7 @@
 | **91** | Zone Escape Soundness & Codegen Correctness | `P0` | ✅ **Closed** | 1/1 | 100% |
 | **92** | LSP Memory Safety & Protocol Compliance | `P0` | ✅ **Closed** | 0/0 | 100% |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | `P1` | ✅ **Closed** | 1/1 | 100% |
+| **95** | GitHub Actions CI, Fuzzing & Pages Workflow Fixes | `P0` | ✅ **Closed** | 1/1 | 100% |
 
 ---
 
@@ -100,6 +101,7 @@ The following foundational phases have completed their audit contracts and shipp
 - **Phase 91 (Zone Escape Soundness & Codegen Correctness — `P0`):** Delivered 1 tasks verified in-tree. Audit trail documented in [`gaps.md`](../gaps.md).
 - **Phase 92 (LSP Memory Safety & Protocol Compliance — `P0`):** Delivered 0 tasks verified in-tree. Audit trail documented in [`gaps.md`](../gaps.md).
 - **Phase 93 (Runtime UB, SIMD Alignment & Concurrency Safety — `P1`):** Delivered 1 tasks verified in-tree. Audit trail documented in [`gaps.md`](../gaps.md).
+- **Phase 95 (GitHub Actions CI, Fuzzing & Pages Workflow Fixes — `P0`):** Delivered 1 tasks verified in-tree. Audit trail documented in [`gaps.md`](../gaps.md).
 
 ---
 

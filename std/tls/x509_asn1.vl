@@ -181,9 +181,9 @@ view act x509_der_parse_time(buf: @u8, tlv: DerTlv) -> i64 {
         let year = if yy >= 50 { 1900 + yy } else { 2000 + yy }
         let mon = der_parse_2digits(buf, p + 2)
         let day = der_parse_2digits(buf, p + 4)
-        let hr  = der_parse_2digits(buf, p + 6)
-        let mn  = der_parse_2digits(buf, p + 8)
-        let sc  = der_parse_2digits(buf, p + 10)
+        let hr = der_parse_2digits(buf, p + 6)
+        let mn = der_parse_2digits(buf, p + 8)
+        let sc = der_parse_2digits(buf, p + 10)
         return der_utc_to_epoch(year, mon, day, hr, mn, sc)
     } else if tlv.tag == (0x18 as u8) {
         // GeneralizedTime: YYYYMMDDHHMMSSZ (15 bytes)
@@ -194,9 +194,9 @@ view act x509_der_parse_time(buf: @u8, tlv: DerTlv) -> i64 {
         let year = y_hi * 100 + y_lo
         let mon = der_parse_2digits(buf, p + 4)
         let day = der_parse_2digits(buf, p + 6)
-        let hr  = der_parse_2digits(buf, p + 8)
-        let mn  = der_parse_2digits(buf, p + 10)
-        let sc  = der_parse_2digits(buf, p + 12)
+        let hr = der_parse_2digits(buf, p + 8)
+        let mn = der_parse_2digits(buf, p + 10)
+        let sc = der_parse_2digits(buf, p + 12)
         return der_utc_to_epoch(year, mon, day, hr, mn, sc)
     }
     return -1 as i64

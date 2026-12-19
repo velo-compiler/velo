@@ -4,9 +4,9 @@ use "../crypto/subtle.vl"
 use "../mem/heap.vl"
 
 view let TLS_RECORD_CHANGE_CIPHER_SPEC: u8 = 0x14 as u8
-view let TLS_RECORD_ALERT: u8              = 0x15 as u8
-view let TLS_RECORD_HANDSHAKE: u8          = 0x16 as u8
-view let TLS_RECORD_APPLICATION_DATA: u8   = 0x17 as u8
+view let TLS_RECORD_ALERT: u8 = 0x15 as u8
+view let TLS_RECORD_HANDSHAKE: u8 = 0x16 as u8
+view let TLS_RECORD_APPLICATION_DATA: u8 = 0x17 as u8
 
 view let TLS_LEGACY_VERSION_MAJOR: u8 = 0x03 as u8
 view let TLS_LEGACY_VERSION_MINOR: u8 = 0x03 as u8

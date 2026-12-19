@@ -167,21 +167,21 @@ view act tls13_build_client_hello(s: @TlsHandshakeState, out_len: @usize) -> @u8
 
     let ext_len_pos = p; p += 2
     // supported_versions (0x002b)
-    buf[p] = 0x00; buf[p+1] = 0x2b; buf[p+2] = 0x00; buf[p+3] = 0x03; buf[p+4] = 0x02; buf[p+5] = 0x03; buf[p+6] = 0x04; p += 7
+    buf[p] = 0x00; buf[p + 1] = 0x2b; buf[p + 2] = 0x00; buf[p + 3] = 0x03; buf[p + 4] = 0x02; buf[p + 5] = 0x03; buf[p + 6] = 0x04; p += 7
     // supported_groups (0x000a)
-    buf[p] = 0x00; buf[p+1] = 0x0a; buf[p+2] = 0x00; buf[p+3] = 0x04; buf[p+4] = 0x00; buf[p+5] = 0x02; buf[p+6] = 0x00; buf[p+7] = 0x1d; p += 8
+    buf[p] = 0x00; buf[p + 1] = 0x0a; buf[p + 2] = 0x00; buf[p + 3] = 0x04; buf[p + 4] = 0x00; buf[p + 5] = 0x02; buf[p + 6] = 0x00; buf[p + 7] = 0x1d; p += 8
     // signature_algorithms (0x000d)
-    buf[p] = 0x00; buf[p+1] = 0x0d; buf[p+2] = 0x00; buf[p+3] = 0x04; buf[p+4] = 0x00; buf[p+5] = 0x02; buf[p+6] = 0x08; buf[p+7] = 0x07; p += 8
+    buf[p] = 0x00; buf[p + 1] = 0x0d; buf[p + 2] = 0x00; buf[p + 3] = 0x04; buf[p + 4] = 0x00; buf[p + 5] = 0x02; buf[p + 6] = 0x08; buf[p + 7] = 0x07; p += 8
     // key_share (0x0033)
-    buf[p] = 0x00; buf[p+1] = 0x33; buf[p+2] = 0x00; buf[p+3] = 0x26; buf[p+4] = 0x00; buf[p+5] = 0x24; buf[p+6] = 0x00; buf[p+7] = 0x1d; buf[p+8] = 0x00; buf[p+9] = 0x20; p += 10
+    buf[p] = 0x00; buf[p + 1] = 0x33; buf[p + 2] = 0x00; buf[p + 3] = 0x26; buf[p + 4] = 0x00; buf[p + 5] = 0x24; buf[p + 6] = 0x00; buf[p + 7] = 0x1d; buf[p + 8] = 0x00; buf[p + 9] = 0x20; p += 10
     i = 0; loop i < 32 { buf[p] = s.client_pub[i]; p += 1; i += 1 }
 
     if sni_len > 0 {
         let sni_ext_len = 5 + sni_len
-        buf[p] = 0x00; buf[p+1] = 0x00; buf[p+2] = ((sni_ext_len >> 8) & 0xff) as u8; buf[p+3] = (sni_ext_len & 0xff) as u8
+        buf[p] = 0x00; buf[p + 1] = 0x00; buf[p + 2] = ((sni_ext_len >> 8) & 0xff) as u8; buf[p + 3] = (sni_ext_len & 0xff) as u8
         let sni_list_len = 3 + sni_len
-        buf[p+4] = ((sni_list_len >> 8) & 0xff) as u8; buf[p+5] = (sni_list_len & 0xff) as u8; buf[p+6] = 0x00
-        buf[p+7] = ((sni_len >> 8) & 0xff) as u8; buf[p+8] = (sni_len & 0xff) as u8; p += 9
+        buf[p + 4] = ((sni_list_len >> 8) & 0xff) as u8; buf[p + 5] = (sni_list_len & 0xff) as u8; buf[p + 6] = 0x00
+        buf[p + 7] = ((sni_len >> 8) & 0xff) as u8; buf[p + 8] = (sni_len & 0xff) as u8; p += 9
         i = 0; loop i < sni_len { buf[p] = s.server_name[i]; p += 1; i += 1 }
     }
 

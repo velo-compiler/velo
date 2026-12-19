@@ -157,7 +157,6 @@ act mono_request(m: @Monomorphizer, kind: i32, tname: string, targs: string, man
     }
 }
 
-
 // 5.2: extracts the element type from shelf[T] / @shelf[T] / heap shelf[T]; null otherwise.
 act mono_shelf_elem(t: string) -> string {
     if t == null { return null }

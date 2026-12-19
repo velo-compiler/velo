@@ -24,9 +24,9 @@ act pkg_validate_safe_arg(arg: string, label: string) -> bool {
     loop i < n {
         let c = arg[i]
         if (c as u8) < (0x20 as u8) or
-           c == ';' or c == '|' or c == '&' or c == '$' or c == '`' or
-           c == '<' or c == '>' or c == '"' or c == '\'' or c == '%' or
-           c == '!' or c == '^' or c == '(' or c == ')' or c == '{' or c == '}' {
+        c == ';' or c == '|' or c == '&' or c == '$' or c == '`' or
+        c == '<' or c == '>' or c == '"' or c == '\'' or c == '%' or
+        c == '!' or c == '^' or c == '(' or c == ')' or c == '{' or c == '}' {
             println_str("[Velo Error] Unsafe shell character rejected in " + label + ": '" + arg + "'")
             return false
         }
@@ -224,8 +224,8 @@ act pkg_json_escape_str(s: string) -> string {
             sb_append_str(@sb, "\\t")
         } else if b < (0x20 as u8) {
             sb_append_str(@sb, "\\u00")
-            sb_append_char(@sb, hex_chars[((b >> 4) & (0x0f as u8)) as usize])
-            sb_append_char(@sb, hex_chars[(b & (0x0f as u8)) as usize])
+            sb_append_char(@sb, hex_chars[ ((b >> 4) & (0x0f as u8)) as usize])
+            sb_append_char(@sb, hex_chars[ (b & (0x0f as u8)) as usize])
         } else {
             sb_append_char(@sb, c)
         }

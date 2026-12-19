@@ -158,8 +158,8 @@ act lsp_json_escape_byte(sb: @StringBuilder, c: u8) {
     } else if c < 32 as u8 {
         let hex = "0123456789abcdef"
         sb_append_str(sb, "\\u00")
-        sb_append_char(sb, hex[(c >> 4) as usize])
-        sb_append_char(sb, hex[(c & 15 as u8) as usize])
+        sb_append_char(sb, hex[ (c >> 4) as usize])
+        sb_append_char(sb, hex[ (c & 15 as u8) as usize])
     } else {
         sb_append_char(sb, c)
     }

@@ -125,4 +125,3 @@ act narrow_variable(st: @SymbolTable, name: string, narrowed_type: string, orig_
 act resolve_variable(st: @SymbolTable, name: string) -> @Symbol {
     return scope_lookup(st.current_scope, name)
 }
-

@@ -37,7 +37,7 @@ view act tls13_parse_server_hello(s: @TlsHandshakeState, hs: @u8, hs_len: usize)
 
     loop p + 4 <= ext_end {
         let etype = ((hs[p] as u16) << 8) | (hs[p + 1] as u16)
-        let elen  = ((hs[p + 2] as usize) << 8) | (hs[p + 3] as usize)
+        let elen = ((hs[p + 2] as usize) << 8) | (hs[p + 3] as usize)
         p += 4
         if elen > ext_end - p {
             heap_free(server_pub as @void)
