@@ -7,6 +7,39 @@ use "request.vl"
 use "response.vl"
 use "../mem/heap.vl"
 
+// Ensures `buf_ptr.@` can hold `total_read + n_bytes + 1` bytes without exceeding `max_cap`.
+// Returns false if growing would exceed `max_cap` or if `heap_alloc` returns null.
+view act http_resp_buf_grow(buf_ptr: @@u8, cap_ptr: @usize, total_read: usize, n_bytes: usize, max_cap: usize) -> bool {
+    if buf_ptr == null or cap_ptr == null { return false }
+    if n_bytes >= max_cap or total_read >= max_cap - n_bytes { return false }
+    let needed = total_read + n_bytes + 1
+    if needed <= cap_ptr.@ { return true }
+
+    mut new_cap = cap_ptr.@
+    if new_cap == 0 { new_cap = 4096 }
+    loop new_cap < needed {
+        if new_cap >= max_cap / 2 {
+            new_cap = max_cap
+            break
+        }
+        new_cap = new_cap * 2
+    }
+    if new_cap < needed or new_cap > max_cap { return false }
+
+    let new_buf = heap_alloc(new_cap) as @u8
+    if new_buf == null { return false }
+
+    let old_buf = buf_ptr.@
+    if old_buf != null {
+        mut cpi: usize = 0
+        loop cpi < total_read { new_buf[cpi] = old_buf[cpi]; cpi += 1 }
+        heap_free(old_buf)
+    }
+    buf_ptr.@ = new_buf
+    cap_ptr.@ = new_cap
+    return true
+}
+
 // Sends an HTTP request with optional TLS configuration for https:// URLs.
 view act http_request_with_tls(method: string, url_str: string, headers: @HttpHeaderMap, body: string, tls_cfg: @TlsClientConfig) -> HttpResponse {
     let parsed_url = http_parse_url(url_str)
@@ -54,10 +87,11 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
 
     // Assemble full request path including query string
     mut full_path = parsed_url.path
+    mut q_buf: @u8 = null
     if str.len(parsed_url.query) > 0 {
         let p_len = str.len(parsed_url.path)
         let q_len = str.len(parsed_url.query)
-        mut q_buf: @u8 = heap_alloc(p_len + 1 + q_len + 1)
+        q_buf = heap_alloc(p_len + 1 + q_len + 1)
         if q_buf != null {
             mut pos: usize = 0
             mut i: usize = 0
@@ -94,6 +128,17 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
     }
 
     let wire_req = http_format_request(@req, parsed_url.hostname)
+    http_request_free(@req)
+    if q_buf != null {
+        heap_free(q_buf)
+        q_buf = null
+    }
+    if str.len(wire_req) == 0 {
+        if is_https { tls_close(tls_sock) } else { tcp_close(tcp_stream) }
+        mut fmt_oom = http_response_make(500 as u16, "Out of memory formatting request")
+        fmt_oom.status_text = "OutOfMemory"
+        return fmt_oom
+    }
 
     mut sent = 0
     if is_https {
@@ -103,7 +148,6 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
         sent = tcp_write_str(tcp_stream, wire_req)
     }
     heap_free(wire_req as @u8)
-    http_request_free(@req)
 
     if sent <= 0 {
         if is_https { tls_close(tls_sock) } else { tcp_close(tcp_stream) }
@@ -113,6 +157,7 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
     }
 
     // Read full HTTP response until connection is closed by server
+    let max_resp_bytes: usize = 67108864 as usize
     mut resp_cap: usize = 16384
     mut resp_buf: @u8 = heap_alloc(resp_cap)
     if resp_buf == null {
@@ -124,6 +169,13 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
 
     mut total_read: usize = 0
     mut chunk_buf: @u8 = heap_alloc(4096)
+    if chunk_buf == null {
+        heap_free(resp_buf)
+        if is_https { tls_close(tls_sock) } else { tcp_close(tcp_stream) }
+        mut chunk_oom = http_response_make(500 as u16, "Out of memory allocating read buffer")
+        chunk_oom.status_text = "OutOfMemory"
+        return chunk_oom
+    }
 
     loop {
         mut n = 0
@@ -147,16 +199,13 @@ view act http_request_with_tls(method: string, url_str: string, headers: @HttpHe
             break
         }
         let n_bytes = n as usize
-        if total_read + n_bytes >= resp_cap {
-            let new_cap = resp_cap * 2 + n_bytes
-            mut new_buf = heap_alloc(new_cap) as @u8
-            if new_buf != null {
-                mut cpi: usize = 0
-                loop cpi < total_read { new_buf[cpi] = resp_buf[cpi]; cpi += 1 }
-                heap_free(resp_buf)
-                resp_buf = new_buf
-                resp_cap = new_cap
-            }
+        if !http_resp_buf_grow(@resp_buf, @resp_cap, total_read, n_bytes, max_resp_bytes) {
+            heap_free(chunk_buf)
+            heap_free(resp_buf)
+            if is_https { tls_close(tls_sock) } else { tcp_close(tcp_stream) }
+            mut grow_oom = http_response_make(500 as u16, "Out of memory growing response buffer")
+            grow_oom.status_text = "OutOfMemory"
+            return grow_oom
         }
         mut ci: usize = 0
         loop ci < n_bytes {

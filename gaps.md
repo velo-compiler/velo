@@ -32,7 +32,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | **91** | Zone Escape Soundness & Codegen Correctness | P0 | **OPEN** | 7 |
 | **92** | LSP Memory Safety & Protocol Compliance | P0 | **PARTIAL (92.1–92.2 DONE)** | 5 |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **OPEN** | 9 |
-| **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **OPEN** | 12 |
+| **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **PARTIAL (94.1–94.2 DONE)** | 12 |
 
 ---
 
@@ -239,7 +239,7 @@ in string replace, and POSIX shim defects.
 
 ---
 
-# Phase 94: HTTP Safety, Crypto Hardening, Compiler & Hygiene (P1/P2) - [OPEN]
+# Phase 94: HTTP Safety, Crypto Hardening, Compiler & Hygiene (P1/P2) - [PARTIAL — 94.1–94.2 DONE, 94.3–94.12 OPEN]
 
 ## Defect
 
@@ -265,8 +265,8 @@ frontend/analysis/driver, formatter, and repository root hygiene.
 
 ## Tasks
 
-- **94.1** Fix `http_format_request` capacity calculation to include `req.method`, `req.path`, `req.version`, `host`, and fixed header overhead, and free `len_str`.
-- **94.2** Handle `new_buf == null` in `http_request_with_tls` by aborting with an OOM error response instead of writing past `resp_buf`, and free `q_buf`.
+- **94.1 [DONE]** Fix `http_format_request` capacity calculation to include `req.method`, `req.path`, `req.version`, `host`, and fixed header overhead, and eliminate the `len_str` heap leak via in-place `http_write_u64_into()`.
+- **94.2 [DONE]** Handle `new_buf == null` / cap overflow in `http_request_with_tls` via `http_resp_buf_grow()` by aborting with a 500 `OutOfMemory` response instead of writing past `resp_buf`, guard `chunk_buf`/empty `wire_req`, and free `q_buf`.
 - **94.3** Reject `\r`/`\n` in HTTP request lines/headers, validate strict decimal digits + overflow in `http_parse_u64`, and handle or explicitly reject `Transfer-Encoding: chunked`.
 - **94.4** Replace the secret-dependent `if` in Poly1305 finalization with a constant-time mask, stack/reuse buffers in `chacha20_block`, and guard `crypto_random_range(0, UINT64_MAX)`.
 - **94.5** Validate non-`dyn` `as` cast target types and enforce `--strict-safety` on integer-to-pointer casts in `type_checker.vl`.
@@ -277,3 +277,10 @@ frontend/analysis/driver, formatter, and repository root hygiene.
 - **94.10** Set `lex.had_error = true` on unclosed block comments and invalid tokens/BOM; add recursion depth limit to `parse_type_annotation_ex`; guard `col < 0` in `diagnostics.vl`; allow `break`/`continue` targeting loops nested inside `defer`; emit `\x00` instead of `\0` in `process_string_literal`.
 - **94.11** Track `(` and `[` indentation (or stop dedenting `)`/`]`) in `formatter.vl`, and wrap each file in `format_directory` in a `zone {}`.
 - **94.12** Remove leftover untracked build artifacts at repo root and ensure `.gitignore` covers `*.tmp`, `*.obj`, `*.o`, and `velokv.aof`.
+
+## Completion Record (Tasks 94.1–94.2)
+
+- **Former Defect**: `http_format_request` allocated `256 + str.len(req.body)` plus user headers, omitting `req.method`, `req.path`, `req.version`, and `host` (heap buffer overflow on long URLs/hosts) and leaking `len_str`; `http_request_with_tls` wrote past `resp_buf` when `heap_alloc(new_cap)` returned `null` and leaked `q_buf` on query-string requests.
+- **Fix Applied**: Computed exact wire buffer capacity in `std/http/request.vl` and replaced `http_u64_to_str()` with in-place `http_write_u64_into()`; added overflow-safe, 64 MiB-capped `http_resp_buf_grow()` and fail-closed OOM cleanup + `q_buf` free in `std/http/client.vl`; added unit and end-to-end regression tests in `std/tests/http/phase94_safety_test.vl` and `tests/test_std_http.py`.
+- **Residual Limitation**: Tasks 94.3–94.12 remain open for Waves 2 and 3.
+- **Verification**: `velo check` passed on `std/tests/http/phase94_safety_test.vl`, `codec_test.vl`, and `server_client_test.vl`; `pytest tests/test_std_http.py tests/test_std_https.py -v` passed (13/13 in 44.35s).

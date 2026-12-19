@@ -205,10 +205,54 @@ view act http_parse_request(raw: string) -> HttpRequest {
     return req
 }
 
+// Writes a decimal u64 directly into `buf` at `pos` without heap allocation.
+view act http_write_u64_into(buf: @u8, pos: usize, val: u64) -> usize {
+    if val == 0 as u64 {
+        buf[pos] = '0' as u8
+        return pos + 1
+    }
+    let start = pos
+    mut out_pos = pos
+    mut n = val
+    loop n > (0 as u64) {
+        buf[out_pos] = ('0' as u8) + ((n % (10 as u64)) as u8)
+        out_pos += 1
+        n = n / (10 as u64)
+    }
+    // Reverse digits in place.
+    mut lo = start
+    mut hi = out_pos - 1
+    loop lo < hi {
+        let tmp = buf[lo]
+        buf[lo] = buf[hi]
+        buf[hi] = tmp
+        lo += 1
+        hi -= 1
+    }
+    return out_pos
+}
+
 // Formats an HttpRequest into standard HTTP/1.1 wire protocol format.
 view act http_format_request(req: @HttpRequest, host: string) -> string {
     if req == null { return "" }
-    mut cap: usize = 256 + str.len(req.body)
+    let m_str = req.method
+    let m_len = str.len(m_str)
+    mut p_str = "/"
+    if str.len(req.path) > 0 {
+        p_str = req.path
+    }
+    let p_len = str.len(p_str)
+    let v_str = req.version
+    let v_len = str.len(v_str)
+    let body_len = str.len(req.body)
+    let add_host = (str.len(host) > 0 and not headers_has(@req.headers, "Host"))
+    let add_cl = (body_len > 0 and not headers_has(@req.headers, "Content-Length"))
+
+    // Exact capacity: request line + optional Host + user headers + optional Content-Length + CRLF + body + NUL.
+    mut cap: usize = m_len + 1 + p_len + 1 + v_len + 2 + 2 + body_len + 1
+    if add_host {
+        cap += 6 + str.len(host) + 2
+    }
     if req.headers.headers != null {
         mut hi: usize = 0
         loop hi < req.headers.count {
@@ -216,36 +260,30 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
             hi += 1
         }
     }
+    if add_cl {
+        cap += 16 + 24 + 2
+    }
 
     mut buf: @u8 = heap_alloc(cap)
     if buf == null { return "" }
     mut pos: usize = 0
 
     // Method + SP + Path + SP + Version + CRLF
-    let m_str = req.method
-    let m_len = str.len(m_str)
     mut mi: usize = 0
     loop mi < m_len { buf[pos] = m_str[mi]; pos += 1; mi += 1 }
     buf[pos] = ' ' as u8; pos += 1
 
-    mut p_str = "/"
-    if str.len(req.path) > 0 {
-        p_str = req.path
-    }
-    let p_len = str.len(p_str)
     mut pi: usize = 0
     loop pi < p_len { buf[pos] = p_str[pi]; pos += 1; pi += 1 }
     buf[pos] = ' ' as u8; pos += 1
 
-    let v_str = req.version
-    let v_len = str.len(v_str)
     mut vi: usize = 0
     loop vi < v_len { buf[pos] = v_str[vi]; pos += 1; vi += 1 }
     buf[pos] = '\r' as u8; pos += 1
     buf[pos] = '\n' as u8; pos += 1
 
     // Host header
-    if str.len(host) > 0 and not headers_has(@req.headers, "Host") {
+    if add_host {
         let h_prefix = "Host: "
         mut hpi: usize = 0
         loop hpi < 6 { buf[pos] = h_prefix[hpi]; pos += 1; hpi += 1 }
@@ -277,15 +315,11 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
     }
 
     // Content-Length header if body is present and not explicitly set
-    let body_len = str.len(req.body)
-    if body_len > 0 and not headers_has(@req.headers, "Content-Length") {
+    if add_cl {
         let cl_prefix = "Content-Length: "
         mut cli: usize = 0
         loop cli < 16 { buf[pos] = cl_prefix[cli]; pos += 1; cli += 1 }
-        let len_str = http_u64_to_str(body_len as u64)
-        let len_s_len = str.len(len_str)
-        mut lsi: usize = 0
-        loop lsi < len_s_len { buf[pos] = len_str[lsi]; pos += 1; lsi += 1 }
+        pos = http_write_u64_into(buf, pos, body_len as u64)
         buf[pos] = '\r' as u8; pos += 1
         buf[pos] = '\n' as u8; pos += 1
     }

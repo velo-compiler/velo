@@ -1,0 +1,98 @@
+// Phase 94 (94.1-94.2) HTTP memory-safety regression tests.
+// Verifies exact request buffer sizing for long paths/hosts/bodies and fail-closed response growth.
+use "../../http/request.vl"
+use "../../http/client.vl"
+use "../../mem/heap.vl"
+use "../../io.vl"
+
+act make_repeated(ch: u8, n: usize) -> string {
+    mut buf: @u8 = heap_alloc(n + 1)
+    if buf == null { return "" }
+    mut i: usize = 0
+    loop i < n {
+        buf[i] = ch
+        i += 1
+    }
+    buf[n] = 0 as u8
+    return buf as string
+}
+
+act main() -> i32 {
+    // 1. Task 94.1: Long path (2048 bytes) + long host (512 bytes) + body must not overflow heap buffer.
+    let long_seg = make_repeated('a' as u8, 2048 as usize)
+    let long_path = str.concat("/api/", long_seg)
+    let long_host = make_repeated('h' as u8, 512 as usize)
+    let body = make_repeated('b' as u8, 1234 as usize)
+
+    mut req = http_request_make("POST", long_path)
+    req.body = body
+    req.content_length = str.len(body)
+    headers_set(@req.headers, "X-Test", "phase94")
+
+    let wire = http_format_request(@req, long_host)
+    if str.len(wire) < 3800 { return 1 }
+    if !str.starts_with(wire, "POST /api/aaaa") { return 2 }
+
+    // Round-trip parse the formatted wire request to prove integrity (no truncation/corruption).
+    mut parsed = http_parse_request(wire)
+    if parsed.method != "POST" { return 3 }
+    if str.len(parsed.path) != str.len(long_path) { return 4 }
+    if headers_get(@parsed.headers, "Host") != long_host { return 5 }
+    if headers_get(@parsed.headers, "Content-Length") != "1234" { return 6 }
+    if headers_get(@parsed.headers, "X-Test") != "phase94" { return 7 }
+    if str.len(parsed.body) != 1234 { return 8 }
+
+    http_request_free(@parsed)
+    http_request_free(@req)
+    heap_free(wire as @u8)
+    heap_free(long_seg as @u8)
+    heap_free(long_host as @u8)
+    heap_free(body as @u8)
+
+    // 2. Task 94.2: http_resp_buf_grow succeeds within max_cap, preserves existing data, and fails closed above max_cap.
+    mut cap: usize = 64
+    mut buf: @u8 = heap_alloc(cap)
+    if buf == null { return 9 }
+    buf[0] = 'O' as u8
+    buf[1] = 'K' as u8
+
+    // Growth within max_cap (256) should succeed and preserve "OK".
+    if !http_resp_buf_grow(@buf, @cap, 2 as usize, 100 as usize, 256 as usize) {
+        heap_free(buf)
+        return 10
+    }
+    if cap < 103 or cap > 256 {
+        heap_free(buf)
+        return 11
+    }
+    if buf[0] != 'O' as u8 or buf[1] != 'K' as u8 {
+        heap_free(buf)
+        return 12
+    }
+
+    // Growth exceeding max_cap must return false without freeing or corrupting `buf`.
+    let old_buf = buf
+    let old_cap = cap
+    if http_resp_buf_grow(@buf, @cap, 100 as usize, 200 as usize, 256 as usize) {
+        heap_free(buf)
+        return 13
+    }
+    if buf != old_buf or cap != old_cap {
+        heap_free(buf)
+        return 14
+    }
+    if buf[0] != 'O' as u8 or buf[1] != 'K' as u8 {
+        heap_free(buf)
+        return 15
+    }
+
+    // Integer-overflow style large n_bytes must also fail closed.
+    if http_resp_buf_grow(@buf, @cap, 100 as usize, 256 as usize, 256 as usize) {
+        heap_free(buf)
+        return 16
+    }
+
+    heap_free(buf)
+    io.println_str("OK: std.http phase94 safety tests passed")
+    return 0
+}
