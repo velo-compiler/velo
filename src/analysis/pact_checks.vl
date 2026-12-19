@@ -134,12 +134,19 @@ act verify_type_pact_constraints(st: @SymbolTable, type_params: string, type_arg
         let cur_param = mono_trim(copy_slice_to_string(type_params, p_start, p_end - p_start))
         let cur_arg = mono_trim(copy_slice_to_string(type_args, a_start, a_end - a_start))
 
-        let colon = mono_find_char(cur_param, ':')
-        if colon >= 0 {
-            let pact_name = mono_trim(copy_slice_to_string(cur_param, (colon + 1) as usize, (str.len(cur_param) - colon - 1) as usize))
-            let p_sym = find_pact(st, pact_name)
-            if p_sym != null { check_pact_privacy(st, p_sym, pact_name, line, col) }
-            verify_single_pact_bound(st, cur_arg, pact_name, line, col)
+        if str.starts_with(cur_param, "const ") {
+            if str.len(cur_arg) == 0 or cur_arg[0] < '0' or cur_arg[0] > '9' {
+                report_error("semantic", line, col, "Const generic argument '{cur_arg}' must be a non-negative integer literal")
+                st.error_count += 1
+            }
+        } else {
+            let colon = mono_find_char(cur_param, ':')
+            if colon >= 0 {
+                let pact_name = mono_trim(copy_slice_to_string(cur_param, (colon + 1) as usize, (str.len(cur_param) - colon - 1) as usize))
+                let p_sym = find_pact(st, pact_name)
+                if p_sym != null { check_pact_privacy(st, p_sym, pact_name, line, col) }
+                verify_single_pact_bound(st, cur_arg, pact_name, line, col)
+            }
         }
 
         p_start = p_end + 1

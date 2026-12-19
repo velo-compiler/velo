@@ -4800,7 +4800,7 @@ Verified bugs across `.github/workflows/ci.yml`, `.github/workflows/fuzz_nightly
 
 ---
 
-# Phase 96: Compile-Time Conditional Compilation & Const Generics (P1) - [IN PROGRESS]
+# Phase 96: Compile-Time Conditional Compilation & Const Generics (P1) - [COMPLETED]
 
 ## Defect
 
@@ -4819,4 +4819,14 @@ Velo deliberately omits `#if`/`#ifdef` preprocessor macros (`SPECIFICATION.md §
 - *Residual Limitation:* `when` conditions support built-in flags, `target_os`/`target_arch` comparisons, and `feature("...")` queries; arbitrary compile-time integer/expression evaluation (`comptime`) is not yet part of `when`.
 - *Verification:* `tests/test_when_comptime.py` (6 passed), `scripts/check_determinism.py` (`SHA-256 MATCH`), `scripts/count_lines.py` (all files <= 400 lines), `bootstrap.c` SHA-256 verified identical to `bin/velo.exe emit-c src/main.vl`.
 
-**96.2 [OPEN]** Add const generic parameters (`const N: usize` / integer types) on `data` and `act` declarations, enabling `[N]T` array fields and compile-time constant expressions inside monomorphized generic types and functions.
+**96.2 [COMPLETED]** Add const generic parameters (`const N: usize` / integer types) on `data` and `act` declarations, enabling `[N]T` array fields and compile-time constant expressions inside monomorphized generic types and functions.
+
+- *Former Defect:* Generic `data` and `act` declarations only accepted type parameters; fixed-size stack array types (`[N]T`) required integer literals, and `mono_subst` was capped at two parameters without array-element or expression-level const substitution.
+- *Fix Applied:*
+  - Extended `parse_type_params` (`src/frontend/parser_decl_types.vl`) to accept contextual `const <Name>: <int_type>` parameters alongside type parameters and pact bounds.
+  - Added `parse_generic_arg` (`src/frontend/parser.vl`, wired into `parser_primary.vl` and `parser_expr.vl`) allowing integer literal generic arguments in type annotations, struct literals, and generic calls, and allowed const-generic identifiers in `[N]T` array type annotations.
+  - Generalized `mono_subst` and `mono_strip_bounds` (`src/analysis/mono_subst.vl`) to arbitrary parameter counts, added `[N]T`/`@[N]T` size+element substitution, added `mono_lookup_const_arg` / `mono_lookup_const_type`, and substituted const-generic identifiers as typed `EXPR_INT` literals in `src/analysis/monomorphize_expr.vl`.
+  - Updated `verify_type_pact_constraints` (`src/analysis/pact_checks.vl`) to validate integer literal arguments for `const` parameters rather than treating their type as a pact bound.
+  - Rebuilt full self-hosted bootstrap chain (`Gen2 == Gen3`), refreshed `bootstrap.c` and `website/public/bootstrap.c`.
+- *Residual Limitation:* Const-generic array expressions like `[N + 1]T` inside type annotations are not yet evaluated in type-position syntax; constant expressions inside function bodies (e.g., `N * 2`, `R * C`) fold normally.
+- *Verification:* `tests/test_const_generics.py`, `tests/test_when_comptime.py`, `tests/test_generics.py`, and `tests/test_bootstrap_snapshot.py` — **18 passed in 57.11s**; `scripts/check_determinism.py` (`SHA-256 MATCH`); `scripts/count_lines.py` clean (all files <= 400 lines).

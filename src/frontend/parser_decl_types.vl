@@ -11,7 +11,7 @@ use "parser.vl"
 use "parser_binary.vl"
 use "parser_expr.vl"
 
-// Parses optional type parameters e.g. `[T]` or `[K, V]`.
+// Parses optional type parameters e.g. `[T]`, `[K, V]`, `[T: Pact]`, or `[T, const N: usize]`.
 act parse_type_params(p: @Parser) -> string {
     if not parser_match(p, TOK_LBRACKET) {
         return null
@@ -24,12 +24,24 @@ act parse_type_params(p: @Parser) -> string {
         if count > 0 {
             sb_append_str(@sb, ", ")
         }
-        sb_append_str(@sb, pname)
-        if parser_match(p, TOK_COLON) {
+        if pname == "const" and parser_check(p, TOK_IDENTIFIER) {
+            let cname_tok = parser_advance(p)
+            let cname = copy_slice_to_string(p.source, cname_tok.start, cname_tok.length)
+            parser_consume(p, TOK_COLON, "Expected ':' and integer type after const generic parameter")
+            let ctype_tok = parser_consume(p, TOK_IDENTIFIER, "Expected integer type after ':' in const generic parameter")
+            let ctype = copy_slice_to_string(p.source, ctype_tok.start, ctype_tok.length)
+            sb_append_str(@sb, "const ")
+            sb_append_str(@sb, cname)
             sb_append_char(@sb, ':')
-            let pact_tok = parser_consume(p, TOK_IDENTIFIER, "Expected pact name after ':' in type parameter bound")
-            let pact_name = copy_slice_to_string(p.source, pact_tok.start, pact_tok.length)
-            sb_append_str(@sb, pact_name)
+            sb_append_str(@sb, ctype)
+        } else {
+            sb_append_str(@sb, pname)
+            if parser_match(p, TOK_COLON) {
+                sb_append_char(@sb, ':')
+                let pact_tok = parser_consume(p, TOK_IDENTIFIER, "Expected pact name after ':' in type parameter bound")
+                let pact_name = copy_slice_to_string(p.source, pact_tok.start, pact_tok.length)
+                sb_append_str(@sb, pact_name)
+            }
         }
         count += 1
         if not parser_match(p, TOK_COMMA) {

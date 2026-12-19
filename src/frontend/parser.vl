@@ -94,17 +94,23 @@ act parse_type_annotation_inner(p: @Parser, allow_or: bool) -> string {
         return wrap_type_modifiers(p, act_str, at_count, is_opt, false)
     }
 
-    // Fixed-size stack array type: `[N]T`
+    // Fixed-size stack array type: `[N]T` (integer literal or const-generic identifier)
     if parser_match(p, TOK_LBRACKET) {
-        let size_tok = parser_consume(p, TOK_INT_LIT, "Expected array size inside '['")
-        let size_str = copy_slice_to_string(p.source, size_tok.start, size_tok.length)
-        let lit = parse_decimal_int_literal(p.source, size_tok.start, size_tok.length)
-        if lit.overflow or lit.val > 2147483647u64 {
-            report_parse(p, p.filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length exceeds 32-bit integer range")
-            p.had_error = true
-        } else if lit.val == 0u64 {
-            report_parse(p, p.filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length must be greater than zero")
-            p.had_error = true
+        mut size_str = ""
+        if parser_check(p, TOK_IDENTIFIER) {
+            let id_tok = parser_advance(p)
+            size_str = copy_slice_to_string(p.source, id_tok.start, id_tok.length)
+        } else {
+            let size_tok = parser_consume(p, TOK_INT_LIT, "Expected array size inside '['")
+            size_str = copy_slice_to_string(p.source, size_tok.start, size_tok.length)
+            let lit = parse_decimal_int_literal(p.source, size_tok.start, size_tok.length)
+            if lit.overflow or lit.val > 2147483647u64 {
+                report_parse(p, p.filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length exceeds 32-bit integer range")
+                p.had_error = true
+            } else if lit.val == 0u64 {
+                report_parse(p, p.filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length must be greater than zero")
+                p.had_error = true
+            }
         }
         parser_consume(p, TOK_RBRACKET, "Expected ']' after array size")
         let elem_type = parse_type_annotation_ex(p, false)
@@ -200,7 +206,7 @@ act parse_type_annotation_inner(p: @Parser, allow_or: bool) -> string {
         sb_append_char(@sb, '[')
         mut count: usize = 0
         loop not parser_check(p, TOK_RBRACKET) and not parser_check(p, TOK_EOF) {
-            let atype = parse_type_annotation(p)
+            let atype = parse_generic_arg(p)
             if count > 0 {
                 sb_append_str(@sb, ", ")
             }
@@ -224,6 +230,15 @@ act parse_type_annotation(p: @Parser) -> string {
 
 act parse_type_annotation_no_or(p: @Parser) -> string {
     return parse_type_annotation_ex(p, false)
+}
+
+// Parses a single generic argument: type annotation or const integer literal.
+act parse_generic_arg(p: @Parser) -> string {
+    if parser_check(p, TOK_INT_LIT) {
+        let tok = parser_advance(p)
+        return copy_slice_to_string(p.source, tok.start, tok.length)
+    }
+    return parse_type_annotation(p)
 }
 
 // Parses a brace-delimited block of top-level declarations (used by top-level `when`).

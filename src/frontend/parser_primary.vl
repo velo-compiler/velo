@@ -118,7 +118,7 @@ act parse_primary(p: @Parser) -> @ExprNode {
             sb_append_char(@sb, '[')
             mut arg_count: usize = 0
             loop not parser_check(p, TOK_RBRACKET) and not parser_check(p, TOK_EOF) {
-                let atype = parse_type_annotation(p)
+                let atype = parse_generic_arg(p)
                 if arg_count > 0 {
                     sb_append_str(@sb, ", ")
                 }

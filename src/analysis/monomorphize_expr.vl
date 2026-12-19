@@ -4,6 +4,7 @@ use "../ast/types.vl"
 use "../ast/expr.vl"
 use "../ast/stmt.vl"
 use "../common/utils.vl"
+use "../common/num_utils.vl"
 use "../common/string_builder.vl"
 use "monomorphize_types.vl"
 use "mono_unroll.vl"
@@ -34,7 +35,17 @@ act mono_clone_expr(m: @Monomorphizer, e: @ExprNode, scope: @ScopeEntry, params:
     if e.kind == EXPR_INT { mut node = make_int_expr(e.int_val, e.line, e.col); node.str_val = e.str_val; node.type_name = e.type_name; return node }
     if e.kind == EXPR_FLOAT { mut node = make_float_expr(e.float_val, e.line, e.col); node.str_val = e.str_val; node.type_name = e.type_name; return node }
     if e.kind == EXPR_STRING { return make_string_expr(e.str_val, e.line, e.col) }; if e.kind == EXPR_BOOL { return make_bool_expr(e.bool_val, e.line, e.col) }
-    if e.kind == EXPR_NULL { return make_null_expr(e.line, e.col) }; if e.kind == EXPR_IDENT { return make_ident_expr(e.str_val, e.line, e.col) }
+    if e.kind == EXPR_NULL { return make_null_expr(e.line, e.col) }
+    if e.kind == EXPR_IDENT {
+        let c_val = mono_lookup_const_arg(e.str_val, params, args)
+        if c_val != null {
+            let parsed = parse_decimal_int_literal(c_val, 0 as usize, str.len(c_val))
+            mut cnode = make_int_expr(parsed.val as i32, e.line, e.col)
+            cnode.str_val = c_val; cnode.type_name = mono_lookup_const_type(e.str_val, params)
+            return cnode
+        }
+        return make_ident_expr(e.str_val, e.line, e.col)
+    }
 
     if e.kind == EXPR_BINARY {
         let l = mono_clone_expr(m, e.left, scope, params, args); let r = mono_clone_expr(m, e.right, scope, params, args)
