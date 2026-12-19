@@ -196,17 +196,25 @@ def test_gdb_breakpoint_resolution_on_velo_source_lines(tmp_path):
 
     # 2. Run GDB session setting breakpoint at Line 4: let factor2 = 7
     norm_src = str(src_file).replace("\\", "/")
-    # Executable must precede --batch/-ex options: some GDB builds
-    # (mingw64) treat a trailing executable argument as excess and
-    # ignore it, leaving no program loaded for the breakpoint commands.
+    # Pass commands via a -x script file instead of multi-word -ex flags:
+    # the preinstalled MinGW64 gdb.exe wrapper on Windows re-splits -ex
+    # arguments on whitespace (turning "-ex info line" into "-ex info" plus
+    # an excess positional arg "line"). Using relative filenames with
+    # cwd=tmp_path also avoids space-splitting if tmp_path contains spaces.
+    gdb_script = tmp_path / "commands.gdb"
+    gdb_script.write_text(
+        f"break {norm_src}:4\n"
+        "run\n"
+        "info line\n"
+        "continue\n",
+        encoding="utf-8",
+    )
     gdb_cmd = [
         str(gdb),
-        str(out_exe),
+        out_exe.name,
         "--batch",
-        "-ex", f"break {norm_src}:4",
-        "-ex", "run",
-        "-ex", "info line",
-        "-ex", "continue",
+        "-x",
+        gdb_script.name,
     ]
 
     gdb_res = subprocess.run(
@@ -215,7 +223,7 @@ def test_gdb_breakpoint_resolution_on_velo_source_lines(tmp_path):
         text=True,
         encoding="utf-8",
         env=get_env(),
-        cwd=str(REPO_ROOT),
+        cwd=str(tmp_path),
     )
     assert gdb_res.returncode == 0, f"GDB run failed: {gdb_res.stderr}\n{gdb_res.stdout}"
 
