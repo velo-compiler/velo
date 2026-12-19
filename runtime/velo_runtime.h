@@ -92,6 +92,8 @@
 #include <sys/wait.h>
 #include <signal.h>
 #include <poll.h>
+#include <errno.h>
+#include <pthread.h>
 // Phase 70 / Task 70.2: _NSGetExecutablePath is the only supported way to ask
 // a macOS process where its own binary lives; /proc/self/exe does not exist there.
 #if defined(__APPLE__)
@@ -111,17 +113,50 @@
 // os_page_alloc calls VirtualAlloc and os_page_free calls VirtualFree. Providing these
 // static inline fallbacks ensures that nm -u on bootstrap.o contains zero undefined
 // Win32 symbols and bootstrap.c links cleanly with standard libc on non-Windows hosts.
+typedef struct VeloMmapRec {
+    void* ptr;
+    size_t size;
+    struct VeloMmapRec* next;
+} VeloMmapRec;
+static pthread_mutex_t g_velo_mmap_lock = PTHREAD_MUTEX_INITIALIZER;
+static VeloMmapRec* g_velo_mmap_head = NULL;
+
 static inline uint8_t* VirtualAlloc(uint8_t* lpAddress, size_t dwSize, uint32_t flAllocationType, uint32_t flProtect) {
     (void)lpAddress; (void)flAllocationType; (void)flProtect;
+    if (dwSize == 0) return NULL;
     void* ptr = mmap(NULL, dwSize, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
     if (ptr == MAP_FAILED) return NULL;
+    VeloMmapRec* rec = (VeloMmapRec*)malloc(sizeof(VeloMmapRec));
+    if (rec) {
+        rec->ptr = ptr;
+        rec->size = dwSize;
+        pthread_mutex_lock(&g_velo_mmap_lock);
+        rec->next = g_velo_mmap_head;
+        g_velo_mmap_head = rec;
+        pthread_mutex_unlock(&g_velo_mmap_lock);
+    }
     return (uint8_t*)ptr;
 }
 
 static inline int32_t VirtualFree(uint8_t* lpAddress, size_t dwSize, uint32_t dwFreeType) {
     (void)dwFreeType;
-    if (lpAddress != NULL && dwSize > 0) {
-        return munmap((void*)lpAddress, dwSize) == 0 ? 1 : 0;
+    if (lpAddress == NULL) return 1;
+    size_t unmap_sz = dwSize;
+    pthread_mutex_lock(&g_velo_mmap_lock);
+    VeloMmapRec** pp = &g_velo_mmap_head;
+    while (*pp) {
+        if ((*pp)->ptr == (void*)lpAddress) {
+            VeloMmapRec* found = *pp;
+            *pp = found->next;
+            if (unmap_sz == 0) unmap_sz = found->size;
+            free(found);
+            break;
+        }
+        pp = &((*pp)->next);
+    }
+    pthread_mutex_unlock(&g_velo_mmap_lock);
+    if (unmap_sz > 0) {
+        return munmap((void*)lpAddress, unmap_sz) == 0 ? 1 : 0;
     }
     return 1;
 }
@@ -143,7 +178,8 @@ static inline int32_t WriteFile(uint8_t* hFile, uint8_t* lpBuffer, uint32_t nByt
         if (lpBytesWritten) *lpBytesWritten = 0;
         return 0;
     }
-    ssize_t n = write(fd, lpBuffer, (size_t)nBytesToWrite);
+    ssize_t n;
+    do { n = write(fd, lpBuffer, (size_t)nBytesToWrite); } while (n < 0 && errno == EINTR);
     if (n < 0) {
         if (lpBytesWritten) *lpBytesWritten = 0;
         return 0;
@@ -159,7 +195,8 @@ static inline int32_t ReadFile(uint8_t* hFile, uint8_t* lpBuffer, uint32_t nByte
         if (lpBytesRead) *lpBytesRead = 0;
         return 0;
     }
-    ssize_t n = read(fd, lpBuffer, (size_t)nBytesToRead);
+    ssize_t n;
+    do { n = read(fd, lpBuffer, (size_t)nBytesToRead); } while (n < 0 && errno == EINTR);
     if (n < 0) {
         if (lpBytesRead) *lpBytesRead = 0;
         return 0;
@@ -199,7 +236,8 @@ static inline uint8_t* CreateFileA(uint8_t* lpFileName, uint32_t dwDesiredAccess
     int wants_read = (dwDesiredAccess & 0x80000000u) != 0;
     int wants_write = (dwDesiredAccess & 0x40000000u) != 0;
     int oflags = (wants_read && wants_write) ? O_RDWR : (wants_write ? O_WRONLY : O_RDONLY);
-    if (dwCreationDisposition == 2u) oflags |= (O_CREAT | O_TRUNC);
+    if (dwCreationDisposition == 1u) oflags |= (O_CREAT | O_EXCL);
+    else if (dwCreationDisposition == 2u) oflags |= (O_CREAT | O_TRUNC);
     else if (dwCreationDisposition == 4u) oflags |= O_CREAT;
     else if (dwCreationDisposition == 5u) oflags |= O_TRUNC;
     int fd = open((const char*)lpFileName, oflags, 0644);
@@ -495,7 +533,7 @@ static inline bool velo_cmp_ge_u_s(uint64_t a, int64_t b) { return (b <= 0) || (
 //
 // Zone arenas are first-class objects (VeloZoneArena). Per §4.2 the arena
 // state is per-thread thread-local storage (TLS): every thread lazily gets
-// its own 32 MB heap-backed default arena and its own reuse pool, so two
+// its own 64 MB heap-backed default arena (VELO_ZONE_BUFFER_SIZE) and its own reuse pool, so two
 // threads calling `mem.alloc(...)` bump into independent watermarks and
 // `velo_zone_enter/leave` pool operations cannot race. `zone <bytes> { }`
 // blocks acquire a private arena from the thread's pool (capacity >=
@@ -806,7 +844,7 @@ static inline size_t velo_check_alloc_size(size_t size, size_t count) {
 static inline void* velo_mem_alloc(size_t size, size_t count) {
     size_t total = velo_check_alloc_size(size, count);
     VeloZoneArena* z = velo_zone_active();
-    size_t aligned = (total + 7) & ~((size_t)7);
+    size_t aligned = (total + 15) & ~((size_t)15);
     // `offset <= cap` is checked first: if a corrupted arena ever has
     // offset > cap, `z->cap - z->offset` underflows to a huge value and the
     // capacity test would pass for any request, writing past the buffer.
@@ -851,7 +889,7 @@ typedef VeloZoneArena* VeloAllocator;
 
 static inline void* velo_alloc_with(VeloAllocator a, size_t size, size_t count) {
     size_t total = velo_check_alloc_size(size, count);
-    size_t aligned = (total + 7) & ~((size_t)7);
+    size_t aligned = (total + 15) & ~((size_t)15);
     if (a->offset <= a->cap && aligned <= a->cap - a->offset) {
         void* ptr = (void*)&a->base[a->offset];
         a->offset += aligned;
@@ -1015,8 +1053,42 @@ typedef struct VeloMutexCell {
     struct VeloMutexCell* next_reaped;
 } VeloMutexCell;
 
-static VeloThreadCtx* g_velo_thread_tombstones = NULL;
-static VeloMutexCell* g_velo_mutex_tombstones = NULL;
+#define VELO_TOMBSTONE_RING_CAP 1024
+#if defined(_MSC_VER)
+static volatile long g_velo_tombstone_spin = 0;
+static inline void velo_tombstone_lock(void) { while (_InterlockedExchange(&g_velo_tombstone_spin, 1) != 0) {} }
+static inline void velo_tombstone_unlock(void) { _InterlockedExchange(&g_velo_tombstone_spin, 0); }
+#elif defined(_WIN32)
+static volatile int g_velo_tombstone_spin = 0;
+static inline void velo_tombstone_lock(void) { while (__sync_lock_test_and_set(&g_velo_tombstone_spin, 1) != 0) {} }
+static inline void velo_tombstone_unlock(void) { __sync_lock_release(&g_velo_tombstone_spin); }
+#else
+static pthread_mutex_t g_velo_tombstone_lock = PTHREAD_MUTEX_INITIALIZER;
+static inline void velo_tombstone_lock(void) { pthread_mutex_lock(&g_velo_tombstone_lock); }
+static inline void velo_tombstone_unlock(void) { pthread_mutex_unlock(&g_velo_tombstone_lock); }
+#endif
+static VeloThreadCtx* g_velo_thread_tomb_ring[VELO_TOMBSTONE_RING_CAP];
+static size_t g_velo_thread_tomb_idx = 0;
+static VeloMutexCell* g_velo_mutex_tomb_ring[VELO_TOMBSTONE_RING_CAP];
+static size_t g_velo_mutex_tomb_idx = 0;
+
+static inline void velo_thread_tombstone_push(VeloThreadCtx* ctx) {
+    velo_tombstone_lock();
+    VeloThreadCtx* evict = g_velo_thread_tomb_ring[g_velo_thread_tomb_idx];
+    g_velo_thread_tomb_ring[g_velo_thread_tomb_idx] = ctx;
+    g_velo_thread_tomb_idx = (g_velo_thread_tomb_idx + 1) % VELO_TOMBSTONE_RING_CAP;
+    velo_tombstone_unlock();
+    if (evict) free(evict);
+}
+
+static inline void velo_mutex_tombstone_push(VeloMutexCell* c) {
+    velo_tombstone_lock();
+    VeloMutexCell* evict = g_velo_mutex_tomb_ring[g_velo_mutex_tomb_idx];
+    g_velo_mutex_tomb_ring[g_velo_mutex_tomb_idx] = c;
+    g_velo_mutex_tomb_idx = (g_velo_mutex_tomb_idx + 1) % VELO_TOMBSTONE_RING_CAP;
+    velo_tombstone_unlock();
+    if (evict) free(evict);
+}
 
 // Rejects operations on null / freed / foreign mutex handles. Tombstones
 // (never freed, address never recycled) guarantee a stale handle always
@@ -1113,8 +1185,8 @@ static inline i32 velo_thread_join(VeloThreadCtx* ctx) {
     i32 status = ctx->status;
     ctx->status = 0;
     ctx->magic = VELO_HANDLE_DEAD;
-    ctx->next_reaped = g_velo_thread_tombstones;
-    g_velo_thread_tombstones = ctx;
+    ctx->next_reaped = NULL;
+    velo_thread_tombstone_push(ctx);
     return status;
 }
 
@@ -1148,8 +1220,8 @@ static inline void velo_mutex_destroy(void* m) {
     VeloMutexCell* c = (VeloMutexCell*)m;
     if (!CloseHandle(c->native)) velo_fatal_msg("mutex destroy failed");
     c->magic = VELO_HANDLE_DEAD;
-    c->next_reaped = g_velo_mutex_tombstones;
-    g_velo_mutex_tombstones = c;
+    c->next_reaped = NULL;
+    velo_mutex_tombstone_push(c);
 }
 
 #else  // pthreads
@@ -1179,8 +1251,8 @@ static inline i32 velo_thread_join(VeloThreadCtx* ctx) {
     i32 status = ctx->status;
     ctx->status = 0;
     ctx->magic = VELO_HANDLE_DEAD;
-    ctx->next_reaped = g_velo_thread_tombstones;
-    g_velo_thread_tombstones = ctx;
+    ctx->next_reaped = NULL;
+    velo_thread_tombstone_push(ctx);
     return status;
 }
 
@@ -1213,8 +1285,8 @@ static inline void velo_mutex_destroy(void* m) {
     pthread_mutex_destroy((pthread_mutex_t*)c->native);
     free(c->native);
     c->magic = VELO_HANDLE_DEAD;
-    c->next_reaped = g_velo_mutex_tombstones;
-    g_velo_mutex_tombstones = c;
+    c->next_reaped = NULL;
+    velo_mutex_tombstone_push(c);
 }
 
 #endif  // §4.2 thread surface
@@ -1770,13 +1842,17 @@ static inline char* velo_fs_read_file(const char* path) {
     if (!path) return NULL;
     FILE* f = fopen(path, "rb");
     if (!f) return NULL;
-    fseek(f, 0, SEEK_END);
-    long sz = ftell(f);
-    if (sz < 0) {
-        fclose(f);
-        return NULL;
-    }
-    fseek(f, 0, SEEK_SET);
+#if defined(_WIN32)
+    if (_fseeki64(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    int64_t sz = (int64_t)_ftelli64(f);
+    if (sz < 0 || (uint64_t)sz >= (uint64_t)SIZE_MAX) { fclose(f); return NULL; }
+    if (_fseeki64(f, 0, SEEK_SET) != 0) { fclose(f); return NULL; }
+#else
+    if (fseeko(f, 0, SEEK_END) != 0) { fclose(f); return NULL; }
+    int64_t sz = (int64_t)ftello(f);
+    if (sz < 0 || (uint64_t)sz >= (uint64_t)SIZE_MAX) { fclose(f); return NULL; }
+    if (fseeko(f, 0, SEEK_SET) != 0) { fclose(f); return NULL; }
+#endif
     char* buf = (char*)velo_heap_alloc(1, (size_t)sz + 1);
     if (!buf) {
         fclose(f);
@@ -2140,13 +2216,13 @@ static inline void velo_fs_list_dir_into(const char* path, i64* out) {
         if (count + 1 > idx_cap) {
             idx_cap *= 2;
             size_t* grown = (size_t*)realloc(offsets, idx_cap * sizeof(size_t));
-            if (grown == NULL) break;
+            if (grown == NULL) { _findclose(h); free(block); free(offsets); velo_fatal_msg("fs.list_dir out of memory"); }
             offsets = grown;
         }
         if (block_len + len + 1 > block_cap) {
             while (block_len + len + 1 > block_cap) block_cap *= 2;
             char* grown = (char*)realloc(block, block_cap);
-            if (grown == NULL) break;
+            if (grown == NULL) { _findclose(h); free(block); free(offsets); velo_fatal_msg("fs.list_dir out of memory"); }
             block = grown;
         }
         offsets[count++] = block_len;
@@ -2170,13 +2246,13 @@ static inline void velo_fs_list_dir_into(const char* path, i64* out) {
         if (count + 1 > idx_cap) {
             idx_cap *= 2;
             size_t* grown = (size_t*)realloc(offsets, idx_cap * sizeof(size_t));
-            if (grown == NULL) break;
+            if (grown == NULL) { closedir(dir); free(block); free(offsets); velo_fatal_msg("fs.list_dir out of memory"); }
             offsets = grown;
         }
         if (block_len + len + 1 > block_cap) {
             while (block_len + len + 1 > block_cap) block_cap *= 2;
             char* grown = (char*)realloc(block, block_cap);
-            if (grown == NULL) break;
+            if (grown == NULL) { closedir(dir); free(block); free(offsets); velo_fatal_msg("fs.list_dir out of memory"); }
             block = grown;
         }
         offsets[count++] = block_len;
@@ -2383,7 +2459,11 @@ static inline char* velo_str_replace_impl(const char* s, const char* from, const
         hits++;
         p = hit + flen;
     }
-    size_t out_len = alen - (hits * flen) + (hits * tlen) + 1;
+    size_t rem = alen - (hits * flen);
+    if (hits > 0 && tlen > (SIZE_MAX - 1 - rem) / hits) {
+        velo_fatal_msg("str.replace result length overflow");
+    }
+    size_t out_len = rem + (hits * tlen) + 1;
     char* out = (char*)(on_heap ? velo_heap_alloc(1, out_len) : velo_mem_alloc(1, out_len));
     char* w = out;
     p = a;
@@ -2643,7 +2723,8 @@ static inline void* velo_shelf_remove_at(VeloShelf* s, size_t idx) {
         exit(1);
     }
     char* cell = (char*)s->data + idx * s->esz;
-    void* stash = velo_shelf_alloc(s, s->esz, 1);   // slice 10: heap stashes survive the zone
+    // Use active zone scratch (never heap) for the transient deref-by-value stash so heap shelves do not leak.
+    void* stash = velo_mem_alloc(s->esz, 1);
     memcpy(stash, cell, s->esz);
     memmove(cell, cell + s->esz, (s->len - idx - 1) * s->esz);
     s->len -= 1;
@@ -2798,25 +2879,31 @@ static inline VeloShelf velo_shelf_reversed(const VeloShelf* s) {
 // ============================================================================
 typedef size_t (*VeloJoinWriteFn)(char* dst, const void* elem);
 
-#define VELO_JOIN_MEASURE_CAP(dst) ((dst) != NULL ? (size_t)-1 : (size_t)0)
+#define VELO_JOIN_MEASURE_CAP(dst) ((dst) != NULL ? (size_t)512 : (size_t)0)
 
 #define VELO_JOIN_W_INT(token, ctype) \
     static inline size_t velo_join_w_##token(char* dst, const void* e) { \
         return (size_t)snprintf(dst, VELO_JOIN_MEASURE_CAP(dst), "%lld", \
                                 (long long)(*(const ctype*)e)); \
     }
+#define VELO_JOIN_W_UINT(token, ctype) \
+    static inline size_t velo_join_w_##token(char* dst, const void* e) { \
+        return (size_t)snprintf(dst, VELO_JOIN_MEASURE_CAP(dst), "%llu", \
+                                (unsigned long long)(*(const ctype*)e)); \
+    }
 
 VELO_JOIN_W_INT(i8, int8_t)
 VELO_JOIN_W_INT(i16, int16_t)
 VELO_JOIN_W_INT(i32, int32_t)
 VELO_JOIN_W_INT(i64, int64_t)
-VELO_JOIN_W_INT(u8, uint8_t)
-VELO_JOIN_W_INT(u16, uint16_t)
-VELO_JOIN_W_INT(u32, uint32_t)
-VELO_JOIN_W_INT(u64, uint64_t)
-VELO_JOIN_W_INT(usize, size_t)
+VELO_JOIN_W_UINT(u8, uint8_t)
+VELO_JOIN_W_UINT(u16, uint16_t)
+VELO_JOIN_W_UINT(u32, uint32_t)
+VELO_JOIN_W_UINT(u64, uint64_t)
+VELO_JOIN_W_UINT(usize, size_t)
 VELO_JOIN_W_INT(isize, ptrdiff_t)
 #undef VELO_JOIN_W_INT
+#undef VELO_JOIN_W_UINT
 
 #define VELO_JOIN_W_FLOAT(token, ctype) \
     static inline size_t velo_join_w_##token(char* dst, const void* e) { \
@@ -3450,12 +3537,8 @@ static inline int velo_dyn_family_rank(uint8_t tag) {
     }
 }
 
-// fmod equivalent without <math.h> (no link-surface dependency): C99
-// truncation toward zero gives fmod semantics exactly while the quotient
-// fits int64 — the realistic range for display/game math.
 static inline double velo_dyn_fmod(double a, double b) {
-    double t = (double)(int64_t)(a / b);
-    return a - t * b;
+    return fmod(a, b);
 }
 
 // Raw-dyn arithmetic. Numeric pairs only: int ring → i64 math (the i64
@@ -3470,8 +3553,8 @@ static inline VeloDyn velo_dyn_arith(char op, VeloDyn l, VeloDyn r) {
         exit(1);
     }
     if (lf == 2 || rf == 2) {
-        double a = (lf == 2) ? l.as.f64 : (double)l.as.i64;
-        double b = (rf == 2) ? r.as.f64 : (double)r.as.i64;
+        double a = (lf == 2) ? l.as.f64 : ((l.tag == VELO_DYN_U64) ? (double)l.as.u64 : (double)l.as.i64);
+        double b = (rf == 2) ? r.as.f64 : ((r.tag == VELO_DYN_U64) ? (double)r.as.u64 : (double)r.as.i64);
         double v = 0;
         if (op == '+') { v = a + b; }
         else if (op == '-') { v = a - b; }
@@ -3484,8 +3567,13 @@ static inline VeloDyn velo_dyn_arith(char op, VeloDyn l, VeloDyn r) {
     if (op == '+') { v = a + b; }
     else if (op == '-') { v = a - b; }
     else if (op == '*') { v = a * b; }
-    else if (op == '/') { v = a / b; }
-    else { v = a % b; }
+    else if (op == '/') {
+        if (b == 0) { fprintf(stderr, "Velo Fatal Error: shelf[dyn] division by zero!\n"); exit(1); }
+        v = (a == INT64_MIN && b == -1) ? INT64_MIN : (a / b);
+    } else {
+        if (b == 0) { fprintf(stderr, "Velo Fatal Error: shelf[dyn] modulo by zero!\n"); exit(1); }
+        v = (a == INT64_MIN && b == -1) ? 0 : (a % b);
+    }
     return (VeloDyn){ .tag = VELO_DYN_I64, .as = { .i64 = v } };
 }
 
@@ -3508,6 +3596,12 @@ static inline int64_t velo_dyn_compare(VeloDyn l, VeloDyn r) {
     if (lf == 1) {
         if (l.tag == VELO_DYN_U64 && r.tag == VELO_DYN_U64) {
             return (l.as.u64 < r.as.u64) ? -1 : ((l.as.u64 > r.as.u64) ? 1 : 0);
+        }
+        if (l.tag == VELO_DYN_I64 && r.tag == VELO_DYN_U64) {
+            return velo_cmp_lt_s_u(l.as.i64, r.as.u64) ? -1 : (velo_cmp_gt_s_u(l.as.i64, r.as.u64) ? 1 : 0);
+        }
+        if (l.tag == VELO_DYN_U64 && r.tag == VELO_DYN_I64) {
+            return velo_cmp_lt_u_s(l.as.u64, r.as.i64) ? -1 : (velo_cmp_gt_u_s(l.as.u64, r.as.i64) ? 1 : 0);
         }
         int64_t a = l.as.i64, b = r.as.i64;
         return (a < b) ? -1 : ((a > b) ? 1 : 0);
@@ -3771,11 +3865,13 @@ static inline VeloBitset velo_bitset_create_lit(size_t count, const int64_t* ite
 #define VELO_FILENO_(f) _fileno(f)
 #define VELO_DUP_(fd) _dup(fd)
 #define VELO_DUP2_(a, b) _dup2(a, b)
+#define VELO_CLOSE_(fd) _close(fd)
 #else
 #include <unistd.h>
 #define VELO_FILENO_(f) fileno(f)
 #define VELO_DUP_(fd) dup(fd)
 #define VELO_DUP2_(a, b) dup2(a, b)
+#define VELO_CLOSE_(fd) close(fd)
 #endif
 
 static FILE* g_velo_capture_file = NULL;
@@ -3800,6 +3896,7 @@ static inline int velo_capture_end(void) {
     fflush(stdout);
     if (g_velo_backup_fd >= 0) {
         VELO_DUP2_(g_velo_backup_fd, VELO_FILENO_(stdout));
+        VELO_CLOSE_(g_velo_backup_fd);
         g_velo_backup_fd = -1;
     }
     fclose(g_velo_capture_file);
@@ -3929,6 +4026,24 @@ static inline bool velo_opt_unwrap_bool(_Velo_Opt_bool opt, const char* file, in
     }
     return opt.val;
 }
+
+#define VELO_DEFINE_OPT_UNWRAP(tok, ctype) \
+    static inline ctype velo_opt_unwrap_##tok(_Velo_Opt_##tok opt, const char* file, int line, int col) { \
+        if (!opt.has) { \
+            fprintf(stderr, "[Velo Panic] Unexpected null unwrap at %s:%d:%d\n", file, line, col); \
+            exit(1); \
+        } \
+        return opt.val; \
+    }
+VELO_DEFINE_OPT_UNWRAP(i8, int8_t)
+VELO_DEFINE_OPT_UNWRAP(i16, int16_t)
+VELO_DEFINE_OPT_UNWRAP(u8, uint8_t)
+VELO_DEFINE_OPT_UNWRAP(u16, uint16_t)
+VELO_DEFINE_OPT_UNWRAP(u32, uint32_t)
+VELO_DEFINE_OPT_UNWRAP(f32, float)
+VELO_DEFINE_OPT_UNWRAP(usize, size_t)
+VELO_DEFINE_OPT_UNWRAP(isize, ptrdiff_t)
+#undef VELO_DEFINE_OPT_UNWRAP
 
 static inline void velo_panic_range_step(int line, int col) {
     if (line > 0 && col > 0) {

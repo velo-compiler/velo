@@ -454,8 +454,15 @@ static inline VeloZoneArena* velo_zone_enter_buffer(VeloZoneArena* a, void* buf,
         velo_kernel_panic("zone buffer capacity must be > 0");
         return NULL;
     }
-    a->base = (uint8_t*)buf;
-    a->cap = cap;
+    uintptr_t raw = (uintptr_t)buf;
+    uintptr_t aligned_addr = (raw + 15u) & ~(uintptr_t)15u;
+    size_t pad = (size_t)(aligned_addr - raw);
+    if (pad >= cap) {
+        velo_kernel_panic("zone buffer too small for 16-byte alignment");
+        return NULL;
+    }
+    a->base = (uint8_t*)aligned_addr;
+    a->cap = cap - pad;
     a->offset = 0;
     a->wm_count = 0;
     return velo_zone_enter_arena(a);
@@ -496,7 +503,7 @@ static inline void* velo_alloc_with(VeloAllocator a, size_t size, size_t count) 
     }
     size_t total = 0;
     size_t aligned = 0;
-    if (!velo_checked_mul_usize(size, count, &total) || !velo_align_up_usize(total, 8, &aligned)) {
+    if (!velo_checked_mul_usize(size, count, &total) || !velo_align_up_usize(total, 16, &aligned)) {
         velo_kernel_panic("allocation size overflow");
         return NULL;
     }

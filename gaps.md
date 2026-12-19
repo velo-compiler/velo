@@ -31,7 +31,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | **90** | Package Manager Supply-Chain & Shell Security | P0 | **COMPLETED** | 4 |
 | **91** | Zone Escape Soundness & Codegen Correctness | P0 | **COMPLETED** | 7 |
 | **92** | LSP Memory Safety & Protocol Compliance | P0 | **PARTIAL (92.1–92.2 DONE)** | 5 |
-| **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **OPEN** | 9 |
+| **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **COMPLETED** | 9 |
 | **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **PARTIAL (94.1–94.2, 94.5–94.8 DONE)** | 12 |
 
 ---
@@ -214,7 +214,7 @@ LSP 3.17 protocol compliance gaps.
 
 ---
 
-# Phase 93: Runtime UB, SIMD Alignment & Concurrency Safety (P1) - [OPEN]
+# Phase 93: Runtime UB, SIMD Alignment & Concurrency Safety (P1) - [COMPLETED]
 
 ## Defect
 
@@ -248,6 +248,15 @@ in string replace, and POSIX shim defects.
 - **93.7** Track `mmap` lengths for POSIX `VirtualFree(..., 0, MEM_RELEASE)`, add `EINTR` retry loops to POSIX `WriteFile`/`ReadFile`, and handle `CREATE_NEW` (`O_CREAT | O_EXCL`) in `CreateFileA`.
 - **93.8** Add the missing `velo_opt_unwrap_*` helpers (`i8, i16, u8, u16, u32, f32, usize, isize`) to `velo_runtime.h` to match `velo_freestanding.h`.
 - **93.9** Fix 64-bit file sizing (`_ftelli64`/`ftello`), close `g_velo_backup_fd` in `velo_capture_end`, surface OOM in `velo_fs_list_dir_into`, fix `velo_map_take_ref` allocation source, and reconcile `VELO_ZONE_BUFFER_SIZE` comment vs. constant.
+
+## Completion Record
+
+- **Former Defect:** Hosted and freestanding zone allocators used 8-byte alignment despite 16-byte `f32x4`/`i32x4` requirements and `velo_zone_enter_buffer` did not align its base pointer; global thread/mutex tombstone lists had data races and grew without bound; `velo_shelf_remove_at` leaked heap stashes on heap shelves; `VELO_JOIN_MEASURE_CAP` passed `(size_t)-1` to `snprintf` and formatted unsigned ints with `%lld`; `velo_str_replace_impl` lacked length overflow checks; `VeloDyn` had unchecked div/mod by zero, `INT64_MIN / -1`, truncated `fmod`, and broken mixed `I64`/`U64` comparisons; POSIX shims leaked `mmap` on `dwSize == 0`, lacked `EINTR` retries, and omitted `CREATE_NEW`; 8 `velo_opt_unwrap_*` helpers were missing from hosted runtime; `velo_fs_read_file` used 32-bit `ftell`, `velo_capture_end` leaked `g_velo_backup_fd`, `velo_fs_list_dir_into` silently truncated on OOM, and `VELO_ZONE_BUFFER_SIZE` comment said 32 MB vs 64 MB.
+- **Fix Applied:**
+  - `runtime/velo_runtime.h` & `velo/runtime/velo_runtime.h` (kept byte-identical) and `runtime/velo_freestanding.h` & `velo/runtime/velo_freestanding.h`: Enforced 16-byte bump alignment and base-pointer alignment in `velo_zone_enter_buffer`; replaced unbounded tombstone lists with lock-protected 1024-slot ring buffers with eviction/free; switched `velo_shelf_remove_at` victim stash to active-zone `velo_mem_alloc`; bounded `VELO_JOIN_MEASURE_CAP` to `512`/`0` and added `VELO_JOIN_W_UINT` (`%llu`); added overflow guard in `velo_str_replace_impl`; guarded `velo_dyn_arith` div/mod by zero and `INT64_MIN / -1`, switched `velo_dyn_fmod` to `fmod`, and wired `velo_cmp_*_s_u`/`velo_cmp_*_u_s` in `velo_dyn_compare`; added mutex-guarded POSIX `mmap` tracking, `EINTR` retry loops, `CREATE_NEW` (`O_CREAT | O_EXCL`), and early `<errno.h>`/`<pthread.h>` includes; added all 8 missing `velo_opt_unwrap_*` helpers; switched `velo_fs_read_file` to 64-bit `_fseeki64`/`_ftelli64` / `fseeko`/`ftello`, closed `g_velo_backup_fd` in `velo_capture_end`, surfaced `realloc` OOM loudly in `velo_fs_list_dir_into`, and reconciled `VELO_ZONE_BUFFER_SIZE` comment.
+  - Added `tests/test_phase93_runtime_safety.py` (6 regression tests covering 93.1–93.9).
+- **Residual Limitation:** `velo_heap_free` retains its existing best-effort freed-magic check (guarded by `VELO_UNSAFE_HEAP`); `velo_map_take_ref` intentionally retains active-zone `velo_mem_alloc` for transient deref-by-value stashes so heap maps do not leak.
+- **Verification:** `pytest tests/test_phase93_runtime_safety.py tests/test_runtime_zone.py tests/test_bootstrap_snapshot.py -v` passed (`23 passed in 50.25s`, including `test_runtime_header_copies_are_identical` and `bootstrap.c` compilation/cleanliness).
 
 ---
 
