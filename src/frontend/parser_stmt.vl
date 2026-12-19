@@ -65,6 +65,21 @@ act parse_if_stmt(p: @Parser) -> @StmtNode {
     return make_if_stmt(condition, then_branch, else_branch, if_tok.line, if_tok.col)
 }
 
+// Parses a compile-time `when` statement with optional `else when` or `else` chains.
+act parse_when_stmt(p: @Parser) -> @StmtNode {
+    let w_tok = parser_consume(p, TOK_WHEN, "Expected 'when'")
+    let condition = parse_expression(p)
+    parser_skip_newlines(p)
+    let then_branch = parse_block(p)
+    mut else_branch: @StmtNode = null
+    parser_skip_newlines(p)
+    if parser_match(p, TOK_ELSE) {
+        parser_skip_newlines(p)
+        if parser_check(p, TOK_WHEN) { else_branch = parse_when_stmt(p) } else { else_branch = parse_block(p) }
+    }
+    return make_when_stmt(condition, then_branch, else_branch, w_tok.line, w_tok.col)
+}
+
 // Parses a `loop` statement supporting infinite, repeat, named range, and anonymous range loops.
 act parse_loop_stmt(p: @Parser) -> @StmtNode {
     let loop_tok = parser_consume(p, TOK_LOOP, "Expected 'loop'")
@@ -309,6 +324,9 @@ act parse_statement(p: @Parser) -> @StmtNode {
     // 6. Control flow constructs
     if parser_check(p, TOK_IF) {
         return parse_if_stmt(p)
+    }
+    if parser_check(p, TOK_WHEN) {
+        return parse_when_stmt(p)
     }
     if parser_check(p, TOK_LOOP) {
         return parse_loop_stmt(p)

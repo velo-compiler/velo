@@ -4797,3 +4797,26 @@ Verified bugs across `.github/workflows/ci.yml`, `.github/workflows/fuzz_nightly
   - Added `tests/test_phase95_ci_workflows.py` and synchronized `docs/ROADMAP.md` via `scripts/gen_roadmap.py`.
 - **Residual Limitation**: **95.8** (`windows-gcc` + `clean-checkout` overlap) and **95.10** (`pages.yml` `deploy` on `windows-2022`) remain intentionally preserved to satisfy existing CI contract tests (`tests/test_clean_tree.py` and `tests/test_ci_matrix.py`).
 - **Verification**: `python scripts/gen_roadmap.py --check`, `python scripts/check_formatting.py --changed --base 53bb1dd` (47/47 formatted), and `pytest tests/test_phase95_ci_workflows.py tests/test_ci_matrix.py tests/test_ci_evidence.py tests/test_clean_tree.py tests/test_velokv.py tests/test_platform_portability.py -v` (64 passed, 1 expected xfailed).
+
+---
+
+# Phase 96: Compile-Time Conditional Compilation & Const Generics (P1) - [IN PROGRESS]
+
+## Defect
+
+Velo deliberately omits `#if`/`#ifdef` preprocessor macros (`SPECIFICATION.md §11.4`), leaving no structured way to gate debug/release code, CPU architecture paths, freestanding vs. hosted imports, or user feature flags inside a module, and no way to parameterize fixed-size generic containers (`[N]T`) by a compile-time integer constant.
+
+## Tasks
+
+**96.1 [COMPLETED]** Add compile-time `when` conditional compilation (`when <cond> { ... } [else when ... | else { ... }]`) at both top level and statement level.
+
+- *Former Defect:* No compile-time conditional compilation existed inside `.vl` files; debug/release checks paid runtime branch cost and freestanding code could not guard `use std.*` imports within a shared module.
+- *Fix Applied:*
+  - Added `TOK_WHEN` (`src/frontend/token.vl`, `src/frontend/lexer.vl`, `src/tooling/formatter_token.vl`), `STMT_WHEN` (`src/ast/stmt.vl`, `src/ast/stmt_factory.vl`), and top-level/statement `when` parsing (`src/frontend/parser.vl`, `src/frontend/parser_stmt.vl`).
+  - Added `src/analysis/when_eval.vl` evaluating `debug`, `release`, `freestanding`, `true`/`false`, `target_os`, `target_arch`, `feature("...")`, `not`/`and`/`or`, and `==`/`!=`, pruning inactive AST branches immediately after parsing in `src/backend/driver.vl` (before `use` resolution, semantic analysis, and C codegen).
+  - Wired `--feature <name>` / `--feature=<name>`, `--debug`, `--release`, and `--target` into `when_eval` from `src/main.vl` and `src/cli_cmd.vl`.
+  - Rebuilt self-hosted bootstrap chain (`Gen2 == Gen3 SHA-256 4ab7359c...`), refreshed `bootstrap.c` and `website/public/bootstrap.c` (`SHA-256 1e191600...`).
+- *Residual Limitation:* `when` conditions support built-in flags, `target_os`/`target_arch` comparisons, and `feature("...")` queries; arbitrary compile-time integer/expression evaluation (`comptime`) is not yet part of `when`.
+- *Verification:* `tests/test_when_comptime.py` (6 passed), `scripts/check_determinism.py` (`SHA-256 MATCH`), `scripts/count_lines.py` (all files <= 400 lines), `bootstrap.c` SHA-256 verified identical to `bin/velo.exe emit-c src/main.vl`.
+
+**96.2 [OPEN]** Add const generic parameters (`const N: usize` / integer types) on `data` and `act` declarations, enabling `[N]T` array fields and compile-time constant expressions inside monomorphized generic types and functions.

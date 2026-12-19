@@ -15,9 +15,9 @@
 ## 📊 High-Level Release Status
 
 - **Current Baseline:** Self-hosted native compiler (`2.0.0-pre`, Stage 2 canonical).
-- **Phase Completion:** **26/26 Phases Closed** (100%).
+- **Phase Completion:** **26/27 Phases Closed** (96%).
 - **Task Execution:** **36/36 Tasks Delivered** (100%).
-- **Open / Active Phases:** 0 (None).
+- **Open / Active Phases:** 1 (Phase 96).
 
 ---
 
@@ -67,10 +67,19 @@
 | **92** | LSP Memory Safety & Protocol Compliance | `P0` | ✅ **Closed** | 0/0 | 100% |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | `P1` | ✅ **Closed** | 1/1 | 100% |
 | **95** | GitHub Actions CI, Fuzzing & Pages Workflow Fixes | `P0` | ✅ **Closed** | 1/1 | 100% |
+| **96** | Compile-Time Conditional Compilation & Const Generics | `P1` | ⏳ **Open** | 0/0 | 0% |
 
 ---
 
 ## 🚀 Active & Open Milestone Phases
+
+### Phase 96: Compile-Time Conditional Compilation & Const Generics (`P1`)
+**Current Status:** `[IN PROGRESS]`
+
+**Goal & Scope:**
+> Velo deliberately omits `#if`/`#ifdef` preprocessor macros (`SPECIFICATION.md §11.4`), leaving no structured way to gate debug/release code, CPU architecture paths, freestanding vs. hosted imports, or user feature flags inside a module, and no way to parameterize fixed-size generic containers (`[N]T`) by a compile-time integer constant.
+
+---
 
 ## 📦 Completed Milestone Archives
 

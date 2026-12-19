@@ -51,6 +51,7 @@ let TOK_PACT: i32 = 157 // 77.3: `pact` static contract keyword
 let TOK_VIEW: i32 = 158 // 77.4: `view` module privacy keyword
 let TOK_SIZEOF: i32 = 159 // `sizeof` keyword
 let TOK_ASM: i32 = 160 // 86.5: `asm` inline assembly keyword
+let TOK_WHEN: i32 = 161 // 96.1: `when` compile-time conditional keyword
 
 // Operators & Punctuation
 let TOK_AT: i32 = 50 // @
@@ -171,6 +172,7 @@ act token_name(kind: i32) -> string {
     if kind == TOK_VIEW { return "view" }
     if kind == TOK_SIZEOF { return "sizeof" }
     if kind == TOK_ASM { return "asm" }
+    if kind == TOK_WHEN { return "when" }
     if kind == TOK_COLON_GT { return ":>" }
     return "TOKEN"
 }

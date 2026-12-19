@@ -69,6 +69,14 @@ act make_if_stmt(cond: @ExprNode, then_body: @StmtNode, else_branch: @StmtNode, 
     return node
 }
 
+// Creates a compile-time `when` conditional node (top-level or statement-level).
+act make_when_stmt(cond: @ExprNode, then_body: @StmtNode, else_branch: @StmtNode, line: i32, col: i32) -> @StmtNode {
+    mut node: @StmtNode = mem.alloc(@StmtNode, 1)
+    node.kind = STMT_WHEN; node.expr = cond; node.body = then_body; node.else_branch = else_branch
+    node.line = line; node.col = col
+    return node
+}
+
 // Creates a range loop statement (`loop i in start..end:step { ... }`).
 act make_loop_stmt(var_name: string, start_expr: @ExprNode, end_expr: @ExprNode, step_expr: @ExprNode, is_inclusive: bool, body: @StmtNode, line: i32, col: i32) -> @StmtNode {
     mut node: @StmtNode = mem.alloc(@StmtNode, 1)

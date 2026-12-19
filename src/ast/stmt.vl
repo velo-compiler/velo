@@ -19,6 +19,7 @@ let STMT_FAIL: i32 = 214
 let STMT_DESTRUCTURE: i32 = 215
 let STMT_UNSAFE: i32 = 216
 let STMT_ASM: i32 = 217
+let STMT_WHEN: i32 = 218
 
 let ASM_OP_OUTPUT: i32 = 0
 let ASM_OP_INPUT: i32 = 1

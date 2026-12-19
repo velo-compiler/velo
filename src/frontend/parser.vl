@@ -226,6 +226,40 @@ act parse_type_annotation_no_or(p: @Parser) -> string {
     return parse_type_annotation_ex(p, false)
 }
 
+// Parses a brace-delimited block of top-level declarations (used by top-level `when`).
+act parse_decl_block(p: @Parser) -> @StmtNode {
+    let lbrace = parser_consume(p, TOK_LBRACE, "Expected '{' in 'when' block")
+    parser_skip_newlines(p)
+    mut first_d: @StmtNode = null
+    mut last_d: @StmtNode = null
+    mut count: usize = 0
+    loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let d = parse_top_level_declaration(p)
+        if d != null {
+            if first_d == null { first_d = d; last_d = d } else { last_d.next = d; last_d = d }
+            count += 1
+        }
+        parser_skip_newlines(p)
+    }
+    parser_consume(p, TOK_RBRACE, "Expected '}' at end of 'when' block")
+    return make_block_stmt(first_d, count, lbrace.line, lbrace.col)
+}
+
+// Parses a top-level `when <cond> { ... } [else when ... | else { ... }]` declaration.
+act parse_when_decl(p: @Parser) -> @StmtNode {
+    let w_tok = parser_consume(p, TOK_WHEN, "Expected 'when'")
+    let cond = parse_expression(p)
+    parser_skip_newlines(p)
+    let then_blk = parse_decl_block(p)
+    mut else_blk: @StmtNode = null
+    parser_skip_newlines(p)
+    if parser_match(p, TOK_ELSE) {
+        parser_skip_newlines(p)
+        if parser_check(p, TOK_WHEN) { else_blk = parse_when_decl(p) } else { else_blk = parse_decl_block(p) }
+    }
+    return make_when_stmt(cond, then_blk, else_blk, w_tok.line, w_tok.col)
+}
+
 // Parses a top-level declaration (data, act, extern, use, global let/mut).
 act parse_top_level_declaration(p: @Parser) -> @StmtNode {
     parser_skip_newlines(p)
@@ -252,6 +286,13 @@ act parse_top_level_declaration(p: @Parser) -> @StmtNode {
             p.had_error = true
         }
         return parse_test_decl(p)
+    }
+    if parser_check(p, TOK_WHEN) {
+        if is_view {
+            report_parse(p, p.filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'when'")
+            p.had_error = true
+        }
+        return parse_when_decl(p)
     }
 
     mut decl: @StmtNode = null

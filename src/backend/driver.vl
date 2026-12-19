@@ -16,6 +16,7 @@ use "../frontend/parser_decl.vl"
 use "../analysis/monomorphize_types.vl"
 use "../analysis/monomorphize_expr.vl"
 use "../analysis/monomorphize.vl"
+use "../analysis/when_eval.vl"
 use "../analysis/symbol_table.vl"
 use "../common/op_types.vl"
 use "../analysis/op_resolver.vl"
@@ -276,10 +277,8 @@ act load_file_and_deps_ex(d: @CompilerDriver, raw_path: string, is_std: bool) {
     mut p: Parser
     init_parser(@p, file_path, source, lex.tokens, lex.token_count)
     let prog = parse_program(@p)
-    if p.had_error {
-        d.error_count += 1
-    }
-
+    if p.had_error { d.error_count += 1 }
+    d.error_count += eval_when_program(prog, d.is_freestanding, file_path)
     let dir = path_dirname_to_str(file_path)
 
     // First pass: recursively load all imported dependencies
