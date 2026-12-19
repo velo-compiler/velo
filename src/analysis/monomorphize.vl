@@ -47,7 +47,21 @@ act mono_instantiate_kind(m: @Monomorphizer, tmpl: @GenericTemplate, type_args: 
             mono_check_type(m, pt)
             pt = mono_normalize_type(pt)
         }
-        let v = make_variant_node(cur_v.name, cur_v.discriminant, cur_v.has_discriminant, pt, null, 0, cur_v.line, cur_v.col)
+        mut cur_vf = cur_v.first_field
+        mut first_vf: @FieldNode = null
+        mut last_vf: @FieldNode = null
+        mut vf_count: usize = 0
+        loop cur_vf != null {
+            mut ft = mono_subst(cur_vf.type_name, tmpl.type_params, type_args)
+            mono_check_type(m, ft)
+            ft = mono_normalize_type(ft)
+            let vf = make_field_node(cur_vf.name, ft, cur_vf.has_default, cur_vf.default_value, cur_vf.line, cur_vf.col)
+            if first_vf == null { first_vf = vf; last_vf = vf }
+            else { last_vf.next = vf; last_vf = vf }
+            vf_count += 1
+            cur_vf = cur_vf.next
+        }
+        let v = make_variant_node(cur_v.name, cur_v.discriminant, cur_v.has_discriminant, pt, first_vf, vf_count, cur_v.line, cur_v.col)
         if first_v == null { first_v = v; last_v = v }
         else { last_v.next = v; last_v = v }
         count += 1
@@ -151,6 +165,12 @@ act monomorphize_program(prog: @ProgramNode) -> @ProgramNode {
                     mono_check_type(@m, v.payload_type)
                     v.payload_type = mono_normalize_type(v.payload_type)
                 }
+                mut vf = v.first_field
+                loop vf != null {
+                    mono_check_type(@m, vf.type_name)
+                    vf.type_name = mono_normalize_type(vf.type_name)
+                    vf = vf.next
+                }
                 v = v.next
             }
             if trans_first == null { trans_first = r; trans_last = r }
@@ -201,10 +221,11 @@ act monomorphize_program(prog: @ProgramNode) -> @ProgramNode {
     }
 
     // Pass 3: Process worklist until all dependencies are instantiated
-    loop m.worklist_head != null {
+    loop m.worklist_head != null and not m.had_error {
         let item = m.worklist_head
         m.worklist_head = item.next
         if m.worklist_head == null { m.worklist_tail = null }
+        m.current_depth = item.depth
 
         let tmpl = mono_find_template(@m, item.template_name)
         if tmpl != null {
@@ -226,6 +247,8 @@ act monomorphize_program(prog: @ProgramNode) -> @ProgramNode {
             }
         }
     }
+    m.current_depth = 0
+    if m.had_error { return null }
 
     // Pass 4: Assemble final program (instantiated types first, then regular, then instantiated funcs)
     mut final_first: @StmtNode = null

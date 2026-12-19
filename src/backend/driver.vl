@@ -362,6 +362,7 @@ act compile_source_to_c_all_opts(source_path: string, unsafe_index: bool, is_tes
     }
 
     let prog = monomorphize_program(raw_prog)
+    if prog == null { return null }
 
     mut st: SymbolTable
     init_symbol_table(@st)

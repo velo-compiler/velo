@@ -80,7 +80,7 @@ act build_executable_target_test_mode(source_path: string, output_exe: string, u
         }
     }
     let cache_opt = sb_to_string(@cache_sb)
-    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test)
+    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test, is_freestanding, target_triple)
     if str.len(hash) == 0 {
         return false
     }
@@ -98,7 +98,7 @@ act build_executable_target_test_mode(source_path: string, output_exe: string, u
         sb_append_str(@out_sb, stem)
         if compile_only {
             sb_append_str(@out_sb, ".o")
-        } else {
+        } else if velo_host_platform() == "windows" {
             sb_append_str(@out_sb, ".exe")
         }
         out_path = sb_to_string(@out_sb)
@@ -178,7 +178,7 @@ act run_source_file_mode(source_path: string, unsafe_index: bool, opt_flags: str
     let stem = path_stem_to_str(source_path)
     mut cache_opt = opt_flags
     if is_freestanding { cache_opt = "{opt_flags} --freestanding" }
-    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false)
+    let hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false, is_freestanding, "")
     if str.len(hash) == 0 {
         return 1
     }
@@ -227,7 +227,7 @@ act build_test_filter_flags(filter_arg: string, exact_filter: bool) -> string {
 // Compiles and runs tests in a single Velo source file with all compiler options.
 act test_source_file_all_opts(source_path: string, unsafe_index: bool, opt_flags: string, linker_flags: string, filter_arg: string, cc: string, no_line_directives: bool, strict_safety: bool, exact_filter: bool) -> i32 {
     let stem = path_stem_to_str(source_path)
-    let hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true)
+    let hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true, false, "")
     if str.len(hash) == 0 {
         return 1
     }

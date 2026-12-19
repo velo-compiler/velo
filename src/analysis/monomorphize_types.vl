@@ -30,6 +30,7 @@ data WorklistNode {
     template_name: string
     type_args: string
     mangled_name: string
+    depth: usize
     next: @WorklistNode
 }
 
@@ -55,6 +56,9 @@ data Monomorphizer {
     worklist_tail: @WorklistNode
     first_alias: @TypeAliasEntry
     first_struct: @MonoStructEntry
+    inst_count: usize
+    current_depth: usize
+    had_error: bool
 }
 
 // Tracks a registered primitive type alias (`aka Foo = u64`).
@@ -73,6 +77,9 @@ act mono_init(m: @Monomorphizer) {
     m.worklist_tail = null
     m.first_alias = null
     m.first_struct = null
+    m.inst_count = 0
+    m.current_depth = 0
+    m.had_error = false
     g_current_mono = m
 }
 
@@ -121,14 +128,26 @@ act mono_is_instantiated(m: @Monomorphizer, mangled_name: string) -> bool {
     return false
 }
 
+let MONO_MAX_INSTANTIATIONS: usize = 1024
+let MONO_MAX_DEPTH: usize = 64
+
 act mono_request(m: @Monomorphizer, kind: i32, tname: string, targs: string, mangled: string) {
+    if m.had_error { return }
     if mono_is_instantiated(m, mangled) { return }
+    let next_depth = m.current_depth + 1
+    if next_depth > MONO_MAX_DEPTH or m.inst_count >= MONO_MAX_INSTANTIATIONS {
+        report_error("semantic", 0, 0, "[VELO-E0044] Monomorphization limit exceeded (possible recursive generic instantiation of '{tname}')")
+        m.had_error = true
+        return
+    }
     mut node: @WorklistNode = mem.alloc(@WorklistNode, 1)
     node.kind = kind
     node.template_name = tname
     node.type_args = targs
     node.mangled_name = mangled
+    node.depth = next_depth
     node.next = null
+    m.inst_count += 1
     if m.worklist_tail == null {
         m.worklist_head = node
         m.worklist_tail = node

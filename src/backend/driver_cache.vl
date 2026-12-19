@@ -2,14 +2,17 @@
 // Keys .velo_cache artifacts by SHA-256 of the fully resolved source closure,
 // compiler version, and compilation flags (Security Invariant I79.2).
 extern act strcmp(s1: string, s2: string) -> i32
+extern act velo_host_exe_path() -> string
 
 use std.io
 use std.fs
 use std.mem
 use std.crypto
+use sys.os
 use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "../common/version.vl"
+use "platform_resolve.vl"
 use "driver.vl"
 
 // Ensures the `.velo_cache` directory exists.
@@ -20,8 +23,48 @@ act ensure_cache_dir() -> string {
     return ".velo_cache"
 }
 
-// Computes a deterministic SHA-256 hash over the fully resolved source closure, compiler version, and compilation flags.
-act compute_closure_hash(d: @CompilerDriver, opt_flags: string, linker_flags: string, cc: string, unsafe_index: bool, no_line_directives: bool, strict_safety: bool, is_test: bool) -> string {
+// Resolves and hashes a runtime header (e.g. velo_runtime.h) if present in CWD or beside the compiler binary.
+act hash_runtime_header(s: @Sha256State, header_name: string) {
+    mut hpath = path_join_str("runtime", header_name)
+    if not fs_exists(hpath) {
+        hpath = ""
+        let exe = velo_host_exe_path()
+        if exe != null and str.len(exe) > 0 {
+            let d0 = path_dirname_to_str(exe)
+            if d0 != null and str.len(d0) > 0 {
+                let p0 = path_join_str(path_join_str(d0, "runtime"), header_name)
+                if fs_exists(p0) { hpath = p0 }
+                else {
+                    let d1 = path_dirname_to_str(d0)
+                    if d1 != null and str.len(d1) > 0 {
+                        let p1 = path_join_str(path_join_str(d1, "runtime"), header_name)
+                        if fs_exists(p1) { hpath = p1 }
+                        else {
+                            let d2 = path_dirname_to_str(d1)
+                            if d2 != null and str.len(d2) > 0 {
+                                let p2 = path_join_str(path_join_str(d2, "runtime"), header_name)
+                                if fs_exists(p2) { hpath = p2 }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    sha256_update_str(s, ";runtime:")
+    sha256_update_str(s, header_name)
+    sha256_update_str(s, ";content:")
+    if str.len(hpath) > 0 {
+        let content = fs_read_to_str(hpath)
+        if content != null {
+            sha256_update_str(s, content)
+            heap_free_str(content)
+        }
+    }
+}
+
+// Computes a deterministic SHA-256 hash over the fully resolved source closure, runtime headers, compiler version, env flags, and compilation flags.
+act compute_closure_hash(d: @CompilerDriver, opt_flags: string, linker_flags: string, cc: string, unsafe_index: bool, no_line_directives: bool, strict_safety: bool, is_test: bool, is_freestanding: bool, target_triple: string) -> string {
     mut count: usize = 0
     mut cur = d.first_visited
     loop cur != null {
@@ -68,10 +111,21 @@ act compute_closure_hash(d: @CompilerDriver, opt_flags: string, linker_flags: st
     if opt_flags != null { sha256_update_str(@s, opt_flags) }
     sha256_update_str(@s, ";link:")
     if linker_flags != null { sha256_update_str(@s, linker_flags) }
+    let env_cflags = os.get_env("VELO_CFLAGS")
+    sha256_update_str(@s, ";env_cflags:")
+    if env_cflags != null { sha256_update_str(@s, env_cflags) }
+    let env_ldflags = os.get_env("VELO_LDFLAGS")
+    sha256_update_str(@s, ";env_ldflags:")
+    if env_ldflags != null { sha256_update_str(@s, env_ldflags) }
     if unsafe_index { sha256_update_str(@s, ";unsafe_index") }
     if no_line_directives { sha256_update_str(@s, ";no_line_directives") }
     if strict_safety { sha256_update_str(@s, ";strict_safety") }
     if is_test { sha256_update_str(@s, ";is_test") }
+    if is_freestanding { sha256_update_str(@s, ";freestanding") }
+    sha256_update_str(@s, ";target:")
+    if target_triple != null { sha256_update_str(@s, target_triple) }
+    if is_freestanding { hash_runtime_header(@s, "velo_freestanding.h") }
+    else { hash_runtime_header(@s, "velo_runtime.h") }
 
     idx = 0
     loop idx < count {
@@ -91,14 +145,14 @@ act compute_closure_hash(d: @CompilerDriver, opt_flags: string, linker_flags: st
 }
 
 // Resolves the full dependency closure of `source_path` and computes its SHA-256 hash.
-act compute_source_closure_hash(source_path: string, opt_flags: string, linker_flags: string, cc: string, unsafe_index: bool, no_line_directives: bool, strict_safety: bool, is_test: bool) -> string {
+act compute_source_closure_hash(source_path: string, opt_flags: string, linker_flags: string, cc: string, unsafe_index: bool, no_line_directives: bool, strict_safety: bool, is_test: bool, is_freestanding: bool, target_triple: string) -> string {
     mut d: CompilerDriver
     init_driver(@d)
     load_file_and_deps_ex(@d, source_path, false)
     if d.error_count > 0 {
         return ""
     }
-    return compute_closure_hash(@d, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test)
+    return compute_closure_hash(@d, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test, is_freestanding, target_triple)
 }
 
 // Builds the cached C source file path keyed by stem and closure hash.
@@ -117,17 +171,18 @@ act make_cached_c_path(stem: string, hash: string, is_test: bool) -> string {
     return sb_to_string(@sb)
 }
 
-// Builds the cached executable path keyed by stem and closure hash.
+// Builds the cached executable path keyed by stem and closure hash (omits .exe on POSIX).
 act make_cached_exe_path(stem: string, hash: string, is_test: bool) -> string {
     ensure_cache_dir()
+    let is_win = velo_host_platform() == "windows"
     mut sb = create_sb(160)
     sb_append_str(@sb, ".velo_cache/")
     sb_append_str(@sb, stem)
     sb_append_char(@sb, '_')
     sb_append_str(@sb, hash)
     if is_test {
-        sb_append_str(@sb, "_test.exe")
-    } else {
+        if is_win { sb_append_str(@sb, "_test.exe") } else { sb_append_str(@sb, "_test") }
+    } else if is_win {
         sb_append_str(@sb, ".exe")
     }
     return sb_to_string(@sb)
