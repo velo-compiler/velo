@@ -365,3 +365,201 @@ def test_tls_negative_tampered_record():
         if client_vl.exists():
             client_vl.unlink()
 
+
+def test_tls_negative_oversized_record():
+    """Phase 89.1: Malicious server sending frag_len > 16640 must be rejected cleanly without overflow."""
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    port = srv.getsockname()[1]
+    srv.listen(1)
+
+    def server_worker():
+        try:
+            conn, _ = srv.accept()
+            conn.recv(4096)
+            # Send a TLS Handshake record claiming 0xFFFF bytes (65535 > 16640 max)
+            conn.sendall(b"\x16\x03\x03\xff\xff" + b"\x00" * 64)
+            time.sleep(0.05)
+            conn.close()
+        except Exception:
+            pass
+        finally:
+            srv.close()
+
+    t = threading.Thread(target=server_worker)
+    t.start()
+
+    client_code = f"""
+    use std.tls
+    use std.io
+
+    act main() -> i32 {{
+        let cfg = tls_config_new()
+        cfg.verify_peer = false
+        cfg.server_name = "localhost"
+
+        let c_res = tls_connect("127.0.0.1", {port} as u16, cfg)
+        if !c_res.ok {{
+            println_str(str.concat("EXPECTED_ERR: ", c_res.err))
+            return 0
+        }}
+        tls_close(c_res.val)
+        return 1
+    }}
+    """
+    client_vl = REPO_ROOT / "tests" / "_tmp_tls_neg_oversize.vl"
+    client_vl.write_text(client_code, encoding="utf-8")
+
+    try:
+        res = subprocess.run([str(VELO_EXE), "run", str(client_vl)], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(REPO_ROOT), timeout=15)
+        t.join(timeout=5)
+        assert res.returncode == 0, f"Client exited with {res.returncode}:\n{res.stdout}\n{res.stderr}"
+        assert "EXPECTED_ERR: TlsHandshakeFailed" in res.stdout, f"Unexpected output:\n{res.stdout}"
+    finally:
+        if client_vl.exists():
+            client_vl.unlink()
+
+
+def test_tls_negative_wildcard_bypass_and_san_precedence():
+    """Phase 89.5: *.example.com must reject evil-example.com; SAN must override CN per RFC 6125."""
+    priv, cert, der, pem, key_pem, fp_hex = generate_ed25519_cert("localhost", ["*.example.com"])
+
+    with tempfile.NamedTemporaryFile(suffix=".pem", delete=False) as cf, tempfile.NamedTemporaryFile(suffix=".pem", delete=False) as kf:
+        cf.write(pem); cf.flush()
+        kf.write(key_pem); kf.flush()
+        cert_path = cf.name
+        key_path = kf.name
+
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    ctx.load_cert_chain(cert_path, key_path)
+
+    for target_host in ("evil-example.com", "localhost"):
+        srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        srv.bind(("127.0.0.1", 0))
+        port = srv.getsockname()[1]
+        srv.listen(1)
+
+        def server_worker(s=srv):
+            try:
+                conn, _ = s.accept()
+                ctx.wrap_socket(conn, server_side=True)
+            except Exception:
+                pass
+            finally:
+                s.close()
+
+        t = threading.Thread(target=server_worker)
+        t.start()
+
+        client_code = f"""
+        use std.tls
+        use std.io
+
+        act main() -> i32 {{
+            let cfg = tls_config_new()
+            cfg.verify_peer = true
+            cfg.server_name = "{target_host}"
+            cfg.pinned_cert_fp_hex = "{fp_hex}"
+
+            let c_res = tls_connect("127.0.0.1", {port} as u16, cfg)
+            if !c_res.ok {{
+                println_str(str.concat("EXPECTED_ERR: ", c_res.err))
+                return 0
+            }}
+            tls_close(c_res.val)
+            return 1
+        }}
+        """
+        client_vl = REPO_ROOT / "tests" / "_tmp_tls_neg_wc.vl"
+        client_vl.write_text(client_code, encoding="utf-8")
+        try:
+            res = subprocess.run([str(VELO_EXE), "run", str(client_vl)], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(REPO_ROOT), timeout=15)
+            t.join(timeout=5)
+            assert res.returncode == 0, f"Host {target_host} exited {res.returncode}:\n{res.stdout}\n{res.stderr}"
+            assert "EXPECTED_ERR: TlsHostnameMismatch" in res.stdout, f"Host {target_host} output:\n{res.stdout}"
+        finally:
+            if client_vl.exists():
+                client_vl.unlink()
+
+
+def test_tls_negative_expired_cert():
+    """Phase 89.6: Expired certificate must be rejected with TlsCertificateExpired even if pinned."""
+    priv = ed25519.Ed25519PrivateKey.generate()
+    cert = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")]))
+        .issuer_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "localhost")]))
+        .public_key(priv.public_key())
+        .serial_number(987654321)
+        .not_valid_before(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=10))
+        .not_valid_after(datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=1))
+        .add_extension(x509.SubjectAlternativeName([x509.DNSName("localhost")]), critical=False)
+        .sign(priv, None)
+    )
+    der = cert.public_bytes(serialization.Encoding.DER)
+    pem = cert.public_bytes(serialization.Encoding.PEM)
+    key_pem = priv.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption())
+    fp = hashes.Hash(hashes.SHA256())
+    fp.update(der)
+    fp_hex = fp.finalize().hex()
+
+    with tempfile.NamedTemporaryFile(suffix=".pem", delete=False) as cf, tempfile.NamedTemporaryFile(suffix=".pem", delete=False) as kf:
+        cf.write(pem); cf.flush()
+        kf.write(key_pem); kf.flush()
+        cert_path = cf.name
+        key_path = kf.name
+
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_3
+    ctx.load_cert_chain(cert_path, key_path)
+
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    port = srv.getsockname()[1]
+    srv.listen(1)
+
+    def server_worker():
+        try:
+            conn, _ = srv.accept()
+            ctx.wrap_socket(conn, server_side=True)
+        except Exception:
+            pass
+        finally:
+            srv.close()
+
+    t = threading.Thread(target=server_worker)
+    t.start()
+
+    client_code = f"""
+    use std.tls
+    use std.io
+
+    act main() -> i32 {{
+        let cfg = tls_config_new()
+        cfg.verify_peer = true
+        cfg.server_name = "localhost"
+        cfg.pinned_cert_fp_hex = "{fp_hex}"
+
+        let c_res = tls_connect("127.0.0.1", {port} as u16, cfg)
+        if !c_res.ok {{
+            println_str(str.concat("EXPECTED_ERR: ", c_res.err))
+            return 0
+        }}
+        tls_close(c_res.val)
+        return 1
+    }}
+    """
+    client_vl = REPO_ROOT / "tests" / "_tmp_tls_neg_expired.vl"
+    client_vl.write_text(client_code, encoding="utf-8")
+
+    try:
+        res = subprocess.run([str(VELO_EXE), "run", str(client_vl)], capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(REPO_ROOT), timeout=15)
+        t.join(timeout=5)
+        assert res.returncode == 0, f"Client exited with {res.returncode}:\n{res.stdout}\n{res.stderr}"
+        assert "EXPECTED_ERR: TlsCertificateExpired" in res.stdout, f"Unexpected output:\n{res.stdout}"
+    finally:
+        if client_vl.exists():
+            client_vl.unlink()
+
+

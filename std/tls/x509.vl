@@ -4,6 +4,8 @@ use "../crypto/subtle.vl"
 use "../crypto/hex.vl"
 use "../crypto/ed25519.vl"
 use "../mem/heap.vl"
+use "../time/clock.vl"
+use "x509_asn1.vl"
 
 // Checks if character is uppercase ASCII.
 view act x509_to_lower(c: u8) -> u8 {
@@ -27,27 +29,44 @@ view act x509_str_eq_ignore_case(a: string, b: string) -> bool {
     return true
 }
 
-// Matches a certificate domain pattern (exact or wildcard *.domain) against requested hostname.
+// Matches a certificate domain pattern (exact or RFC 6125 wildcard *.domain.tld) against host.
 view act x509_match_hostname(pattern: string, host: string) -> bool {
     if pattern == null or host == null { return false }
-    if x509_str_eq_ignore_case(pattern, host) { return true }
-
     let plen = str.len(pattern)
     let hlen = str.len(host)
+    if plen == 0 or hlen == 0 { return false }
 
-    // Wildcard support: *.example.com
+    // Wildcard support: *.example.com (must match exactly one non-empty leftmost label
+    // and suffix must contain at least one dot so single-label wildcards like *.com are rejected).
     if plen > 2 and pattern[0] == '*' and pattern[1] == '.' {
         let suffix_len = plen - 2
-        if hlen <= suffix_len { return false }
+        // Reject single-label wildcard suffixes like "*.com" or trailing/leading dot.
+        mut has_dot = false
+        mut s_idx: usize = 0
+        loop s_idx < suffix_len {
+            if pattern[2 + s_idx] == '.' and s_idx > 0 and s_idx + 1 < suffix_len {
+                has_dot = true
+            }
+            if pattern[2 + s_idx] == '*' { return false }
+            s_idx += 1
+        }
+        if !has_dot { return false }
+
+        // Need at least 1 char for leftmost label + '.' + suffix_len
+        if hlen < suffix_len + 2 { return false }
         let h_offset = hlen - suffix_len
 
-        // Check suffix matches
+        // Character immediately preceding the matched suffix MUST be '.'
+        if host[h_offset - 1] != '.' { return false }
+
+        // Check suffix matches (case-insensitive)
         mut i: usize = 0
         loop i < suffix_len {
             if x509_to_lower(pattern[2 + i]) != x509_to_lower(host[h_offset + i]) { return false }
             i += 1
         }
-        // Ensure the wildcard does not span across subdomains (e.g. *.foo.com matches bar.foo.com, not a.b.foo.com)
+
+        // Ensure the leftmost label contains no dots (wildcard cannot span subdomains)
         i = 0
         loop i < h_offset - 1 {
             if host[i] == '.' { return false }
@@ -55,93 +74,122 @@ view act x509_match_hostname(pattern: string, host: string) -> bool {
         }
         return true
     }
-    return false
-}
 
-// Extracts the 32-byte Ed25519 subject public key from an X.509 DER certificate.
-// Returns true on success, false if certificate does not contain an Ed25519 key.
-view act x509_extract_ed25519_pubkey(cert_der: @u8, cert_len: usize, out_pubkey: @u8) -> bool {
-    if cert_der == null or cert_len < 40 or out_pubkey == null { return false }
-
-    // Pattern for Ed25519 SubjectPublicKeyInfo:
-    // 0x06 0x03 0x2b 0x65 0x70  (OID 1.3.101.112)
-    // 0x03 0x21 0x00            (BIT STRING len 33, 0 unused bits)
-    // followed by 32 bytes of public key.
-    if cert_len < 40 { return false }
-    let limit = cert_len - 40
-    mut i: usize = 0
-    loop i <= limit {
-        if cert_der[i]     == (0x06 as u8) and
-           cert_der[i + 1] == (0x03 as u8) and
-           cert_der[i + 2] == (0x2b as u8) and
-           cert_der[i + 3] == (0x65 as u8) and
-           cert_der[i + 4] == (0x70 as u8) and
-           cert_der[i + 5] == (0x03 as u8) and
-           cert_der[i + 6] == (0x21 as u8) and
-           cert_der[i + 7] == (0x00 as u8) {
-            mut k: usize = 0
-            loop k < 32 {
-                out_pubkey[k] = cert_der[i + 8 + k]
-                k += 1
-            }
-            return true
-        }
-        i += 1
+    // Reject malformed wildcard patterns like "*example.com" or "foo.*.com"
+    mut wi: usize = 0
+    loop wi < plen {
+        if pattern[wi] == '*' { return false }
+        wi += 1
     }
-    return false
+
+    return x509_str_eq_ignore_case(pattern, host)
 }
 
-// Scans an X.509 DER certificate for DNS SANs and Common Name matching the target hostname.
+// Extracts the 32-byte Ed25519 subject public key from an X.509 DER certificate
+// using strict ASN.1 DER TLV parsing of SubjectPublicKeyInfo.
+view act x509_extract_ed25519_pubkey(cert_der: @u8, cert_len: usize, out_pubkey: @u8) -> bool {
+    return x509_der_extract_ed25519_pubkey(cert_der, cert_len, out_pubkey)
+}
+
+// Verifies certificate validity window (notBefore <= now <= notAfter) against current UTC clock.
+view act x509_verify_validity(cert_der: @u8, cert_len: usize) -> bool {
+    let now_s = time_now_epoch_s()
+    return x509_der_verify_validity(cert_der, cert_len, now_s)
+}
+
+// Helper: compares a DER byte slice [off..off+len) against expected_host via x509_match_hostname.
+view act x509_match_der_slice(cert_der: @u8, off: usize, slen: usize, expected_host: string) -> bool {
+    if slen == 0 or slen >= 256 { return false }
+    let name_buf: @u8 = heap_alloc(slen + 1) as @u8
+    if name_buf == null { return false }
+    mut k: usize = 0
+    loop k < slen {
+        // Reject embedded NUL bytes inside DNS names / CN
+        if cert_der[off + k] == (0 as u8) {
+            heap_free(name_buf as @void)
+            return false
+        }
+        name_buf[k] = cert_der[off + k]
+        k += 1
+    }
+    name_buf[slen] = 0 as u8
+    let matched = x509_match_hostname(name_buf as string, expected_host)
+    heap_free(name_buf as @void)
+    return matched
+}
+
+// Verifies hostname against X.509 DER certificate using strict ASN.1 DER TLV parsing.
+// Per RFC 6125 / RFC 9525: if any DNS SAN is present, ONLY SANs are checked (no CN fallback).
 view act x509_verify_hostname(cert_der: @u8, cert_len: usize, expected_host: string) -> bool {
     if cert_der == null or cert_len == 0 or expected_host == null { return false }
-    let hlen = str.len(expected_host)
-    if hlen == 0 { return false }
+    if str.len(expected_host) == 0 { return false }
 
-    // 1. Scan for Subject Alternative Names (dNSName tag: 0x82 len name)
-    mut i: usize = 0
-    loop i + 2 < cert_len {
-        if cert_der[i] == (0x82 as u8) {
-            let nlen = cert_der[i + 1] as usize
-            if i + 2 + nlen <= cert_len and nlen > 0 and nlen < 256 {
-                let name_buf: @u8 = heap_alloc(nlen + 1) as @u8
-                mut k: usize = 0
-                loop k < nlen { name_buf[k] = cert_der[i + 2 + k]; k += 1 }
-                name_buf[nlen] = 0 as u8
-                let matched = x509_match_hostname(name_buf as string, expected_host)
-                heap_free(name_buf as @void)
-                if matched { return true }
-            }
-        }
-        i += 1
-    }
+    let tbs = x509_parse_tbs(cert_der, cert_len)
+    if !tbs.valid { return false }
 
-    // 2. Fallback: Common Name (OID 2.5.4.3: 0x06 0x03 0x55 0x04 0x03)
-    if cert_len >= 8 {
-        let cn_limit = cert_len - 8
-        i = 0
-        loop i <= cn_limit {
-            if cert_der[i]     == (0x06 as u8) and
-               cert_der[i + 1] == (0x03 as u8) and
-               cert_der[i + 2] == (0x55 as u8) and
-               cert_der[i + 3] == (0x04 as u8) and
-               cert_der[i + 4] == (0x03 as u8) {
-                // Next byte is ASN.1 string tag (e.g. 0x0c UTF8String, 0x13 PrintableString)
-                let str_tag = cert_der[i + 5]
-                if str_tag == (0x0c as u8) or str_tag == (0x13 as u8) or str_tag == (0x16 as u8) {
-                    let cn_len = cert_der[i + 6] as usize
-                    if i + 7 + cn_len <= cert_len and cn_len > 0 and cn_len < 256 {
-                        let cn_buf: @u8 = heap_alloc(cn_len + 1) as @u8
-                        mut k: usize = 0
-                        loop k < cn_len { cn_buf[k] = cert_der[i + 7 + k]; k += 1 }
-                        cn_buf[cn_len] = 0 as u8
-                        let matched = x509_match_hostname(cn_buf as string, expected_host)
-                        heap_free(cn_buf as @void)
-                        if matched { return true }
+    mut saw_dns_san = false
+
+    // 1. Parse SubjectAlternativeName extension (OID 2.5.29.17 = 0x55 0x1d 0x11)
+    if tbs.has_ext {
+        mut ep = tbs.ext_off
+        loop ep < tbs.ext_end {
+            let ext = der_read_tlv(cert_der, ep, tbs.ext_end)
+            if !ext.ok or ext.tag != (0x30 as u8) { return false }
+            let oid = der_read_tlv(cert_der, ext.val_off, ext.next_off)
+            if der_oid_eq3(cert_der, oid, 0x55 as u8, 0x1d as u8, 0x11 as u8) {
+                mut next_p = oid.next_off
+                let maybe_crit = der_read_tlv(cert_der, next_p, ext.next_off)
+                if !maybe_crit.ok { return false }
+                mut extn_val = maybe_crit
+                if maybe_crit.tag == (0x01 as u8) {
+                    extn_val = der_read_tlv(cert_der, maybe_crit.next_off, ext.next_off)
+                    if !extn_val.ok { return false }
+                }
+                if extn_val.tag == (0x04 as u8) {
+                    let gn_seq = der_read_tlv(cert_der, extn_val.val_off, extn_val.next_off)
+                    if !gn_seq.ok or gn_seq.tag != (0x30 as u8) { return false }
+                    mut gp = gn_seq.val_off
+                    loop gp < gn_seq.next_off {
+                        let gn = der_read_tlv(cert_der, gp, gn_seq.next_off)
+                        if !gn.ok { return false }
+                        if gn.tag == (0x82 as u8) {
+                            saw_dns_san = true
+                            if x509_match_der_slice(cert_der, gn.val_off, gn.val_len, expected_host) {
+                                return true
+                            }
+                        }
+                        gp = gn.next_off
                     }
                 }
             }
-            i += 1
+            ep = ext.next_off
         }
+    }
+
+    // RFC 6125 / RFC 9525: If dNSName SANs were present and none matched, MUST NOT fall back to CN.
+    if saw_dns_san { return false }
+
+    // 2. Fallback to Subject Common Name (OID 2.5.4.3 = 0x55 0x04 0x03) only when no DNS SAN exists.
+    mut sp = tbs.subject_off
+    loop sp < tbs.subject_end {
+        let rdn = der_read_tlv(cert_der, sp, tbs.subject_end)
+        if !rdn.ok or rdn.tag != (0x31 as u8) { return false }
+        mut ap = rdn.val_off
+        loop ap < rdn.next_off {
+            let atv = der_read_tlv(cert_der, ap, rdn.next_off)
+            if !atv.ok or atv.tag != (0x30 as u8) { return false }
+            let oid = der_read_tlv(cert_der, atv.val_off, atv.next_off)
+            if der_oid_eq3(cert_der, oid, 0x55 as u8, 0x04 as u8, 0x03 as u8) {
+                let val = der_read_tlv(cert_der, oid.next_off, atv.next_off)
+                if val.ok and (val.tag == (0x0c as u8) or val.tag == (0x13 as u8) or val.tag == (0x16 as u8)) {
+                    if x509_match_der_slice(cert_der, val.val_off, val.val_len, expected_host) {
+                        return true
+                    }
+                }
+            }
+            ap = atv.next_off
+        }
+        sp = rdn.next_off
     }
 
     return false
@@ -151,13 +199,11 @@ view act x509_verify_hostname(cert_der: @u8, cert_len: usize, expected_host: str
 view act x509_verify_pinned_cert(cert_der: @u8, cert_len: usize, pinned_der: @u8, pinned_len: usize, pinned_fp_hex: string) -> bool {
     if cert_der == null or cert_len == 0 { return false }
 
-    // Direct byte comparison
     if pinned_der != null and pinned_len > 0 {
         if cert_len != pinned_len { return false }
         return crypto_secure_eq(cert_der, pinned_der, cert_len)
     }
 
-    // SHA-256 fingerprint comparison
     if pinned_fp_hex != null and str.len(pinned_fp_hex) == 64 {
         let fp: @u8 = heap_alloc(32) as @u8
         sha256_bytes(cert_der, cert_len, fp)
@@ -171,7 +217,6 @@ view act x509_verify_pinned_cert(cert_der: @u8, cert_len: usize, pinned_der: @u8
 }
 
 // Verifies RFC 8446 Section 4.4.3 server CertificateVerify message using Ed25519.
-// Context: 64 spaces || "TLS 1.3, server CertificateVerify" || 0x00 || transcript_hash (32 bytes).
 view act x509_verify_tls13_cert_verify(ed25519_pk: @u8, transcript_hash_before_cv: @u8, signature: @u8) -> bool {
     if ed25519_pk == null or transcript_hash_before_cv == null or signature == null { return false }
 

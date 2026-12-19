@@ -1,0 +1,86 @@
+// Regression tests for Phase 89: TLS 1.3 & X.509 Transport Security Overhaul.
+use std.tls
+use std.io
+use std.mem
+use std.crypto
+
+act assert_true(cond: bool, label: string) -> bool {
+    if !cond {
+        println_str(str.concat("[FAIL] ", label))
+        return false
+    }
+    return true
+}
+
+act main() -> i32 {
+    mut ok = true
+
+    // 1. Task 89.5: Hostname matching and wildcard bypass regression
+    ok = ok and assert_true(x509_match_hostname("example.com", "example.com"), "exact match")
+    ok = ok and assert_true(x509_match_hostname("Example.COM", "example.com"), "case-insensitive exact")
+    ok = ok and assert_true(x509_match_hostname("*.example.com", "api.example.com"), "valid wildcard")
+    ok = ok and assert_true(!x509_match_hostname("*.example.com", "evil-example.com"), "reject evil-example.com wildcard bypass")
+    ok = ok and assert_true(!x509_match_hostname("*.example.com", "a.b.example.com"), "reject multi-label wildcard")
+    ok = ok and assert_true(!x509_match_hostname("*.example.com", "example.com"), "reject bare apex wildcard")
+    ok = ok and assert_true(!x509_match_hostname("*.com", "foo.com"), "reject single-label TLD wildcard")
+    ok = ok and assert_true(!x509_match_hostname("a*.example.com", "ab.example.com"), "reject partial wildcard")
+
+    // 2. Task 89.6: Strict DER TLV bounds and encoding checks
+    let bad_indef: @u8 = heap_alloc(4) as @u8
+    bad_indef[0] = 0x30 as u8; bad_indef[1] = 0x80 as u8; bad_indef[2] = 0x00 as u8; bad_indef[3] = 0x00 as u8
+    let tlv_indef = der_read_tlv(bad_indef, 0, 4)
+    ok = ok and assert_true(!tlv_indef.ok, "reject indefinite DER length")
+    heap_free(bad_indef as @void)
+
+    let bad_trunc: @u8 = heap_alloc(3) as @u8
+    bad_trunc[0] = 0x04 as u8; bad_trunc[1] = 0x10 as u8; bad_trunc[2] = 0xaa as u8
+    let tlv_trunc = der_read_tlv(bad_trunc, 0, 3)
+    ok = ok and assert_true(!tlv_trunc.ok, "reject truncated DER TLV")
+    heap_free(bad_trunc as @void)
+
+    let bad_noncanon: @u8 = heap_alloc(4) as @u8
+    bad_noncanon[0] = 0x04 as u8; bad_noncanon[1] = 0x81 as u8; bad_noncanon[2] = 0x01 as u8; bad_noncanon[3] = 0x41 as u8
+    let tlv_noncanon = der_read_tlv(bad_noncanon, 0, 4)
+    ok = ok and assert_true(!tlv_noncanon.ok, "reject non-canonical DER long length")
+    heap_free(bad_noncanon as @void)
+
+    // 3. Task 89.6: UTCTime / GeneralizedTime epoch parsing
+    let utc_str = "260101000000Z"
+    let utc_tlv = DerTlv { tag: 0x17 as u8, val_off: 0, val_len: 13, next_off: 13, ok: true }
+    let utc_epoch = x509_der_parse_time(utc_str as @u8, utc_tlv)
+    ok = ok and assert_true(utc_epoch == (1767225600 as i64), "parse UTCTime 2026-01-01T00:00:00Z")
+
+    let gen_str = "20500101000000Z"
+    let gen_tlv = DerTlv { tag: 0x18 as u8, val_off: 0, val_len: 15, next_off: 15, ok: true }
+    let gen_epoch = x509_der_parse_time(gen_str as @u8, gen_tlv)
+    ok = ok and assert_true(gen_epoch > utc_epoch, "parse GeneralizedTime 2050 > 2026")
+
+    // 4. Task 89.2: ServerHello bounds checks (truncated & overflowing ext_total)
+    let hs = tls13_handshake_init(null, "localhost", true, null, 0, "")
+    let short_sh: @u8 = heap_alloc(40) as @u8
+    short_sh[0] = 0x02 as u8
+    ok = ok and assert_true(!tls13_parse_server_hello(hs, short_sh, 38), "reject ServerHello < 39 bytes")
+    heap_free(short_sh as @void)
+
+    let bad_ext_sh: @u8 = heap_alloc(46) as @u8
+    mut i: usize = 0
+    loop i < 46 { bad_ext_sh[i] = 0 as u8; i += 1 }
+    bad_ext_sh[0] = 0x02 as u8
+    bad_ext_sh[38] = 0 as u8 // sess_id_len = 0
+    bad_ext_sh[39] = 0x13 as u8; bad_ext_sh[40] = 0x03 as u8 // 0x1303
+    bad_ext_sh[41] = 0x00 as u8
+    bad_ext_sh[42] = 0x10 as u8; bad_ext_sh[43] = 0x00 as u8 // ext_total = 4096 (> hs_len!)
+    ok = ok and assert_true(!tls13_parse_server_hello(hs, bad_ext_sh, 46), "reject overflowing ServerHello ext_total")
+    heap_free(bad_ext_sh as @void)
+
+    // 5. Task 89.4: Fail-closed entropy failure
+    crypto_inject_entropy_failure(true)
+    let hs_fail = tls13_handshake_init(null, "localhost", true, null, 0, "")
+    crypto_inject_entropy_failure(false)
+    ok = ok and assert_true(!hs_fail.entropy_ok, "handshake init fails closed on entropy error")
+    ok = ok and assert_true(!tls13_client_handshake(hs_fail), "handshake refuses to run without entropy")
+
+    if !ok { return 1 }
+    println_str("[PASS] Phase 89 TLS/X.509 security regression tests passed")
+    return 0
+}

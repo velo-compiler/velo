@@ -1,0 +1,253 @@
+// std.tls.x509_asn1 — Strict ASN.1 DER TLV parser for X.509 v3 certificates (RFC 5280).
+use "../mem/heap.vl"
+
+view data DerTlv {
+    tag: u8,
+    val_off: usize,
+    val_len: usize,
+    next_off: usize,
+    ok: bool
+}
+
+// Decodes a single definite-length ASN.1 DER TLV within [off, end).
+// Rejects indefinite lengths, non-minimal encodings, >3-byte lengths, and truncated values.
+view act der_read_tlv(buf: @u8, off: usize, end: usize) -> DerTlv {
+    mut res = DerTlv { tag: 0 as u8, val_off: 0, val_len: 0, next_off: 0, ok: false }
+    if buf == null or off + 2 > end { return res }
+
+    let tag = buf[off]
+    let len_byte = buf[off + 1] as usize
+    mut val_off: usize = off + 2
+    mut val_len: usize = 0
+
+    if len_byte < 0x80 {
+        val_len = len_byte
+    } else if len_byte == 0x80 {
+        return res // Indefinite length is illegal in DER
+    } else {
+        let num_octets = len_byte & 0x7f
+        if num_octets == 0 or num_octets > 3 { return res }
+        if val_off + num_octets > end { return res }
+        mut i: usize = 0
+        loop i < num_octets {
+            val_len = (val_len << 8) | (buf[val_off + i] as usize)
+            i += 1
+        }
+        if val_len < 0x80 { return res } // Non-canonical long form
+        val_off += num_octets
+    }
+
+    if val_len > end - val_off { return res }
+    res.tag = tag
+    res.val_off = val_off
+    res.val_len = val_len
+    res.next_off = val_off + val_len
+    res.ok = true
+    return res
+}
+
+view data X509TbsSlice {
+    valid: bool,
+    validity_off: usize,
+    validity_end: usize,
+    subject_off: usize,
+    subject_end: usize,
+    spki_off: usize,
+    spki_end: usize,
+    ext_off: usize,
+    ext_end: usize,
+    has_ext: bool
+}
+
+// Parses outer X.509 Certificate SEQUENCE -> TBSCertificate SEQUENCE and locates
+// validity, subject, subjectPublicKeyInfo, and optional [3] extensions.
+view act x509_parse_tbs(cert_der: @u8, cert_len: usize) -> X509TbsSlice {
+    mut out = X509TbsSlice {
+        valid: false,
+        validity_off: 0, validity_end: 0,
+        subject_off: 0, subject_end: 0,
+        spki_off: 0, spki_end: 0,
+        ext_off: 0, ext_end: 0,
+        has_ext: false
+    }
+    if cert_der == null or cert_len < 16 { return out }
+
+    let outer = der_read_tlv(cert_der, 0, cert_len)
+    if !outer.ok or outer.tag != (0x30 as u8) or outer.next_off != cert_len { return out }
+
+    let tbs = der_read_tlv(cert_der, outer.val_off, outer.next_off)
+    if !tbs.ok or tbs.tag != (0x30 as u8) { return out }
+
+    mut p = tbs.val_off
+    let tbs_end = tbs.next_off
+
+    // Optional [0] EXPLICIT version (tag 0xa0)
+    let f0 = der_read_tlv(cert_der, p, tbs_end)
+    if !f0.ok { return out }
+    if f0.tag == (0xa0 as u8) {
+        p = f0.next_off
+    }
+
+    // serialNumber (INTEGER 0x02)
+    let serial = der_read_tlv(cert_der, p, tbs_end)
+    if !serial.ok or serial.tag != (0x02 as u8) { return out }
+    p = serial.next_off
+
+    // signature (AlgorithmIdentifier SEQUENCE 0x30)
+    let sig_alg = der_read_tlv(cert_der, p, tbs_end)
+    if !sig_alg.ok or sig_alg.tag != (0x30 as u8) { return out }
+    p = sig_alg.next_off
+
+    // issuer (Name SEQUENCE 0x30)
+    let issuer = der_read_tlv(cert_der, p, tbs_end)
+    if !issuer.ok or issuer.tag != (0x30 as u8) { return out }
+    p = issuer.next_off
+
+    // validity (Validity SEQUENCE 0x30)
+    let validity = der_read_tlv(cert_der, p, tbs_end)
+    if !validity.ok or validity.tag != (0x30 as u8) { return out }
+    out.validity_off = validity.val_off
+    out.validity_end = validity.next_off
+    p = validity.next_off
+
+    // subject (Name SEQUENCE 0x30)
+    let subject = der_read_tlv(cert_der, p, tbs_end)
+    if !subject.ok or subject.tag != (0x30 as u8) { return out }
+    out.subject_off = subject.val_off
+    out.subject_end = subject.next_off
+    p = subject.next_off
+
+    // subjectPublicKeyInfo (SEQUENCE 0x30)
+    let spki = der_read_tlv(cert_der, p, tbs_end)
+    if !spki.ok or spki.tag != (0x30 as u8) { return out }
+    out.spki_off = spki.val_off
+    out.spki_end = spki.next_off
+    p = spki.next_off
+
+    // Optional fields: [1] issuerUniqueID (0x81), [2] subjectUniqueID (0x82), [3] extensions (0xa3)
+    loop p < tbs_end {
+        let opt = der_read_tlv(cert_der, p, tbs_end)
+        if !opt.ok { return out }
+        if opt.tag == (0xa3 as u8) {
+            let ext_seq = der_read_tlv(cert_der, opt.val_off, opt.next_off)
+            if !ext_seq.ok or ext_seq.tag != (0x30 as u8) { return out }
+            out.ext_off = ext_seq.val_off
+            out.ext_end = ext_seq.next_off
+            out.has_ext = true
+        }
+        p = opt.next_off
+    }
+
+    out.valid = true
+    return out
+}
+
+// Parses 2 ASCII decimal digits at buf[off..off+2]. Returns -1 on invalid digit.
+view act der_parse_2digits(buf: @u8, off: usize) -> i64 {
+    let c0 = buf[off]
+    let c1 = buf[off + 1]
+    if c0 < ('0' as u8) or c0 > ('9' as u8) or c1 < ('0' as u8) or c1 > ('9' as u8) {
+        return -1 as i64
+    }
+    return (((c0 - ('0' as u8)) as i64) * 10) + ((c1 - ('0' as u8)) as i64)
+}
+
+// Converts UTC calendar date (Howard Hinnant's civil-from-days inverse) to Unix epoch seconds.
+view act der_utc_to_epoch(year: i64, mon: i64, day: i64, hour: i64, min: i64, sec: i64) -> i64 {
+    if mon < 1 or mon > 12 or day < 1 or day > 31 or hour < 0 or hour > 23 or min < 0 or min > 59 or sec < 0 or sec > 60 {
+        return -1 as i64
+    }
+    mut y = year
+    if mon <= 2 { y -= 1 }
+    let era = if y >= 0 { y / 400 } else { (y - 399) / 400 }
+    let yoe = y - era * 400
+    let m_adj = if mon > 2 { mon - 3 } else { mon + 9 }
+    let doy = (153 * m_adj + 2) / 5 + day - 1
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy
+    let days = era * 146097 + doe - 719468
+    return days * 86400 + hour * 3600 + min * 60 + sec
+}
+
+// Parses an ASN.1 UTCTime (0x17) or GeneralizedTime (0x18) TLV into Unix epoch seconds.
+// Returns -1 on malformed encoding.
+view act x509_der_parse_time(buf: @u8, tlv: DerTlv) -> i64 {
+    if !tlv.ok { return -1 as i64 }
+    let p = tlv.val_off
+    if tlv.tag == (0x17 as u8) {
+        // UTCTime: YYMMDDHHMMSSZ (13 bytes)
+        if tlv.val_len != 13 or buf[p + 12] != ('Z' as u8) { return -1 as i64 }
+        let yy = der_parse_2digits(buf, p)
+        if yy < 0 { return -1 as i64 }
+        let year = if yy >= 50 { 1900 + yy } else { 2000 + yy }
+        let mon = der_parse_2digits(buf, p + 2)
+        let day = der_parse_2digits(buf, p + 4)
+        let hr  = der_parse_2digits(buf, p + 6)
+        let mn  = der_parse_2digits(buf, p + 8)
+        let sc  = der_parse_2digits(buf, p + 10)
+        return der_utc_to_epoch(year, mon, day, hr, mn, sc)
+    } else if tlv.tag == (0x18 as u8) {
+        // GeneralizedTime: YYYYMMDDHHMMSSZ (15 bytes)
+        if tlv.val_len != 15 or buf[p + 14] != ('Z' as u8) { return -1 as i64 }
+        let y_hi = der_parse_2digits(buf, p)
+        let y_lo = der_parse_2digits(buf, p + 2)
+        if y_hi < 0 or y_lo < 0 { return -1 as i64 }
+        let year = y_hi * 100 + y_lo
+        let mon = der_parse_2digits(buf, p + 4)
+        let day = der_parse_2digits(buf, p + 6)
+        let hr  = der_parse_2digits(buf, p + 8)
+        let mn  = der_parse_2digits(buf, p + 10)
+        let sc  = der_parse_2digits(buf, p + 12)
+        return der_utc_to_epoch(year, mon, day, hr, mn, sc)
+    }
+    return -1 as i64
+}
+
+// Checks whether an OID TLV matches exact bytes of length 3 (e.g. 2b 65 70, 55 04 03, 55 1d 11).
+view act der_oid_eq3(buf: @u8, tlv: DerTlv, b0: u8, b1: u8, b2: u8) -> bool {
+    if !tlv.ok or tlv.tag != (0x06 as u8) or tlv.val_len != 3 { return false }
+    return buf[tlv.val_off] == b0 and buf[tlv.val_off + 1] == b1 and buf[tlv.val_off + 2] == b2
+}
+
+// Extracts 32-byte Ed25519 public key strictly from parsed TBSCertificate.subjectPublicKeyInfo.
+view act x509_der_extract_ed25519_pubkey(cert_der: @u8, cert_len: usize, out_pubkey: @u8) -> bool {
+    if cert_der == null or out_pubkey == null { return false }
+    let tbs = x509_parse_tbs(cert_der, cert_len)
+    if !tbs.valid { return false }
+
+    // SubjectPublicKeyInfo ::= SEQUENCE { algorithm AlgorithmIdentifier, subjectPublicKey BIT STRING }
+    let alg = der_read_tlv(cert_der, tbs.spki_off, tbs.spki_end)
+    if !alg.ok or alg.tag != (0x30 as u8) { return false }
+
+    let oid = der_read_tlv(cert_der, alg.val_off, alg.next_off)
+    // OID 1.3.101.112 (id-Ed25519) = 0x2b 0x65 0x70
+    if !der_oid_eq3(cert_der, oid, 0x2b as u8, 0x65 as u8, 0x70 as u8) { return false }
+
+    let bits = der_read_tlv(cert_der, alg.next_off, tbs.spki_end)
+    if !bits.ok or bits.tag != (0x03 as u8) or bits.val_len != 33 { return false }
+    if cert_der[bits.val_off] != (0x00 as u8) { return false }
+
+    mut k: usize = 0
+    loop k < 32 {
+        out_pubkey[k] = cert_der[bits.val_off + 1 + k]
+        k += 1
+    }
+    return true
+}
+
+// Verifies certificate validity window (notBefore <= now_epoch <= notAfter).
+view act x509_der_verify_validity(cert_der: @u8, cert_len: usize, now_epoch: i64) -> bool {
+    if cert_der == null or now_epoch <= 0 { return false }
+    let tbs = x509_parse_tbs(cert_der, cert_len)
+    if !tbs.valid { return false }
+
+    let nb_tlv = der_read_tlv(cert_der, tbs.validity_off, tbs.validity_end)
+    if !nb_tlv.ok { return false }
+    let na_tlv = der_read_tlv(cert_der, nb_tlv.next_off, tbs.validity_end)
+    if !na_tlv.ok { return false }
+
+    let not_before = x509_der_parse_time(cert_der, nb_tlv)
+    let not_after = x509_der_parse_time(cert_der, na_tlv)
+    if not_before < 0 or not_after < 0 or not_after < not_before { return false }
+
+    return now_epoch >= not_before and now_epoch <= not_after
+}

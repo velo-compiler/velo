@@ -11,6 +11,11 @@ view let TLS_RECORD_APPLICATION_DATA: u8   = 0x17 as u8
 view let TLS_LEGACY_VERSION_MAJOR: u8 = 0x03 as u8
 view let TLS_LEGACY_VERSION_MINOR: u8 = 0x03 as u8
 
+// RFC 8446 Section 5.2: TLSCiphertext.length MUST NOT exceed 2^14 + 256 (16640) bytes.
+view let TLS_MAX_RECORD_CIPHERTEXT: usize = 16640 as usize
+// Full record buffer capacity: 5-byte header + max ciphertext + safety headroom.
+view let TLS_RECORD_BUF_CAP: usize = 16896 as usize
+
 // Constructs a 12-byte AEAD nonce by XORing the 12-byte IV with the 64-bit sequence number.
 view act tls13_make_nonce(iv: @u8, seq: u64, out_nonce: @u8) {
     if iv == null or out_nonce == null { return }
@@ -85,7 +90,7 @@ view act tls13_decrypt_record(key: @u8, iv: @u8, seq: u64, record_buf: @u8, reco
     if record_buf[1] != TLS_LEGACY_VERSION_MAJOR or record_buf[2] != TLS_LEGACY_VERSION_MINOR { return false }
 
     let wire_ct_len = ((record_buf[3] as usize) << 8) | (record_buf[4] as usize)
-    if 5 + wire_ct_len != record_len { return false }
+    if wire_ct_len > TLS_MAX_RECORD_CIPHERTEXT or 5 + wire_ct_len != record_len { return false }
 
     let ct_len = wire_ct_len - 16 // payload without Poly1305 tag
     let ct_ptr = record_buf + 5

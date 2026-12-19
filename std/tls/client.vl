@@ -3,10 +3,13 @@ use "../net/tcp.vl"
 use "../crypto/subtle.vl"
 use "../crypto/hex.vl"
 use "../mem/heap.vl"
+use "handshake_io.vl"
 use "handshake.vl"
 use "record.vl"
 
-// Client TLS configuration with secure defaults.
+// Client TLS configuration with fail-closed defaults (verify_peer = true).
+// Note: OS CA trust-store verification is not yet implemented; when verify_peer is true,
+// callers must supply either pinned_cert_der or pinned_cert_fp_hex (SHA-256 hex).
 view data TlsClientConfig {
     verify_peer: bool,
     server_name: string,
@@ -134,10 +137,10 @@ view act tls_read(sock: @TlsSocket, out_buf: @u8, max_len: usize) -> i32 or stri
     }
     if out_buf == null or max_len == 0 { return 0 }
 
-    let raw_buf: @u8 = heap_alloc(16384 + 512) as @u8
+    let raw_buf: @u8 = heap_alloc(TLS_RECORD_BUF_CAP) as @u8
     let raw_len: @usize = heap_alloc(8) as @usize
     let raw_type: @u8 = heap_alloc(1) as @u8
-    let pt_buf: @u8 = heap_alloc(16384 + 512) as @u8
+    let pt_buf: @u8 = heap_alloc(TLS_RECORD_BUF_CAP) as @u8
     let pt_len: @usize = heap_alloc(8) as @usize
     let inner_type: @u8 = heap_alloc(1) as @u8
 
@@ -146,7 +149,7 @@ view act tls_read(sock: @TlsSocket, out_buf: @u8, max_len: usize) -> i32 or stri
     mut err_reason: string = ""
 
     loop !read_done {
-        let ok_read = tls_read_raw_record(sock.stream, raw_buf, raw_len, raw_type)
+        let ok_read = tls_read_raw_record_bounded(sock.stream, raw_buf, TLS_RECORD_BUF_CAP, raw_len, raw_type)
         if !ok_read {
             ret_len = 0
             read_done = true
@@ -174,7 +177,7 @@ view act tls_read(sock: @TlsSocket, out_buf: @u8, max_len: usize) -> i32 or stri
         }
     }
 
-    crypto_zero(pt_buf, 16384 + 512)
+    crypto_zero(pt_buf, TLS_RECORD_BUF_CAP)
     heap_free(raw_buf as @void); heap_free(raw_len as @void); heap_free(raw_type as @void)
     heap_free(pt_buf as @void); heap_free(pt_len as @void); heap_free(inner_type as @void)
 
