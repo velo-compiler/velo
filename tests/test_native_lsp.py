@@ -805,3 +805,136 @@ def test_native_lsp_pkg_dep_resolution_and_definition(tmp_path):
     finally:
         if proc.poll() is None:
             proc.kill()
+
+
+def test_native_lsp_phase92_definition_raw_path_uri_no_zone_free_crash():
+    """Phase 92.1: lsp_send_definition_location must not mem.free() zone-allocated lsp_path_to_uri()."""
+    proc = spawn_native_lsp()
+    try:
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+        init_res = recv_lsp_msg(proc)
+        assert init_res["id"] == 1
+
+        # Pass a raw non-file: URI so lsp_send_definition_location invokes lsp_path_to_uri().
+        raw_uri = "phase92_raw_path_test.vl"
+        code = (
+            "act helper_fn(x: i32) -> i32 {\n"
+            "    return x + 1\n"
+            "}\n"
+            "act main() -> i32 {\n"
+            "    return helper_fn(41)\n"
+            "}\n"
+        )
+        send_lsp_msg(proc, {
+            "jsonrpc": "2.0",
+            "method": "textDocument/didOpen",
+            "params": {
+                "textDocument": {"uri": raw_uri, "languageId": "velo", "version": 1, "text": code}
+            },
+        })
+        diag = recv_lsp_msg(proc)
+        assert diag["method"] == "textDocument/publishDiagnostics"
+
+        # Repeatedly trigger go-to-definition on helper_fn to prove no heap corruption occurs.
+        for req_id in range(2, 12):
+            send_lsp_msg(proc, {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "textDocument/definition",
+                "params": {"textDocument": {"uri": raw_uri}, "position": {"line": 4, "character": 14}},
+            })
+            res = recv_lsp_msg(proc)
+            assert res is not None
+            assert res["id"] == req_id
+            assert res["result"] is not None
+            assert res["result"]["uri"] == "file:///phase92_raw_path_test.vl"
+            assert res["result"]["range"]["start"]["line"] == 0
+
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": 99, "method": "shutdown"})
+        recv_lsp_msg(proc)
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "method": "exit"})
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+
+def test_native_lsp_phase92_per_request_zone_reclamation_stress():
+    """Phase 92.2: Sustained multi-request LSP session reclaims per-request zone memory cleanly."""
+    proc = spawn_native_lsp()
+    try:
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}})
+        init_res = recv_lsp_msg(proc)
+        assert init_res["id"] == 1
+
+        uri = "file:///phase92_stress.vl"
+        base_code = (
+            "data Vec2 {\n"
+            "    x: i32\n"
+            "    y: i32\n"
+            "}\n"
+            "act add_vec(a: Vec2, b: Vec2) -> Vec2 {\n"
+            "    return Vec2 { x: a.x + b.x, y: a.y + b.y }\n"
+            "}\n"
+            "act main() -> i32 {\n"
+            "    let v1 = Vec2 { x: 1, y: 2 }\n"
+            "    let v2 = Vec2 { x: 3, y: 4 }\n"
+            "    let v3 = add_vec(v1, v2)\n"
+            "    return v3.x + %d\n"
+            "}\n"
+        )
+        send_lsp_msg(proc, {
+            "jsonrpc": "2.0",
+            "method": "textDocument/didOpen",
+            "params": {
+                "textDocument": {"uri": uri, "languageId": "velo", "version": 1, "text": base_code % 0}
+            },
+        })
+        diag = recv_lsp_msg(proc)
+        assert diag["method"] == "textDocument/publishDiagnostics"
+
+        req_id = 10
+        for i in range(1, 101):
+            send_lsp_msg(proc, {
+                "jsonrpc": "2.0",
+                "method": "textDocument/didChange",
+                "params": {
+                    "textDocument": {"uri": uri, "version": i + 1},
+                    "contentChanges": [{"text": base_code % i}],
+                },
+            })
+            d = recv_lsp_msg(proc)
+            assert d is not None and d["method"] == "textDocument/publishDiagnostics"
+
+            send_lsp_msg(proc, {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "textDocument/hover",
+                "params": {"textDocument": {"uri": uri}, "position": {"line": 10, "character": 15}},
+            })
+            h = recv_lsp_msg(proc)
+            assert h is not None and h["id"] == req_id and h["result"] is not None
+            req_id += 1
+
+            send_lsp_msg(proc, {
+                "jsonrpc": "2.0",
+                "id": req_id,
+                "method": "textDocument/definition",
+                "params": {"textDocument": {"uri": uri}, "position": {"line": 10, "character": 15}},
+            })
+            df = recv_lsp_msg(proc)
+            assert df is not None and df["id"] == req_id and df["result"] is not None
+            assert df["result"]["range"]["start"]["line"] == 4
+            req_id += 1
+
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": req_id, "method": "shutdown"})
+        recv_lsp_msg(proc)
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "method": "exit"})
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()

@@ -233,13 +233,12 @@ act lsp_send_null_definition(id_node: @JsonValue) {
 // Emits a single definition Location response.
 act lsp_send_definition_location(id_node: @JsonValue, target_uri: string, line0: i32, start_col: i32, end_col: i32) {
     mut final_uri = target_uri
-    mut free_uri = false
     let ulen = str.len(target_uri)
     if ulen > 5 and target_uri[0] == 'f' and target_uri[1] == 'i' and target_uri[2] == 'l' and target_uri[3] == 'e' and target_uri[4] == ':' {
         final_uri = target_uri
     } else {
+        // Zone-allocated via StringBuilder; reclaimed by the per-request zone in handle_lsp_command.
         final_uri = lsp_path_to_uri(target_uri)
-        free_uri = true
     }
 
     mut sb = create_sb(256)
@@ -256,10 +255,6 @@ act lsp_send_definition_location(id_node: @JsonValue, target_uri: string, line0:
     sb_append_str(@sb, ",\"character\":")
     sb_append_int(@sb, end_col)
     sb_append_str(@sb, "}}}}")
-
-    if free_uri {
-        mem.free(final_uri as @u8)
-    }
 
     let payload = sb_to_string(@sb)
     lsp_send_payload(payload)

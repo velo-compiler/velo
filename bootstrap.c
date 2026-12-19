@@ -84699,55 +84699,46 @@ void lsp_send_definition_location(JsonValue* id_node, const char* target_uri, in
 #line 235 "src/lsp/transport.vl"
     const char* final_uri = target_uri;
 #line 236 "src/lsp/transport.vl"
-    bool free_uri = false;
-#line 237 "src/lsp/transport.vl"
     size_t ulen = ((usize)strlen(target_uri));
-#line 238 "src/lsp/transport.vl"
+#line 237 "src/lsp/transport.vl"
     if ((((((velo_cmp_gt_u_s(ulen, 5) && velo_cmp_eq_u_s(target_uri[0], 'f')) && velo_cmp_eq_u_s(target_uri[1], 'i')) && velo_cmp_eq_u_s(target_uri[2], 'l')) && velo_cmp_eq_u_s(target_uri[3], 'e')) && velo_cmp_eq_u_s(target_uri[4], ':'))) {
-#line 239 "src/lsp/transport.vl"
+#line 238 "src/lsp/transport.vl"
         final_uri = target_uri;
     } else {
 #line 241 "src/lsp/transport.vl"
         final_uri = lsp_path_to_uri(target_uri);
-#line 242 "src/lsp/transport.vl"
-        free_uri = true;
     }
-#line 245 "src/lsp/transport.vl"
+#line 244 "src/lsp/transport.vl"
     StringBuilder sb = create_sb(256);
-#line 246 "src/lsp/transport.vl"
+#line 245 "src/lsp/transport.vl"
     sb_append_str((&(sb)), "{\"jsonrpc\":\"2.0\",\"id\":");
-#line 247 "src/lsp/transport.vl"
+#line 246 "src/lsp/transport.vl"
     lsp_append_id((&(sb)), id_node);
-#line 248 "src/lsp/transport.vl"
+#line 247 "src/lsp/transport.vl"
     sb_append_str((&(sb)), ",\"result\":{\"uri\":\"");
-#line 249 "src/lsp/transport.vl"
+#line 248 "src/lsp/transport.vl"
     lsp_json_escape((&(sb)), final_uri);
-#line 250 "src/lsp/transport.vl"
+#line 249 "src/lsp/transport.vl"
     sb_append_str((&(sb)), "\",\"range\":{\"start\":{\"line\":");
+#line 250 "src/lsp/transport.vl"
+    sb_append_int((&(sb)), line0);
 #line 251 "src/lsp/transport.vl"
-    sb_append_int((&(sb)), line0);
+    sb_append_str((&(sb)), ",\"character\":");
 #line 252 "src/lsp/transport.vl"
-    sb_append_str((&(sb)), ",\"character\":");
-#line 253 "src/lsp/transport.vl"
     sb_append_int((&(sb)), start_col);
-#line 254 "src/lsp/transport.vl"
+#line 253 "src/lsp/transport.vl"
     sb_append_str((&(sb)), "},\"end\":{\"line\":");
-#line 255 "src/lsp/transport.vl"
+#line 254 "src/lsp/transport.vl"
     sb_append_int((&(sb)), line0);
-#line 256 "src/lsp/transport.vl"
+#line 255 "src/lsp/transport.vl"
     sb_append_str((&(sb)), ",\"character\":");
-#line 257 "src/lsp/transport.vl"
+#line 256 "src/lsp/transport.vl"
     sb_append_int((&(sb)), end_col);
-#line 258 "src/lsp/transport.vl"
+#line 257 "src/lsp/transport.vl"
     sb_append_str((&(sb)), "}}}}");
-#line 260 "src/lsp/transport.vl"
-    if (free_uri) {
-#line 261 "src/lsp/transport.vl"
-        velo_heap_free((void*)(((uint8_t*)(final_uri))));
-    }
-#line 264 "src/lsp/transport.vl"
+#line 259 "src/lsp/transport.vl"
     const char* payload = sb_to_string((&(sb)));
-#line 265 "src/lsp/transport.vl"
+#line 260 "src/lsp/transport.vl"
     lsp_send_payload(payload);
 }
 
@@ -97726,15 +97717,22 @@ int32_t handle_lsp_command(void) {
             goto __loop_break_1052;
         }
 #line 328 "src/lsp/server.vl"
-        bool should_exit = lsp_dispatch_message((&(state)), msg);
+        bool should_exit = false;
 #line 329 "src/lsp/server.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(msg)), 0)) {
+        {
+            size_t __zone_wm_1 = velo_zone_push();
 #line 330 "src/lsp/server.vl"
-            velo_heap_free((void*)(((uint8_t*)(msg))));
+            should_exit = lsp_dispatch_message((&(state)), msg);
+            velo_zone_pop(__zone_wm_1);
         }
 #line 332 "src/lsp/server.vl"
-        if (should_exit) {
+        if (velo_cmp_gt_u_s(((usize)strlen(msg)), 0)) {
 #line 333 "src/lsp/server.vl"
+            velo_heap_free((void*)(((uint8_t*)(msg))));
+        }
+#line 335 "src/lsp/server.vl"
+        if (should_exit) {
+#line 336 "src/lsp/server.vl"
             goto __loop_break_1052;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -97748,30 +97746,30 @@ int32_t handle_lsp_command(void) {
 #else
     __loop_break_1052: ;
 #endif
-#line 337 "src/lsp/server.vl"
+#line 340 "src/lsp/server.vl"
     if ((line_buf != NULL)) {
-#line 338 "src/lsp/server.vl"
+#line 341 "src/lsp/server.vl"
         velo_heap_free((void*)(line_buf));
     }
-#line 342 "src/lsp/server.vl"
-    LspDoc* cur = state.first_doc;
-#line 343 "src/lsp/server.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 344 "src/lsp/server.vl"
-        LspDoc* nxt = cur->next;
 #line 345 "src/lsp/server.vl"
-        if ((cur->uri != NULL)) {
+    LspDoc* cur = state.first_doc;
 #line 346 "src/lsp/server.vl"
+    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 347 "src/lsp/server.vl"
+        LspDoc* nxt = cur->next;
+#line 348 "src/lsp/server.vl"
+        if ((cur->uri != NULL)) {
+#line 349 "src/lsp/server.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->uri))));
         }
-#line 348 "src/lsp/server.vl"
+#line 351 "src/lsp/server.vl"
         if ((cur->text != NULL)) {
-#line 349 "src/lsp/server.vl"
+#line 352 "src/lsp/server.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->text))));
         }
-#line 351 "src/lsp/server.vl"
+#line 354 "src/lsp/server.vl"
         velo_heap_free((void*)(((uint8_t*)(cur))));
-#line 352 "src/lsp/server.vl"
+#line 355 "src/lsp/server.vl"
         cur = nxt;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_1053: __attribute__((unused));
@@ -97784,18 +97782,18 @@ int32_t handle_lsp_command(void) {
 #else
     __loop_break_1053: ;
 #endif
-#line 354 "src/lsp/server.vl"
-    state.first_doc = NULL;
-#line 355 "src/lsp/server.vl"
-    if ((state.root_path != NULL)) {
-#line 356 "src/lsp/server.vl"
-        velo_heap_free((void*)(((uint8_t*)(state.root_path))));
 #line 357 "src/lsp/server.vl"
+    state.first_doc = NULL;
+#line 358 "src/lsp/server.vl"
+    if ((state.root_path != NULL)) {
+#line 359 "src/lsp/server.vl"
+        velo_heap_free((void*)(((uint8_t*)(state.root_path))));
+#line 360 "src/lsp/server.vl"
         state.root_path = NULL;
     }
-#line 360 "src/lsp/server.vl"
+#line 363 "src/lsp/server.vl"
     if (state.is_shutdown) {
-#line 361 "src/lsp/server.vl"
+#line 364 "src/lsp/server.vl"
         {
             int32_t __ret_val = 0;
 #line 313 "src/lsp/server.vl"
@@ -97803,7 +97801,7 @@ int32_t handle_lsp_command(void) {
             return __ret_val;
         }
     }
-#line 363 "src/lsp/server.vl"
+#line 366 "src/lsp/server.vl"
     {
         int32_t __ret_val = 0;
 #line 313 "src/lsp/server.vl"

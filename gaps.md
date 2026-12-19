@@ -30,7 +30,7 @@ Status legend: `OPEN` = confirmed, unfixed. `COMPLETED` = fixed, tested, committ
 | **89** | TLS 1.3 & X.509 Transport Security Overhaul | P0 | **COMPLETED** | 6 |
 | **90** | Package Manager Supply-Chain & Shell Security | P0 | **COMPLETED** | 4 |
 | **91** | Zone Escape Soundness & Codegen Correctness | P0 | **OPEN** | 7 |
-| **92** | LSP Memory Safety & Protocol Compliance | P0 | **OPEN** | 5 |
+| **92** | LSP Memory Safety & Protocol Compliance | P0 | **PARTIAL (92.1–92.2 DONE)** | 5 |
 | **93** | Runtime UB, SIMD Alignment & Concurrency Safety | P1 | **OPEN** | 9 |
 | **94** | HTTP Safety, Crypto Hardening, Compiler & Hygiene | P1/P2 | **OPEN** | 12 |
 
@@ -167,31 +167,38 @@ operands; and C codegen lacks keyword escaping and MSVC-compatible lowering.
 
 ---
 
-# Phase 92: LSP Memory Safety & Protocol Compliance (P0) - [OPEN]
+# Phase 92: LSP Memory Safety & Protocol Compliance (P0) - [PARTIAL — 92.1–92.2 DONE, 92.3–92.5 OPEN]
 
 ## Defect
 
-The LSP server frees a bump-allocated zone pointer on go-to-definition (heap corruption /
-crash), leaks zone arena memory on every request until OOM, and has several JSON-RPC /
+The LSP server freed a bump-allocated zone pointer on go-to-definition (heap corruption /
+crash), leaked zone arena memory on every request until OOM, and has several JSON-RPC /
 LSP 3.17 protocol compliance gaps.
 
 ## Evidence
 
 | Defect | Location |
 | :--- | :--- |
-| `lsp_path_to_uri` returns a zone-allocated `StringBuilder` string, and `lsp_send_definition_location` calls `mem.free(final_uri as @u8)` on it (guaranteed heap corruption / crash) | `src/lsp/transport.vl:220, 241, 260-262`, `src/common/string_builder.vl:16` |
-| Main LSP request loop never wraps `lsp_dispatch_message` in a `zone { ... }` block, leaking every request's zone allocations into the 64 MB root arena until OOM | `src/lsp/server.vl:323-335` |
+| `lsp_path_to_uri` returns a zone-allocated `StringBuilder` string, and `lsp_send_definition_location` called `mem.free(final_uri as @u8)` on it (guaranteed heap corruption / crash) | `src/lsp/transport.vl:220, 241, 260-262`, `src/common/string_builder.vl:16` |
+| Main LSP request loop never wrapped `lsp_dispatch_message` in a `zone { ... }` block, leaking every request's zone allocations into the 64 MB root arena until OOM | `src/lsp/server.vl:323-335` |
 | `read_lsp_message` allocates `content_len + 1` with no upper bound or overflow check | `src/lsp/transport.vl:93` |
 | `lsp_json_escape` omits ASCII control chars `< 0x20`; `lsp_append_id` truncates 64-bit IDs to `i32` | `src/lsp/transport.vl:123-151` |
 | `exit` without prior `shutdown` returns `0` instead of `1`; server advertises no `positionEncoding` while using UTF-8 byte offsets instead of UTF-16 code units | `src/lsp/server.vl:360-363`, `src/lsp/transport.vl:175` |
 
 ## Tasks
 
-- **92.1** Remove `mem.free(final_uri as @u8)` in `src/lsp/transport.vl:260-262` (or allocate `lsp_path_to_uri` consistently on the heap if freed).
-- **92.2** Wrap `lsp_dispatch_message(@state, msg)` inside `zone { ... }` in `src/lsp/server.vl:323-335` so per-request AST/StringBuilder allocations are reclaimed every cycle.
-- **92.3** Enforce a maximum `Content-Length` cap (e.g. 16 MiB) and overflow check in `read_lsp_message`.
-- **92.4** Escape all control characters `< 0x20` (`\u00XX`) in `lsp_json_escape` and format 64-bit JSON-RPC IDs with `sb_append_int64`.
-- **92.5** Return exit code `1` when `exit` arrives without `shutdown`, and advertise `"positionEncoding":"utf-8"` (or implement UTF-16 column conversion).
+- **92.1 [DONE]** Remove `mem.free(final_uri as @u8)` in `src/lsp/transport.vl:260-262` so zone-allocated `lsp_path_to_uri()` strings are reclaimed cleanly by the per-request zone.
+- **92.2 [DONE]** Wrap `lsp_dispatch_message(@state, msg)` inside `zone { ... }` in `src/lsp/server.vl:323-335` so per-request AST/StringBuilder allocations are reclaimed every cycle.
+- **92.3 [OPEN]** Enforce a maximum `Content-Length` cap (e.g. 16 MiB) and overflow check in `read_lsp_message`.
+- **92.4 [OPEN]** Escape all control characters `< 0x20` (`\u00XX`) in `lsp_json_escape` and format 64-bit JSON-RPC IDs with `sb_append_int64`.
+- **92.5 [OPEN]** Return exit code `1` when `exit` arrives without `shutdown`, and advertise `"positionEncoding":"utf-8"` (or implement UTF-16 column conversion).
+
+## Completion Record (Tasks 92.1–92.2)
+
+- **Former Defect**: `lsp_send_definition_location` called `mem.free(final_uri as @u8)` on a zone-allocated `StringBuilder` string returned by `lsp_path_to_uri()`, corrupting the heap when resolving non-`file:` URIs; `handle_lsp_command` dispatched every LSP request in the root zone without a per-request `zone { ... }` scope, leaking AST/lexer/StringBuilder allocations until root arena OOM.
+- **Fix Applied**: Removed `free_uri` and `mem.free(final_uri as @u8)` in `src/lsp/transport.vl`, wrapped `lsp_dispatch_message(@state, msg)` in a per-request `zone { ... }` block in `src/lsp/server.vl` (after verifying all persistent `LspServerState` allocations in `doc_store.vl`/`server.vl` use heap memory), regenerated `bootstrap.c`, and added regression tests in `tests/test_native_lsp.py`.
+- **Residual Limitation**: Tasks 92.3–92.5 (Content-Length cap, JSON control-char escaping & 64-bit IDs, exit-code-1 without shutdown & `positionEncoding`) remain open for Wave 3.
+- **Verification**: Gen2 == Gen3 SHA-256 MATCH (`ad43b038a7f7c9065d2f8a11a83253ce4e11cfa41e6bc387efc897102c350a05`), `bootstrap.c` regenerated within budget (3,767,135 bytes, 99,130 lines), and `pytest tests/test_native_lsp.py tests/test_native_lsp_phase3.py tests/test_bootstrap_snapshot.py -v` passed (27/27).
 
 ---
 

@@ -325,7 +325,10 @@ act handle_lsp_command() -> i32 {
         if msg == null {
             break
         }
-        let should_exit = lsp_dispatch_message(@state, msg)
+        mut should_exit = false
+        zone {
+            should_exit = lsp_dispatch_message(@state, msg)
+        }
         if str.len(msg) > 0 {
             mem.free(msg as @u8)
         }
