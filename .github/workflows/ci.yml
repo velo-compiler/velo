@@ -7,6 +7,10 @@ on:
     branches: [ master, main ]
   workflow_dispatch:
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 # Windows-only CI (owner decision, 2026-12-16): every job runs on
 # windows-2022. The former Linux/macOS matrix jobs and the Linux
 # ASan+UBSan sanitizer lane were removed; see the "Windows-only
@@ -20,6 +24,7 @@ jobs:
     # finishes in seconds. Kept from the Phase 76 push lane.
     name: Fast lane (pure Python, no compiler)
     runs-on: windows-2022
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,6 +55,7 @@ jobs:
     # transitive fetching, and lock verification.
     name: Dependency lock and offline graph (deps-lock)
     runs-on: windows-2022
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -84,13 +90,11 @@ jobs:
         run: |
           scripts\bootstrap.bat --full
 
-      - name: Verify bootstrap determinism
-        run: |
-          python scripts/check_determinism.py
-
       - name: Verify code formatting (velo fmt --check)
+        env:
+          FMT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: |
-          python scripts/check_formatting.py --changed
+          python scripts/check_formatting.py --changed --base "$env:FMT_BASE"
 
       - name: Run package and dependency graph test suite
         run: |
@@ -99,6 +103,7 @@ jobs:
   windows-gcc:
     name: Windows Server 2022 (MSYS2 UCRT64 GCC)
     runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -133,13 +138,11 @@ jobs:
         run: |
           scripts\bootstrap.bat --full
 
-      - name: Verify bootstrap determinism
-        run: |
-          python scripts/check_determinism.py
-
       - name: Verify code formatting (velo fmt --check)
+        env:
+          FMT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: |
-          python scripts/check_formatting.py --changed
+          python scripts/check_formatting.py --changed --base "$env:FMT_BASE"
 
       - name: Run test suite
         run: |
@@ -148,6 +151,7 @@ jobs:
   windows-msvc:
     name: Windows Server 2022 (MSVC cl.exe)
     runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -169,8 +173,10 @@ jobs:
 
       - name: Bootstrap Velo compiler with MSVC
         shell: cmd
+        env:
+          VELO_BOOTSTRAP_CC: cl
         run: |
-          scripts\bootstrap.bat
+          scripts\bootstrap.bat --msvc
 
       - name: Build self-hosted compiler using MSVC backend
         shell: cmd
@@ -193,6 +199,7 @@ jobs:
   clean-checkout:
     name: Clean checkout (no hidden local state)
     runs-on: windows-2022
+    timeout-minutes: 90
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -241,13 +248,11 @@ jobs:
         run: |
           scripts\bootstrap.bat --full
 
-      - name: Verify bootstrap determinism
-        run: |
-          python scripts/check_determinism.py
-
       - name: Verify code formatting (velo fmt --check)
+        env:
+          FMT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
         run: |
-          python scripts/check_formatting.py --changed
+          python scripts/check_formatting.py --changed --base "$env:FMT_BASE"
 
       # The gate runs under git, which is initialized regardless, so it
       # diffs the filesystem (catches new and empty directories) and

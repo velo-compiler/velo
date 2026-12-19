@@ -17,6 +17,7 @@ jobs:
   fuzz-transpiler:
     name: Standalone mutation fuzzer (Windows GCC)
     runs-on: windows-2022
+    timeout-minutes: 45
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -27,7 +28,6 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-          cache: 'pip'
 
       - name: Set up MSYS2 UCRT64
         uses: msys2/setup-msys2@v2
@@ -49,15 +49,17 @@ jobs:
 
       - name: Build standalone fuzz target
         run: |
-          if (-not (Test-Path bin)) { New-Item -ItemType Directory bin }
-          gcc -O1 -c -Dmain=velo_compiler_main -I runtime -I velo/runtime bootstrap.c -o bin/bootstrap_lib.o
+          if (-not (Test-Path bin)) { New-Item -ItemType Directory bin | Out-Null }
+          gcc -O1 -fwrapv -std=c99 -c -Dmain=velo_compiler_main -I runtime -I velo/runtime bootstrap.c -o bin/bootstrap_lib.o
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          gcc -O2 -I runtime tests/fuzz/fuzz_transpiler.c bin/bootstrap_lib.o -o bin/fuzz_transpiler.exe
+          gcc -O2 -fwrapv -std=c99 -I runtime tests/fuzz/fuzz_transpiler.c bin/bootstrap_lib.o -o bin/fuzz_transpiler.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Run standalone target over committed corpus
         run: |
-          foreach ($f in (Get-ChildItem tests/fuzz/corpus/transpiler/*.vl)) {
+          $corpus = Get-ChildItem tests/fuzz/corpus/transpiler/*.vl
+          if (-not $corpus -or $corpus.Count -eq 0) { throw "No corpus files found in tests/fuzz/corpus/transpiler/" }
+          foreach ($f in $corpus) {
             & .\bin\fuzz_transpiler.exe --silent $f.FullName
             if ($LASTEXITCODE -ne 0) { throw "fuzz target failed on $($f.Name) (exit $LASTEXITCODE)" }
           }

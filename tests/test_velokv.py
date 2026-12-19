@@ -7,6 +7,7 @@ passive TTL expiration, inline telnet commands, and throughput benchmarks.
 import os
 import socket
 import subprocess
+import tempfile
 import time
 import unittest
 import sys
@@ -74,17 +75,14 @@ def resp_encode(*args: str) -> bytes:
 
 class TestVeloKV(unittest.TestCase):
     server_proc = None
+    work_dir = None
     port = 6389
 
     @classmethod
     def setUpClass(cls):
-        # Clean any stale velokv.aof in working directory
-        aof_file = ROOT / "velokv.aof"
-        if aof_file.exists():
-            try:
-                aof_file.unlink()
-            except Exception:
-                pass
+        # Isolate velokv.aof inside a temporary working directory so the repo root stays clean
+        cls.work_dir = tempfile.TemporaryDirectory(prefix="velokv_test_")
+        cls.work_path = Path(cls.work_dir.name)
 
         # Build fresh velokv.exe if missing
         if not VELOKV_EXE.exists():
@@ -97,10 +95,10 @@ class TestVeloKV(unittest.TestCase):
                 cwd=str(ROOT)
             )
 
-        # Launch server process explicitly on port 6389
+        # Launch server process explicitly on port 6389 inside isolated temp dir
         cls.server_proc = subprocess.Popen(
             [str(VELOKV_EXE), "6389"],
-            cwd=str(ROOT),
+            cwd=str(cls.work_path),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
         )
@@ -124,9 +122,20 @@ class TestVeloKV(unittest.TestCase):
         if cls.server_proc:
             try:
                 cls.server_proc.terminate()
-                cls.server_proc.wait(timeout=1.0)
+                cls.server_proc.wait(timeout=2.0)
             except Exception:
                 cls.server_proc.kill()
+                try:
+                    cls.server_proc.wait(timeout=2.0)
+                except Exception:
+                    pass
+            cls.server_proc = None
+        if cls.work_dir is not None:
+            try:
+                cls.work_dir.cleanup()
+            except Exception:
+                pass
+            cls.work_dir = None
 
     def test_01_ping_and_echo(self):
         with socket.create_connection(("127.0.0.1", self.port), timeout=2.0) as s:
@@ -257,18 +266,18 @@ class TestVeloKV(unittest.TestCase):
             send_recv_raw(s, resp_encode("SET", "persist_secret", "velo_token_999"))
 
         # 2. Terminate server
-        self.server_proc.terminate()
-        self.server_proc.wait(timeout=2.0)
+        type(self).server_proc.terminate()
+        type(self).server_proc.wait(timeout=2.0)
 
-        # 3. Verify AOF file exists and has content
-        aof_path = ROOT / "velokv.aof"
+        # 3. Verify AOF file exists and has content inside temp work_path
+        aof_path = self.work_path / "velokv.aof"
         self.assertTrue(aof_path.exists())
         self.assertGreater(aof_path.stat().st_size, 0)
 
-        # 4. Restart server on port 6389
-        self.server_proc = subprocess.Popen(
+        # 4. Restart server on port 6389 and update class server_proc so tearDownClass cleans it up
+        type(self).server_proc = subprocess.Popen(
             [str(VELOKV_EXE), "6389"],
-            cwd=str(ROOT),
+            cwd=str(self.work_path),
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE
         )

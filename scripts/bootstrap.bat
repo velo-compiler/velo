@@ -5,6 +5,18 @@ echo [Velo] Bootstrapping Velo Native Compiler from bootstrap.c...
 
 if not exist "bin" mkdir "bin"
 
+set "FULL_BOOTSTRAP=0"
+set "FORCE_MSVC=0"
+if /I "%VELO_BOOTSTRAP_CC%"=="cl" set "FORCE_MSVC=1"
+if /I "%VELO_BOOTSTRAP_CC%"=="msvc" set "FORCE_MSVC=1"
+for %%A in (%*) do (
+    if "%%~A"=="--full" set "FULL_BOOTSTRAP=1"
+    if "%%~A"=="/full" set "FULL_BOOTSTRAP=1"
+    if "%%~A"=="-f" set "FULL_BOOTSTRAP=1"
+    if "%%~A"=="--msvc" set "FORCE_MSVC=1"
+)
+if "%FORCE_MSVC%"=="1" goto try_msvc
+
 rem 1. Check known MSYS2 GCC locations first (ensuring clean DLL resolution)
 if exist "C:\msys64\ucrt64\bin\gcc.exe" (
     echo [Velo] Found GCC at C:\msys64\ucrt64\bin\gcc.exe...
@@ -36,6 +48,7 @@ if %ERRORLEVEL% equ 0 (
     if %ERRORLEVEL% equ 0 goto success
 )
 
+:try_msvc
 rem 4. Check MSVC cl in PATH
 where cl >nul 2>&1
 if %ERRORLEVEL% equ 0 (
@@ -79,9 +92,7 @@ exit /b 1
 echo [Velo] Successfully bootstrapped bin\velo.exe from bootstrap.c.
 bin\velo.exe version
 
-if "%1"=="--full" goto full_bootstrap
-if "%1"=="/full" goto full_bootstrap
-if "%1"=="-f" goto full_bootstrap
+if "%FULL_BOOTSTRAP%"=="1" goto full_bootstrap
 exit /b 0
 
 :full_bootstrap

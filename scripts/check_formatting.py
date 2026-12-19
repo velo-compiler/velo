@@ -88,6 +88,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Check Velo source formatting.")
     parser.add_argument("--staged", action="store_true", help="Check staged git files")
     parser.add_argument("--changed", action="store_true", help="Check modified git files")
+    parser.add_argument("--base", default="", help="Base git ref/SHA for --changed diff (defaults to HEAD~1)")
     parser.add_argument("--all", nargs="*", help="Check all .vl files in given directories")
     parser.add_argument("files", nargs="*", help="Specific files to check")
 
@@ -114,7 +115,12 @@ def main() -> int:
     elif args.staged:
         targets = get_git_files(["diff", "--cached", "--name-only", "--diff-filter=ACM"])
     elif args.changed:
-        targets = get_git_files(["diff", "--name-only", "--diff-filter=ACM", "HEAD~1"])
+        base_ref = (args.base or "").strip()
+        if not base_ref or set(base_ref) == {"0"}:
+            base_ref = "HEAD~1"
+        targets = get_git_files(["diff", "--name-only", "--diff-filter=ACM", f"{base_ref}...HEAD"])
+        if not targets:
+            targets = get_git_files(["diff", "--name-only", "--diff-filter=ACM", "HEAD~1"])
         if not targets:
             targets = get_git_files(["diff", "--name-only", "--diff-filter=ACM"])
     else:
