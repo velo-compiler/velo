@@ -938,3 +938,74 @@ def test_native_lsp_phase92_per_request_zone_reclamation_stress():
     finally:
         if proc.poll() is None:
             proc.kill()
+
+
+def test_lsp_phase92_3_oversized_content_length_rejected():
+    """Task 92.3: reject Content-Length exceeding 16 MiB cap cleanly without OOM/crash."""
+    proc = spawn_native_lsp()
+    try:
+        proc.stdin.write(b"Content-Length: 999999999\r\n\r\n")
+        proc.stdin.flush()
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+
+def test_lsp_phase92_4_64bit_id_control_escaping_and_position_encoding():
+    """Tasks 92.4 & 92.5: preserve 64-bit JSON-RPC IDs, escape control chars, advertise utf-8 positionEncoding."""
+    proc = spawn_native_lsp()
+    try:
+        big_id = 5000000000
+        send_lsp_msg(proc, {
+            "jsonrpc": "2.0",
+            "id": big_id,
+            "method": "initialize",
+            "params": {"processId": None, "rootUri": None, "capabilities": {}},
+        })
+        resp = recv_lsp_msg(proc)
+        assert resp is not None
+        assert resp["id"] == big_id
+        assert resp["result"]["capabilities"]["positionEncoding"] == "utf-8"
+
+        # String ID containing an ASCII control char (< 0x20) must be escaped as valid JSON
+        ctrl_id = "req\x01\x08id"
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": ctrl_id, "method": "velo/unknownMethod"})
+        err_resp = recv_lsp_msg(proc)
+        assert err_resp is not None
+        assert err_resp["id"] == ctrl_id
+        assert err_resp["error"]["code"] == -32601
+
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "id": big_id + 1, "method": "shutdown"})
+        sd = recv_lsp_msg(proc)
+        assert sd is not None and sd["id"] == big_id + 1
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "method": "exit"})
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        assert proc.returncode == 0
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+
+def test_lsp_phase92_5_exit_without_shutdown_returns_1():
+    """Task 92.5: LSP exit notification without prior shutdown must return exit code 1."""
+    proc = spawn_native_lsp()
+    try:
+        send_lsp_msg(proc, {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "method": "initialize",
+            "params": {"processId": None, "rootUri": None, "capabilities": {}},
+        })
+        resp = recv_lsp_msg(proc)
+        assert resp is not None and resp["id"] == 1
+        send_lsp_msg(proc, {"jsonrpc": "2.0", "method": "exit"})
+        proc.stdin.close()
+        proc.wait(timeout=5)
+        assert proc.returncode == 1
+    finally:
+        if proc.poll() is None:
+            proc.kill()

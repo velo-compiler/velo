@@ -44,8 +44,11 @@ act line_starts_with_ci(buf: @u8, len: usize, prefix: string) -> bool {
     return true
 }
 
-// Parses decimal byte length from a 'Content-Length: <n>' header line.
-act parse_header_length(buf: @u8, len: usize) -> usize {
+let LSP_MAX_CONTENT_LENGTH: usize = 16777216
+
+// Parses decimal byte length from a 'Content-Length: <n>' header line with overflow and 16 MiB cap.
+act parse_header_length(buf: @u8, len: usize, out_ok: @bool) -> usize {
+    out_ok.@ = false
     mut i: usize = 0
     loop i < len and buf[i] != ':' as u8 {
         i += 1
@@ -57,10 +60,23 @@ act parse_header_length(buf: @u8, len: usize) -> usize {
         i += 1
     }
     mut result: usize = 0
+    mut digits: usize = 0
     loop i < len and (buf[i] >= '0' as u8 and buf[i] <= '9' as u8) {
-        result = result * 10 + (buf[i] - '0' as u8) as usize
+        let d = (buf[i] - '0' as u8) as usize
+        if result > (LSP_MAX_CONTENT_LENGTH - d) / 10 {
+            return 0
+        }
+        result = result * 10 + d
+        digits += 1
         i += 1
     }
+    loop i < len and (buf[i] == ' ' as u8 or buf[i] == '\t' as u8) {
+        i += 1
+    }
+    if digits == 0 or i != len {
+        return 0
+    }
+    out_ok.@ = true
     return result
 }
 
@@ -80,7 +96,11 @@ act read_lsp_message(r: @BufferedReader, line_buf: @u8) -> string {
             }
         } else {
             if line_starts_with_ci(line_buf, line_len as usize, "Content-Length:") {
-                content_len = parse_header_length(line_buf, line_len as usize)
+                mut len_ok = false
+                content_len = parse_header_length(line_buf, line_len as usize, @len_ok)
+                if !len_ok or content_len > LSP_MAX_CONTENT_LENGTH {
+                    return null
+                }
                 has_len = true
             }
         }
@@ -119,26 +139,39 @@ act lsp_send_payload(payload: string) {
     io_flush_stdout()
 }
 
+// Escapes a single byte into a JSON string literal (including all ASCII control chars < 0x20).
+act lsp_json_escape_byte(sb: @StringBuilder, c: u8) {
+    if c == '"' as u8 {
+        sb_append_str(sb, "\\\"")
+    } else if c == '\\' as u8 {
+        sb_append_str(sb, "\\\\")
+    } else if c == 8 as u8 {
+        sb_append_str(sb, "\\b")
+    } else if c == 12 as u8 {
+        sb_append_str(sb, "\\f")
+    } else if c == '\n' as u8 {
+        sb_append_str(sb, "\\n")
+    } else if c == '\r' as u8 {
+        sb_append_str(sb, "\\r")
+    } else if c == '\t' as u8 {
+        sb_append_str(sb, "\\t")
+    } else if c < 32 as u8 {
+        let hex = "0123456789abcdef"
+        sb_append_str(sb, "\\u00")
+        sb_append_char(sb, hex[(c >> 4) as usize])
+        sb_append_char(sb, hex[(c & 15 as u8) as usize])
+    } else {
+        sb_append_char(sb, c)
+    }
+}
+
 // Escapes special characters into a JSON string literal.
 act lsp_json_escape(sb: @StringBuilder, s: string) {
     if s == null { return }
     let n = str.len(s)
     mut i: usize = 0
     loop i < n {
-        let c = s[i]
-        if c == '"' {
-            sb_append_str(sb, "\\\"")
-        } else if c == '\\' {
-            sb_append_str(sb, "\\\\")
-        } else if c == '\n' {
-            sb_append_str(sb, "\\n")
-        } else if c == '\r' {
-            sb_append_str(sb, "\\r")
-        } else if c == '\t' {
-            sb_append_str(sb, "\\t")
-        } else {
-            sb_append_char(sb, c)
-        }
+        lsp_json_escape_byte(sb, s[i] as u8)
         i += 1
     }
 }
@@ -148,17 +181,13 @@ act lsp_append_id(sb: @StringBuilder, id_node: @JsonValue) {
     if id_node == null {
         sb_append_str(sb, "null")
     } else if id_node.kind == JSON_INT {
-        sb_append_int(sb, id_node.int_val as i32)
+        sb_append_int64(sb, id_node.int_val)
     } else if id_node.kind == JSON_STRING {
         sb_append_char(sb, '"')
         let s = id_node.str_val
         mut i: usize = 0
         loop i < s.len {
-            let b = s.ptr[i]
-            if b == '"' as u8 or b == '\\' as u8 {
-                sb_append_char(sb, '\\')
-            }
-            sb_append_char(sb, b)
+            lsp_json_escape_byte(sb, s.ptr[i])
             i += 1
         }
         sb_append_char(sb, '"')
@@ -172,7 +201,7 @@ act lsp_send_initialize_result(id_node: @JsonValue) {
     mut sb = create_sb(512)
     sb_append_str(@sb, "{\"jsonrpc\":\"2.0\",\"id\":")
     lsp_append_id(@sb, id_node)
-    sb_append_str(@sb, ",\"result\":{\"capabilities\":{\"textDocumentSync\":2,\"documentSymbolProvider\":true,\"hoverProvider\":true,\"definitionProvider\":true,\"typeDefinitionProvider\":true,\"implementationProvider\":true,\"documentHighlightProvider\":true,\"foldingRangeProvider\":true,\"selectionRangeProvider\":true,\"callHierarchyProvider\":true,\"referencesProvider\":true,\"documentFormattingProvider\":true,\"workspaceSymbolProvider\":true,\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},\"inlayHintProvider\":true,\"semanticTokensProvider\":{\"legend\":{\"tokenTypes\":[\"function\",\"struct\",\"enum\",\"parameter\",\"variable\",\"property\",\"enumMember\",\"keyword\",\"string\",\"number\"],\"tokenModifiers\":[\"declaration\",\"readonly\"]},\"full\":true},\"completionProvider\":{\"triggerCharacters\":[\".\"],\"resolveProvider\":false},\"renameProvider\":{\"prepareProvider\":true},\"codeActionProvider\":true}}}")
+    sb_append_str(@sb, ",\"result\":{\"capabilities\":{\"positionEncoding\":\"utf-8\",\"textDocumentSync\":2,\"documentSymbolProvider\":true,\"hoverProvider\":true,\"definitionProvider\":true,\"typeDefinitionProvider\":true,\"implementationProvider\":true,\"documentHighlightProvider\":true,\"foldingRangeProvider\":true,\"selectionRangeProvider\":true,\"callHierarchyProvider\":true,\"referencesProvider\":true,\"documentFormattingProvider\":true,\"workspaceSymbolProvider\":true,\"signatureHelpProvider\":{\"triggerCharacters\":[\"(\",\",\"]},\"inlayHintProvider\":true,\"semanticTokensProvider\":{\"legend\":{\"tokenTypes\":[\"function\",\"struct\",\"enum\",\"parameter\",\"variable\",\"property\",\"enumMember\",\"keyword\",\"string\",\"number\"],\"tokenModifiers\":[\"declaration\",\"readonly\"]},\"full\":true},\"completionProvider\":{\"triggerCharacters\":[\".\"],\"resolveProvider\":false},\"renameProvider\":{\"prepareProvider\":true},\"codeActionProvider\":true}}}")
     let payload = sb_to_string(@sb)
     lsp_send_payload(payload)
 }

@@ -320,6 +320,7 @@ act handle_lsp_command() -> i32 {
         is_shutdown: false,
     }
 
+    mut received_exit = false
     loop {
         let msg = read_lsp_message(@r, line_buf)
         if msg == null {
@@ -333,6 +334,7 @@ act handle_lsp_command() -> i32 {
             mem.free(msg as @u8)
         }
         if should_exit {
+            received_exit = true
             break
         }
     }
@@ -360,8 +362,8 @@ act handle_lsp_command() -> i32 {
         state.root_path = null
     }
 
-    if state.is_shutdown {
-        return 0
+    if received_exit and !state.is_shutdown {
+        return 1
     }
     return 0
 }
