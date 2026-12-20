@@ -32,10 +32,10 @@ from conftest import cc_dir, velo_exe
 
 REPO_ROOT = Path(__file__).parent.parent.resolve()
 VELO_EXE = velo_exe()
-CODEGEN_CALL = REPO_ROOT / "src" / "backend" / "codegen_call.vl"
-CODEGEN_IO = REPO_ROOT / "src" / "backend" / "codegen_io.vl"
-MEM_CHECKS = REPO_ROOT / "src" / "analysis" / "mem_checks.vl"
-STR_CHECKS = REPO_ROOT / "src" / "analysis" / "str_checks.vl"
+CODEGEN_CALL = REPO_ROOT / "src" / "backend" / "codegen" / "codegen_call.vl"
+CODEGEN_IO = REPO_ROOT / "src" / "backend" / "codegen" / "codegen_io.vl"
+MEM_CHECKS = REPO_ROOT / "src" / "analysis" / "stdlib" / "mem_checks.vl"
+STR_CHECKS = REPO_ROOT / "src" / "analysis" / "stdlib" / "str_checks.vl"
 RUNTIME = REPO_ROOT / "runtime" / "velo_runtime.h"
 
 # The closed set `mem.*` must enforce. Member -> canonical argument list for the

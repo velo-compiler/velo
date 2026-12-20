@@ -28,30 +28,30 @@ def get_build_env():
 
 def test_structural_emit_type_helpers_adoption():
     """Verify that explicit emission helpers are defined and adopted across codegen files."""
-    types_vl = (SRC_BACKEND / "codegen_types.vl").read_text(encoding="utf-8")
+    types_vl = (SRC_BACKEND / "codegen" / "codegen_types.vl").read_text(encoding="utf-8")
     assert "act emit_type_then_space(sb: @StringBuilder, ct: CType)" in types_vl
     assert "act emit_type_str_then_space(sb: @StringBuilder, type_name: string)" in types_vl
 
-    array_vl = (SRC_BACKEND / "array_gen.vl").read_text(encoding="utf-8")
+    array_vl = (SRC_BACKEND / "emit" / "array_gen.vl").read_text(encoding="utf-8")
     assert "emit_type_str_then_space" in array_vl
 
-    decl_vl = (SRC_BACKEND / "codegen_decl.vl").read_text(encoding="utf-8")
+    decl_vl = (SRC_BACKEND / "codegen" / "codegen_decl.vl").read_text(encoding="utf-8")
     assert "emit_type_str_then_space" in decl_vl
 
-    c_vl = (SRC_BACKEND / "codegen_c.vl").read_text(encoding="utf-8")
+    c_vl = (SRC_BACKEND / "codegen" / "codegen_c.vl").read_text(encoding="utf-8")
     assert "emit_type_str_then_space" in c_vl
 
-    stmt_vl = (SRC_BACKEND / "codegen_stmt.vl").read_text(encoding="utf-8")
+    stmt_vl = (SRC_BACKEND / "codegen" / "codegen_stmt.vl").read_text(encoding="utf-8")
     assert "emit_type_then_space" in stmt_vl
     assert "emit_type_str_then_space" in stmt_vl
 
-    range_vl = (SRC_BACKEND / "range_gen.vl").read_text(encoding="utf-8")
+    range_vl = (SRC_BACKEND / "emit" / "range_gen.vl").read_text(encoding="utf-8")
     assert "emit_type_then_space" in range_vl
 
 
 def test_structural_loop_var_c_type_no_trailing_space_convention():
     """Verify loop_var_c_type returns CType with needs_space: false."""
-    lit_vl = (SRC_BACKEND / "codegen_lit.vl").read_text(encoding="utf-8")
+    lit_vl = (SRC_BACKEND / "codegen" / "codegen_lit.vl").read_text(encoding="utf-8")
     # All make_ctype calls in loop_var_c_type must specify false for needs_space
     lines = [line.strip() for line in lit_vl.splitlines() if "make_ctype(" in line]
     assert len(lines) >= 10

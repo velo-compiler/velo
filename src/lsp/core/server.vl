@@ -1,0 +1,369 @@
+// Native Language Server Protocol (LSP) Server for Velo.
+// Implements document synchronization and message dispatching.
+
+use std.io
+use std.mem
+use std.str
+use std.json
+use std.fs
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+use "transport.vl"
+use "analysis.vl"
+use "doc_store.vl"
+use "../nav/symbols.vl"
+use "../features/hover.vl"
+use "../nav/definition.vl"
+use "../features/completion.vl"
+use "../nav/rename.vl"
+use "../features/code_action.vl"
+use "../features/formatting.vl"
+use "../nav/references.vl"
+use "../nav/workspace_sym.vl"
+use "../features/ide_ext.vl"
+use "../features/hints.vl"
+use "../features/semantic_tokens.vl"
+use "ws_index.vl"
+
+// Processes 'textDocument/documentSymbol' request.
+act lsp_handle_document_symbol(state: @LspServerState, id_node: @JsonValue, params: @JsonValue) {
+    if params == null or params.kind != JSON_OBJECT {
+        lsp_send_empty_document_symbols(id_node)
+        return
+    }
+    let td = json_obj_get_str(params, "textDocument")
+    if td == null or td.kind != JSON_OBJECT {
+        lsp_send_empty_document_symbols(id_node)
+        return
+    }
+    mut uri_str: string = null
+    mut needs_free: bool = false
+    let text = lsp_get_doc_text(state, json_obj_get_str(td, "uri"), @uri_str, @needs_free)
+    if text != null {
+        lsp_send_document_symbols(id_node, text)
+        if needs_free {
+            heap_free_str(text)
+            mem.free(uri_str as @u8)
+        }
+    } else {
+        lsp_send_empty_document_symbols(id_node)
+    }
+}
+
+// Processes 'textDocument/hover' request.
+act lsp_handle_hover(state: @LspServerState, id_node: @JsonValue, params: @JsonValue) {
+    if params == null or params.kind != JSON_OBJECT {
+        lsp_send_null_hover(id_node)
+        return
+    }
+    let td = json_obj_get_str(params, "textDocument")
+    let pos = json_obj_get_str(params, "position")
+    if td == null or td.kind != JSON_OBJECT or pos == null or pos.kind != JSON_OBJECT {
+        lsp_send_null_hover(id_node)
+        return
+    }
+    let line_node = json_obj_get_str(pos, "line")
+    let char_node = json_obj_get_str(pos, "character")
+    if line_node == null or char_node == null {
+        lsp_send_null_hover(id_node)
+        return
+    }
+    mut uri_str: string = null
+    mut needs_free: bool = false
+    let text = lsp_get_doc_text(state, json_obj_get_str(td, "uri"), @uri_str, @needs_free)
+    if text != null {
+        lsp_send_hover_result(id_node, state, uri_str, text, line_node.int_val as i32, char_node.int_val as i32)
+        if needs_free {
+            heap_free_str(text)
+            mem.free(uri_str as @u8)
+        }
+    } else {
+        lsp_send_null_hover(id_node)
+    }
+}
+
+// Processes 'textDocument/definition' request.
+act lsp_handle_definition(state: @LspServerState, id_node: @JsonValue, params: @JsonValue) {
+    if params == null or params.kind != JSON_OBJECT {
+        lsp_send_null_definition(id_node)
+        return
+    }
+    let td = json_obj_get_str(params, "textDocument")
+    let pos = json_obj_get_str(params, "position")
+    if td == null or td.kind != JSON_OBJECT or pos == null or pos.kind != JSON_OBJECT {
+        lsp_send_null_definition(id_node)
+        return
+    }
+    let line_node = json_obj_get_str(pos, "line")
+    let char_node = json_obj_get_str(pos, "character")
+    if line_node == null or char_node == null {
+        lsp_send_null_definition(id_node)
+        return
+    }
+    mut uri_str: string = null
+    mut needs_free: bool = false
+    let text = lsp_get_doc_text(state, json_obj_get_str(td, "uri"), @uri_str, @needs_free)
+    if text != null {
+        lsp_send_definition_result(id_node, state, uri_str, text, line_node.int_val as i32, char_node.int_val as i32)
+        if needs_free {
+            heap_free_str(text)
+            mem.free(uri_str as @u8)
+        }
+    } else {
+        lsp_send_null_definition(id_node)
+    }
+}
+
+// Dispatches a parsed JSON-RPC message. Returns true if server should terminate.
+act lsp_dispatch_message(state: @LspServerState, msg: string) -> bool {
+    let doc = json_parse_doc_str(msg, 65536)
+    if !doc.ok or doc.root == null {
+        return false
+    }
+    defer json_doc_free(@doc)
+
+    let root = doc.root
+    let id_node = json_obj_get_str(root, "id")
+    let method_node = json_obj_get_str(root, "method")
+    let params_node = json_obj_get_str(root, "params")
+
+    if method_node == null or method_node.kind != JSON_STRING {
+        return false
+    }
+
+    let m = method_node.str_val
+
+    if slice_eq_str(m, "initialize") {
+        if params_node != null and params_node.kind == JSON_OBJECT {
+            let ru = json_obj_get_str(params_node, "rootUri")
+            if ru != null and ru.kind == JSON_STRING and ru.str_val.len > 0 {
+                zone {
+                    let ru_s = copy_slice_to_string(ru.str_val.ptr as string, 0, ru.str_val.len)
+                    let rp = lsp_uri_to_path(ru_s)
+                    if str.len(rp) > 0 {
+                        if state.root_path != null and str.len(state.root_path) > 0 { mem.free(state.root_path as @u8) }
+                        state.root_path = diag_heap_copy(rp)
+                    }
+                }
+            } else {
+                let rpn = json_obj_get_str(params_node, "rootPath")
+                if rpn != null and rpn.kind == JSON_STRING and rpn.str_val.len > 0 {
+                    if state.root_path != null and str.len(state.root_path) > 0 { mem.free(state.root_path as @u8) }
+                    state.root_path = lsp_slice_to_heap_str(rpn.str_val)
+                }
+            }
+        }
+        lsp_send_initialize_result(id_node)
+        return false
+    }
+
+    if slice_eq_str(m, "initialized") {
+        return false
+    }
+
+    if slice_eq_str(m, "shutdown") {
+        state.is_shutdown = true
+        lsp_send_shutdown_result(id_node)
+        return false
+    }
+
+    if slice_eq_str(m, "exit") {
+        return true
+    }
+
+    if slice_eq_str(m, "textDocument/didOpen") {
+        if params_node != null and params_node.kind == JSON_OBJECT {
+            lsp_handle_did_open(state, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/didChange") {
+        if params_node != null and params_node.kind == JSON_OBJECT {
+            lsp_handle_did_change(state, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/didClose") {
+        if params_node != null and params_node.kind == JSON_OBJECT {
+            lsp_handle_did_close(state, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/didSave") {
+        if params_node != null and params_node.kind == JSON_OBJECT {
+            lsp_handle_did_save(state, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/documentSymbol") {
+        if id_node != null {
+            lsp_handle_document_symbol(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/hover") {
+        if id_node != null {
+            lsp_handle_hover(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/definition") {
+        if id_node != null {
+            lsp_handle_definition(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/completion") {
+        if id_node != null {
+            lsp_handle_completion(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/prepareRename") {
+        if id_node != null {
+            lsp_handle_prepare_rename(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/rename") {
+        if id_node != null {
+            lsp_handle_rename(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/codeAction") {
+        if id_node != null {
+            lsp_handle_code_action(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/formatting") {
+        if id_node != null {
+            lsp_handle_formatting(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/references") {
+        if id_node != null {
+            lsp_handle_references(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/signatureHelp") {
+        if id_node != null {
+            lsp_handle_signature_help(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/inlayHint") {
+        if id_node != null {
+            lsp_handle_inlay_hint(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "textDocument/semanticTokens/full") {
+        if id_node != null {
+            lsp_handle_semantic_tokens(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if slice_eq_str(m, "workspace/symbol") {
+        if id_node != null {
+            lsp_handle_workspace_symbol(state, id_node, params_node)
+        }
+        return false
+    }
+
+    if lsp_dispatch_ide_ext(state, m, id_node, params_node) {
+        return false
+    }
+
+    // Unhandled request method
+    if id_node != null {
+        lsp_send_method_not_found(id_node)
+    }
+
+    return false
+}
+
+// Main CLI entry point for 'velo lsp' (runs language server over stdio).
+act handle_lsp_command() -> i32 {
+    let stdin_h = io_stdin_handle()
+    if !io_is_valid_handle(stdin_h) {
+        println_str("[Velo Error] Failed to acquire stdin handle for LSP")
+        return 1
+    }
+    mut r = reader_init(stdin_h)
+    defer reader_free(@r)
+
+    mut line_buf: @u8 = mem.heap_alloc(@u8, 512)
+
+    mut state = LspServerState {
+        first_doc: null,
+        root_path: null,
+        is_shutdown: false,
+    }
+
+    mut received_exit = false
+    loop {
+        let msg = read_lsp_message(@r, line_buf)
+        if msg == null {
+            break
+        }
+        mut should_exit = false
+        zone {
+            should_exit = lsp_dispatch_message(@state, msg)
+        }
+        if str.len(msg) > 0 {
+            mem.free(msg as @u8)
+        }
+        if should_exit {
+            received_exit = true
+            break
+        }
+    }
+
+    if line_buf != null {
+        mem.free(line_buf)
+    }
+
+    // Free all remaining open documents
+    mut cur = state.first_doc
+    loop cur != null {
+        let nxt = cur.next
+        if cur.uri != null {
+            mem.free(cur.uri as @u8)
+        }
+        if cur.text != null {
+            mem.free(cur.text as @u8)
+        }
+        mem.free(cur as @u8)
+        cur = nxt
+    }
+    state.first_doc = null
+    if state.root_path != null {
+        mem.free(state.root_path as @u8)
+        state.root_path = null
+    }
+
+    if received_exit and !state.is_shutdown {
+        return 1
+    }
+    return 0
+}

@@ -1,0 +1,85 @@
+// Semantic validation and type inference for fixed-size stack arrays ([N]T).
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../common/string_builder.vl"
+use "../../common/diagnostics.vl"
+use "../core/symbol_table.vl"
+use "../checks/literal_check.vl"
+use "range_checks.vl"
+use "../../frontend/token.vl"
+
+// Infers the type of an array literal [e0, e1, ...] as "[N]T".
+act infer_array_lit(st: @SymbolTable, expr: @ExprNode) -> string {
+    if expr == null { return "unknown" }
+    if expr.first_arg == null {
+        if expr.type_name != null and str.len(expr.type_name) > 0 { return expr.type_name }
+        return "[0]void"
+    }
+    let elem_t = infer_expr_type(st, expr.first_arg)
+    mut cur = expr.first_arg.next
+    loop cur != null {
+        try_adapt_int_literal(st, elem_t, cur, cur.line, cur.col)
+        let cur_t = infer_expr_type(st, cur)
+        if not types_are_compatible(elem_t, cur_t) {
+            diag("VELO-E0010", cur.line, cur.col)
+            st.error_count += 1
+            return "unknown"
+        }
+        cur = cur.next
+    }
+    mut sb = create_sb(str.len(elem_t) + 16)
+    sb_append_char(@sb, '[')
+    sb_append_int(@sb, expr.arg_count as i32)
+    sb_append_char(@sb, ']')
+    sb_append_str(@sb, elem_t)
+    let arr_t = sb_to_string(@sb)
+    expr.type_name = arr_t
+    return arr_t
+}
+
+// 74.3: Checks if an index expression is a proven in-bounds constant (0 <= idx < arr_len).
+act is_proven_in_bounds_const(expr: @ExprNode, arr_len: i64) -> bool {
+    if expr == null or arr_len <= 0i64 { return false }
+    mut v: i64 = 0
+    if eval_const_int_expr(expr, @v) {
+        return v >= 0i64 and v < arr_len
+    }
+    return false
+}
+
+// Checks index expression type and compile-time constant bounds on fixed array indexing.
+act check_array_index(st: @SymbolTable, expr: @ExprNode, clean_type: string) -> string {
+    let idx_t = infer_expr_type(st, expr.index)
+    if not is_int_type(idx_t) {
+        diag("VELO-E0004", expr.line, expr.col)
+        st.error_count += 1
+        return "unknown"
+    }
+    let arr_len = fixed_array_len(clean_type)
+    mut const_idx: i64 = 0
+    if eval_const_int_expr(expr.index, @const_idx) {
+        if const_idx < 0i64 or const_idx >= arr_len {
+            diag("VELO-E0003", expr.line, expr.col)
+            st.error_count += 1
+            return "unknown"
+        }
+    } else if expr.index.kind == EXPR_UNARY and expr.index.op == TOK_MINUS and expr.index.operand != null and expr.index.operand.kind == EXPR_INT {
+        diag("VELO-E0003", expr.line, expr.col)
+        st.error_count += 1
+        return "unknown"
+    }
+    return fixed_array_elem_type(clean_type)
+}
+
+// Checks member access on a fixed array: only `.len` (usize) and `.ptr` (@T) are supported.
+act check_array_member_access(st: @SymbolTable, expr: @ExprNode, clean_type: string) -> string {
+    if expr.member_name == "len" {
+        return "usize"
+    }
+    if expr.member_name == "ptr" {
+        return prepend_pointer_prefix(fixed_array_elem_type(clean_type))
+    }
+    report_error("semantic", expr.line, expr.col, "Fixed-size array only provides .len and .ptr")
+    st.error_count += 1
+    return "unknown"
+}

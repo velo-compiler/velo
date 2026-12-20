@@ -1,0 +1,264 @@
+// Non-escaping stack closures (`dyn act(...) -> Ret`): capture analysis, AST lowering, and escape checks.
+use "../../frontend/token.vl"
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../core/symbol_table.vl"
+use "../../common/act_types.vl"
+use "../../common/diagnostics.vl"
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+
+// Returns true if type_name is a non-escaping stack closure type (`dyn act(...) -> ...`).
+act is_closure_type(type_name: string) -> bool {
+    if type_name == null { return false }
+    return str.starts_with(type_name, "dyn act(")
+}
+
+// Extracts the inner `act(...) -> ...` signature from `dyn act(...) -> ...`.
+act closure_inner_act_type(type_name: string) -> string {
+    if not is_closure_type(type_name) { return "" }
+    return copy_slice_to_string(type_name, 4, str.len(type_name) - 4)
+}
+
+// Returns the C99 struct name for a `dyn act(...)` type: `VeloClosure_<mangled>`.
+act closure_c_name(type_name: string) -> string {
+    let mangled = mangle_act_type(closure_inner_act_type(type_name))
+    mut sb = create_sb(16 + str.len(mangled))
+    sb_append_str(@sb, "VeloClosure_")
+    sb_append_str(@sb, mangled)
+    return sb_to_string(@sb)
+}
+
+// Returns true if `src` can be assigned or passed to `dst` when `dst` is `dyn act(...)`.
+act closure_types_compatible(dst: string, src: string) -> bool {
+    if not is_closure_type(dst) or src == null { return false }
+    if src == "unknown" { return true }
+    let dst_inner = strip_type_spaces(closure_inner_act_type(dst))
+    if is_closure_type(src) {
+        return dst_inner == strip_type_spaces(closure_inner_act_type(src))
+    }
+    if is_act_type(src) {
+        return dst_inner == strip_type_spaces(src)
+    }
+    return false
+}
+
+// Checks whether a symbol name is bound in a local (non-global) scope.
+act closure_resolve_local(st: @SymbolTable, name: string) -> @Symbol {
+    if st == null or name == null { return null }
+    mut cur = st.current_scope
+    loop cur != null and cur != st.global_scope {
+        mut sym = cur.first_sym
+        loop sym != null {
+            if sym.name == name { return sym }
+            sym = sym.next
+        }
+        cur = cur.parent
+    }
+    return null
+}
+
+// String linked-list node for tracking bound local names and captured variables.
+data CapNameNode {
+    name: string
+    type_name: string
+    is_mut: bool
+    next: @CapNameNode
+}
+
+act cap_list_contains(head: @CapNameNode, name: string) -> bool {
+    mut cur = head
+    loop cur != null {
+        if cur.name == name { return true }
+        cur = cur.next
+    }
+    return false
+}
+
+act cap_list_add(head: @@CapNameNode, name: string, type_name: string, is_mut: bool) {
+    if cap_list_contains(head.@, name) { return }
+    mut n: @CapNameNode = mem.alloc(@CapNameNode, 1)
+    n.name = name; n.type_name = type_name; n.is_mut = is_mut; n.next = null
+    if head.@ == null {
+        head.@ = n
+    } else {
+        mut tail = head.@
+        loop tail.next != null { tail = tail.next }
+        tail.next = n
+    }
+}
+
+// Recursively scans an expression inside a lambda body for free outer local variables.
+act scan_expr_captures(st: @SymbolTable, e: @ExprNode, bound: @@CapNameNode, caps: @@CapNameNode) {
+    if e == null { return }
+    if e.kind == EXPR_IDENT {
+        if e.str_val != null and not cap_list_contains(bound.@, e.str_val) {
+            let sym = closure_resolve_local(st, e.str_val)
+            if sym != null {
+                cap_list_add(caps, sym.name, sym.type_name, sym.is_mut)
+            }
+        }
+        return
+    }
+    scan_expr_captures(st, e.left, bound, caps)
+    scan_expr_captures(st, e.right, bound, caps)
+    scan_expr_captures(st, e.operand, bound, caps)
+    scan_expr_captures(st, e.target, bound, caps)
+    scan_expr_captures(st, e.index, bound, caps)
+    scan_expr_captures(st, e.callee, bound, caps)
+    mut arg = e.first_arg
+    loop arg != null { scan_expr_captures(st, arg, bound, caps); arg = arg.next }
+    mut init = e.first_init
+    loop init != null { scan_expr_captures(st, init.value, bound, caps); init = init.next }
+    if e.body_stmt != null and e.kind != EXPR_IDENT {
+        scan_stmt_captures(st, e.body_stmt as @StmtNode, bound, caps)
+    }
+}
+
+// Recursively scans a statement inside a lambda body for free outer local variables.
+act scan_stmt_captures(st: @SymbolTable, s: @StmtNode, bound: @@CapNameNode, caps: @@CapNameNode) {
+    if s == null { return }
+    if s.kind == STMT_VAR_DECL {
+        scan_expr_captures(st, s.val_expr, bound, caps)
+        if s.name != null and s.name != "_" { cap_list_add(bound, s.name, s.type_name, s.is_mut) }
+        return
+    }
+    if s.kind == STMT_ASSIGN {
+        if s.expr != null and s.expr.kind == EXPR_IDENT and not cap_list_contains(bound.@, s.expr.str_val) {
+            let sym = closure_resolve_local(st, s.expr.str_val)
+            if sym != null and not sym.is_mut {
+                mut msb = create_sb(96 + str.len(sym.name))
+                sb_append_str(@msb, "[VELO-E0026] cannot assign to immutable captured variable '")
+                sb_append_str(@msb, sym.name)
+                sb_append_str(@msb, "'")
+                report_error("semantic", s.line, s.col, sb_to_string(@msb))
+                st.error_count += 1
+            }
+        }
+        scan_expr_captures(st, s.expr, bound, caps)
+        scan_expr_captures(st, s.val_expr, bound, caps)
+        return
+    }
+    if s.kind == STMT_LOOP {
+        scan_expr_captures(st, s.expr, bound, caps)
+        scan_expr_captures(st, s.loop_start, bound, caps)
+        scan_expr_captures(st, s.loop_end, bound, caps)
+        if s.loop_var != null and str.len(s.loop_var) > 0 { cap_list_add(bound, s.loop_var, "i32", false) }
+        if s.loop_index != null and str.len(s.loop_index) > 0 { cap_list_add(bound, s.loop_index, "usize", false) }
+        scan_stmt_captures(st, s.body, bound, caps)
+        return
+    }
+    scan_expr_captures(st, s.expr, bound, caps)
+    scan_expr_captures(st, s.val_expr, bound, caps)
+    scan_stmt_captures(st, s.body, bound, caps)
+    scan_stmt_captures(st, s.else_branch, bound, caps)
+    scan_stmt_captures(st, s.deferred_stmt, bound, caps)
+    mut cur = s.first_stmt
+    loop cur != null { scan_stmt_captures(st, cur, bound, caps); cur = cur.next }
+    mut mc = s.first_case
+    loop mc != null { scan_stmt_captures(st, mc.body, bound, caps); mc = mc.next }
+}
+
+// Rewrites captured identifier nodes inside an expression into synthetic `(__env.var).@`.
+act rewrite_expr_captures(e: @ExprNode, caps: @CapNameNode) -> @ExprNode {
+    if e == null { return null }
+    if e.kind == EXPR_IDENT and e.str_val != null and cap_list_contains(caps, e.str_val) {
+        let env_id = make_ident_expr("__env", e.line, e.col)
+        let mem_e = make_member_expr(env_id, e.str_val, e.line, e.col)
+        mut deref_e = make_deref_expr(mem_e, e.line, e.col)
+        deref_e.bool_val = true
+        deref_e.next = e.next
+        return deref_e
+    }
+    e.left = rewrite_expr_captures(e.left, caps)
+    e.right = rewrite_expr_captures(e.right, caps)
+    e.operand = rewrite_expr_captures(e.operand, caps)
+    e.target = rewrite_expr_captures(e.target, caps)
+    e.index = rewrite_expr_captures(e.index, caps)
+    e.callee = rewrite_expr_captures(e.callee, caps)
+    mut prev_a: @ExprNode = null
+    mut cur_a = e.first_arg
+    loop cur_a != null {
+        let nxt = cur_a.next
+        let rw = rewrite_expr_captures(cur_a, caps)
+        rw.next = nxt
+        if prev_a == null { e.first_arg = rw } else { prev_a.next = rw }
+        prev_a = rw
+        cur_a = nxt
+    }
+    mut init = e.first_init
+    loop init != null { init.value = rewrite_expr_captures(init.value, caps); init = init.next }
+    if e.body_stmt != null and e.kind != EXPR_IDENT {
+        rewrite_stmt_captures(e.body_stmt as @StmtNode, caps)
+    }
+    return e
+}
+
+// Rewrites captured identifier references inside a statement subtree.
+act rewrite_stmt_captures(s: @StmtNode, caps: @CapNameNode) {
+    if s == null { return }
+    s.expr = rewrite_expr_captures(s.expr, caps)
+    s.val_expr = rewrite_expr_captures(s.val_expr, caps)
+    s.loop_start = rewrite_expr_captures(s.loop_start, caps)
+    s.loop_end = rewrite_expr_captures(s.loop_end, caps)
+    rewrite_stmt_captures(s.body, caps)
+    rewrite_stmt_captures(s.else_branch, caps)
+    rewrite_stmt_captures(s.deferred_stmt, caps)
+    mut cur = s.first_stmt
+    loop cur != null { rewrite_stmt_captures(cur, caps); cur = cur.next }
+    mut mc = s.first_case
+    loop mc != null { rewrite_stmt_captures(mc.body, caps); mc = mc.next }
+}
+
+// Builds `act(T1, T2) -> Ret` or `dyn act(T1, T2) -> Ret` from a ParamNode list and return type.
+act build_closure_sig(first_p: @ParamNode, ret_type: string, is_dyn: bool) -> string {
+    mut sb = create_sb(64)
+    if is_dyn { sb_append_str(@sb, "dyn ") }
+    sb_append_str(@sb, "act(")
+    mut p = first_p
+    mut idx: usize = 0
+    loop p != null {
+        if idx > 0 { sb_append_str(@sb, ", ") }
+        sb_append_str(@sb, p.type_name)
+        idx += 1
+        p = p.next
+    }
+    sb_append_str(@sb, ") -> ")
+    if ret_type == null or str.len(ret_type) == 0 { sb_append_str(@sb, "void") } else { sb_append_str(@sb, ret_type) }
+    return sb_to_string(@sb)
+}
+
+// Validates that a non-escaping stack closure type does not escape via return, global, or struct field.
+act reject_closure_escape(st: @SymbolTable, type_name: string, where_msg: string, line: i32, col: i32) {
+    if not is_closure_type(type_name) { return }
+    mut sb = create_sb(96 + str.len(where_msg))
+    sb_append_str(@sb, "[VELO-E0045] Non-escaping stack closure cannot ")
+    sb_append_str(@sb, where_msg)
+    report_error("semantic", line, col, sb_to_string(@sb))
+    st.error_count += 1
+}
+
+// Checks compatibility when target/param expects `dyn act(...)` or plain `act(...)` given `actual`.
+// Returns true if handled (valid or error reported); returns false to fall through to normal checks.
+act check_closure_compat(st: @SymbolTable, expected: string, actual: string, line: i32, col: i32) -> bool {
+    if is_closure_type(expected) {
+        if not closure_types_compatible(expected, actual) {
+            mut sb = create_sb(128 + str.len(expected) + str.len(actual))
+            sb_append_str(@sb, "[VELO-E0028] Closure type mismatch: expected '")
+            sb_append_str(@sb, expected)
+            sb_append_str(@sb, "', got '")
+            sb_append_str(@sb, actual)
+            sb_append_char(@sb, '\'')
+            report_error("semantic", line, col, sb_to_string(@sb))
+            st.error_count += 1
+        }
+        return true
+    }
+    if is_act_type(expected) and is_closure_type(actual) {
+        report_error("semantic", line, col, "[VELO-E0046] Cannot pass capturing closure to plain function pointer 'act(...)'; use 'dyn act(...)' for stack closures")
+        st.error_count += 1
+        return true
+    }
+    return false
+}

@@ -1,0 +1,281 @@
+// Compile-time conditional compilation (`when`) evaluator and AST pruning pass (Phase 96.1).
+use std.str
+use "../../frontend/token.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../../common/diagnostics.vl"
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+use "../../backend/driver/platform_resolve.vl"
+
+extern act velo_host_arch() -> string
+
+mut g_when_debug: bool = false
+mut g_when_release: bool = false
+mut g_when_target_triple: string = ""
+mut g_when_features: string = ""
+
+act when_set_build_mode(is_debug: bool, is_release: bool) {
+    g_when_debug = is_debug
+    g_when_release = is_release
+}
+
+act when_set_target_triple(triple: string) {
+    if triple != null {
+        g_when_target_triple = triple
+    }
+}
+
+act when_add_feature(name: string) {
+    if name == null or str.len(name) == 0 { return }
+    mut sb = create_sb(str.len(g_when_features) + str.len(name) + 4)
+    if str.len(g_when_features) > 0 {
+        sb_append_str(@sb, g_when_features)
+    } else {
+        sb_append_char(@sb, ',')
+    }
+    sb_append_str(@sb, name)
+    sb_append_char(@sb, ',')
+    g_when_features = sb_to_string(@sb)
+}
+
+act when_csv_contains(csv: string, needle: string) -> bool {
+    if csv == null or needle == null { return false }
+    let clen = str.len(csv)
+    let nlen = str.len(needle)
+    if clen == 0 or nlen == 0 { return false }
+    mut start: usize = 0
+    mut i: usize = 0
+    loop i <= clen {
+        let is_sep = i == clen or csv[i] == ',' or csv[i] == ';'
+        if is_sep {
+            mut s = start
+            mut e = i
+            loop s < e and (csv[s] == ' ' or csv[s] == '\t') { s += 1 }
+            loop e > s and (csv[e - 1] == ' ' or csv[e - 1] == '\t') { e -= 1 }
+            if e - s == nlen {
+                mut k: usize = 0
+                mut ok = true
+                loop k < nlen {
+                    if csv[s + k] != needle[k] { ok = false; break }
+                    k += 1
+                }
+                if ok { return true }
+            }
+            start = i + 1
+        }
+        i += 1
+    }
+    return false
+}
+
+act when_has_feature(name: string) -> bool {
+    if when_csv_contains(g_when_features, name) { return true }
+    let env_feats = velo_host_getenv("VELO_FEATURES")
+    if env_feats != null and str.len(env_feats) > 0 {
+        return when_csv_contains(env_feats, name)
+    }
+    return false
+}
+
+act when_is_debug() -> bool {
+    if g_when_debug { return true }
+    let env_mode = velo_host_getenv("VELO_BUILD_MODE")
+    return env_mode != null and env_mode == "debug"
+}
+
+act when_is_release() -> bool {
+    if g_when_release { return true }
+    let env_mode = velo_host_getenv("VELO_BUILD_MODE")
+    return env_mode != null and env_mode == "release"
+}
+
+act when_resolve_target_os() -> string {
+    if str.len(g_when_target_triple) > 0 {
+        if str.contains(g_when_target_triple, "windows") or str.contains(g_when_target_triple, "mingw") or str.contains(g_when_target_triple, "msvc") {
+            return "windows"
+        }
+        if str.contains(g_when_target_triple, "darwin") or str.contains(g_when_target_triple, "macos") or str.contains(g_when_target_triple, "apple") {
+            return "macos"
+        }
+        if str.contains(g_when_target_triple, "linux") {
+            return "linux"
+        }
+    }
+    return target_platform()
+}
+
+act when_resolve_target_arch() -> string {
+    if str.len(g_when_target_triple) > 0 {
+        if str.starts_with(g_when_target_triple, "aarch64") or str.starts_with(g_when_target_triple, "arm64") { return "aarch64" }
+        if str.starts_with(g_when_target_triple, "x86_64") or str.starts_with(g_when_target_triple, "amd64") { return "x86_64" }
+        if str.starts_with(g_when_target_triple, "riscv64") { return "riscv64" }
+        if str.starts_with(g_when_target_triple, "wasm32") { return "wasm32" }
+        if str.starts_with(g_when_target_triple, "i686") or str.starts_with(g_when_target_triple, "i386") or str.starts_with(g_when_target_triple, "x86-") { return "x86" }
+        if str.starts_with(g_when_target_triple, "arm") { return "arm" }
+    }
+    let env_arch = velo_host_getenv("VELO_TARGET_ARCH")
+    if env_arch != null and str.len(env_arch) > 0 {
+        return env_arch
+    }
+    return velo_host_arch()
+}
+
+act eval_when_str(e: @ExprNode, file_path: string, errs: @usize) -> string {
+    if e == null { return null }
+    if e.kind == EXPR_STRING { return e.str_val }
+    if e.kind == EXPR_IDENT {
+        if e.str_val == "target_os" { return when_resolve_target_os() }
+        if e.str_val == "target_arch" { return when_resolve_target_arch() }
+    }
+    report_error(file_path, e.line, e.col, "expected string literal, 'target_os', or 'target_arch' in 'when' comparison")
+    errs[0] += 1
+    return null
+}
+
+act eval_when_cond(cond: @ExprNode, is_freestanding: bool, file_path: string, errs: @usize) -> bool {
+    if cond == null { return false }
+    if cond.kind == EXPR_BOOL { return cond.bool_val }
+    if cond.kind == EXPR_IDENT {
+        if cond.str_val == "debug" { return when_is_debug() }
+        if cond.str_val == "release" { return when_is_release() }
+        if cond.str_val == "freestanding" { return is_freestanding }
+        report_error(file_path, cond.line, cond.col, "unknown compile-time condition '{cond.str_val}' in 'when' (expected debug, release, freestanding, target_os, target_arch, or feature(\"...\"))")
+        errs[0] += 1
+        return false
+    }
+    if cond.kind == EXPR_UNARY and (cond.op == TOK_NOT or cond.op == TOK_BANG) {
+        return not eval_when_cond(cond.operand, is_freestanding, file_path, errs)
+    }
+    if cond.kind == EXPR_BINARY {
+        if cond.op == TOK_AND {
+            let lv = eval_when_cond(cond.left, is_freestanding, file_path, errs)
+            if not lv { return false }
+            return eval_when_cond(cond.right, is_freestanding, file_path, errs)
+        }
+        if cond.op == TOK_OR {
+            let lv = eval_when_cond(cond.left, is_freestanding, file_path, errs)
+            if lv { return true }
+            return eval_when_cond(cond.right, is_freestanding, file_path, errs)
+        }
+        if cond.op == TOK_EQ or cond.op == TOK_NEQ {
+            let ls = eval_when_str(cond.left, file_path, errs)
+            let rs = eval_when_str(cond.right, file_path, errs)
+            if ls == null or rs == null { return false }
+            if cond.op == TOK_EQ { return ls == rs }
+            return ls != rs
+        }
+    }
+    if cond.kind == EXPR_CALL and cond.callee != null and cond.callee.kind == EXPR_IDENT and cond.callee.str_val == "feature" {
+        if cond.arg_count == 1 and cond.first_arg != null and cond.first_arg.kind == EXPR_STRING {
+            return when_has_feature(cond.first_arg.str_val)
+        }
+        report_error(file_path, cond.line, cond.col, "feature() in 'when' requires a single string literal argument")
+        errs[0] += 1
+        return false
+    }
+    report_error(file_path, cond.line, cond.col, "non-constant expression in 'when' condition")
+    errs[0] += 1
+    return false
+}
+
+act count_stmt_list(head: @StmtNode) -> usize {
+    mut n: usize = 0
+    mut c = head
+    loop c != null { n += 1; c = c.next }
+    return n
+}
+
+act prune_when_block(blk: @StmtNode, is_freestanding: bool, file_path: string, errs: @usize) {
+    if blk == null { return }
+    if blk.kind == STMT_BLOCK {
+        blk.first_stmt = prune_when_list(blk.first_stmt, is_freestanding, file_path, errs)
+        blk.stmt_count = count_stmt_list(blk.first_stmt)
+    } else {
+        prune_when_children(blk, is_freestanding, file_path, errs)
+    }
+}
+
+act prune_when_children(node: @StmtNode, is_freestanding: bool, file_path: string, errs: @usize) {
+    if node == null { return }
+    if node.kind == STMT_BLOCK {
+        node.first_stmt = prune_when_list(node.first_stmt, is_freestanding, file_path, errs)
+        node.stmt_count = count_stmt_list(node.first_stmt)
+        return
+    }
+    if node.body != null {
+        prune_when_block(node.body, is_freestanding, file_path, errs)
+    }
+    if node.else_branch != null {
+        prune_when_block(node.else_branch, is_freestanding, file_path, errs)
+    }
+    if node.deferred_stmt != null {
+        prune_when_block(node.deferred_stmt, is_freestanding, file_path, errs)
+    }
+    if node.kind == STMT_MATCH {
+        mut cc = node.first_case
+        loop cc != null {
+            if cc.body != null {
+                prune_when_block(cc.body, is_freestanding, file_path, errs)
+            }
+            cc = cc.next
+        }
+    }
+}
+
+act select_when_branch(node: @StmtNode, is_freestanding: bool, file_path: string, errs: @usize) -> @StmtNode {
+    if node == null { return null }
+    let ok = eval_when_cond(node.expr, is_freestanding, file_path, errs)
+    if ok {
+        if node.body == null { return null }
+        return prune_when_list(node.body.first_stmt, is_freestanding, file_path, errs)
+    }
+    if node.else_branch == null { return null }
+    if node.else_branch.kind == STMT_WHEN {
+        return select_when_branch(node.else_branch, is_freestanding, file_path, errs)
+    }
+    return prune_when_list(node.else_branch.first_stmt, is_freestanding, file_path, errs)
+}
+
+act prune_when_list(head: @StmtNode, is_freestanding: bool, file_path: string, errs: @usize) -> @StmtNode {
+    mut out_head: @StmtNode = null
+    mut out_tail: @StmtNode = null
+    mut cur = head
+    loop cur != null {
+        let nxt = cur.next
+        cur.next = null
+        if cur.kind == STMT_WHEN {
+            let taken = select_when_branch(cur, is_freestanding, file_path, errs)
+            if taken != null {
+                if out_head == null {
+                    out_head = taken
+                } else {
+                    out_tail.next = taken
+                }
+                mut t = taken
+                loop t.next != null { t = t.next }
+                out_tail = t
+            }
+        } else {
+            prune_when_children(cur, is_freestanding, file_path, errs)
+            if out_head == null {
+                out_head = cur
+                out_tail = cur
+            } else {
+                out_tail.next = cur
+                out_tail = cur
+            }
+        }
+        cur = nxt
+    }
+    return out_head
+}
+
+// Evaluates and prunes all top-level and statement-level `when` blocks in a parsed program.
+act eval_when_program(prog: @ProgramNode, is_freestanding: bool, file_path: string) -> usize {
+    if prog == null { return 0 }
+    mut errs: usize = 0
+    prog.first_decl = prune_when_list(prog.first_decl, is_freestanding, file_path, @errs)
+    prog.decl_count = count_stmt_list(prog.first_decl)
+    return errs
+}

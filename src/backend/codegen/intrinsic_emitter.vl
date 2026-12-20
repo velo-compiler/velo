@@ -1,0 +1,297 @@
+// ============================================================================
+// Unified Intrinsic Emitter and Dispatch Table (Task 80.4 / I80.1 / I80.2).
+// Consolidates sys.* intrinsic call lowering (fs, os, time, thread) behind
+// a single table-driven dispatch keyed by (namespace, member).
+//
+// Adding a new intrinsic requires only one table entry in intrinsic_c_target,
+// eliminating sliver modules and semicolon-chained if-ladders.
+// ============================================================================
+use "../../frontend/token.vl"
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../../analysis/core/symbol_table.vl"
+use "../../analysis/core/type_checker.vl"
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+use "codegen_types.vl"
+use "codegen_expr.vl"
+
+// Emits a standard C runtime function call with comma-separated arguments.
+act emit_standard_intrinsic_call(sb: @StringBuilder, st: @SymbolTable, c_fn: string, expr: @ExprNode, arity: i32) {
+    sb_append_str(sb, c_fn)
+    sb_append_char(sb, '(')
+    if arity >= 1 and expr.first_arg != null {
+        emit_c_expr(sb, st, expr.first_arg)
+        if arity >= 2 and expr.first_arg.next != null {
+            sb_append_str(sb, ", ")
+            emit_c_expr(sb, st, expr.first_arg.next)
+            if arity >= 3 and expr.first_arg.next.next != null {
+                sb_append_str(sb, ", ")
+                emit_c_expr(sb, st, expr.first_arg.next.next)
+            }
+        }
+    }
+    sb_append_char(sb, ')')
+}
+
+// Maps an intrinsic namespace + member to its standard C99 runtime helper and arity.
+// Returns the C runtime function name, or null if custom lowering is required or unknown.
+act intrinsic_c_target(ns: string, member: string, out_arity: @i32) -> string {
+    if ns == null or member == null { return null }
+
+    // sys.fs family
+    if ns == "fs" {
+        if member == "read_file" { out_arity.@ = 1; return "velo_fs_read_file" }
+        if member == "write_file" { out_arity.@ = 2; return "velo_fs_write_file" }
+        if member == "exists" { out_arity.@ = 1; return "velo_fs_exists" }
+        if member == "size" { out_arity.@ = 1; return "velo_fs_size" }
+        if member == "remove" or member == "remove_file" { out_arity.@ = 1; return "velo_fs_remove" }
+        if member == "is_dir" { out_arity.@ = 1; return "velo_fs_is_dir" }
+        if member == "is_file" { out_arity.@ = 1; return "velo_fs_is_file" }
+        if member == "create_dir" { out_arity.@ = 1; return "velo_fs_create_dir" }
+        if member == "create_dir_all" { out_arity.@ = 1; return "velo_fs_create_dir_all" }
+        if member == "read_dir" { out_arity.@ = 1; return "velo_fs_read_dir" }
+        if member == "fopen" { out_arity.@ = 2; return "velo_fs_fopen" }
+        if member == "fclose" { out_arity.@ = 1; return "velo_fs_fclose" }
+        if member == "fread" { out_arity.@ = 2; return "velo_fs_fread" }
+        if member == "fwrite" { out_arity.@ = 2; return "velo_fs_fwrite" }
+        if member == "fseek" { out_arity.@ = 2; return "velo_fs_fseek" }
+        if member == "copy" { out_arity.@ = 2; return "velo_fs_copy" }
+        if member == "rename" { out_arity.@ = 2; return "velo_fs_rename" }
+        return null
+    }
+
+    // sys.os family
+    if ns == "os" {
+        if member == "args" { out_arity.@ = 0; return "velo_os_args" }
+        if member == "get_env" { out_arity.@ = 1; return "velo_os_get_env" }
+        if member == "set_env" { out_arity.@ = 2; return "velo_os_set_env" }
+        return null
+    }
+
+    // sys.time family
+    if ns == "time" {
+        if member == "now" { out_arity.@ = 0; return "velo_time_now_us" }
+        if member == "delta" { out_arity.@ = 0; return "velo_time_delta_us" }
+        return null
+    }
+
+    // sys.thread family
+    if ns == "thread" {
+        if member == "mutex" { out_arity.@ = 0; return "velo_mutex_create" }
+        if member == "join" { out_arity.@ = 1; return "velo_thread_join" }
+        return null
+    }
+
+    return null
+}
+
+// Lowers an intrinsic call expression onto its C99 representation.
+// Returns true if lowered as a recognized intrinsic; false otherwise.
+act emit_intrinsic_call(sb: @StringBuilder, st: @SymbolTable, ns: string, member: string, expr: @ExprNode) -> bool {
+    if ns == null or member == null { return false }
+
+    // 1. Check table-driven standard intrinsics
+    mut arity: i32 = 0
+    let c_fn = intrinsic_c_target(ns, member, @arity)
+    if c_fn != null {
+        emit_standard_intrinsic_call(sb, st, c_fn, expr, arity)
+        return true
+    }
+
+    // 2. Custom lowerings with type casts or non-uniform arguments
+    if ns == "os" and member == "exit" {
+        sb_append_str(sb, "exit((int)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, "))")
+        return true
+    }
+    if ns == "time" and (member == "sleep" or member == "sleep_ms") {
+        sb_append_str(sb, "velo_time_sleep((long long)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, "))")
+        return true
+    }
+    if ns == "thread" {
+        if member == "spawn" {
+            sb_append_str(sb, "velo_thread_spawn((VeloThreadFn)(")
+            if expr.first_arg != null { emit_c_expr(sb, st, expr.first_arg) } else { sb_append_str(sb, "NULL") }
+            sb_append_str(sb, "))")
+            return true
+        }
+        if member == "acquire" {
+            sb_append_str(sb, "velo_mutex_acquire((void*)(")
+            if expr.first_arg != null { emit_c_expr(sb, st, expr.first_arg) } else { sb_append_str(sb, "NULL") }
+            sb_append_str(sb, "))")
+            return true
+        }
+        if member == "release" {
+            sb_append_str(sb, "velo_mutex_release((void*)(")
+            if expr.first_arg != null { emit_c_expr(sb, st, expr.first_arg) } else { sb_append_str(sb, "NULL") }
+            sb_append_str(sb, "))")
+            return true
+        }
+        if member == "free" {
+            sb_append_str(sb, "velo_mutex_destroy((void*)(")
+            if expr.first_arg != null { emit_c_expr(sb, st, expr.first_arg) } else { sb_append_str(sb, "NULL") }
+            sb_append_str(sb, "))")
+            return true
+        }
+    }
+
+    return false
+}
+
+// Lowers `volatile_read(ptr)` and `volatile_write(ptr, val)` (plus `mem.volatile_*`)
+// onto C99 `(*(T volatile*)(ptr))` reads and writes so hardware MMIO polling
+// loops and register writes are never optimized away under -O2/-O3.
+act emit_volatile_mmio_call(sb: @StringBuilder, st: @SymbolTable, member: string, expr: @ExprNode) -> bool {
+    if member != "volatile_read" and member != "volatile_write" { return false }
+    if expr.first_arg == null { return false }
+    let ptr_ty = infer_expr_type(st, expr.first_arg)
+    let elem_ty = strip_pointer_prefix(ptr_ty)
+    let c_elem = map_type_to_c(elem_ty)
+    if member == "volatile_read" {
+        sb_append_str(sb, "(*(")
+        sb_append_str(sb, c_elem)
+        sb_append_str(sb, " volatile*)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, "))")
+        return true
+    }
+    sb_append_str(sb, "(*(")
+    sb_append_str(sb, c_elem)
+    sb_append_str(sb, " volatile*)(")
+    emit_c_expr(sb, st, expr.first_arg)
+    sb_append_str(sb, ") = ")
+    let is_composite = find_struct(st, elem_ty) != null or find_kind(st, elem_ty) != null
+    if not is_composite {
+        sb_append_char(sb, '(')
+        sb_append_str(sb, c_elem)
+        sb_append_str(sb, ")(")
+        if expr.first_arg.next != null { emit_c_expr(sb, st, expr.first_arg.next) }
+        sb_append_char(sb, ')')
+    } else {
+        sb_append_char(sb, '(')
+        if expr.first_arg.next != null { emit_c_expr(sb, st, expr.first_arg.next) }
+        sb_append_char(sb, ')')
+    }
+    sb_append_char(sb, ')')
+    return true
+}
+
+// Emits a comma-separated section of asm operands (`kind == 0|1`) or clobbers (`kind == 2`).
+act emit_asm_section(sb: @StringBuilder, st: @SymbolTable, first_op: @AsmOperandNode, sec_kind: i32) {
+    mut cur = first_op
+    mut first = true
+    loop cur != null {
+        if cur.kind == sec_kind {
+            if not first { sb_append_str(sb, ", ") }
+            sb_append_char(sb, '"')
+            sb_append_str(sb, cur.constraint)
+            sb_append_char(sb, '"')
+            if sec_kind < ASM_OP_CLOBBER and cur.expr != null {
+                sb_append_char(sb, '(')
+                emit_c_expr(sb, st, cur.expr)
+                sb_append_char(sb, ')')
+            }
+            first = false
+        }
+        cur = cur.next
+    }
+}
+
+// Lowers an inline assembly statement (`asm(...)`) directly onto C99 `__asm__ __volatile__(...)`.
+act emit_asm_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i32) {
+    mut has_out = false
+    mut has_in = false
+    mut has_clob = false
+    mut cur = stmt.first_asm_op
+    loop cur != null {
+        if cur.kind == ASM_OP_OUTPUT { has_out = true }
+        else if cur.kind == ASM_OP_INPUT { has_in = true }
+        else { has_clob = true }
+        cur = cur.next
+    }
+    sb_append_indent(sb, indent)
+    sb_append_str(sb, "__asm__ __volatile__(\"")
+    sb_append_str(sb, stmt.asm_template)
+    sb_append_char(sb, '"')
+    if has_out or has_in or has_clob {
+        sb_append_str(sb, " : ")
+        emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_OUTPUT)
+        if has_in or has_clob {
+            sb_append_str(sb, " : ")
+            emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_INPUT)
+        }
+        if has_clob {
+            sb_append_str(sb, " : ")
+            emit_asm_section(sb, st, stmt.first_asm_op, ASM_OP_CLOBBER)
+        }
+    }
+    sb_append_str(sb, ");\n")
+}
+
+// Lowers standalone `zone_alloc(...)` and `zone_used()` freestanding builtins onto
+// `velo_mem_alloc(...)` and `velo_mem_used()`.
+act emit_zone_builtin_call(sb: @StringBuilder, st: @SymbolTable, name: string, expr: @ExprNode) -> bool {
+    if name == "zone_used" {
+        sb_append_str(sb, "velo_mem_used()")
+        return true
+    }
+    if name != "zone_alloc" { return false }
+    if expr.first_arg != null and expr.first_arg.next == null {
+        sb_append_str(sb, "((uint8_t*)velo_mem_alloc(1, (size_t)(")
+        emit_c_expr(sb, st, expr.first_arg)
+        sb_append_str(sb, ")))")
+        return true
+    }
+    let elem_type = map_type_to_c(strip_pointer_prefix(infer_expr_type(st, expr.first_arg)))
+    sb_append_str(sb, "((")
+    sb_append_str(sb, elem_type)
+    sb_append_str(sb, "*)velo_mem_alloc(sizeof(")
+    sb_append_str(sb, elem_type)
+    sb_append_str(sb, "), (size_t)(")
+    emit_c_expr(sb, st, expr.first_arg.next)
+    sb_append_str(sb, ")))")
+    return true
+}
+
+// Emits zone arena entry prologue (`zone { }`, `zone <bytes> { }`, `zone <arena> { }`,
+// or Task 86.6 `zone(buf_ptr, size) { }`). Returns true when an owned or buffer-backed
+// arena is entered (so cleanup emits `velo_zone_leave_arena` without freeing caller RAM).
+act emit_zone_enter_prologue(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, zid: usize, indent: i32) -> bool {
+    mut is_arena: bool = false
+    if stmt.expr != null and stmt.val_expr != null {
+        is_arena = true
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena __zone_buf_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, ";\n")
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, " = velo_zone_enter_buffer(&__zone_buf_")
+        sb_append_int(sb, zid as i32)
+        sb_append_str(sb, ", (void*)(")
+        emit_c_expr(sb, st, stmt.expr)
+        sb_append_str(sb, "), (size_t)(")
+        emit_c_expr(sb, st, stmt.val_expr)
+        sb_append_str(sb, "));\n")
+    } else if stmt.expr != null {
+        let et = infer_expr_type(st, stmt.expr)
+        sb_append_indent(sb, indent)
+        sb_append_str(sb, "VeloZoneArena* __zone_prev_")
+        sb_append_int(sb, zid as i32)
+        if et == "@Allocator" or et == "Allocator" {
+            is_arena = true
+            sb_append_str(sb, " = velo_zone_enter_arena((VeloZoneArena*)(")
+        } else {
+            sb_append_str(sb, " = velo_zone_enter((size_t)(")
+        }
+        emit_c_expr(sb, st, stmt.expr)
+        sb_append_str(sb, "));\n")
+    }
+    return is_arena
+}

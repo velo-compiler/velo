@@ -1,0 +1,156 @@
+// Type-safe dynamic pact fat pointers (`dyn Pact`) semantic helpers for Velo.
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../core/symbol_table.vl"
+use "pact_checks.vl"
+use "../../common/diagnostics.vl"
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+
+// Returns true if type_name is a dynamic pact fat pointer (`dyn PactName`).
+act is_dyn_pact_type(type_name: string) -> bool {
+    if type_name == null { return false }
+    if str.len(type_name) <= 4 { return false }
+    if str.starts_with(type_name, "dyn act(") { return false }
+    return str.starts_with(type_name, "dyn ")
+}
+
+// Extracts the pact name from a `dyn PactName` type string.
+act dyn_pact_name(type_name: string) -> string {
+    if not is_dyn_pact_type(type_name) { return "" }
+    return copy_slice_to_string(type_name, 4, str.len(type_name) - 4)
+}
+
+// Returns C typedef name for `dyn Pact`: `VeloDynPact_<Pact>`.
+act dyn_pact_c_name(pact_name: string) -> string {
+    mut sb = create_sb(16 + str.len(pact_name))
+    sb_append_str(@sb, "VeloDynPact_")
+    sb_append_str(@sb, pact_name)
+    return sb_to_string(@sb)
+}
+
+// Joins `<Type>__<method>` for namespaced struct method lookup.
+act dyn_method_symbol_name(clean_type: string, method_name: string) -> string {
+    mut sb = create_sb(str.len(clean_type) + str.len(method_name) + 3)
+    sb_append_str(@sb, clean_type)
+    sb_append_str(@sb, "__")
+    sb_append_str(@sb, method_name)
+    return sb_to_string(@sb)
+}
+
+// Finds the concrete function implementing a pact method for `clean_concrete`.
+// Prefers `<Type>__<method>` (`act Type.method(...)`), falling back to `<method>`.
+act dyn_pact_find_method_fn(st: @SymbolTable, clean_concrete: string, req_m: @StmtNode) -> @FunctionSym {
+    if st == null or clean_concrete == null or req_m == null { return null }
+    let qualified = dyn_method_symbol_name(clean_concrete, req_m.name)
+    mut fn_sym = st.first_function
+    loop fn_sym != null {
+        if fn_sym.name == qualified and fn_sym.param_count == req_m.param_count {
+            if pact_signature_matches(fn_sym, clean_concrete, req_m) {
+                return fn_sym
+            }
+        }
+        fn_sym = fn_sym.next
+    }
+    fn_sym = st.first_function
+    loop fn_sym != null {
+        if fn_sym.name == req_m.name and fn_sym.param_count == req_m.param_count {
+            if pact_signature_matches(fn_sym, clean_concrete, req_m) {
+                return fn_sym
+            }
+        }
+        fn_sym = fn_sym.next
+    }
+    return null
+}
+
+// Returns true if `clean_concrete` satisfies every method declared in `pact_sym`.
+act dyn_pact_struct_satisfies(st: @SymbolTable, clean_concrete: string, pact_sym: @PactSym) -> bool {
+    if st == null or clean_concrete == null or pact_sym == null { return false }
+    mut cur_m = pact_sym.first_method
+    loop cur_m != null {
+        if dyn_pact_find_method_fn(st, clean_concrete, cur_m) == null {
+            return false
+        }
+        cur_m = cur_m.next
+    }
+    return true
+}
+
+// Finds a method signature declaration inside a PactSym by name.
+act dyn_pact_find_req_method(pact_sym: @PactSym, method_name: string) -> @StmtNode {
+    if pact_sym == null or method_name == null { return null }
+    mut cur_m = pact_sym.first_method
+    loop cur_m != null {
+        if cur_m.name == method_name { return cur_m }
+        cur_m = cur_m.next
+    }
+    return null
+}
+
+// Checks whether a value of `src_type` can be coerced/cast to `dst_type` (`dyn Pact`).
+// Reports a clear diagnostic and increments error_count on failure.
+// Returns true if `dst_type` is a `dyn Pact` and the coercion is valid (or already reported).
+act dyn_pact_check_coercion(st: @SymbolTable, dst_type: string, src_type: string, line: i32, col: i32) -> bool {
+    if not is_dyn_pact_type(dst_type) { return false }
+    if src_type == dst_type { return true }
+    if src_type == "unknown" { return true }
+
+    let pname = dyn_pact_name(dst_type)
+    let pact_sym = find_pact(st, pname)
+    if pact_sym == null {
+        mut esb = create_sb(64 + str.len(pname))
+        sb_append_str(@esb, "Unknown pact '")
+        sb_append_str(@esb, pname)
+        sb_append_char(@esb, '\'')
+        report_error("semantic", line, col, sb_to_string(@esb))
+        st.error_count += 1
+        return true
+    }
+
+    if src_type == null or str.len(src_type) == 0 or src_type[0] != '@' {
+        mut esb = create_sb(128 + str.len(dst_type))
+        sb_append_str(@esb, "Cannot coerce value of type '")
+        sb_append_str(@esb, src_type)
+        sb_append_str(@esb, "' to '")
+        sb_append_str(@esb, dst_type)
+        sb_append_str(@esb, "': expected a pointer '@T' to a struct implementing '")
+        sb_append_str(@esb, pname)
+        sb_append_char(@esb, '\'')
+        report_error("semantic", line, col, sb_to_string(@esb))
+        st.error_count += 1
+        return true
+    }
+
+    let clean_concrete = strip_pointer_prefix(src_type)
+    if find_struct(st, clean_concrete) == null {
+        mut esb = create_sb(128 + str.len(clean_concrete) + str.len(pname))
+        sb_append_str(@esb, "Type '")
+        sb_append_str(@esb, clean_concrete)
+        sb_append_str(@esb, "' is not a data struct and cannot be coerced to '")
+        sb_append_str(@esb, dst_type)
+        sb_append_char(@esb, '\'')
+        report_error("semantic", line, col, sb_to_string(@esb))
+        st.error_count += 1
+        return true
+    }
+
+    mut cur_m = pact_sym.first_method
+    loop cur_m != null {
+        if dyn_pact_find_method_fn(st, clean_concrete, cur_m) == null {
+            mut esb = create_sb(128 + str.len(clean_concrete) + str.len(pname) + str.len(cur_m.name))
+            sb_append_str(@esb, "Type '")
+            sb_append_str(@esb, clean_concrete)
+            sb_append_str(@esb, "' does not satisfy pact '")
+            sb_append_str(@esb, pname)
+            sb_append_str(@esb, "': missing method '")
+            sb_append_str(@esb, cur_m.name)
+            sb_append_char(@esb, '\'')
+            report_error("semantic", line, col, sb_to_string(@esb))
+            st.error_count += 1
+        }
+        cur_m = cur_m.next
+    }
+    return true
+}

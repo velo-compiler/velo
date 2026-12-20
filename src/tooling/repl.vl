@@ -6,9 +6,9 @@ use std.mem
 use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "../common/version.vl"
-use "../backend/driver_cc.vl"
-use "../backend/driver_cache.vl"
-use "../backend/driver_run.vl"
+use "../backend/driver/driver_cc.vl"
+use "../backend/driver/driver_cache.vl"
+use "../backend/driver/driver_run.vl"
 
 // Reads a single line from standard input into buf, terminating at newline '\n'.
 // Strips any carriage return '\r'. Returns number of characters read, or -1 on EOF.

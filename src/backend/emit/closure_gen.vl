@@ -1,0 +1,282 @@
+// C99 code generator for non-escaping stack closures (`dyn act(...) -> Ret`).
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../../analysis/core/symbol_table.vl"
+use "../../analysis/core/type_checker.vl"
+use "../../analysis/checks/closure_lower.vl"
+use "../../common/act_types.vl"
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+use "../codegen/codegen_types.vl"
+use "../codegen/codegen_expr.vl"
+
+// Scans a statement tree for `dyn act(...)` types used in variable declarations or closure literals.
+act scan_stmt_closure_types(s: @StmtNode, list: @@ActTypeNode) {
+    if s == null { return }
+    if s.type_name != null and is_closure_type(s.type_name) {
+        act_types_add(list, closure_inner_act_type(s.type_name))
+    }
+    scan_expr_closure_types(s.expr, list)
+    scan_expr_closure_types(s.val_expr, list)
+    scan_stmt_closure_types(s.body, list)
+    scan_stmt_closure_types(s.else_branch, list)
+    scan_stmt_closure_types(s.deferred_stmt, list)
+    mut cur = s.first_stmt
+    loop cur != null { scan_stmt_closure_types(cur, list); cur = cur.next }
+    mut mc = s.first_case
+    loop mc != null { scan_stmt_closure_types(mc.body, list); mc = mc.next }
+}
+
+// Scans an expression tree for `dyn act(...)` closure literal types.
+act scan_expr_closure_types(e: @ExprNode, list: @@ActTypeNode) {
+    if e == null { return }
+    if e.type_name != null and is_closure_type(e.type_name) {
+        act_types_add(list, closure_inner_act_type(e.type_name))
+    }
+    scan_expr_closure_types(e.left, list)
+    scan_expr_closure_types(e.right, list)
+    scan_expr_closure_types(e.operand, list)
+    scan_expr_closure_types(e.target, list)
+    scan_expr_closure_types(e.index, list)
+    scan_expr_closure_types(e.callee, list)
+    mut arg = e.first_arg
+    loop arg != null { scan_expr_closure_types(arg, list); arg = arg.next }
+    mut init = e.first_init
+    loop init != null { scan_expr_closure_types(init.value, list); init = init.next }
+}
+
+// Scans the entire program for all `dyn act(...)` signatures and collects their inner `act(...)` forms.
+act scan_program_closure_types(prog: @ProgramNode, list: @@ActTypeNode) {
+    mut cur = prog.first_decl
+    loop cur != null {
+        if cur.kind == DECL_FUNCTION or cur.kind == DECL_EXTERN {
+            if cur.return_type != null and is_closure_type(cur.return_type) {
+                act_types_add(list, closure_inner_act_type(cur.return_type))
+            }
+            mut p = cur.first_param
+            loop p != null {
+                if p.type_name != null and is_closure_type(p.type_name) {
+                    act_types_add(list, closure_inner_act_type(p.type_name))
+                }
+                p = p.next
+            }
+            scan_stmt_closure_types(cur.body, list)
+        } else if cur.kind == DECL_TEST {
+            scan_stmt_closure_types(cur.body, list)
+        }
+        cur = cur.next
+    }
+}
+
+// Emits C parameter list for an `act(T1, T2) -> Ret` signature after leading `void* __env` or closure param.
+act emit_closure_extra_params(sb: @StringBuilder, act_type: string, with_names: bool) {
+    let len = str.len(act_type)
+    mut i: usize = 0
+    loop i < len and act_type[i] != '(' { i += 1 }
+    if i < len { i += 1 }
+    mut idx: i32 = 1
+    loop i < len and act_type[i] != ')' {
+        loop i < len and (act_type[i] == ' ' or act_type[i] == '\t') { i += 1 }
+        if i >= len or act_type[i] == ')' { break }
+        let start = i
+        loop i < len and act_type[i] != ',' and act_type[i] != ')' { i += 1 }
+        mut end = i
+        loop end > start and (act_type[end - 1] == ' ' or act_type[end - 1] == '\t') { end -= 1 }
+        let p_str = copy_slice_to_string(act_type, start, end - start)
+        sb_append_str(sb, ", ")
+        sb_append_str(sb, map_type_to_c(p_str))
+        if with_names {
+            sb_append_str(sb, " __a")
+            sb_append_int(sb, idx)
+        }
+        idx += 1
+        if i < len and act_type[i] == ',' { i += 1 }
+    }
+}
+
+// Emits `, __a1, __a2, ...` forwarding arguments for an `act(...)` signature.
+act emit_closure_forward_args(sb: @StringBuilder, act_type: string, leading_comma: bool) {
+    let len = str.len(act_type)
+    mut i: usize = 0
+    loop i < len and act_type[i] != '(' { i += 1 }
+    if i < len { i += 1 }
+    mut idx: i32 = 1
+    loop i < len and act_type[i] != ')' {
+        loop i < len and (act_type[i] == ' ' or act_type[i] == '\t') { i += 1 }
+        if i >= len or act_type[i] == ')' { break }
+        loop i < len and act_type[i] != ',' and act_type[i] != ')' { i += 1 }
+        if leading_comma or idx > 1 { sb_append_str(sb, ", ") }
+        sb_append_str(sb, "__a")
+        sb_append_int(sb, idx)
+        idx += 1
+        if i < len and act_type[i] == ',' { i += 1 }
+    }
+}
+
+// Emits `VeloClosure_<m>` structs, non-capturing adapter wrappers, and single-eval call helpers.
+// Also emits synthetic `__velo_env_*` capture structs registered in SymbolTable.
+act emit_closure_decls(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramNode) {
+    // 1. Emit synthetic capture environment structs (`__velo_env_*`)
+    mut cur_s = st.first_struct
+    mut found_env = false
+    loop cur_s != null {
+        if str.starts_with(cur_s.name, "__velo_env_") {
+            if not found_env { sb_append_str(sb, "/* Stack closure capture environments */\n"); found_env = true }
+            sb_append_str(sb, "typedef struct ")
+            sb_append_str(sb, cur_s.name)
+            sb_append_str(sb, " {\n")
+            mut f = cur_s.first_field
+            loop f != null {
+                sb_append_str(sb, "    ")
+                sb_append_str(sb, map_type_to_c(f.type_name))
+                sb_append_char(sb, ' ')
+                sb_append_str(sb, c_ident(f.name))
+                sb_append_str(sb, ";\n")
+                f = f.next
+            }
+            sb_append_str(sb, "} ")
+            sb_append_str(sb, cur_s.name)
+            sb_append_str(sb, ";\n")
+        }
+        cur_s = cur_s.next
+    }
+    if found_env { sb_append_str(sb, "\n") }
+
+    // 2. Emit closure fat-pointer typedefs, plain-fn adapters, and single-eval dispatchers
+    mut clist: @ActTypeNode = null
+    scan_program_closure_types(prog, @clist)
+    if clist == null { return }
+    sb_append_str(sb, "/* Non-escaping stack closure types */\n")
+    mut cur = clist
+    loop cur != null {
+        let act_t = cur.type_name
+        let mangled = mangle_act_type(act_t)
+        let ret_c = map_type_to_c(get_act_return_type(act_t))
+
+        // Ensure plain function pointer typedef exists for adapter cast
+        sb_append_str(sb, "typedef ")
+        sb_append_str(sb, ret_c)
+        sb_append_str(sb, " (*__velo_raw_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, ")(")
+        let len = str.len(act_t)
+        mut i: usize = 0
+        loop i < len and act_t[i] != '(' { i += 1 }
+        if i < len { i += 1 }
+        mut pc: usize = 0
+        loop i < len and act_t[i] != ')' {
+            loop i < len and (act_t[i] == ' ' or act_t[i] == '\t') { i += 1 }
+            if i >= len or act_t[i] == ')' { break }
+            let s0 = i
+            loop i < len and act_t[i] != ',' and act_t[i] != ')' { i += 1 }
+            mut e0 = i
+            loop e0 > s0 and (act_t[e0 - 1] == ' ' or act_t[e0 - 1] == '\t') { e0 -= 1 }
+            if pc > 0 { sb_append_str(sb, ", ") }
+            sb_append_str(sb, map_type_to_c(copy_slice_to_string(act_t, s0, e0 - s0)))
+            pc += 1
+            if i < len and act_t[i] == ',' { i += 1 }
+        }
+        if pc == 0 { sb_append_str(sb, "void") }
+        sb_append_str(sb, ");\n")
+
+        // Fat-pointer struct
+        sb_append_str(sb, "typedef struct VeloClosure_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, " { ")
+        sb_append_str(sb, ret_c)
+        sb_append_str(sb, " (*fn)(void*")
+        emit_closure_extra_params(sb, act_t, false)
+        sb_append_str(sb, "); void* env; } VeloClosure_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, ";\n")
+
+        // Plain-fn adapter thunk
+        sb_append_str(sb, "static ")
+        sb_append_str(sb, ret_c)
+        sb_append_str(sb, " __velo_closure_wrap_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, "(void* __env")
+        emit_closure_extra_params(sb, act_t, true)
+        sb_append_str(sb, ") { ")
+        if ret_c != "void" { sb_append_str(sb, "return ") }
+        sb_append_str(sb, "((__velo_raw_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, ")(uintptr_t)__env)(")
+        emit_closure_forward_args(sb, act_t, false)
+        sb_append_str(sb, "); }\n")
+
+        // Single-eval call helper
+        sb_append_str(sb, "static inline ")
+        sb_append_str(sb, ret_c)
+        sb_append_str(sb, " __velo_closure_call_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, "(VeloClosure_")
+        sb_append_str(sb, mangled)
+        sb_append_str(sb, " __c")
+        emit_closure_extra_params(sb, act_t, true)
+        sb_append_str(sb, ") { ")
+        if ret_c != "void" { sb_append_str(sb, "return ") }
+        sb_append_str(sb, "__c.fn(__c.env")
+        emit_closure_forward_args(sb, act_t, true)
+        sb_append_str(sb, "); }\n")
+
+        cur = cur.next
+    }
+    sb_append_str(sb, "\n")
+}
+
+// Emits a capturing closure literal expression using a C99 stack-lifetime compound literal.
+act emit_closure_literal(sb: @StringBuilder, expr: @ExprNode) {
+    let mangled = mangle_act_type(closure_inner_act_type(expr.type_name))
+    sb_append_str(sb, "((VeloClosure_")
+    sb_append_str(sb, mangled)
+    sb_append_str(sb, "){ .fn = ")
+    sb_append_str(sb, c_ident(expr.str_val))
+    sb_append_str(sb, ", .env = (void*)&(__velo_env_")
+    sb_append_str(sb, expr.str_val)
+    sb_append_str(sb, "){ ")
+    mut cap = expr.first_arg
+    loop cap != null {
+        sb_append_char(sb, '.')
+        sb_append_str(sb, c_ident(cap.str_val))
+        sb_append_str(sb, " = &")
+        sb_append_str(sb, c_ident(cap.str_val))
+        if cap.next != null { sb_append_str(sb, ", ") }
+        cap = cap.next
+    }
+    sb_append_str(sb, " } })")
+}
+
+// Boxes a plain `act(...)` expression into `VeloClosure_<m>` if needed.
+act emit_closure_box(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode, dst_type: string) {
+    let src_type = infer_expr_type(st, expr)
+    if is_closure_type(src_type) {
+        emit_c_expr(sb, st, expr)
+        return
+    }
+    let mangled = mangle_act_type(closure_inner_act_type(dst_type))
+    sb_append_str(sb, "((VeloClosure_")
+    sb_append_str(sb, mangled)
+    sb_append_str(sb, "){ .fn = __velo_closure_wrap_")
+    sb_append_str(sb, mangled)
+    sb_append_str(sb, ", .env = (void*)(uintptr_t)(")
+    emit_c_expr(sb, st, expr)
+    sb_append_str(sb, ") })")
+}
+
+// Emits a call to a `dyn act(...)` closure callee.
+act emit_closure_call(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode, callee_type: string) {
+    let mangled = mangle_act_type(closure_inner_act_type(callee_type))
+    sb_append_str(sb, "__velo_closure_call_")
+    sb_append_str(sb, mangled)
+    sb_append_char(sb, '(')
+    emit_c_expr(sb, st, expr.callee)
+    mut cur_a = expr.first_arg
+    loop cur_a != null {
+        sb_append_str(sb, ", ")
+        emit_c_expr(sb, st, cur_a)
+        cur_a = cur_a.next
+    }
+    sb_append_char(sb, ')')
+}

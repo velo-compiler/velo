@@ -1,0 +1,293 @@
+// In-memory document parser and semantic diagnostic analyzer for Velo LSP.
+// Provides live as-you-type diagnostics with zero disk I/O.
+
+use std.io
+use std.mem
+use std.str
+use std.fs
+use "../../common/string_builder.vl"
+use "../../common/utils.vl"
+use "../../common/diagnostics.vl"
+use "../../common/intrinsics.vl"
+use "../../frontend/token.vl"
+use "../../frontend/lexer.vl"
+use "../../frontend/parser.vl"
+use "../../frontend/parser_expr.vl"
+use "../../frontend/parser_binary.vl"
+use "../../frontend/parser_stmt.vl"
+use "../../frontend/parser_decl.vl"
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "../../analysis/core/symbol_table.vl"
+use "../../analysis/core/type_checker.vl"
+use "../../analysis/core/type_check_program.vl"
+use "../../analysis/mono/monomorphize.vl"
+use "../../backend/driver/driver.vl"
+use "transport.vl"
+
+// Returns 0..15 for an ASCII hex digit, or -1 otherwise.
+act lsp_hex_digit_val(b: u8) -> i32 {
+    if b >= '0' as u8 and b <= '9' as u8 { return (b - ('0' as u8)) as i32 }
+    if b >= 'a' as u8 and b <= 'f' as u8 { return 10 + ((b - ('a' as u8)) as i32) }
+    if b >= 'A' as u8 and b <= 'F' as u8 { return 10 + ((b - ('A' as u8)) as i32) }
+    return -1
+}
+
+// Converts a file:// URI (with percent-encoding such as %3A / %20) to an OS filesystem path.
+act lsp_uri_to_path(uri: string) -> string {
+    if uri == null { return "" }
+    let ulen = str.len(uri)
+    mut start: usize = 0
+    if ulen > 8 and uri[0] == 'f' and uri[1] == 'i' and uri[2] == 'l' and uri[3] == 'e' and uri[4] == ':' and uri[5] == '/' and uri[6] == '/' {
+        if ulen > 17 and copy_slice_to_string(uri, 7, 10) == "localhost/" {
+            start = 16
+        } else if uri[7] == '/' {
+            start = 7
+        } else {
+            return uri
+        }
+    } else {
+        return uri
+    }
+
+    let raw_len = ulen - start
+    mut out: @u8 = mem.alloc(@u8, raw_len + 1)
+    mut o: usize = 0
+    mut i: usize = start
+    loop i < ulen {
+        if uri[i] == '%' as u8 and i + 2 < ulen {
+            let hi = lsp_hex_digit_val(uri[i + 1])
+            let lo = lsp_hex_digit_val(uri[i + 2])
+            if hi >= 0 and lo >= 0 {
+                out[o] = ((hi * 16) + lo) as u8
+                o += 1
+                i += 3
+                continue
+            }
+        }
+        out[o] = uri[i]
+        o += 1
+        i += 1
+    }
+    out[o] = 0 as u8
+
+    // Strip leading '/' before Windows drive letters (e.g. "/c:/..." -> "c:/...").
+    if o >= 3 and out[0] == '/' as u8 and out[2] == ':' as u8 {
+        let is_alpha = (out[1] >= 'A' as u8 and out[1] <= 'Z' as u8) or (out[1] >= 'a' as u8 and out[1] <= 'z' as u8)
+        if is_alpha {
+            return copy_slice_to_string(out as string, 1, o - 1)
+        }
+    }
+    return out as string
+}
+
+// Publishes empty diagnostics array for a URI (e.g. on document close).
+act lsp_publish_empty_diagnostics(uri: string) {
+    mut sb = create_sb(256)
+    sb_append_str(@sb, "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":\"")
+    lsp_json_escape(@sb, uri)
+    sb_append_str(@sb, "\",\"diagnostics\":[]}}")
+    let payload = sb_to_string(@sb)
+    lsp_send_payload(payload)
+}
+
+// Extracts "[VELO-E####]" code prefix (e.g. "VELO-E0023") if present.
+act lsp_extract_error_code(msg: string) -> string {
+    if msg == null or str.len(msg) < 12 { return "" }
+    if diag_starts_with(msg, "[VELO-E") and msg[11] == ']' as u8 {
+        return copy_slice_to_string(msg, 1, 10)
+    }
+    return ""
+}
+
+// Publishes all collected in-memory diagnostics for the given document URI.
+act lsp_publish_collected_diagnostics(uri: string, version: i32, text: string) {
+    zone {
+        let doc_path = lsp_uri_to_path(uri)
+        mut sb = create_sb(512)
+        sb_append_str(@sb, "{\"jsonrpc\":\"2.0\",\"method\":\"textDocument/publishDiagnostics\",\"params\":{\"uri\":\"")
+        lsp_json_escape(@sb, uri)
+        sb_append_str(@sb, "\",\"version\":")
+        sb_append_int(@sb, version)
+        sb_append_str(@sb, ",\"diagnostics\":[")
+
+        mut cur = g_diag_head
+        mut count: i32 = 0
+        loop cur != null {
+            mut match_doc = false
+            if cur.filename == null or str.len(cur.filename) == 0 {
+                match_doc = true
+            } else if cur.filename == doc_path or cur.filename == "semantic" or cur.filename == "parser" or cur.filename == "parse" or cur.filename == "lexer" {
+                match_doc = true
+            } else if str.len(doc_path) > 0 and str_contains(slice_from_str(doc_path), slice_from_str(cur.filename)) {
+                match_doc = true
+            }
+
+            if match_doc {
+                if count > 0 {
+                    sb_append_char(@sb, ',')
+                }
+                count += 1
+
+                mut s_line: i32 = 0
+                if cur.line > 0 { s_line = cur.line - 1 }
+                mut s_col: i32 = 0
+                if cur.col > 0 { s_col = cur.col - 1 }
+                let e_line = s_line
+                mut span_len: usize = 1
+                if text != null and cur.line > 0 and cur.col > 0 {
+                    span_len = diag_span_len_at(text, cur.line, cur.col)
+                    if span_len < 1 { span_len = 1 }
+                }
+                let e_col = s_col + (span_len as i32)
+
+                sb_append_str(@sb, "{\"range\":{\"start\":{\"line\":")
+                sb_append_int(@sb, s_line)
+                sb_append_str(@sb, ",\"character\":")
+                sb_append_int(@sb, s_col)
+                sb_append_str(@sb, "},\"end\":{\"line\":")
+                sb_append_int(@sb, e_line)
+                sb_append_str(@sb, ",\"character\":")
+                sb_append_int(@sb, e_col)
+                sb_append_str(@sb, "}},\"severity\":")
+                sb_append_int(@sb, cur.severity)
+                let err_code = lsp_extract_error_code(cur.message)
+                if str.len(err_code) > 0 {
+                    sb_append_str(@sb, ",\"code\":\"")
+                    lsp_json_escape(@sb, err_code)
+                    sb_append_char(@sb, '"')
+                }
+                sb_append_str(@sb, ",\"source\":\"velo\",\"message\":\"")
+                lsp_json_escape(@sb, cur.message)
+                sb_append_char(@sb, '"')
+                if cur.note_message != null and str.len(cur.note_message) > 0 and cur.note_line > 0 {
+                    mut n_uri = uri
+                    if cur.note_file != null and str.len(cur.note_file) > 0 and cur.note_file != doc_path and cur.note_file != "semantic" {
+                        n_uri = lsp_path_to_uri(cur.note_file)
+                    }
+                    let nl = cur.note_line - 1
+                    mut nc: i32 = 0
+                    if cur.note_col > 0 { nc = cur.note_col - 1 }
+                    sb_append_str(@sb, ",\"relatedInformation\":[{\"location\":{\"uri\":\"")
+                    lsp_json_escape(@sb, n_uri)
+                    sb_append_str(@sb, "\",\"range\":{\"start\":{\"line\":")
+                    sb_append_int(@sb, nl)
+                    sb_append_str(@sb, ",\"character\":")
+                    sb_append_int(@sb, nc)
+                    sb_append_str(@sb, "},\"end\":{\"line\":")
+                    sb_append_int(@sb, nl)
+                    sb_append_str(@sb, ",\"character\":")
+                    sb_append_int(@sb, nc + 1)
+                    sb_append_str(@sb, "}}},\"message\":\"")
+                    lsp_json_escape(@sb, cur.note_message)
+                    sb_append_str(@sb, "\"}]")
+                }
+                sb_append_char(@sb, '}')
+            }
+            cur = cur.next
+        }
+
+        sb_append_str(@sb, "]}}")
+        let payload = sb_to_string(@sb)
+        lsp_send_payload(payload)
+    }
+
+    diag_collector_clear()
+}
+
+// Parses and type-checks the in-memory document buffer with zero disk I/O,
+// publishing diagnostics immediately to the LSP client.
+act lsp_analyze_document(uri: string, text: string, version: i32) {
+    diag_collector_start()
+
+    zone {
+        let file_path = lsp_uri_to_path(uri)
+        let slen = str.len(text)
+        if slen > 0 {
+            mut d: CompilerDriver
+            init_driver(@d)
+            mark_file_visited(@d, file_path)
+
+            mut lex = create_lexer(text, slen, slen + 2)
+            lex.file_path = file_path
+            tokenize(@lex)
+
+            if lex.dropped_count > 0 {
+                report_error(file_path, 1, 1, "lexer token buffer too small; split this file into smaller modules")
+            } else {
+                mut p: Parser
+                init_parser(@p, file_path, text, lex.tokens, lex.token_count)
+                let prog = parse_program(@p)
+
+                if prog != null {
+                    let dir = path_dirname_to_str(file_path)
+
+                    // First pass: recursively load dependencies
+                    mut cur = prog.first_decl
+                    loop cur != null {
+                        if cur.kind == DECL_USE {
+                            let mod_path = cur.module_path
+                            if !is_intrinsic_namespace(mod_path) {
+                                mut resolved = resolve_local_or_pkg_import(dir, mod_path)
+                                if is_std_module(mod_path) {
+                                    resolved = resolve_std_module_path(dir, mod_path)
+                                }
+                                let resolved_target = resolve_platform_source_path(resolved)
+                                if fs_exists(resolved_target) {
+                                    load_file_and_deps(@d, resolved)
+                                } else {
+                                    report_error(file_path, cur.line, cur.col, "[VELO-E0001] Imported module not found: {mod_path}")
+                                }
+                            }
+                        }
+                        cur = cur.next
+                    }
+
+                    // Second pass: append current file's declarations
+                    mut decl = prog.first_decl
+                    loop decl != null {
+                        let nxt = decl.next
+                        decl.next = null
+                        mut skip = false
+                        if decl.kind == DECL_USE {
+                            let mod_path = decl.module_path
+                            if !is_intrinsic_namespace(mod_path) {
+                                skip = true
+                            }
+                        }
+                        if !skip {
+                            if d.first_decl == null {
+                                d.first_decl = decl
+                                d.last_decl = decl
+                            } else {
+                                d.last_decl.next = decl
+                                d.last_decl = decl
+                            }
+                            d.total_decls += 1
+                        }
+                        decl = nxt
+                    }
+
+                    if !p.had_error and d.first_decl != null {
+                        mut final_prog: @ProgramNode = mem.alloc(@ProgramNode, 1)
+                        final_prog.first_decl = d.first_decl
+                        final_prog.decl_count = d.total_decls
+
+                        let mono_prog = monomorphize_program(final_prog)
+                        if mono_prog != null {
+                            mut st: SymbolTable
+                            init_symbol_table(@st)
+                            st.source_file = file_path
+                            check_program(@st, mono_prog)
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    diag_collector_stop()
+
+    lsp_publish_collected_diagnostics(uri, version, text)
+}

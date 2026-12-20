@@ -1,0 +1,35 @@
+// C preprocessor #line directive emitter for native debugging.
+use "../../common/string_builder.vl"
+use "../../analysis/core/symbol_table.vl"
+
+// Emits normalized source file path to the string builder.
+act emit_source_path(sb: @StringBuilder, st: @SymbolTable) {
+    mut target_file = ""
+    if st != null {
+        if st.current_file != null and str.len(st.current_file) > 0 {
+            target_file = st.current_file
+        } else if st.source_file != null and str.len(st.source_file) > 0 {
+            target_file = st.source_file
+        }
+    }
+    if str.len(target_file) > 0 {
+        mut i: usize = 0
+        loop i < str.len(target_file) {
+            if target_file[i] == '\\' { sb_append_char(sb, '/') }
+            else { sb_append_char(sb, target_file[i]) }
+            i += 1
+        }
+    } else {
+        sb_append_str(sb, "<source>")
+    }
+}
+
+// Emits a C preprocessor #line directive mapping emitted C statements to Velo source.
+act emit_line_directive(sb: @StringBuilder, st: @SymbolTable, line: i32) {
+    if st == null or st.no_line_directives or line <= 0 { return }
+    sb_append_str(sb, "#line ")
+    sb_append_int(sb, line)
+    sb_append_str(sb, " \"")
+    emit_source_path(sb, st)
+    sb_append_str(sb, "\"\n")
+}

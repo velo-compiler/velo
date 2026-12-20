@@ -150,7 +150,7 @@ act main() -> i32 {
 
 
 def test_phase94_9_driver_cc_uses_velo_host_platform():
-    driver_src = (ROOT / "src" / "backend" / "driver_cc.vl").read_text(encoding="utf-8")
+    driver_src = (ROOT / "src" / "backend" / "driver" / "driver_cc.vl").read_text(encoding="utf-8")
     assert "velo_host_platform()" in driver_src
     assert 'fs_exists("C:/Windows")' not in driver_src
 

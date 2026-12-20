@@ -1,7 +1,7 @@
 // CLI command handlers for `velo run` and `velo build`.
 use std.io
-use "backend/driver.vl"
-use "backend/driver_determinism.vl"
+use "backend/driver/driver.vl"
+use "backend/driver/driver_determinism.vl"
 use "common/string_builder.vl"
 use "common/utils.vl"
 

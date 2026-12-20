@@ -1,0 +1,305 @@
+// String manipulation and generic type substitution algorithms for monomorphization.
+use "../../common/utils.vl"
+use "../../common/string_builder.vl"
+
+act mono_concat(a: string, b: string) -> string {
+    if a == null { return b }
+    if b == null { return a }
+    let la = str.len(a)
+    let lb = str.len(b)
+    mut sb = create_sb(la + lb + 1)
+    sb_append_str(@sb, a)
+    sb_append_str(@sb, b)
+    return sb_to_string(@sb)
+}
+
+act mono_find_char(s: string, c: u8) -> i32 {
+    if s == null { return -1 }
+    let len = str.len(s)
+    mut i: usize = 0
+    loop i < len {
+        if s[i] == c { return i as i32 }
+        i += 1
+    }
+    return -1
+}
+
+act mono_trim(s: string) -> string {
+    if s == null { return null }
+    let len = str.len(s)
+    mut start: usize = 0
+    loop start < len and (s[start] == ' ' or s[start] == '\t') { start += 1 }
+    mut end = len
+    loop end > start and (s[end - 1] == ' ' or s[end - 1] == '\t') { end -= 1 }
+    return copy_slice_to_string(s, start, end - start)
+}
+
+act mono_str_replace(src: string, target: string, repl: string) -> string {
+    if src == null or target == null or repl == null { return src }
+    let slen = str.len(src)
+    let tlen = str.len(target)
+    if tlen == 0 or slen < tlen { return src }
+    mut sb = create_sb(slen + str.len(repl) + 8)
+    mut i: usize = 0
+    loop i < slen {
+        if i + tlen <= slen {
+            mut matched = true
+            mut j: usize = 0
+            loop j < tlen {
+                if src[i + j] != target[j] { matched = false; break }
+                j += 1
+            }
+            if matched {
+                sb_append_str(@sb, repl)
+                i += tlen
+                continue
+            }
+        }
+        sb_append_char(@sb, src[i])
+        i += 1
+    }
+    return sb_to_string(@sb)
+}
+
+act mono_mangle_type(t: string) -> string {
+    if t == null { return "" }
+    let len = str.len(t)
+    mut sb = create_sb(len + 8)
+    mut i: usize = 0
+    loop i < len {
+        let c = t[i]
+        if c == '[' or c == ']' or c == ' ' {
+            if c == '[' { sb_append_char(@sb, '_') }
+        } else if c == ',' {
+            sb_append_char(@sb, '_')
+        } else if c == '@' {
+            sb_append_str(@sb, "ptr_")
+        } else {
+            sb_append_char(@sb, c)
+        }
+        i += 1
+    }
+    return sb_to_string(@sb)
+}
+
+act mono_normalize_type(t: string) -> string {
+    if t == null { return null }
+    // 5.2: `shelf[T]` passes through UNCHANGED — codegen extracts the element
+    // type from the kept bracket form, so a mangled shelf name would corrupt
+    // every elem extraction.
+    let len0 = str.len(t)
+    mut at0: usize = 0
+    loop at0 < len0 and t[at0] == '@' { at0 += 1 }
+    if t[at0] == 's' and len0 >= at0 + 5 and t[at0 + 1] == 'h' and t[at0 + 2] == 'e' and t[at0 + 3] == 'l' and t[at0 + 4] == 'f' { return t }
+    // 5.2 slice 6: `Map[K, V]` passes through UNCHANGED like shelf[T] — the
+    // two-slot extraction needs the bracket form intact.
+    if t[at0] == 'M' and len0 >= at0 + 4 and t[at0 + 1] == 'a' and t[at0 + 2] == 'p' and t[at0 + 3] == '[' { return t }
+    // 5.2 slice 9: `ring[T]` passes through UNCHANGED (elem extraction needs
+    // the bracket form); `bitset` is bare and passes through below anyway.
+    if t[at0] == 'r' and len0 >= at0 + 5 and t[at0 + 1] == 'i' and t[at0 + 2] == 'n' and t[at0 + 3] == 'g' and t[at0 + 4] == '[' { return t }
+    // 5.2 slice 10 / 7.2: `heap shelf[...]` and `heap Map[...]` pass through UNCHANGED
+    if t[at0] == 'h' and len0 >= at0 + 11 and t[at0 + 1] == 'e' and t[at0 + 2] == 'a' and t[at0 + 3] == 'p' and t[at0 + 4] == ' ' and t[at0 + 5] == 's' and t[at0 + 6] == 'h' and t[at0 + 7] == 'e' and t[at0 + 8] == 'l' and t[at0 + 9] == 'f' and t[at0 + 10] == '[' { return t }
+    if t[at0] == 'h' and len0 >= at0 + 9 and t[at0 + 1] == 'e' and t[at0 + 2] == 'a' and t[at0 + 3] == 'p' and t[at0 + 4] == ' ' and (t[at0 + 5] == 'M' or t[at0 + 5] == 'm') and t[at0 + 6] == 'a' and t[at0 + 7] == 'p' and t[at0 + 8] == '[' { return t }
+    // Fixed-size stack array [N]T passes through UNCHANGED
+    if at0 < len0 and t[at0] == '[' { return t }
+    let len = str.len(t)
+    mut at_count: usize = 0
+    loop at_count < len and t[at_count] == '@' { at_count += 1 }
+    mut has_bracket = false
+    mut k = at_count
+    loop k < len {
+        if t[k] == '[' { has_bracket = true; break }
+        k += 1
+    }
+    if not has_bracket { return t }
+    let base = copy_slice_to_string(t, at_count, len - at_count)
+    let mangled = mono_mangle_type(base)
+    if at_count == 0 { return mangled }
+    mut sb = create_sb(at_count + str.len(mangled))
+    mut j: usize = 0
+    loop j < at_count { sb_append_char(@sb, '@'); j += 1 }
+    sb_append_str(@sb, mangled)
+    return sb_to_string(@sb)
+}
+
+act mono_find_or_sep(s: string) -> i32 {
+    if s == null or str.len(s) < 6 { return -1 }
+    let n = str.len(s)
+    mut i: usize = 0
+    loop i + 4 <= n {
+        if s[i] == ' ' and s[i + 1] == 'o' and s[i + 2] == 'r' and s[i + 3] == ' ' {
+            return i as i32
+        }
+        i += 1
+    }
+    return -1
+}
+
+act mono_subst_single(t: string, p: string, a: string) -> string {
+    if t == null { return null }
+    if t == p { return a }
+    // Handle algebraic outcome types `<succ> or <err>` cleanly (Phase 88)
+    let or_pos = mono_find_or_sep(t)
+    if or_pos >= 0 {
+        let lhs = copy_slice_to_string(t, 0, or_pos as usize)
+        let rhs = copy_slice_to_string(t, (or_pos as usize) + 4, str.len(t) - ((or_pos as usize) + 4))
+        return mono_concat(mono_subst_single(lhs, p, a), mono_concat(" or ", mono_subst_single(rhs, p, a)))
+    }
+    // Handle fixed-size stack array types `[N]T` and `@[N]T` (Phase 96.2)
+    let tlen = str.len(t)
+    mut at_n: usize = 0
+    loop at_n < tlen and t[at_n] == '@' { at_n += 1 }
+    if at_n < tlen and t[at_n] == '[' {
+        mut rb: usize = at_n + 1
+        loop rb < tlen and t[rb] != ']' { rb += 1 }
+        if rb < tlen {
+            let sz_part = copy_slice_to_string(t, at_n + 1, rb - at_n - 1)
+            let el_part = copy_slice_to_string(t, rb + 1, tlen - rb - 1)
+            mut new_sz = sz_part
+            if sz_part == p { new_sz = a }
+            let new_el = mono_subst_single(el_part, p, a)
+            mut asb = create_sb(at_n + str.len(new_sz) + str.len(new_el) + 4)
+            mut k: usize = 0
+            loop k < at_n { sb_append_char(@asb, '@'); k += 1 }
+            sb_append_char(@asb, '[')
+            sb_append_str(@asb, new_sz)
+            sb_append_char(@asb, ']')
+            sb_append_str(@asb, new_el)
+            return sb_to_string(@asb)
+        }
+    }
+    let at_p = mono_concat("@", p)
+    if t == at_p { return mono_concat("@", a) }
+    let at_at_p = mono_concat("@@", p)
+    if t == at_at_p { return mono_concat("@@", a) }
+
+    let b1 = mono_concat("[", mono_concat(p, "]"))
+    let r1 = mono_concat("[", mono_concat(a, "]"))
+    let b2 = mono_concat("[", mono_concat(p, ", "))
+    let r2 = mono_concat("[", mono_concat(a, ", "))
+    let b3 = mono_concat(", ", mono_concat(p, "]"))
+    let r3 = mono_concat(", ", mono_concat(a, "]"))
+    let b4 = mono_concat(", ", mono_concat(p, ", "))
+    let r4 = mono_concat(", ", mono_concat(a, ", "))
+
+    mut res = mono_str_replace(t, b1, r1)
+    res = mono_str_replace(res, b2, r2)
+    res = mono_str_replace(res, b3, r3)
+    res = mono_str_replace(res, b4, r4)
+    return res
+}
+
+// Strips static pact bounds and `const ` modifiers (e.g. "T:Fmt, const N:usize" -> "T, N").
+act mono_strip_bounds(params: string) -> string {
+    if params == null { return null }
+    let len = str.len(params)
+    mut sb = create_sb(len + 1)
+    mut start: usize = 0
+    mut first = true
+    loop start <= len {
+        mut end = start
+        loop end < len and params[end] != ',' { end += 1 }
+        mut item = mono_trim(copy_slice_to_string(params, start, end - start))
+        if str.starts_with(item, "const ") {
+            item = mono_trim(copy_slice_to_string(item, 6, str.len(item) - 6))
+        }
+        let colon = mono_find_char(item, ':')
+        if colon >= 0 {
+            item = mono_trim(copy_slice_to_string(item, 0, colon as usize))
+        }
+        if str.len(item) > 0 {
+            if not first { sb_append_str(@sb, ", ") }
+            sb_append_str(@sb, item)
+            first = false
+        }
+        start = end + 1
+    }
+    return sb_to_string(@sb)
+}
+
+// Looks up the concrete integer argument string for a const-generic identifier `ident`.
+act mono_lookup_const_arg(ident: string, params: string, args: string) -> string {
+    if ident == null or params == null or args == null { return null }
+    let plen = str.len(params)
+    let alen = str.len(args)
+    mut ps: usize = 0
+    mut as0: usize = 0
+    loop ps < plen and as0 < alen {
+        mut pe = ps
+        loop pe < plen and params[pe] != ',' { pe += 1 }
+        mut ae = as0
+        mut depth: i32 = 0
+        loop ae < alen {
+            if args[ae] == '[' { depth += 1 }
+            else if args[ae] == ']' { depth -= 1 }
+            else if args[ae] == ',' and depth == 0 { break }
+            ae += 1
+        }
+        let cur_p = mono_trim(copy_slice_to_string(params, ps, pe - ps))
+        if str.starts_with(cur_p, "const ") {
+            mut cname = mono_trim(copy_slice_to_string(cur_p, 6, str.len(cur_p) - 6))
+            let col = mono_find_char(cname, ':')
+            if col >= 0 { cname = mono_trim(copy_slice_to_string(cname, 0, col as usize)) }
+            if cname == ident {
+                return mono_trim(copy_slice_to_string(args, as0, ae - as0))
+            }
+        }
+        ps = pe + 1
+        as0 = ae + 1
+    }
+    return null
+}
+
+// Looks up the declared integer type for a const-generic identifier `ident` (e.g. "usize", "i32").
+act mono_lookup_const_type(ident: string, params: string) -> string {
+    if ident == null or params == null { return "i32" }
+    let plen = str.len(params)
+    mut ps: usize = 0
+    loop ps < plen {
+        mut pe = ps
+        loop pe < plen and params[pe] != ',' { pe += 1 }
+        let cur_p = mono_trim(copy_slice_to_string(params, ps, pe - ps))
+        if str.starts_with(cur_p, "const ") {
+            let rest = mono_trim(copy_slice_to_string(cur_p, 6, str.len(cur_p) - 6))
+            let col = mono_find_char(rest, ':')
+            if col >= 0 {
+                let cname = mono_trim(copy_slice_to_string(rest, 0, col as usize))
+                if cname == ident {
+                    return mono_trim(copy_slice_to_string(rest, (col + 1) as usize, str.len(rest) - (col as usize) - 1))
+                }
+            }
+        }
+        ps = pe + 1
+    }
+    return "i32"
+}
+
+act mono_subst(t: string, params: string, args: string) -> string {
+    if t == null or params == null or args == null { return t }
+    let clean_params = mono_strip_bounds(params)
+    let plen = str.len(clean_params)
+    let alen = str.len(args)
+    mut res = t
+    mut ps: usize = 0
+    mut as0: usize = 0
+    loop ps < plen and as0 < alen {
+        mut pe = ps
+        loop pe < plen and clean_params[pe] != ',' { pe += 1 }
+        mut ae = as0
+        mut depth: i32 = 0
+        loop ae < alen {
+            if args[ae] == '[' { depth += 1 }
+            else if args[ae] == ']' { depth -= 1 }
+            else if args[ae] == ',' and depth == 0 { break }
+            ae += 1
+        }
+        let p = mono_trim(copy_slice_to_string(clean_params, ps, pe - ps))
+        let a = mono_trim(copy_slice_to_string(args, as0, ae - as0))
+        if str.len(p) > 0 and str.len(a) > 0 {
+            res = mono_subst_single(res, p, a)
+        }
+        ps = pe + 1
+        as0 = ae + 1
+    }
+    return res
+}

@@ -84,7 +84,7 @@ def test_ci_status_document_maintains_honesty():
 
 def test_check_capture_path_is_pid_isolated():
     """Verify that src/backend/check.vl isolates capture files using process PID."""
-    check_vl = REPO_ROOT / "src" / "backend" / "check.vl"
+    check_vl = REPO_ROOT / "src" / "backend" / "driver" / "check.vl"
     content = check_vl.read_text(encoding="utf-8")
     assert "check_capture_path" in content
     assert "velo_check_capture_" in content
@@ -93,6 +93,6 @@ def test_check_capture_path_is_pid_isolated():
 
 def test_reproducible_no_line_directives_support():
     """Verify that compiler driver supports reproducible --no-line-directives emission."""
-    driver_vl = REPO_ROOT / "src" / "backend" / "driver.vl"
+    driver_vl = REPO_ROOT / "src" / "backend" / "driver" / "driver.vl"
     content = driver_vl.read_text(encoding="utf-8")
     assert "no_line_directives" in content

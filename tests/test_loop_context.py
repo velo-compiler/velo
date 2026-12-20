@@ -598,7 +598,7 @@ def test_backend_no_longer_owns_the_diagnostic(tmp_path):
 
 def test_defense_messages_are_internal_not_user_facing(tmp_path):
     """Guard the wording contract: the emit-lane strings say 'internal compiler error'."""
-    source = (ROOT_DIR / "src" / "backend" / "codegen_stmt.vl").read_text(encoding="utf-8")
+    source = (ROOT_DIR / "src" / "backend" / "codegen" / "codegen_stmt.vl").read_text(encoding="utf-8")
     assert INTERNAL_BREAK in source, "break defense missing from codegen_stmt.vl"
     assert INTERNAL_CONTINUE in source, "continue defense missing from codegen_stmt.vl"
     assert 'report_error("backend", stmt.line, stmt.col, "break statement not within a loop")' not in source

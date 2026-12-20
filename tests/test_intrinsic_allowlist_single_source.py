@@ -2,7 +2,7 @@
 
 Verifies that:
 1. `src/common/intrinsics.vl` is the single authoritative source of truth for `sys.*` intrinsic namespaces.
-2. `src/backend/driver.vl`, `src/lsp/analysis.vl`, and `src/backend/pretty_recon.vl` all import `intrinsics.vl`.
+2. `src/backend/driver.vl`, `src/lsp/core/analysis.vl`, and `src/backend/pretty_recon.vl` all import `intrinsics.vl`.
 3. Zero hardcoded "sys.io" strings exist in driver.vl, analysis.vl, or pretty_recon.vl.
 4. Compiler driver and LSP analysis treat all canonical intrinsic namespaces consistently without filesystem lookup.
 5. Unknown non-intrinsic namespaces (e.g. `use sys.unknown`) fail file resolution as expected.
@@ -62,9 +62,9 @@ class TestIntrinsicAllowlistSingleSource(unittest.TestCase):
 
     def test_single_source_imports(self):
         """Verify that driver.vl, analysis.vl, and pretty_recon.vl all import intrinsics.vl."""
-        driver_path = self.root_dir / "src" / "backend" / "driver.vl"
-        analysis_path = self.root_dir / "src" / "lsp" / "analysis.vl"
-        recon_path = self.root_dir / "src" / "backend" / "pretty_recon.vl"
+        driver_path = self.root_dir / "src" / "backend" / "driver" / "driver.vl"
+        analysis_path = self.root_dir / "src" / "lsp" / "core" / "analysis.vl"
+        recon_path = self.root_dir / "src" / "backend" / "codegen" / "pretty_recon.vl"
         intrinsics_path = self.root_dir / "src" / "common" / "intrinsics.vl"
 
         self.assertTrue(intrinsics_path.exists(), "src/common/intrinsics.vl must exist")
@@ -85,9 +85,9 @@ class TestIntrinsicAllowlistSingleSource(unittest.TestCase):
     def test_zero_hardcoded_sys_io_occurrences(self):
         """Verify that grep -c 'sys.io' yields 0 in driver.vl, analysis.vl, and pretty_recon.vl (Exit Criterion)."""
         target_files = [
-            self.root_dir / "src" / "backend" / "driver.vl",
-            self.root_dir / "src" / "lsp" / "analysis.vl",
-            self.root_dir / "src" / "backend" / "pretty_recon.vl",
+            self.root_dir / "src" / "backend" / "driver" / "driver.vl",
+            self.root_dir / "src" / "lsp" / "core" / "analysis.vl",
+            self.root_dir / "src" / "backend" / "codegen" / "pretty_recon.vl",
         ]
         pattern = re.compile(r'"sys\.io"')
         for tf in target_files:

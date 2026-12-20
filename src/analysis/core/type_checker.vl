@@ -1,0 +1,397 @@
+// Semantic analysis, type inference, and validation algorithms for Velo.
+use "../../frontend/token.vl"
+use "../../ast/types.vl"
+use "../../ast/expr.vl"
+use "../../ast/stmt.vl"
+use "symbol_table.vl"
+use "../../common/diagnostics.vl"
+use "../../common/string_builder.vl"
+use "../../common/act_types.vl"
+use "op_resolver.vl"
+use "type_check_program.vl"
+use "../stdlib/mem_checks.vl"
+use "../stdlib/str_checks.vl"
+use "../stdlib/shelf_checks.vl"
+use "../stdlib/shelf_calls.vl"
+use "../stdlib/map_checks.vl"
+use "../checks/dyn_checks.vl"
+use "../checks/misc_checks.vl"
+use "../stdlib/math_checks.vl"
+use "../stdlib/time_checks.vl"
+use "../stdlib/os_checks.vl"
+use "../stdlib/fs_checks.vl"
+use "../stdlib/io_checks.vl"
+use "../stdlib/simd_checks.vl"
+use "../checks/reflect_checks.vl"
+use "../checks/call_checks.vl"
+use "../stdlib/array_checks.vl"
+use "../checks/tuple_checks.vl"
+use "scope.vl"
+use "narrow_flow.vl"
+use "../checks/literal_check.vl"
+use "../checks/privacy_checks.vl"
+use "typo_hints.vl"
+use "../checks/or_checks.vl"
+use "../checks/dyn_pact.vl"
+use "../checks/closure_lower.vl"
+
+act widen_if_branch_types(t1: string, t2: string) -> string {
+    if t1 == t2 { return t1 }
+    if is_optional_type(t2) and not is_optional_type(t1) { return t2 }; if is_optional_type(t1) and not is_optional_type(t2) { return t1 }
+    if t1 == "@void" or t1 == "null" { if t2 == "@void" or t2 == "null" { return "@void" }; return make_optional_type(t2) }
+    if t2 == "@void" or t2 == "null" { return make_optional_type(t1) }
+    if t1 == "i64" or t2 == "i64" { return "i64" }; if t1 == "u64" or t2 == "u64" { return "u64" }
+    if t1 == "usize" or t2 == "usize" { return "usize" }; if t1 == "f64" or t2 == "f64" { return "f64" }
+    return t1
+}
+
+act is_known_type(st: @SymbolTable, name: string) -> bool {
+    if name == null { return false }
+    mut clean = name
+    if is_optional_type(clean) { clean = optional_inner_type(clean) }
+    loop str.len(clean) > 0 and clean[0] == '@' { clean = strip_pointer_prefix(clean) }
+    clean = resolve_import_rename(st, st.current_file, clean)
+    if is_act_type(clean) or is_primitive_type(clean) or is_tuple_type(clean) or is_fixed_array_type(clean) { return true }
+    if is_closure_type(clean) { return true }
+    if is_dyn_pact_type(clean) { return find_pact(st, dyn_pact_name(clean)) != null }
+    if clean == "Allocator" or clean == "Thread" or clean == "Mutex" or clean == "File" or clean == "dyn" { return true }
+    return is_shelf_type(clean) or is_map_type(clean) or is_ring_type(clean) or is_bitset_type(clean) or is_or_type(clean) or find_struct(st, clean) != null or find_kind(st, clean) != null
+}
+
+// Infers the static type of an expression AST node (the wall vocabulary).
+act infer_expr_type(st: @SymbolTable, expr: @ExprNode) -> string {
+    if expr == null { return "void" }
+    if expr.kind == EXPR_INT { return infer_int_expr_type(st, expr) }
+    if expr.kind == EXPR_FLOAT { if expr.type_name != null and str.len(expr.type_name) > 0 { return expr.type_name } return "f32" }
+    if expr.kind == EXPR_STRING { check_string_lit_interp(st, expr); return "string" }; if expr.kind == EXPR_BOOL { return "bool" }; if expr.kind == EXPR_NULL { return "@void" }
+    if expr.kind == EXPR_VARIANT {
+        if expr.type_name != null and str.len(expr.type_name) > 0 { return expr.type_name }
+        let k_sym = find_kind_by_variant(st, expr.member_name); if k_sym != null { check_kind_privacy(st, k_sym, k_sym.name, expr.line, expr.col); expr.type_name = k_sym.name; return k_sym.name }
+        diag_with_variant_hint(st, expr.line, expr.col, expr.member_name); st.error_count += 1
+        return "unknown"
+    }
+
+    if expr.kind == EXPR_SHELF_LIT or expr.kind == EXPR_HEAP_SHELF_LIT { return shelf_inferred_type(st, expr) } // 5.2: shelf constructor literal (heap: slice 10)
+    if expr.kind == EXPR_MAP_LIT or expr.kind == EXPR_HEAP_MAP_LIT { return map_inferred_type(st, expr) } // 5.2 slice 6: map constructor literal
+    if expr.kind == EXPR_RING_LIT or expr.kind == EXPR_BITSET_LIT { return check_coll9_inferred_type(st, expr) } // 5.2 slice 9
+    if expr.kind == EXPR_ARRAY_LIT { return infer_array_lit(st, expr) }
+    if expr.kind == EXPR_TUPLE_LIT { return infer_tuple_lit(st, expr) }
+    if expr.kind == EXPR_IDENT {
+        if expr.body_stmt != null { return resolve_anon_act_expr(st, expr) }
+        let ren_name = resolve_import_rename(st, st.current_file, expr.str_val)
+        let sym = resolve_variable(st, ren_name)
+        if sym == null {
+            if is_reflect_builtin(ren_name) { return check_reflect_bare_constant(st, expr) }
+            let fn_sym = find_function(st, ren_name)
+            if fn_sym != null {
+                check_fn_privacy(st, fn_sym, expr.str_val, expr.line, expr.col)
+                mut sb = create_sb(64); sb_append_str(@sb, "act("); mut cur_p = fn_sym.first_param; mut p_idx: usize = 0
+                loop cur_p != null { if p_idx > 0 { sb_append_str(@sb, ", ") }; sb_append_str(@sb, cur_p.type_name); p_idx += 1; cur_p = cur_p.next }
+                sb_append_str(@sb, ") -> "); sb_append_str(@sb, fn_sym.return_type); return sb_to_string(@sb)
+            }
+            if is_known_type(st, ren_name) { check_type_privacy(st, ren_name, expr.line, expr.col); return ren_name }
+            if expr.str_val == "assert" { return "act(bool, string) -> void" }
+            if expr.str_val == "io" or expr.str_val == "mem" or expr.str_val == "fs" or expr.str_val == "str" or expr.str_val == "sys" or expr.str_val == "thread" or expr.str_val == "math" or expr.str_val == "time" or expr.str_val == "os" or expr.str_val == "simd" or expr.str_val == "shelf" or expr.str_val == "map" { return expr.str_val }
+            diag_with_ident_hint(st, expr.line, expr.col, expr.str_val); st.error_count += 1
+            return "unknown"
+        }
+        check_global_privacy(st, sym, expr.str_val, expr.line, expr.col)
+        return sym.type_name
+    }
+
+    if expr.kind == EXPR_MEMBER {
+        if expr.target.kind == EXPR_IDENT and expr.target.str_val == "math" and find_kind(st, expr.target.str_val) == null { return check_math_constant(st, expr) }; if expr.target.kind == EXPR_IDENT and expr.target.str_val == "time" and find_kind(st, expr.target.str_val) == null { return check_time_constant(st, expr) }; if expr.target.kind == EXPR_IDENT and expr.target.str_val == "os" and find_kind(st, expr.target.str_val) == null { return check_os_constant(st, expr) }; if expr.target.kind == EXPR_IDENT and expr.target.str_val == "fs" and find_kind(st, expr.target.str_val) == null { return check_fs_constant(st, expr) }; if expr.target.kind == EXPR_IDENT and expr.target.str_val == "simd" and find_kind(st, expr.target.str_val) == null { return check_simd_constant(st, expr) }
+        if expr.target.kind == EXPR_IDENT {
+            let g_sym = find_aliased_global(st, expr.target.str_val, expr.member_name, expr.line, expr.col)
+            if g_sym != null { return g_sym.type_name }
+            let k_sym = find_kind(st, expr.target.str_val)
+            if k_sym != null {
+                check_kind_privacy(st, k_sym, expr.target.str_val, expr.line, expr.col)
+                let v_sym = find_variant(k_sym, expr.member_name)
+                if v_sym != null { return k_sym.name }
+                report_unknown_kind_variant(k_sym, expr.line, expr.col, expr.member_name); st.error_count += 1; return "unknown"
+            }
+        }
+        let target_type = infer_expr_type(st, expr.target)
+        let clean_type = resolve_import_rename(st, st.current_file, strip_pointer_prefix(target_type))
+        if is_optional_type(target_type) {
+            if expr.member_name == "has" { return "bool" }
+            if expr.member_name == "val" { return optional_inner_type(target_type) }
+            mut emsb = create_sb(str.len(expr.member_name) + str.len(target_type) + 80)
+            sb_append_str(@emsb, "[VELO-E0036] Cannot access member '")
+            sb_append_str(@emsb, expr.member_name)
+            sb_append_str(@emsb, "' on optional type '")
+            sb_append_str(@emsb, target_type)
+            sb_append_str(@emsb, "' without unwrapping (use '?\\?', '!', or '.val')")
+            report_error("semantic", expr.line, expr.col, sb_to_string(@emsb))
+            st.error_count += 1
+            return "unknown"
+        }
+        if is_or_type(target_type) {
+            if expr.member_name == "ok" { return "bool" }
+            if expr.member_name == "val" { return or_type_success(target_type) }
+            if expr.member_name == "err" { return or_type_error(target_type) }
+            report_error("semantic", expr.line, expr.col, "Outcome type only provides .ok, .val, and .err"); st.error_count += 1; return "unknown"
+        }
+        if target_type == "dyn" { report_error("semantic", expr.line, expr.col, dyn_gate_error()); st.error_count += 1; return "unknown" } // 5.2 slice 2: raw dyn exposes no members — cast (as) first; Stage 1 raises the same words
+        if is_shelf_type(target_type) { return check_shelf_member_access(st, expr) } // 5.2: shelf property reads (len = usize; others are loud errors)
+        if is_map_type(target_type) { return check_map_member_access(st, expr) } // 5.2 slice 6: len = usize; others name the map surface
+        if is_ring_type(target_type) or is_bitset_type(target_type) { return check_coll9_member_access(st, expr) } // 5.2 slice 9
+        if is_simd_type(clean_type) { return check_simd_member_access(st, expr, clean_type) }
+        if is_fixed_array_type(clean_type) { return check_array_member_access(st, expr, clean_type) }
+        if is_tuple_type(clean_type) { return check_tuple_member_access(st, expr, clean_type) }
+        let st_sym = find_struct(st, clean_type)
+        if st_sym == null { report_error("semantic", expr.line, expr.col, "[VELO-E0032] Member access on non-struct type"); st.error_count += 1; return "unknown" }
+        let f_sym = find_struct_field(st_sym, expr.member_name)
+        if f_sym == null { diag_with_field_hint(st_sym, expr.line, expr.col, "VELO-E0031", expr.member_name); st.error_count += 1; return "unknown" }
+        if str.len(target_type) > 0 and target_type[0] == '@' and st.strict_safety and st.current_unsafe_depth <= 0 {
+            diag("VELO-E0020", expr.line, expr.col); st.error_count += 1
+        }
+        return f_sym.type_name
+    }
+
+    if expr.kind == EXPR_INDEX {
+        let target_type = infer_expr_type(st, expr.target); let clean_type = strip_pointer_prefix(target_type)
+        if is_simd_type(clean_type) { return check_simd_index(st, expr, clean_type) }
+        if is_shelf_type(target_type) { return check_shelf_index_read(st, expr) } // 5.2: bounds are runtime-checked; index type here
+        if is_map_type(target_type) { return check_map_index_read(st, expr) } // 5.2 slice 6: strict key; the miss fatal is runtime
+        if is_ring_type(target_type) or is_bitset_type(target_type) { return check_coll9_index(st, expr) } // 5.2 slice 9: no subscript
+        if is_fixed_array_type(clean_type) { return check_array_index(st, expr, clean_type) }
+        if target_type == "string" { return "u8" }
+        if str.len(target_type) > 0 and target_type[0] == '@' {
+            if st.strict_safety and st.current_unsafe_depth <= 0 {
+                diag("VELO-E0020", expr.line, expr.col); st.error_count += 1
+            }
+            return strip_pointer_prefix(target_type)
+        }
+        report_error("semantic", expr.line, expr.col, "[VELO-E0035] Cannot index non-pointer / non-string type"); st.error_count += 1; return "unknown"
+    }
+
+    if expr.kind == EXPR_DEREF {
+        let sub_type = infer_expr_type(st, expr.operand)
+        if str.len(sub_type) > 0 and sub_type[0] == '@' {
+            if st.strict_safety and st.current_unsafe_depth <= 0 and not expr.bool_val {
+                diag("VELO-E0020", expr.line, expr.col); st.error_count += 1
+            }
+            return strip_pointer_prefix(sub_type)
+        }
+        report_error("semantic", expr.line, expr.col, "[VELO-E0035] Cannot dereference non-pointer value"); st.error_count += 1; return "unknown"
+    }
+
+    if expr.kind == EXPR_ADDRESS_OF { return prepend_pointer_prefix(infer_expr_type(st, expr.operand)) }
+    if expr.kind == EXPR_CAST {
+        let src_ty = infer_expr_type(st, expr.operand); let dst_ty = expr.type_name
+        if src_ty == "dyn" { check_dyn_unbox_target(st, dst_ty, expr.line, expr.col); return dst_ty }
+        if is_dyn_pact_type(dst_ty) { dyn_pact_check_coercion(st, dst_ty, src_ty, expr.line, expr.col); return dst_ty }
+        if not is_known_type(st, dst_ty) { report_error("semantic", expr.line, expr.col, "[VELO-E0043] Unknown target type '{dst_ty}' in 'as' cast"); st.error_count += 1; return "unknown" }
+        let dst_is_ptr = (str.len(dst_ty) > 0 and dst_ty[0] == '@') or dst_ty == "string"
+        if is_int_type(src_ty) and dst_is_ptr and st.strict_safety and st.current_unsafe_depth <= 0 {
+            report_error("semantic", expr.line, expr.col, "[VELO-E0042] Integer-to-pointer cast requires an 'unsafe { ... }' block when compiling with --strict-safety."); st.error_count += 1
+        }
+        if src_ty != "unknown" and src_ty != dst_ty and dst_ty != "dyn" and (find_struct(st, src_ty) != null or find_struct(st, dst_ty) != null) {
+            report_error("semantic", expr.line, expr.col, "[VELO-E0043] Incompatible 'as' cast from '{src_ty}' to '{dst_ty}'"); st.error_count += 1
+        }
+        return dst_ty
+    }
+
+    if expr.kind == EXPR_CALL {
+        if is_module_alias_call(st, expr) { return check_aliased_member_call(st, expr) }
+        if expr.callee.kind == EXPR_MEMBER { // builtin intrinsics + str/sys receivers ride the member path
+            let target = expr.callee.target; let member = expr.callee.member_name
+            if target.kind == EXPR_IDENT {
+                if target.str_val == "mem" { return check_mem_call_ret(st, expr, member) }
+                if target.str_val == "thread" {
+                    if !check_thread_call(st, expr, member) { return "unknown" }; if member == "spawn" { return "@Thread" }; if member == "join" { return "i32" }; if member == "mutex" { return "@Mutex" }; return "void"
+                }
+                if target.str_val == "fs" { return check_fs_call(st, expr, member) }
+                if target.str_val == "str" { return check_str_call(st, expr, member) }
+                if target.str_val == "io" { return check_io_call(st, expr, member) }
+                if target.str_val == "math" { return check_math_call(st, expr, member) }; if target.str_val == "time" { return check_time_call(st, expr, member) }; if target.str_val == "os" { return check_os_call(st, expr, member) }; if target.str_val == "simd" { return check_simd_call(st, expr, member) }; if target.str_val == "shelf" { return check_shelf_module_call(st, expr, member) }; if target.str_val == "map" { return check_map_module_call(st, expr, member) }
+            }
+            mut target_type = "unknown"
+            if target != null { target_type = infer_expr_type(st, target) }
+            if is_shelf_type(target_type) { return check_shelf_member_call(st, expr) }
+            if is_map_type(target_type) { return check_map_member_call(st, expr) }
+            if is_ring_type(target_type) or is_bitset_type(target_type) { return check_coll9_member_call(st, expr) }
+            if is_or_type(target_type) { return check_or_member_call(st, expr) }
+            if is_dyn_pact_type(target_type) { return check_dyn_pact_method_call(st, expr, target_type) }
+            if target != null and target.kind == EXPR_IDENT {
+                let k_sym = find_kind(st, target.str_val)
+                if k_sym != null {
+                    let v_sym = find_variant(k_sym, member)
+                    if v_sym != null { return check_variant_constructor(st, expr, k_sym, v_sym) }
+                }
+            }
+            let clean_type = strip_pointer_prefix(target_type)
+            let st_sym = find_struct(st, clean_type)
+            if st_sym != null and find_struct_field(st_sym, expr.callee.member_name) != null {
+                let f_sym = find_struct_field(st_sym, expr.callee.member_name)
+                if is_act_type(f_sym.type_name) { return check_act_call(st, expr, f_sym.type_name) }
+            }
+            mut fn_sym = find_function(st, dyn_method_symbol_name(clean_type, expr.callee.member_name))
+            if fn_sym == null { fn_sym = find_function(st, expr.callee.member_name) }
+            if fn_sym != null {
+                check_fn_privacy(st, fn_sym, expr.callee.member_name, expr.line, expr.col)
+                if fn_sym.first_param != null { check_method_receiver(st, expr.callee.target, target_type, fn_sym.first_param.type_name) }
+                mut pcur = fn_sym.first_param
+                if pcur != null { pcur = pcur.next }
+                check_method_call_mismatch(st, expr, fn_sym, pcur)
+                return fn_sym.return_type
+            }
+        }
+        if expr.callee.kind == EXPR_IDENT and expr.callee.str_val == "assert" {
+            if expr.arg_count < 1 or expr.arg_count > 2 { report_error("semantic", expr.line, expr.col, "assert takes 1 or 2 arguments"); st.error_count += 1 }
+            if expr.first_arg != null {
+                let ct = infer_expr_type(st, expr.first_arg)
+                if ct != "bool" and ct != "unknown" { report_error("semantic", expr.line, expr.col, "assert condition must be a boolean expression"); st.error_count += 1 }
+                if expr.first_arg.next != null and infer_expr_type(st, expr.first_arg.next) != "string" { report_error("semantic", expr.line, expr.col, "assert message must be a string"); st.error_count += 1 }
+            }
+            return "void"
+        }
+        if expr.callee.kind == EXPR_IDENT and is_reflect_builtin(expr.callee.str_val) { return check_reflect_builtin(st, expr) }
+        if expr.callee.kind == EXPR_IDENT and is_simd_constructor(expr.callee.str_val) { return check_simd_constructor(st, expr) }
+        if expr.callee.kind == EXPR_IDENT and expr.callee.str_val == "sizeof" { if expr.arg_count != 1 { report_error("semantic", expr.line, expr.col, "sizeof takes exactly 1 argument"); st.error_count += 1 }; return "usize" }
+        if expr.callee.kind == EXPR_IDENT and is_mmio_builtin(expr.callee.str_val) { return check_mmio_builtin(st, expr) }
+        if expr.callee.kind == EXPR_IDENT {
+            let ren_callee = resolve_import_rename(st, st.current_file, expr.callee.str_val)
+            let fn_sym = find_function(st, ren_callee)
+            if fn_sym != null {
+                check_fn_privacy(st, fn_sym, expr.callee.str_val, expr.line, expr.col)
+                if fn_sym.is_extern and st.strict_safety and st.current_unsafe_depth <= 0 {
+                    report_error("semantic", expr.line, expr.col, "Call to foreign 'extern act' requires an 'unsafe { ... }' block when compiling with --strict-safety."); st.error_count += 1
+                }
+                check_fn_call_mismatch(st, expr, fn_sym)
+                check_shelf_call_args(st, expr, fn_sym) // 5.2: shelf elems must string-match
+                check_map_call_args(st, expr, fn_sym) // 5.2 slice 6: maps match BOTH slots
+                return fn_sym.return_type
+            }
+            let var_sym = resolve_variable(st, expr.callee.str_val)
+            if var_sym != null and is_act_type(var_sym.type_name) { return check_act_call(st, expr, var_sym.type_name) }
+            if var_sym != null and is_closure_type(var_sym.type_name) { return check_act_call(st, expr, closure_inner_act_type(var_sym.type_name)) }
+            diag_with_fn_hint(st, expr.line, expr.col, expr.callee.str_val)
+            st.error_count += 1
+            return "unknown"
+        }
+
+        let callee_type = infer_expr_type(st, expr.callee)
+        if is_act_type(callee_type) { return check_act_call(st, expr, callee_type) }
+        if is_closure_type(callee_type) { return check_act_call(st, expr, closure_inner_act_type(callee_type)) }
+        return "unknown"
+    }
+
+    if expr.kind == EXPR_STRUCT_LIT {
+        return check_struct_literal(st, expr)
+    }
+
+    if expr.kind == EXPR_BINARY {
+        check_div_zero_expr(st, expr)
+        if expr.type_name != null and str.len(expr.type_name) > 0 { return expr.type_name }
+        let left_type = infer_expr_type(st, expr.left); let right_type = infer_expr_type(st, expr.right)
+        // 5.2 slice 8: raw dyn arithmetic/compares auto-unbox; the concrete mixed-compare and string-concat walls live in dyn_checks.vl too
+        let bin_t = check_dyn_binary(st, expr, left_type, right_type); if bin_t != null { return bin_t }
+        let s_bin = check_simd_binary(st, expr, left_type, right_type); if s_bin != null { return s_bin }
+        let is_l_ptr = str.len(left_type) > 0 and left_type[0] == '@'
+        let is_r_ptr = str.len(right_type) > 0 and right_type[0] == '@'
+        if (is_l_ptr or is_r_ptr) and (expr.op == TOK_PLUS or expr.op == TOK_MINUS) {
+            if st.strict_safety and st.current_unsafe_depth <= 0 {
+                report_error("semantic", expr.line, expr.col, "[VELO-E0042] Pointer arithmetic requires an 'unsafe { ... }' block when compiling with --strict-safety."); st.error_count += 1
+            }
+            if is_l_ptr and is_int_type(right_type) { return left_type }
+            if is_r_ptr and is_int_type(left_type) { return right_type }
+            if is_l_ptr and is_r_ptr and expr.op == TOK_MINUS { return "isize" }
+        }
+        if expr.op == TOK_OR and is_or_type(left_type) {
+            let succ_t = or_type_success(left_type)
+            if is_or_type(right_type) {
+                let r_succ = or_type_success(right_type)
+                if not types_are_compatible(succ_t, r_succ) {
+                    report_error("semantic", expr.line, expr.col, "[VELO-E0041] Chained 'or' outcome success types are incompatible: expected '{succ_t}', got '{r_succ}'"); st.error_count += 1
+                }
+                return right_type
+            }
+            try_adapt_int_literal(st, succ_t, expr.right, expr.line, expr.col)
+            let rt = infer_expr_type(st, expr.right)
+            if not types_are_compatible(succ_t, rt) {
+                report_error("semantic", expr.line, expr.col, "[VELO-E0041] Fallback type mismatch for 'or' expression: expected '{succ_t}', got '{rt}'"); st.error_count += 1
+            }
+            return succ_t
+        }
+        if expr.op == TOK_DOUBLE_QUESTION {
+            if not is_optional_type(left_type) {
+                report_error("semantic", expr.line, expr.col, "[VELO-E0041] Left operand of '??' must be an optional type")
+                st.error_count += 1
+                return left_type
+            }
+            let inner_t = optional_inner_type(left_type)
+            try_adapt_int_literal(st, inner_t, expr.right, expr.line, expr.col)
+            let rt = infer_expr_type(st, expr.right)
+            if not types_are_compatible(inner_t, rt) {
+                report_error("semantic", expr.line, expr.col, "[VELO-E0041] Right operand of '??' is incompatible with optional unwrapped type"); st.error_count += 1
+            }
+            return inner_t
+        }
+        let op_fn = find_binary_op(st, expr.op, left_type, right_type); if op_fn != null { return op_fn.return_type }
+        if expr.op == TOK_EQ or expr.op == TOK_NEQ or expr.op == TOK_LT or expr.op == TOK_LTE or expr.op == TOK_GT or expr.op == TOK_GTE or expr.op == TOK_AND or expr.op == TOK_OR { return "bool" }
+        return adapt_binary_int_operands(st, expr, left_type, right_type)
+    }
+
+    if expr.kind == EXPR_UNARY {
+        mut neg_t = ""
+        if try_infer_neg_int_expr_type(st, expr, @neg_t) { return neg_t }
+        let sub_type = infer_expr_type(st, expr.operand)
+        if sub_type == "dyn" { report_error("semantic", expr.line, expr.col, dyn_gate_error()); st.error_count += 1; return "unknown" } // slice 2: unbox with `as` first
+        let s_un = check_simd_unary(st, expr, sub_type); if s_un != null { return s_un }
+        let op_fn = find_unary_op(st, expr.op, sub_type); if op_fn != null { return op_fn.return_type }
+        if expr.op == TOK_NOT { return "bool" }
+        return sub_type
+    }
+
+    if expr.kind == EXPR_OR_RETURN { return check_or_return_expr(st, expr) }
+
+    if expr.kind == EXPR_OR_CATCH { return check_or_catch_expr(st, expr) }
+
+    if expr.kind == EXPR_UNWRAP {
+        let op_type = infer_expr_type(st, expr.operand)
+        if is_or_type(op_type) { return or_type_success(op_type) }
+        if not is_optional_type(op_type) {
+            report_error("semantic", expr.line, expr.col, "[VELO-E0038] Cannot unwrap non-optional type with '!'")
+            st.error_count += 1
+            return op_type
+        }
+        return optional_inner_type(op_type)
+    }
+
+    if expr.kind == EXPR_IF {
+        require_bool_condition(st, expr.left)
+        enter_scope(st); apply_flow_narrowing(st, expr.left, true); let then_type = infer_expr_type(st, expr.right); exit_scope(st)
+        enter_scope(st); apply_flow_narrowing(st, expr.left, false); let else_type = infer_expr_type(st, expr.operand); exit_scope(st)
+        let is_t1_null = (then_type == "@void" or then_type == "null")
+        let is_t2_null = (else_type == "@void" or else_type == "null")
+        if not is_t1_null and not is_t2_null and not types_are_compatible(then_type, else_type) and not types_are_compatible(else_type, then_type) {
+            mut sb = create_sb(96); sb_append_str(@sb, "[VELO-E0039] Incompatible branch types in if-expression: '"); sb_append_str(@sb, then_type); sb_append_str(@sb, "' vs '"); sb_append_str(@sb, else_type); sb_append_str(@sb, "'")
+            report_error("semantic", expr.line, expr.col, sb_to_string(@sb)); st.error_count += 1
+            return "unknown"
+        }
+        let res_type = widen_if_branch_types(then_type, else_type)
+        expr.type_name = res_type
+        return res_type
+    }
+
+    return "unknown"
+}
+
+// Enforces that an expression evaluating as a condition is of type 'bool'.
+act require_bool_condition(st: @SymbolTable, expr: @ExprNode) -> bool {
+    if expr == null { return false }
+    let cond_t = infer_expr_type(st, expr)
+    if cond_t == "bool" { return true }
+    if cond_t != "unknown" or st.error_count == 0 {
+        mut sb = create_sb(96)
+        sb_append_str(@sb, "[VELO-E0034] Condition must be of type 'bool', got '")
+        sb_append_str(@sb, cond_t)
+        sb_append_char(@sb, '\'')
+        report_error("semantic", expr.line, expr.col, sb_to_string(@sb))
+        st.error_count += 1
+    }
+    return false
+}

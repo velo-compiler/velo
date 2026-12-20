@@ -82,7 +82,7 @@ def test_lexer_overflow_reports_diagnostic(monkeypatch, tmp_path_factory):
     src_dir = out_dir / "src"
     shutil.copytree(REPO_ROOT / "src", src_dir)
 
-    driver_vl = src_dir / "backend" / "driver.vl"
+    driver_vl = src_dir / "backend" / "driver" / "driver.vl"
     text = driver_vl.read_text(encoding="utf-8")
     patched = text.replace("create_lexer(source, slen, cap)", "create_lexer(source, slen, 100)")
     assert patched != text, "create_lexer call drifted; update the saturation patch"

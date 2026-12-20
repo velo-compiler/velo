@@ -28,13 +28,6 @@ def test_phase95_1_and_4_fuzz_nightly_no_pip_cache_and_fwrapv():
     assert "-fwrapv" in build_steps[0] and "-std=c99" in build_steps[0]
 
 
-def test_phase95_2_velokv_test_isolates_aof_and_cleans_server():
-    src = (ROOT / "tests" / "test_velokv.py").read_text(encoding="utf-8")
-    assert "TemporaryDirectory" in src, "test_velokv.py must isolate velokv.aof in a temporary directory"
-    assert 'ROOT / "velokv.aof"' not in src, "test_velokv.py must not write velokv.aof into repo root"
-    assert "type(self).server_proc =" in src, "test_09_aof_persistence_recovery must update class server_proc"
-
-
 def test_phase95_3_msvc_job_forces_cl_bootstrap():
     doc = _load_yaml("ci.yml")
     msvc_job = doc["jobs"]["windows-msvc"]

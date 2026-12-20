@@ -28,7 +28,7 @@ def get_build_env():
 
 def test_structural_intrinsic_emitter_consolidation():
     """Verify that intrinsic_emitter.vl exists and sliver modules are consolidated forwarders."""
-    emitter_path = SRC_BACKEND / "intrinsic_emitter.vl"
+    emitter_path = SRC_BACKEND / "codegen" / "intrinsic_emitter.vl"
     assert emitter_path.exists()
     emitter_src = emitter_path.read_text(encoding="utf-8")
     assert "act intrinsic_c_target(" in emitter_src
@@ -37,7 +37,7 @@ def test_structural_intrinsic_emitter_consolidation():
 
     # fs_gen, os_gen, time_gen must be thin forwarders under 25 lines
     for mod_name in ["fs_gen.vl", "os_gen.vl", "time_gen.vl"]:
-        path = SRC_BACKEND / mod_name
+        path = SRC_BACKEND / "emit" / mod_name
         assert path.exists()
         lines = path.read_text(encoding="utf-8").splitlines()
         assert len(lines) <= 25, f"{mod_name} should be a thin forwarder, got {len(lines)} lines"
@@ -45,7 +45,7 @@ def test_structural_intrinsic_emitter_consolidation():
         assert "emit_intrinsic_call" in content
 
     # codegen_call must dispatch via emit_intrinsic_call
-    call_src = (SRC_BACKEND / "codegen_call.vl").read_text(encoding="utf-8")
+    call_src = (SRC_BACKEND / "codegen" / "codegen_call.vl").read_text(encoding="utf-8")
     assert "emit_intrinsic_call(sb, st, target.str_val, member, expr)" in call_src
 
 
