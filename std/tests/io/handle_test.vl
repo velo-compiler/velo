@@ -32,7 +32,9 @@ act test_invalid_handles() -> bool {
     let bad_zero = FileHandle { os_handle: 0 }
     let bad_inv = FileHandle { os_handle: INVALID_HANDLE }
 
-    if io_is_valid_handle(bad_zero) { return false }
+    when target_os == "windows" {
+        if io_is_valid_handle(bad_zero) { return false }
+    }
     if io_is_valid_handle(bad_inv) { return false }
 
     let dummy = "test"

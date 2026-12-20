@@ -16,6 +16,7 @@ The last row is the important one: a release script that packages a tree which
 fails its own gates is worse than no release script.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -184,6 +185,8 @@ def test_committed_bootstrap_matches_relative_invocation(tmp_path):
         pytest.skip("compiler binary not built")
 
     fresh = tmp_path / "fresh.c"
+    env = os.environ.copy()
+    env["VELO_TARGET_PLATFORM"] = "windows"
     res = sp.run(
         [str(velo), "emit-c", "src/main.vl", "-o", str(fresh)],
         cwd=str(root),
@@ -191,8 +194,9 @@ def test_committed_bootstrap_matches_relative_invocation(tmp_path):
         text=True,
         encoding="utf-8",
         errors="replace",
+        env=env,
     )
     assert res.returncode == 0, res.stderr
-    assert hashlib.sha256(fresh.read_bytes()).hexdigest() == hashlib.sha256(
-        (root / "bootstrap.c").read_bytes()
+    assert hashlib.sha256(fresh.read_bytes().replace(b"\r\n", b"\n")).hexdigest() == hashlib.sha256(
+        (root / "bootstrap.c").read_bytes().replace(b"\r\n", b"\n")
     ).hexdigest(), "bootstrap.c must equal relative emit-c output"

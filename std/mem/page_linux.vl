@@ -1,22 +1,22 @@
 // Raw OS virtual memory page allocator for Linux / POSIX.
 // Backed directly by Linux kernel syscalls (mmap/munmap).
 
-// Linux mmap constants
-view let PROT_READ: i32 = 1
-view let PROT_WRITE: i32 = 2
-view let MAP_PRIVATE: i32 = 2
-view let MAP_ANONYMOUS: i32 = 32
+// Linux mmap constants (prefixed to avoid C <sys/mman.h> macro collisions)
+view let VELO_PROT_READ: i32 = 1
+view let VELO_PROT_WRITE: i32 = 2
+view let VELO_MAP_PRIVATE: i32 = 2
+view let VELO_MAP_ANONYMOUS: i32 = 32
 
 // Foreign interface to Linux virtual memory services
-view extern act mmap(addr: @u8, length: usize, prot: i32, flags: i32, fd: i32, offset: usize) -> @u8
-view extern act munmap(addr: @u8, length: usize) -> i32
+view extern act velo_posix_mmap(addr: @u8, length: usize, prot: i32, flags: i32, fd: i32, offset: usize) -> @u8
+view extern act velo_posix_munmap(addr: @u8, length: usize) -> i32
 
 // Allocates raw zero-initialized virtual memory pages directly from the Linux kernel.
 view act os_page_alloc(size_bytes: usize) -> @u8 {
     if size_bytes == 0 {
         return null
     }
-    let ptr = mmap(null, size_bytes, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS, -1, 0)
+    let ptr = velo_posix_mmap(null, size_bytes, VELO_PROT_READ | VELO_PROT_WRITE, VELO_MAP_PRIVATE | VELO_MAP_ANONYMOUS, -1, 0)
     if (ptr as usize) == (0 - 1) as usize {
         return null
     }
@@ -28,6 +28,6 @@ view act os_page_free(ptr: @u8, size_bytes: usize) -> bool {
     if ptr == null {
         return false
     }
-    let res = munmap(ptr, size_bytes)
+    let res = velo_posix_munmap(ptr, size_bytes)
     return res == 0
 }

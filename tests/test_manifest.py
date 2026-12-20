@@ -195,7 +195,8 @@ act main() {
     p1_build = _run_stage1(["pkg", "build", m_path])
     assert p1_build.returncode == 0, f"Stage 1 pkg build failed:\n{p1_build.stderr}"
     assert "[Velo] Successfully built binary!" in p1_build.stdout
-    exe1 = proj_dir / "mini_calc.exe"
+    exe_ext = ".exe" if sys.platform == "win32" else ""
+    exe1 = proj_dir / f"mini_calc{exe_ext}"
     assert exe1.exists()
     run1 = subprocess.run([str(exe1)], capture_output=True, text=True, encoding="utf-8", errors="replace")
     assert run1.returncode == 0
@@ -269,7 +270,8 @@ act main() {
 }
 """)
 
-    expected_exe = bin_dir / "auto_bin_app.exe"
+    exe_ext = ".exe" if sys.platform == "win32" else ""
+    expected_exe = bin_dir / f"auto_bin_app{exe_ext}"
 
     # Stage 1: should place into bin/ directory automatically
     p1 = _run_stage1(["pkg", "build", m_path])

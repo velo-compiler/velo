@@ -45,7 +45,7 @@ act resolve_default_output_exe(m_dir: string, pkg_name: string) -> string {
     let bin_dir = path_join_str(m_dir, "bin")
     mut name_sb = create_sb(64)
     sb_append_str(@name_sb, pkg_name)
-    sb_append_str(@name_sb, ".exe")
+    if is_windows_platform() { sb_append_str(@name_sb, ".exe") }
     let exe_name = sb_to_string(@name_sb)
     if fs_is_dir(bin_dir) {
         return path_join_str(bin_dir, exe_name)
@@ -358,7 +358,7 @@ act handle_pkg_command(argc: i32, argv: @string, unsafe_index: bool) -> i32 {
         mut exe_sb = create_sb(128)
         sb_append_str(@exe_sb, ".velo_cache/")
         sb_append_str(@exe_sb, m.pkg.name)
-        sb_append_str(@exe_sb, ".exe")
+        if is_windows_platform() { sb_append_str(@exe_sb, ".exe") }
         let run_exe_path = sb_to_string(@exe_sb)
 
         mut ok = false

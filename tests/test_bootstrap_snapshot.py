@@ -85,17 +85,21 @@ def test_bootstrap_c_compilation(tmp_path):
 def test_bootstrap_c_determinism(tmp_path):
     """Verify that bootstrap.c matches the current emit-c -o output of src/main.vl."""
     fresh_c = tmp_path / "fresh_bootstrap.c"
+    env = get_env()
+    # The checked-in bootstrap.c snapshot is emitted targeting Windows platform modules;
+    # pin VELO_TARGET_PLATFORM=windows so Linux/macOS hosts verify exact byte parity too.
+    env["VELO_TARGET_PLATFORM"] = "windows"
     res = subprocess.run(
         [str(VELO_EXE), "emit-c", "src/main.vl", "-o", str(fresh_c)],
         cwd=str(REPO_ROOT),
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
-        env=get_env()
+        env=env
     )
     assert res.returncode == 0, f"emit-c failed:\n{res.stderr}"
     assert fresh_c.exists(), "fresh_bootstrap.c was not created"
-    current_sha256 = hashlib.sha256(fresh_c.read_bytes()).hexdigest()
-    bootstrap_sha256 = hashlib.sha256(BOOTSTRAP_C.read_bytes()).hexdigest()
+    current_sha256 = hashlib.sha256(fresh_c.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+    bootstrap_sha256 = hashlib.sha256(BOOTSTRAP_C.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
     assert current_sha256 == bootstrap_sha256, (
         f"bootstrap.c is out of sync with current src/main.vl emit-c output!\n"
         f"Current SHA256:   {current_sha256}\n"

@@ -124,7 +124,7 @@ view act manifest_resolve_dep_full(m_dir: string, dep: @DependencySpec, insecure
         // 2. Clone if destination directory does not exist
         if !fs_exists(dest_path) {
             mut clone_sb = create_sb(512)
-            sb_append_str(@clone_sb, "git clone --depth 1")
+            sb_append_str(@clone_sb, "git -c core.askPass=true -c credential.helper= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 clone --depth 1")
             if dep.tag != null and str.len(dep.tag) > 0 {
                 sb_append_str(@clone_sb, " --branch ")
                 sb_append_str(@clone_sb, quote_path(dep.tag))
@@ -270,7 +270,7 @@ view act manifest_resolve_dep_full(m_dir: string, dep: @DependencySpec, insecure
         let curl_err_file = path_join_str(deps_parent, dep.name + "_curl_err.tmp")
 
         mut curl_sb = create_sb(512)
-        sb_append_str(@curl_sb, "curl -sSf -L")
+        sb_append_str(@curl_sb, "curl -sSf -L --connect-timeout 10 --max-time 30")
         if insecure {
             sb_append_str(@curl_sb, " -k")
         }

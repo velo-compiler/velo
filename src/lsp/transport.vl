@@ -233,7 +233,7 @@ act lsp_path_to_uri(path: string) -> string {
     sb_append_str(@sb, "file:///")
     let plen = str.len(path)
     mut start_idx: usize = 0
-    if plen > 2 and path[0] == '/' and path[2] == ':' {
+    if plen > 0 and path[0] == '/' {
         start_idx = 1
     }
     mut i: usize = start_idx

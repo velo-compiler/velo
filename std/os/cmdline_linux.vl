@@ -1,7 +1,9 @@
 // std.os.args_linux — Linux native command-line retrieval via /proc/self/cmdline fallback.
 // Zero C runtime dependencies.
 
+view extern act velo_os_raw_cmdline() -> string
+
 // Retrieves the raw command line string of the calling process on Linux.
 view act os_raw_cmdline() -> string {
-    return ""
+    return velo_os_raw_cmdline()
 }

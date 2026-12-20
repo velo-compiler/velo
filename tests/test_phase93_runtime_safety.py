@@ -209,9 +209,9 @@ def test_phase93_5_and_9_c_runtime_guards(tmp_path):
     c_exe = tmp_path / ("rt_guards.exe" if os.name == "nt" else "rt_guards")
     cap_file = (tmp_path / "cap.txt").as_posix()
     c_test.write_text(
+        '#include "velo_runtime.h"\n'
         '#include <math.h>\n'
         '#include <limits.h>\n'
-        '#include "velo_runtime.h"\n'
         'int main(void) {\n'
         '    if (VELO_ZONE_BUFFER_SIZE != (64 * 1024 * 1024)) return 1;\n'
         '    double fm = velo_dyn_fmod(1e20, 3.0);\n'

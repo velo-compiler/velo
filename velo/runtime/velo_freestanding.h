@@ -64,6 +64,23 @@ void velo_kernel_panic(const char* msg) {
 #ifndef VELO_HOST_PLATFORM_DEFINED
 #define VELO_HOST_PLATFORM_DEFINED
 static inline const char* velo_host_platform(void) { return "unknown"; }
+static inline const char* velo_host_arch(void) {
+#if defined(__aarch64__) || defined(_M_ARM64)
+    return "aarch64";
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__amd64__)
+    return "x86_64";
+#elif defined(__riscv) && (__riscv_xlen == 64)
+    return "riscv64";
+#elif defined(__wasm32__)
+    return "wasm32";
+#elif defined(__i386__) || defined(_M_IX86)
+    return "x86";
+#elif defined(__arm__) || defined(_M_ARM)
+    return "arm";
+#else
+    return "x86_64";
+#endif
+}
 #endif
 
 /* ============================================================================

@@ -91,10 +91,15 @@ act main() -> i32 {
 def test_dynamic_index_write_oob_unsafe_opt_out(tmp_path, mode):
     """Exact probe with --unsafe-array-index asserts the unchecked path for parity with shelf policy."""
     code = """
+data BufWithPad {
+    buf: [4]i32
+    pad: [8]i32
+}
+
 act main() -> i32 {
-    mut buf: [4]i32
+    mut s: BufWithPad
     mut i: i32 = 7
-    buf[i] = 1
+    s.buf[i] = 1
     return 0
 }
 """

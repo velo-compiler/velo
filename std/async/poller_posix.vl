@@ -10,7 +10,7 @@ view data PollFd {
     revents: i16
 }
 
-view extern act poll(fds: @PollFd, nfds: u32, timeout: i32) -> i32
+view extern act velo_posix_poll(fds: @void, nfds: u32, timeout: i32) -> i32
 
 view let POLLIN_POSIX: i16 = 1
 view let POLLOUT_POSIX: i16 = 4
@@ -157,7 +157,7 @@ view act poller_poll(p: @Poller, timeout_ms: i32, out_events: @AsyncEvent, max_e
         return 0
     }
 
-    let rc = poll(p.fds, p.count as u32, timeout_ms)
+    let rc = velo_posix_poll(p.fds as @void, p.count as u32, timeout_ms)
     if rc <= 0 { return 0 }
 
     mut out_count: usize = 0

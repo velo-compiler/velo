@@ -133,7 +133,7 @@ act parse_unary(p: @Parser) -> @ExprNode {
         let operand = parse_unary(p)
         if operand == null { return null }
         if op_tok.kind == TOK_AT {
-            if operand.kind == EXPR_CAST and str.starts_with(operand.type_name, "dyn ") {
+            if operand.kind == EXPR_CAST and operand.type_name != null and str.starts_with(operand.type_name, "dyn ") {
                 let inner = make_address_of_expr(operand.operand, op_tok.line, op_tok.col)
                 return make_cast_expr(inner, operand.type_name, operand.line, operand.col)
             }

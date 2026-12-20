@@ -15,6 +15,7 @@ Verifies:
 
 import os
 import subprocess
+import sys
 import time
 from pathlib import Path
 import pytest
@@ -93,7 +94,8 @@ def test_cache_initial_build_and_cache_hit(tmp_path):
     assert hash1 and len(hash1) == 64, f"Invalid SHA-256 hash: {hash1}"
 
     # Verify cached artifact exists in .velo_cache/
-    cached_exe = CACHE_DIR / f"main_{hash1}.exe"
+    exe_ext = ".exe" if sys.platform == "win32" else ""
+    cached_exe = CACHE_DIR / f"main_{hash1}{exe_ext}"
     assert cached_exe.is_file(), f"Cached executable not found: {cached_exe}"
 
     exe_mtime1 = out_exe.stat().st_mtime_ns

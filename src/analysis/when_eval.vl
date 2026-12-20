@@ -8,6 +8,8 @@ use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "../backend/platform_resolve.vl"
 
+extern act velo_host_arch() -> string
+
 mut g_when_debug: bool = false
 mut g_when_release: bool = false
 mut g_when_target_triple: string = ""
@@ -116,7 +118,7 @@ act when_resolve_target_arch() -> string {
     if env_arch != null and str.len(env_arch) > 0 {
         return env_arch
     }
-    return "x86_64"
+    return velo_host_arch()
 }
 
 act eval_when_str(e: @ExprNode, file_path: string, errs: @usize) -> string {

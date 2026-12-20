@@ -210,9 +210,11 @@ act main() -> i32 {
     // std.async: event loop and IOCP
     mut el = loop_create()
     defer loop_free(@el)
-    mut iocp = iocp_create(1 as u32)
-    if !iocp_is_valid(@iocp) { return 63 }
-    iocp_close(@iocp)
+    when target_os == "windows" {
+        mut iocp = iocp_create(1 as u32)
+        if !iocp_is_valid(@iocp) { return 63 }
+        iocp_close(@iocp)
+    }
 
     println_str("PASS: native use std.* imports succeeded")
     return 0

@@ -3,7 +3,7 @@
 use "clock.vl"
 use "duration.vl"
 
-view extern act nanosleep(req: @Timespec, rem: @Timespec) -> i32
+view extern act velo_posix_nanosleep(req: @void, rem: @void) -> i32
 
 // Suspends the calling thread for at least the specified nanoseconds.
 // Re-arms automatically on interruption by signals (EINTR).
@@ -16,7 +16,7 @@ view act time_sleep_ns(ns: u64) {
         tv_nsec: (ns % 1000000000) as i64
     }
     mut rem = Timespec { tv_sec: 0, tv_nsec: 0 }
-    loop nanosleep(@req, @rem) != 0 {
+    loop velo_posix_nanosleep((@req) as @void, (@rem) as @void) != 0 {
         req.tv_sec = rem.tv_sec
         req.tv_nsec = rem.tv_nsec
         if req.tv_sec <= 0 and req.tv_nsec <= 0 {
@@ -52,5 +52,5 @@ view act time_sleep_duration(d: Duration) {
 // Yields the current thread's remaining timeslice.
 view act time_yield() {
     mut req = Timespec { tv_sec: 0, tv_nsec: 0 }
-    nanosleep(@req, null)
+    velo_posix_nanosleep((@req) as @void, null)
 }

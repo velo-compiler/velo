@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 import pytest
 from pathlib import Path
 from conftest import cc_dir, velo_exe
@@ -37,6 +38,7 @@ def test_std_async_loop():
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "OK: std.async.loop tests passed" in res.stdout
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows IOCP test")
 def test_std_async_iocp():
     test_vl = REPO_ROOT / "std" / "tests" / "async" / "iocp_test.vl"
     res = subprocess.run(
@@ -109,6 +111,6 @@ def test_linux_poller_uses_epoll():
 def test_posix_fallback_poller_uses_poll():
     """Phase 70 / Task 70.4: poller_posix.vl preserves generic poll(2) fallback for unknown POSIX targets."""
     text = (REPO_ROOT / "std" / "async" / "poller_posix.vl").read_text(encoding="utf-8")
-    assert "extern act poll(" in text, "poller_posix.vl must use poll(2)"
+    assert "velo_posix_poll(" in text or "extern act poll(" in text, "poller_posix.vl must use poll(2)"
 
 

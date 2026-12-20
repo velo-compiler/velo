@@ -14,9 +14,9 @@ view data PipePollFd {
 }
 
 view extern act pipe(pipefd: @i32) -> i32
-view extern act read(fd: i32, buf: @u8, count: usize) -> isize
-view extern act write(fd: i32, buf: @u8, count: usize) -> isize
-view extern act close(fd: i32) -> i32
+view extern act velo_posix_read(fd: i32, buf: @u8, count: usize) -> isize
+view extern act velo_posix_write(fd: i32, buf: @u8, count: usize) -> isize
+view extern act velo_posix_close(fd: i32) -> i32
 view extern act velo_posix_poll(fds: @void, nfds: u32, timeout: i32) -> i32
 
 // Creates an anonymous OS pipe on macOS.
@@ -39,7 +39,7 @@ view act os_pipe_create() -> Pipe {
 view act os_pipe_read(h_pipe: @void, buf: @u8, count: usize) -> usize {
     if h_pipe == null or buf == null or count == 0 { return 0 }
     let fd = (h_pipe as usize) as i32
-    let res = read(fd, buf, count)
+    let res = velo_posix_read(fd, buf, count)
     if res <= 0 { return 0 }
     return res as usize
 }
@@ -47,7 +47,7 @@ view act os_pipe_read(h_pipe: @void, buf: @u8, count: usize) -> usize {
 view act os_pipe_write(h_pipe: @void, buf: @u8, count: usize) -> usize {
     if h_pipe == null or buf == null or count == 0 { return 0 }
     let fd = (h_pipe as usize) as i32
-    let res = write(fd, buf, count)
+    let res = velo_posix_write(fd, buf, count)
     if res <= 0 { return 0 }
     return res as usize
 }
@@ -55,7 +55,7 @@ view act os_pipe_write(h_pipe: @void, buf: @u8, count: usize) -> usize {
 view act os_pipe_close_read(pipe: @Pipe) {
     if pipe != null and pipe.read_handle != null {
         let fd = (pipe.read_handle as usize) as i32
-        close(fd)
+        velo_posix_close(fd)
         pipe.read_handle = null
     }
 }
@@ -63,7 +63,7 @@ view act os_pipe_close_read(pipe: @Pipe) {
 view act os_pipe_close_write(pipe: @Pipe) {
     if pipe != null and pipe.write_handle != null {
         let fd = (pipe.write_handle as usize) as i32
-        close(fd)
+        velo_posix_close(fd)
         pipe.write_handle = null
     }
 }
@@ -89,25 +89,29 @@ view act os_pipe_drain_streams(arena: @Arena, h_out: @void, h_err: @void, proc: 
         return ProcessOutput { stdout_str: "", stderr_str: "", exit_code: -1, success: false }
     }
 
-    let fd_out = if h_out != null { (h_out as usize) as i32 } else { -1 }
-    let fd_err = if h_err != null { (h_err as usize) as i32 } else { -1 }
+    mut fd_out: i32 = -1
+    if h_out != null { fd_out = (h_out as usize) as i32 }
+    mut fd_err: i32 = -1
+    if h_err != null { fd_err = (h_err as usize) as i32 }
     mut out_open = fd_out >= 0
     mut err_open = fd_err >= 0
     mut exit_code: i32 = -1
 
     loop out_open or err_open {
-        poll_buf[0].fd = if out_open { fd_out } else { -1 }
+        poll_buf[0].fd = -1
+        if out_open { poll_buf[0].fd = fd_out }
         poll_buf[0].events = 1 as i16
         poll_buf[0].revents = 0 as i16
 
-        poll_buf[1].fd = if err_open { fd_err } else { -1 }
+        poll_buf[1].fd = -1
+        if err_open { poll_buf[1].fd = fd_err }
         poll_buf[1].events = 1 as i16
         poll_buf[1].revents = 0 as i16
 
         let p_res = velo_posix_poll(poll_buf as @void, 2 as u32, 100)
         if p_res > 0 {
             if out_open and ((poll_buf[0].revents as i32) & 25) != 0 {
-                let n = read(fd_out, buf, 4096)
+                let n = velo_posix_read(fd_out, buf, 4096)
                 if n > 0 {
                     mut i: usize = 0
                     let count = n as usize
@@ -120,7 +124,7 @@ view act os_pipe_drain_streams(arena: @Arena, h_out: @void, h_err: @void, proc: 
                 }
             }
             if err_open and ((poll_buf[1].revents as i32) & 25) != 0 {
-                let n = read(fd_err, buf, 4096)
+                let n = velo_posix_read(fd_err, buf, 4096)
                 if n > 0 {
                     mut i: usize = 0
                     let count = n as usize
@@ -142,7 +146,7 @@ view act os_pipe_drain_streams(arena: @Arena, h_out: @void, h_err: @void, proc: 
                     if out_open {
                         mut draining = true
                         loop draining {
-                            let n = read(fd_out, buf, 4096)
+                            let n = velo_posix_read(fd_out, buf, 4096)
                             if n > 0 {
                                 mut i: usize = 0
                                 let count = n as usize
@@ -159,7 +163,7 @@ view act os_pipe_drain_streams(arena: @Arena, h_out: @void, h_err: @void, proc: 
                     if err_open {
                         mut draining = true
                         loop draining {
-                            let n = read(fd_err, buf, 4096)
+                            let n = velo_posix_read(fd_err, buf, 4096)
                             if n > 0 {
                                 mut i: usize = 0
                                 let count = n as usize

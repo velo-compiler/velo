@@ -84,17 +84,15 @@ def test_std_csv_streaming_1m_rows_bounded_memory(tmp_path):
         )
         assert build_res.returncode == 0, f"build failed:\n{build_res.stderr}\n{build_res.stdout}"
 
-        # Run binary and measure peak RSS
-        proc = subprocess.Popen(
-            [str(exe_file)],
-            cwd=str(REPO_ROOT),
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            text=True, encoding="utf-8", errors="replace"
-        )
-
         peak_rss_bytes = 0
         if sys.platform == "win32":
+            proc = subprocess.Popen(
+                [str(exe_file)],
+                cwd=str(REPO_ROOT),
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True, encoding="utf-8", errors="replace"
+            )
             import ctypes
             from ctypes import wintypes
             class PROCESS_MEMORY_COUNTERS(ctypes.Structure):
@@ -116,13 +114,35 @@ def test_std_csv_streaming_1m_rows_bounded_memory(tmp_path):
             stdout, stderr = proc.communicate()
             if ctypes.windll.psapi.GetProcessMemoryInfo(handle, ctypes.byref(pmc), ctypes.sizeof(pmc)):
                 peak_rss_bytes = pmc.PeakWorkingSetSize
+            returncode = proc.returncode
         else:
-            import resource
-            stdout, stderr = proc.communicate()
-            usage = resource.getrusage(resource.RUSAGE_CHILDREN)
-            peak_rss_bytes = usage.ru_maxrss * 1024
+            # Launch via a fresh helper process with cwd=None so posix_spawn avoids
+            # Linux fork() inheriting pytest's ~76 MB hiwater_rss into the child.
+            helper = (
+                "import os, subprocess, sys; "
+                "p = subprocess.Popen([sys.argv[1]], stdout=subprocess.PIPE, stderr=subprocess.PIPE); "
+                "out, err = p.stdout.read(), p.stderr.read(); "
+                "_, st, ru = os.wait4(p.pid, 0); "
+                "rss = ru.ru_maxrss if sys.platform == 'darwin' else ru.ru_maxrss * 1024; "
+                "sys.stdout.buffer.write(out); sys.stderr.buffer.write(err); sys.stderr.buffer.flush(); "
+                "sys.stderr.write(f'\\n__VELO_RSS__={rss}\\n'); "
+                "sys.exit(os.waitstatus_to_exitcode(st))"
+            )
+            res = subprocess.run(
+                [sys.executable, "-c", helper, str(exe_file)],
+                cwd=str(REPO_ROOT),
+                capture_output=True,
+                text=True, encoding="utf-8", errors="replace"
+            )
+            stdout = res.stdout
+            stderr = res.stderr
+            returncode = res.returncode
+            for line in reversed(stderr.splitlines()):
+                if line.startswith("__VELO_RSS__="):
+                    peak_rss_bytes = int(line.split("=", 1)[1])
+                    break
 
-        assert proc.returncode == 0, f"execution failed (code {proc.returncode}):\n{stderr}\n{stdout}"
+        assert returncode == 0, f"execution failed (code {returncode}):\n{stderr}\n{stdout}"
         assert "OK: processed 1000000 rows" in stdout
 
         # Peak RSS must be strictly below 25 MB ceiling

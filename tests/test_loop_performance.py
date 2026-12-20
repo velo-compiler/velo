@@ -222,10 +222,13 @@ def test_bootstrap_snapshot_matches_current_emit_c():
     assert BOOTSTRAP_C.exists(), "bootstrap.c is missing"
     with tempfile.TemporaryDirectory() as tmp:
         fresh = Path(tmp) / "fresh.c"
+        env = os.environ.copy()
+        env["VELO_TARGET_PLATFORM"] = "windows"
         res = subprocess.run(
             [str(VELO_EXE), "emit-c", "src/main.vl", "-o", str(fresh)],
             capture_output=True,
             cwd=str(REPO_ROOT),
+            env=env,
         )
         assert res.returncode == 0, f"emit-c failed: {res.stderr!r}"
         committed = BOOTSTRAP_C.read_bytes().replace(b"\r\n", b"\n")

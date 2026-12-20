@@ -73,6 +73,7 @@ def resp_encode(*args: str) -> bytes:
         out.append(b + b"\r\n")
     return b"".join(out)
 
+@unittest.skipUnless(sys.platform == "win32", "apps/velokv/net.vl uses Win32 Winsock")
 class TestVeloKV(unittest.TestCase):
     server_proc = None
     work_dir = None

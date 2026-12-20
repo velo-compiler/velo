@@ -6,15 +6,20 @@ use "../../os/env.vl"
 
 act test_os_metadata() -> bool {
     let fam = os_family()
-    if !slice_eq_str(slice_from_str(fam), "windows") {
-        return false
+    when target_os == "windows" {
+        if !slice_eq_str(slice_from_str(fam), "windows") { return false }
+        if not os_is_windows() { return false }
+        if os_is_linux() { return false }
     }
-
-    if not os_is_windows() {
-        return false
+    when target_os == "linux" {
+        if !slice_eq_str(slice_from_str(fam), "linux") { return false }
+        if os_is_windows() { return false }
+        if not os_is_linux() { return false }
     }
-    if os_is_linux() {
-        return false
+    when target_os == "macos" {
+        if !slice_eq_str(slice_from_str(fam), "macos") { return false }
+        if os_is_windows() { return false }
+        if not os_is_macos() { return false }
     }
 
     let pid = os_get_pid()

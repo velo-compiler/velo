@@ -8,6 +8,7 @@ actionable missing-git error, and fail-closed local resolution.
 import os
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 import pytest
@@ -22,6 +23,7 @@ def get_base_env():
     env = os.environ.copy()
     if cc_dir() and cc_dir() not in env.get("PATH", ""):
         env["PATH"] = cc_dir() + os.pathsep + env.get("PATH", "")
+    env["GIT_TERMINAL_PROMPT"] = "0"
     return env
 
 
@@ -81,13 +83,27 @@ act main() -> i32 {{
     return 0
 }}
 """
-    probe_path = REPO_ROOT / "tests" / f"_tmp_probe_{dep_name.replace('.', '_').replace('/', '_')}.vl"
+    safe_name = dep_name.replace('.', '_').replace('/', '_')
+    probe_path = REPO_ROOT / "tests" / f"_tmp_probe_{safe_name}.vl"
+    exe_suffix = ".exe" if sys.platform == "win32" else ""
+    probe_exe = REPO_ROOT / "tests" / f"_tmp_probe_{safe_name}{exe_suffix}"
     probe_path.write_text(probe_code, encoding="utf-8")
 
     try:
+        build_res = subprocess.run(
+            [str(VELO_EXE), "build", str(probe_path), "-o", str(probe_exe)],
+            cwd=str(REPO_ROOT),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            env=get_base_env(),
+            timeout=60,
+        )
+        if build_res.returncode != 0:
+            return build_res.returncode, build_res.stdout + build_res.stderr
         run_env = env if env is not None else get_base_env()
         res = subprocess.run(
-            [str(VELO_EXE), "run", str(probe_path)],
+            [str(probe_exe)],
             cwd=str(REPO_ROOT),
             capture_output=True,
             text=True,
@@ -99,6 +115,8 @@ act main() -> i32 {{
     finally:
         if probe_path.exists():
             probe_path.unlink()
+        if probe_exe.exists():
+            probe_exe.unlink()
 
 
 def test_resolve_local_dependency_success(tmp_path):
@@ -165,8 +183,12 @@ def test_resolve_git_dependency_missing_git_actionable_error(tmp_path):
 
     # Construct an environment where git cannot be found
     no_git_env = get_base_env()
-    # Strip paths containing git
-    filtered_path = [p for p in no_git_env.get("PATH", "").split(os.pathsep) if "git" not in p.lower()]
+    # Strip paths containing git executable
+    git_name = "git.exe" if sys.platform == "win32" else "git"
+    filtered_path = [
+        p for p in no_git_env.get("PATH", "").split(os.pathsep)
+        if p and "git" not in p.lower() and not (Path(p) / git_name).exists()
+    ]
     no_git_env["PATH"] = os.pathsep.join(filtered_path)
 
     code, out = run_resolve_probe("dummy_dep", "git", str(repo_dir), "", str(tmp_path), env=no_git_env)
@@ -178,7 +200,8 @@ def test_resolve_git_dependency_missing_git_actionable_error(tmp_path):
 
 def test_resolve_git_dependency_invalid_url(tmp_path):
     """Verify that an invalid/unreachable git URL fails closed with actionable error."""
-    code, out = run_resolve_probe("broken_git", "git", "https://127.0.0.1:65534/bad/repo.git", "", str(tmp_path))
+    bad_url = (tmp_path / "nonexistent_bad_repo.git").as_uri()
+    code, out = run_resolve_probe("broken_git", "git", bad_url, "", str(tmp_path))
     assert code == 1, f"Expected 1, got {code}:\n{out}"
     assert "STATUS:ERROR" in out
     assert "Failed to clone git dependency" in out

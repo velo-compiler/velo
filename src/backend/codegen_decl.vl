@@ -359,8 +359,10 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
                 if cur.val_expr != null { inferred_type = infer_expr_type(st, cur.val_expr) } else { inferred_type = "i32" }
             }
             if is_fixed_array_type(inferred_type) {
+                sb_append_str(sb, "#undef "); sb_append_str(sb, c_ident(cur.name)); sb_append_char(sb, '\n')
                 emit_array_var_decl(sb, st, cur, 0)
             } else {
+                sb_append_str(sb, "#undef "); sb_append_str(sb, c_ident(cur.name)); sb_append_char(sb, '\n')
                 emit_type_str_then_space(sb, inferred_type); sb_append_str(sb, c_ident(cur.name))
                 if cur.val_expr != null { sb_append_str(sb, " = "); emit_c_expr(sb, st, cur.val_expr) }
                 sb_append_str(sb, ";\n")

@@ -8,16 +8,16 @@ use "../str/slice.vl"
 use "../mem/heap.vl"
 use "../mem/arena.vl"
 
-view extern act open(pathname: @u8, flags: i32) -> i32
-view extern act read(fd: i32, buf: @u8, count: usize) -> isize
-view extern act close(fd: i32) -> i32
-view extern act getenv(name: @u8) -> @u8
-view extern act localtime_r(timep: @i64, result: @u8) -> @u8
+view extern act velo_posix_open(pathname: @u8, flags: i32, mode: u32) -> i32
+view extern act velo_posix_read(fd: i32, buf: @u8, count: usize) -> isize
+view extern act velo_posix_close(fd: i32) -> i32
+view extern act velo_posix_getenv(name: @u8) -> @u8
+view extern act velo_posix_localtime_r(timep: @i64, result: @u8) -> @u8
 
 // Returns the system local timezone detected from the host OS.
 view act tz_sys() -> Tz {
     // 1. Check TZ environment variable first
-    let tz_env = getenv("TZ" as @u8)
+    let tz_env = velo_posix_getenv("TZ" as @u8)
     if tz_env != null {
         let env_str = tz_env as string
         if str.len(env_str) > 0 {
@@ -28,12 +28,12 @@ view act tz_sys() -> Tz {
     }
 
     // 2. Read and parse /etc/localtime (standard Linux TZif path)
-    mut fd = open("/etc/localtime" as @u8, 0 as i32)
+    mut fd = velo_posix_open("/etc/localtime" as @u8, 0 as i32, 0 as u32)
     if fd >= 0 {
         mut buf: @u8 = heap_alloc(8192) as @u8
         if buf != null {
-            let n = read(fd, buf, 8192)
-            close(fd)
+            let n = velo_posix_read(fd, buf, 8192)
+            velo_posix_close(fd)
             if n >= 44 {
                 let now_s = time_now_epoch_s()
                 let parsed = tz_parse_tzif_data(buf, n as usize, now_s)
@@ -45,14 +45,14 @@ view act tz_sys() -> Tz {
                 heap_free(buf)
             }
         } else {
-            close(fd)
+            velo_posix_close(fd)
         }
     }
 
     // 3. Fallback to POSIX localtime_r
     mut now_s = time_now_epoch_s()
     mut tm_buf: [64]u8
-    let res = localtime_r(@now_s, @tm_buf[0])
+    let res = velo_posix_localtime_r(@now_s, @tm_buf[0])
     if res != null {
         let isdst = ((@tm_buf[32]) as @i32)[0] != 0
         let gmtoff = ((@tm_buf[40]) as @i64)[0] as i32

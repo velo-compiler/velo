@@ -1,5 +1,6 @@
 import os
 import subprocess
+import sys
 import pytest
 from pathlib import Path
 from conftest import cc_dir, velo_exe
@@ -48,8 +49,12 @@ def test_platform_suffix_resolution():
         env=get_env()
     )
     assert res.returncode == 0, f"emit-c failed:\n{res.stderr}"
-    assert "VirtualAlloc" in res.stdout, "Expected VirtualAlloc from page_windows.vl to be included"
-    assert "mmap" not in res.stdout, "mmap from page_linux.vl must not be included on Windows"
+    if sys.platform == "win32":
+        assert "VirtualAlloc" in res.stdout, "Expected VirtualAlloc from page_windows.vl to be included"
+        assert "mmap" not in res.stdout, "mmap from page_linux.vl must not be included on Windows"
+    else:
+        assert "velo_posix_mmap" in res.stdout, "Expected velo_posix_mmap from POSIX page module"
+        assert "VirtualAlloc" not in res.stdout, "VirtualAlloc must not be included on POSIX"
 
 def test_std_mem_arena():
     test_vl = REPO_ROOT / "std" / "tests" / "mem" / "arena_test.vl"

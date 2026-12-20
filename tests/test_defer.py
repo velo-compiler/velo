@@ -15,6 +15,7 @@ Establishes the Red Baseline for Phase 58 (Task 58.1).
 
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 import pytest
@@ -837,8 +838,7 @@ act main() -> i32 {
             "-I", str(REPO_ROOT / "runtime"),
             "-I", str(REPO_ROOT / "velo" / "runtime"),
             str(c_path),
-            "-lws2_32",
-            "-ladvapi32",
+            *(["-lws2_32", "-ladvapi32"] if sys.platform == "win32" else ["-lm", "-lpthread"]),
             "-o", str(exe_path),
         ]
         gcc_res = subprocess.run(

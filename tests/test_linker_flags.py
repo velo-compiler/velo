@@ -45,10 +45,11 @@ def test_driver_linker_flags_ordering(tmp_path):
     src_file.write_text("use sys.io\nact main() {\n    io.println(\"42\")\n}\n", encoding="utf-8")
     out_exe = tmp_path / "hello.exe"
 
+    test_libs = ["winmm", "gdi32"] if sys.platform == "win32" else ["m", "pthread"]
     out = driver.build(
         str(src_file),
         output_path=str(out_exe),
-        libs=["winmm", "gdi32"],
+        libs=test_libs,
         lib_dirs=["./custom_lib", "./extra_lib"]
     )
     assert out == str(out_exe)
@@ -64,10 +65,10 @@ def test_driver_linker_flags_ordering(tmp_path):
             break
     assert c_idx != -1, f".c file not found in gcc command: {last_cmd}"
 
-    l_winmm_idx = last_cmd.index("-lwinmm")
-    l_gdi32_idx = last_cmd.index("-lgdi32")
-    assert l_winmm_idx > c_idx, f"-lwinmm ({l_winmm_idx}) should appear after .c ({c_idx})"
-    assert l_gdi32_idx > c_idx, f"-lgdi32 ({l_gdi32_idx}) should appear after .c ({c_idx})"
+    l0_idx = last_cmd.index(f"-l{test_libs[0]}")
+    l1_idx = last_cmd.index(f"-l{test_libs[1]}")
+    assert l0_idx > c_idx, f"-l{test_libs[0]} ({l0_idx}) should appear after .c ({c_idx})"
+    assert l1_idx > c_idx, f"-l{test_libs[1]} ({l1_idx}) should appear after .c ({c_idx})"
 
     L1_idx = last_cmd.index("-L./custom_lib")
     L2_idx = last_cmd.index("-L./extra_lib")
@@ -92,6 +93,7 @@ def test_stage1_build_without_lib_fails(tmp_path):
     assert "undefined reference to" in output or "timeGetTime" in output or "Build failed" in output
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows winmm.lib link test")
 def test_stage1_build_with_attached_lib(tmp_path):
     """Stage 1 velo.py build with attached -lwinmm succeeds and runs."""
     src_file = tmp_path / "test_attached.vl"
@@ -112,6 +114,7 @@ def test_stage1_build_with_attached_lib(tmp_path):
     assert "WINMM_LINK_SUCCESS" in run_res.stdout
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows winmm.lib link test")
 def test_stage1_build_with_detached_lib(tmp_path):
     """Stage 1 velo.py build with detached -l winmm succeeds and runs."""
     src_file = tmp_path / "test_detached.vl"
@@ -132,6 +135,7 @@ def test_stage1_build_with_detached_lib(tmp_path):
     assert "WINMM_LINK_SUCCESS" in run_res.stdout
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows winmm.lib link test")
 def test_stage1_run_with_lib(tmp_path):
     """Stage 1 velo.py run with -lwinmm builds and runs in one step."""
     src_file = tmp_path / "test_run.vl"
@@ -147,6 +151,7 @@ def test_stage1_run_with_lib(tmp_path):
     assert "WINMM_LINK_SUCCESS" in res.stdout
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows winmm.lib link test")
 def test_stage1_lib_dirs_flag(tmp_path):
     """Stage 1 velo.py build with -L flag passed cleanly to gcc."""
     src_file = tmp_path / "test_ldir.vl"
@@ -163,6 +168,7 @@ def test_stage1_lib_dirs_flag(tmp_path):
     assert res.returncode == 0, f"Build with -L and -l failed:\n{res.stdout}\n{res.stderr}"
 
 
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows winmm.lib link test")
 def test_stage1_combination_with_build_modes(tmp_path):
     """Stage 1 velo.py with both optimization/debug mode and linker flag."""
     src_file = tmp_path / "test_combo.vl"
@@ -197,7 +203,7 @@ def test_stage2_build_without_lib_fails(tmp_path):
     assert res.returncode != 0, f"Expected Stage 2 link failure, got 0:\n{res.stdout}\n{res.stderr}"
 
 
-@pytest.mark.skipif(not VELO_EXE.exists(), reason="bin/velo.exe not present")
+@pytest.mark.skipif(sys.platform != "win32" or not VELO_EXE.exists(), reason="Windows winmm.lib link test")
 def test_stage2_build_attached_and_detached_lib(tmp_path):
     """Stage 2 bin/velo.exe build with -lwinmm (attached) and -l winmm (detached)."""
     src_file = tmp_path / "test_s2_lib.vl"
@@ -228,7 +234,7 @@ def test_stage2_build_attached_and_detached_lib(tmp_path):
     assert "WINMM_LINK_SUCCESS" in run_res2.stdout
 
 
-@pytest.mark.skipif(not VELO_EXE.exists(), reason="bin/velo.exe not present")
+@pytest.mark.skipif(sys.platform != "win32" or not VELO_EXE.exists(), reason="Windows winmm.lib link test")
 def test_stage2_run_with_lib(tmp_path):
     """Stage 2 bin/velo.exe run with -lwinmm."""
     src_file = tmp_path / "test_s2_run.vl"
@@ -244,7 +250,7 @@ def test_stage2_run_with_lib(tmp_path):
     assert "WINMM_LINK_SUCCESS" in res.stdout
 
 
-@pytest.mark.skipif(not VELO_EXE.exists(), reason="bin/velo.exe not present")
+@pytest.mark.skipif(sys.platform != "win32" or not VELO_EXE.exists(), reason="Windows winmm.lib link test")
 def test_stage2_combination_with_release(tmp_path):
     """Stage 2 bin/velo.exe build with both --release and -lwinmm."""
     src_file = tmp_path / "test_s2_combo.vl"

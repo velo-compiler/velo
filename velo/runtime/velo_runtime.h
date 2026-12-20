@@ -87,6 +87,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netdb.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <sys/wait.h>
@@ -107,6 +108,110 @@
 #define MAP_ANONYMOUS 0x20
 #endif
 #endif
+
+// Velo-namespaced POSIX syscall wrappers so std/io/handle_{linux,macos}.vl and
+// std/mem/page_{linux,macos}.vl never redeclare glibc/Darwin <unistd.h>,
+// <fcntl.h>, or <sys/mman.h> prototypes with conflicting pointer/off_t types.
+static inline ptrdiff_t velo_posix_read(int32_t fd, uint8_t* buf, size_t count) {
+    return (ptrdiff_t)read((int)fd, (void*)buf, count);
+}
+static inline ptrdiff_t velo_posix_write(int32_t fd, uint8_t* buf, size_t count) {
+    return (ptrdiff_t)write((int)fd, (const void*)buf, count);
+}
+static inline int64_t velo_posix_lseek(int32_t fd, int64_t offset, int32_t whence) {
+    return (int64_t)lseek((int)fd, (off_t)offset, (int)whence);
+}
+static inline int32_t velo_posix_close(int32_t fd) {
+    return (int32_t)close((int)fd);
+}
+static inline int32_t velo_posix_open(uint8_t* pathname, int32_t flags, uint32_t mode) {
+    return (int32_t)open((const char*)pathname, (int)flags, (mode_t)mode);
+}
+static inline int32_t velo_posix_unlink(uint8_t* pathname) {
+    return (int32_t)unlink((const char*)pathname);
+}
+static inline uint8_t* velo_posix_mmap(uint8_t* addr, size_t length, int32_t prot, int32_t flags, int32_t fd, size_t offset) {
+    return (uint8_t*)mmap((void*)addr, length, (int)prot, (int)flags, (int)fd, (off_t)offset);
+}
+static inline int32_t velo_posix_munmap(uint8_t* addr, size_t length) {
+    return (int32_t)munmap((void*)addr, length);
+}
+static inline uint8_t* velo_posix_getenv(uint8_t* name) {
+    return (uint8_t*)getenv((const char*)name);
+}
+static inline int32_t velo_posix_setenv(uint8_t* name, uint8_t* val, int32_t overwrite) {
+    return (int32_t)setenv((const char*)name, (const char*)val, (int)overwrite);
+}
+static inline int32_t velo_posix_unsetenv(uint8_t* name) {
+    return (int32_t)unsetenv((const char*)name);
+}
+static inline uint32_t velo_posix_getpid(void) {
+    return (uint32_t)getpid();
+}
+static inline uint8_t* velo_posix_getcwd(uint8_t* buf, size_t size) {
+    return (uint8_t*)getcwd((char*)buf, size);
+}
+static inline int32_t velo_posix_chdir(uint8_t* path) {
+    return (int32_t)chdir((const char*)path);
+}
+static inline uint8_t* velo_posix_localtime_r(int64_t* timep, uint8_t* result) {
+    time_t t = (time_t)(*timep);
+    return (uint8_t*)localtime_r(&t, (struct tm*)result);
+}
+static inline int32_t velo_posix_clock_gettime(int32_t clk_id, void* tp) {
+    return (int32_t)clock_gettime((clockid_t)clk_id, (struct timespec*)tp);
+}
+static inline int32_t velo_posix_nanosleep(void* req, void* rem) {
+    return (int32_t)nanosleep((const struct timespec*)req, (struct timespec*)rem);
+}
+static inline int32_t velo_posix_socket(int32_t af, int32_t type_, int32_t protocol) {
+    return (int32_t)socket((int)af, (int)type_, (int)protocol);
+}
+static inline int32_t velo_posix_bind(int32_t s, void* name, uint32_t namelen) {
+    return (int32_t)bind((int)s, (const struct sockaddr*)name, (socklen_t)namelen);
+}
+static inline int32_t velo_posix_listen(int32_t s, int32_t backlog) {
+    return (int32_t)listen((int)s, (int)backlog);
+}
+static inline int32_t velo_posix_accept(int32_t s, void* addr, uint32_t* addrlen) {
+    socklen_t slen = addrlen ? (socklen_t)(*addrlen) : 0;
+    int r = accept((int)s, (struct sockaddr*)addr, addrlen ? &slen : NULL);
+    if (addrlen) *addrlen = (uint32_t)slen;
+    return (int32_t)r;
+}
+static inline ptrdiff_t velo_posix_recv(int32_t s, uint8_t* buf, size_t len, int32_t flags) {
+    return (ptrdiff_t)recv((int)s, (void*)buf, len, (int)flags);
+}
+static inline ptrdiff_t velo_posix_send(int32_t s, uint8_t* buf, size_t len, int32_t flags) {
+    return (ptrdiff_t)send((int)s, (const void*)buf, len, (int)flags);
+}
+static inline ptrdiff_t velo_posix_recvfrom(int32_t s, uint8_t* buf, size_t len, int32_t flags, void* from, uint32_t* fromlen) {
+    socklen_t slen = fromlen ? (socklen_t)(*fromlen) : 0;
+    ssize_t r = recvfrom((int)s, (void*)buf, len, (int)flags, (struct sockaddr*)from, fromlen ? &slen : NULL);
+    if (fromlen) *fromlen = (uint32_t)slen;
+    return (ptrdiff_t)r;
+}
+static inline ptrdiff_t velo_posix_sendto(int32_t s, uint8_t* buf, size_t len, int32_t flags, void* to, uint32_t tolen) {
+    return (ptrdiff_t)sendto((int)s, (const void*)buf, len, (int)flags, (const struct sockaddr*)to, (socklen_t)tolen);
+}
+static inline int32_t velo_posix_fcntl(int32_t fd, int32_t cmd, int32_t arg) {
+    return (int32_t)fcntl((int)fd, (int)cmd, (int)arg);
+}
+static inline int32_t velo_posix_setsockopt(int32_t s, int32_t level, int32_t optname, int32_t* optval, uint32_t optlen) {
+    return (int32_t)setsockopt((int)s, (int)level, (int)optname, (const void*)optval, (socklen_t)optlen);
+}
+static inline int32_t velo_posix_connect(int32_t s, void* name, uint32_t namelen) {
+    return (int32_t)connect((int)s, (const struct sockaddr*)name, (socklen_t)namelen);
+}
+static inline int32_t velo_posix_getaddrinfo(const char* nodename, const char* servname, void* hints, void** res) {
+    return (int32_t)getaddrinfo(nodename, servname, (const struct addrinfo*)hints, (struct addrinfo**)res);
+}
+static inline void velo_posix_freeaddrinfo(void* ai) {
+    freeaddrinfo((struct addrinfo*)ai);
+}
+static inline int32_t velo_posix_getnameinfo(uint8_t* sa, int32_t salen, uint8_t* host, uint32_t hostlen, uint8_t* serv, uint32_t servlen, int32_t flags) {
+    return (int32_t)getnameinfo((const struct sockaddr*)sa, (socklen_t)salen, (char*)host, (socklen_t)hostlen, (char*)serv, (socklen_t)servlen, (int)flags);
+}
 
 // Phase 70 / Task 70.8: POSIX fallback definitions for Windows virtual memory APIs.
 // When bootstrap.c (or any C source generated on Windows) is compiled on Linux or macOS,
@@ -1382,6 +1487,46 @@ static inline i64 velo_time_delta_us(void) {
 static int g_velo_os_argc = 0;
 static char** g_velo_os_argv = NULL;
 
+static inline const char* velo_os_raw_cmdline(void) {
+    static char buf[65536];
+    size_t pos = 0;
+    if (g_velo_os_argc <= 0 || g_velo_os_argv == NULL) {
+        buf[0] = '\0';
+        return buf;
+    }
+    for (int i = 0; i < g_velo_os_argc; ++i) {
+        const char* a = g_velo_os_argv[i] ? g_velo_os_argv[i] : "";
+        if (i > 0 && pos + 1 < sizeof(buf)) buf[pos++] = ' ';
+        int need_q = (a[0] == '\0');
+        for (const char* p = a; *p && !need_q; ++p) {
+            if (*p == ' ' || *p == '\t' || *p == '"') need_q = 1;
+        }
+        if (!need_q) {
+            for (const char* p = a; *p && pos + 1 < sizeof(buf); ++p) buf[pos++] = *p;
+        } else {
+            if (pos + 1 < sizeof(buf)) buf[pos++] = '"';
+            size_t bs = 0;
+            for (const char* p = a; *p; ++p) {
+                if (*p == '\\') {
+                    bs++;
+                } else if (*p == '"') {
+                    for (size_t k = 0; k < bs * 2 + 1 && pos + 1 < sizeof(buf); ++k) buf[pos++] = '\\';
+                    if (pos + 1 < sizeof(buf)) buf[pos++] = '"';
+                    bs = 0;
+                } else {
+                    for (size_t k = 0; k < bs && pos + 1 < sizeof(buf); ++k) buf[pos++] = '\\';
+                    bs = 0;
+                    if (pos + 1 < sizeof(buf)) buf[pos++] = *p;
+                }
+            }
+            for (size_t k = 0; k < bs * 2 && pos + 1 < sizeof(buf); ++k) buf[pos++] = '\\';
+            if (pos + 1 < sizeof(buf)) buf[pos++] = '"';
+        }
+    }
+    buf[pos] = '\0';
+    return buf;
+}
+
 static inline char* velo_os_get_env(const char* key) {
     const char* raw = (key != NULL) ? getenv(key) : NULL;
     size_t len = (raw != NULL) ? strlen(raw) : 0;
@@ -1522,6 +1667,34 @@ static inline const char* velo_host_platform(void) {
 #endif
 }
 
+static inline const char* velo_host_arch(void) {
+#if defined(__aarch64__) || defined(_M_ARM64)
+    return "aarch64";
+#elif defined(__x86_64__) || defined(_M_X64) || defined(__amd64__)
+    return "x86_64";
+#elif defined(__riscv) && (__riscv_xlen == 64)
+    return "riscv64";
+#elif defined(__wasm32__)
+    return "wasm32";
+#elif defined(__i386__) || defined(_M_IX86)
+    return "x86";
+#elif defined(__arm__) || defined(_M_ARM)
+    return "arm";
+#else
+    return "x86_64";
+#endif
+}
+
+static inline int32_t velo_system(const char* cmd) {
+    int st = system(cmd);
+#ifndef _WIN32
+    if (st < 0) return -1;
+    if (WIFEXITED(st)) return (int32_t)WEXITSTATUS(st);
+    if (WIFSIGNALED(st)) return (int32_t)(128 + WTERMSIG(st));
+#endif
+    return (int32_t)st;
+}
+
 // Borrowed-pointer environment lookup for the compiler's own configuration
 // (VELO_TARGET_PLATFORM and friends). Distinct from velo_os_get_env, which
 // allocates an owned copy: this returns the getenv pointer directly, or "" when
@@ -1641,14 +1814,14 @@ static inline bool velo_is_in_zone(const void* ptr) {
 
 static inline void* velo_heap_alloc(size_t size, size_t count) {
     size_t total = velo_check_alloc_size(size, count);
-    size_t header_size = (sizeof(size_t) + 15) & ~((size_t)15);
+    size_t header_size = 32;
     uint8_t* raw = (uint8_t*)malloc(total + header_size);
     if (!raw) {
         fprintf(stderr, "Velo Fatal Error: Out of Heap Memory!\n");
         exit(1);
     }
-    *((size_t*)raw) = total;
-    *((uint64_t*)(raw + sizeof(size_t))) = VELO_HEAP_MAGIC;
+    *((size_t*)(raw + 16)) = total;
+    *((uint64_t*)(raw + 24)) = VELO_HEAP_MAGIC;
     VELO_ATOMIC_ADD64(&g_velo_heap_active, (long long)total);
     return (void*)(raw + header_size);
 }
@@ -1671,9 +1844,9 @@ static inline void velo_heap_free(void* ptr) {
         return;
 #endif
     }
-    size_t header_size = (sizeof(size_t) + 15) & ~((size_t)15);
+    size_t header_size = 32;
     uint8_t* raw = ((uint8_t*)ptr) - header_size;
-    uint64_t magic = *((uint64_t*)(raw + sizeof(size_t)));
+    uint64_t magic = *((uint64_t*)(raw + 24));
 #ifndef VELO_UNSAFE_HEAP
     if (magic == VELO_HEAP_FREED_MAGIC) {
         fprintf(stderr, "Velo Fatal Error: mem.free called on already-freed pointer (double free)!\n");
@@ -1688,8 +1861,8 @@ static inline void velo_heap_free(void* ptr) {
         return;
     }
 #endif
-    *((uint64_t*)(raw + sizeof(size_t))) = VELO_HEAP_FREED_MAGIC;
-    size_t total = *((size_t*)raw);
+    *((uint64_t*)(raw + 24)) = VELO_HEAP_FREED_MAGIC;
+    size_t total = *((size_t*)(raw + 16));
     size_t prev = VELO_ATOMIC_ADD64(&g_velo_heap_active, -(long long)total);
     if (prev < total) {
         // Best-effort clamp: freeing a wild pointer can underflow the
@@ -1781,9 +1954,9 @@ static inline void* velo_heap_realloc(void* ptr, size_t size, long long count) {
         return NULL;
 #endif
     }
-    size_t header_size = (sizeof(size_t) + 15) & ~((size_t)15);
+    size_t header_size = 32;
     uint8_t* raw = ((uint8_t*)ptr) - header_size;
-    uint64_t magic = *((uint64_t*)(raw + sizeof(size_t)));
+    uint64_t magic = *((uint64_t*)(raw + 24));
 #ifndef VELO_UNSAFE_HEAP
     if (magic == VELO_HEAP_FREED_MAGIC) {
         fprintf(stderr, "Velo Fatal Error: mem.realloc called on already-freed pointer!\n");
@@ -1798,7 +1971,7 @@ static inline void* velo_heap_realloc(void* ptr, size_t size, long long count) {
         return NULL;
     }
 #endif
-    size_t old_total = *((size_t*)raw);
+    size_t old_total = *((size_t*)(raw + 16));
     size_t new_total = velo_check_alloc_size(size, (size_t)count);
     if (new_total == 0) {
         velo_heap_free(ptr);
@@ -1809,8 +1982,8 @@ static inline void* velo_heap_realloc(void* ptr, size_t size, long long count) {
         fprintf(stderr, "Velo Fatal Error: Out of Heap Memory!\n");
         exit(1);
     }
-    *((size_t*)nraw) = new_total;
-    *((uint64_t*)(nraw + sizeof(size_t))) = VELO_HEAP_MAGIC;
+    *((size_t*)(nraw + 16)) = new_total;
+    *((uint64_t*)(nraw + 24)) = VELO_HEAP_MAGIC;
     if (new_total > old_total) {
         VELO_ATOMIC_ADD64(&g_velo_heap_active, (long long)(new_total - old_total));
     } else if (new_total < old_total) {

@@ -1081,6 +1081,7 @@ extern int32_t velo_diag_should_color(void);
 extern void velo_enable_vt_color(void);
 extern const char* velo_host_platform(void);
 extern const char* velo_host_getenv(const char* key);
+extern const char* velo_host_arch(void);
 extern const char* velo_host_exe_path(void);
 extern bool velo_crypto_secure_eq(void* a, void* b, size_t len);
 extern void velo_crypto_zero(void* ptr, size_t len);
@@ -1089,7 +1090,7 @@ extern void velo_crypto_rand_fatal(const char* msg);
 extern void velo_crypto_inject_entropy_failure(int32_t enable);
 extern int32_t strcmp(const char* s1, const char* s2);
 extern const char* velo_host_exe_path(void);
-extern int32_t system(const char* cmd);
+extern int32_t velo_system(const char* cmd);
 extern int32_t system(const char* cmd);
 extern const char* velo_host_getenv(const char* key);
 extern const char* velo_host_getcwd(void);
@@ -1104,540 +1105,808 @@ extern uint32_t velo_host_getpid(void);
 extern const char* velo_host_getenv(const char* key);
 
 #line 5 "std/io/handle_windows.vl"
+#undef INVALID_HANDLE
 size_t INVALID_HANDLE = ((size_t)((0 - 1)));
 #line 7 "std/io/handle_windows.vl"
+#undef IO_SEEK_SET
 int32_t IO_SEEK_SET = 0;
 #line 8 "std/io/handle_windows.vl"
+#undef IO_SEEK_CUR
 int32_t IO_SEEK_CUR = 1;
 #line 9 "std/io/handle_windows.vl"
+#undef IO_SEEK_END
 int32_t IO_SEEK_END = 2;
 #line 12 "std/io/handle_windows.vl"
+#undef IO_READ
 uint32_t IO_READ = 1;
 #line 13 "std/io/handle_windows.vl"
+#undef IO_WRITE
 uint32_t IO_WRITE = 2;
 #line 14 "std/io/handle_windows.vl"
+#undef IO_APPEND
 uint32_t IO_APPEND = 4;
 #line 15 "std/io/handle_windows.vl"
+#undef IO_CREATE
 uint32_t IO_CREATE = 8;
 #line 16 "std/io/handle_windows.vl"
+#undef IO_TRUNCATE
 uint32_t IO_TRUNCATE = 16;
 #line 5 "std/mem/page_windows.vl"
+#undef MEM_COMMIT
 uint32_t MEM_COMMIT = 4096;
 #line 6 "std/mem/page_windows.vl"
+#undef MEM_RESERVE
 uint32_t MEM_RESERVE = 8192;
 #line 7 "std/mem/page_windows.vl"
+#undef MEM_RELEASE
 uint32_t MEM_RELEASE = 32768;
 #line 8 "std/mem/page_windows.vl"
+#undef PAGE_READWRITE
 uint32_t PAGE_READWRITE = 4;
 #line 10 "std/io/buffered_writer.vl"
+#undef DEFAULT_BUFFER_SIZE
 size_t DEFAULT_BUFFER_SIZE = 4096;
 #line 13 "std/io/print.vl"
+#undef g_stdout_writer
 BufferedWriter g_stdout_writer;
 #line 14 "std/io/print.vl"
+#undef g_stdout_init
 bool g_stdout_init = false;
 #line 16 "std/io/print.vl"
+#undef g_stderr_writer
 BufferedWriter g_stderr_writer;
 #line 17 "std/io/print.vl"
+#undef g_stderr_init
 bool g_stderr_init = false;
 #line 19 "std/io/print.vl"
+#undef g_atexit_registered
 bool g_atexit_registered = false;
 #line 20 "std/io/print.vl"
+#undef g_fmt_buf
 uint8_t* g_fmt_buf = NULL;
 #line 7 "std/str/utf8.vl"
+#undef UTF8_REPLACEMENT_CHAR
 uint32_t UTF8_REPLACEMENT_CHAR = ((uint32_t)(0xFFFD));
 #line 11 "std/io/buffered_reader.vl"
+#undef DEFAULT_READER_BUFFER_SIZE
 size_t DEFAULT_READER_BUFFER_SIZE = 4096;
 #line 15 "std/mem/heap.vl"
+#undef HEAP_HEADER_SIZE
 size_t HEAP_HEADER_SIZE = 32;
 #line 16 "std/mem/heap.vl"
+#undef HEAP_MAGIC
 size_t HEAP_MAGIC = 0x56454C4F48454150LL;
 #line 17 "std/mem/heap.vl"
+#undef HEAP_FREED_MAGIC
 size_t HEAP_FREED_MAGIC = 0x56454C4F46524545LL;
 #line 19 "std/mem/heap.vl"
+#undef g_heap_first
 HeapHeader* g_heap_first = NULL;
 #line 20 "std/mem/heap.vl"
+#undef g_heap_total_capacity
 size_t g_heap_total_capacity = 0;
 #line 21 "std/mem/heap.vl"
+#undef g_heap_allocated_bytes
 size_t g_heap_allocated_bytes = 0;
 #line 16 "std/path/path.vl"
+#undef PATH_SEP_POSIX
 uint8_t PATH_SEP_POSIX = ((uint8_t)(47));
 #line 17 "std/path/path.vl"
+#undef PATH_SEP_WIN
 uint8_t PATH_SEP_WIN = ((uint8_t)(92));
 #line 24 "std/fs/dir.vl"
+#undef DIR_INVALID_HANDLE
 size_t DIR_INVALID_HANDLE = ((size_t)((0 - 1)));
 #line 4 "src/frontend/token.vl"
+#undef TOK_EOF
 int32_t TOK_EOF = 0;
 #line 5 "src/frontend/token.vl"
+#undef TOK_NEWLINE
 int32_t TOK_NEWLINE = 1;
 #line 6 "src/frontend/token.vl"
+#undef TOK_SEMICOLON
 int32_t TOK_SEMICOLON = 2;
 #line 9 "src/frontend/token.vl"
+#undef TOK_IDENTIFIER
 int32_t TOK_IDENTIFIER = 10;
 #line 10 "src/frontend/token.vl"
+#undef TOK_INT_LIT
 int32_t TOK_INT_LIT = 11;
 #line 11 "src/frontend/token.vl"
+#undef TOK_FLOAT_LIT
 int32_t TOK_FLOAT_LIT = 12;
 #line 12 "src/frontend/token.vl"
+#undef TOK_STRING_LIT
 int32_t TOK_STRING_LIT = 13;
 #line 15 "src/frontend/token.vl"
+#undef TOK_ACT
 int32_t TOK_ACT = 20;
 #line 16 "src/frontend/token.vl"
+#undef TOK_DATA
 int32_t TOK_DATA = 21;
 #line 17 "src/frontend/token.vl"
+#undef TOK_MUT
 int32_t TOK_MUT = 22;
 #line 18 "src/frontend/token.vl"
+#undef TOK_LET
 int32_t TOK_LET = 23;
 #line 19 "src/frontend/token.vl"
+#undef TOK_IF
 int32_t TOK_IF = 24;
 #line 20 "src/frontend/token.vl"
+#undef TOK_ELSE
 int32_t TOK_ELSE = 25;
 #line 21 "src/frontend/token.vl"
+#undef TOK_LOOP
 int32_t TOK_LOOP = 27;
 #line 22 "src/frontend/token.vl"
+#undef TOK_IN
 int32_t TOK_IN = 28;
 #line 23 "src/frontend/token.vl"
+#undef TOK_RETURN
 int32_t TOK_RETURN = 29;
 #line 24 "src/frontend/token.vl"
+#undef TOK_ZONE
 int32_t TOK_ZONE = 30;
 #line 25 "src/frontend/token.vl"
+#undef TOK_DEFER
 int32_t TOK_DEFER = 31;
 #line 26 "src/frontend/token.vl"
+#undef TOK_EXTERN
 int32_t TOK_EXTERN = 32;
 #line 27 "src/frontend/token.vl"
+#undef TOK_USE
 int32_t TOK_USE = 33;
 #line 28 "src/frontend/token.vl"
+#undef TOK_TRUE
 int32_t TOK_TRUE = 34;
 #line 29 "src/frontend/token.vl"
+#undef TOK_FALSE
 int32_t TOK_FALSE = 35;
 #line 30 "src/frontend/token.vl"
+#undef TOK_NULL
 int32_t TOK_NULL = 36;
 #line 31 "src/frontend/token.vl"
+#undef TOK_AS
 int32_t TOK_AS = 37;
 #line 32 "src/frontend/token.vl"
+#undef TOK_AND
 int32_t TOK_AND = 38;
 #line 33 "src/frontend/token.vl"
+#undef TOK_OR
 int32_t TOK_OR = 39;
 #line 34 "src/frontend/token.vl"
+#undef TOK_NOT
 int32_t TOK_NOT = 40;
 #line 35 "src/frontend/token.vl"
+#undef TOK_BREAK
 int32_t TOK_BREAK = 41;
 #line 36 "src/frontend/token.vl"
+#undef TOK_CONTINUE
 int32_t TOK_CONTINUE = 42;
 #line 37 "src/frontend/token.vl"
+#undef TOK_ON
 int32_t TOK_ON = 43;
 #line 38 "src/frontend/token.vl"
+#undef TOK_DOTDOTEQ
 int32_t TOK_DOTDOTEQ = 44;
 #line 39 "src/frontend/token.vl"
+#undef TOK_KIND
 int32_t TOK_KIND = 45;
 #line 40 "src/frontend/token.vl"
+#undef TOK_OP
 int32_t TOK_OP = 46;
 #line 41 "src/frontend/token.vl"
+#undef TOK_SHELF
 int32_t TOK_SHELF = 47;
 #line 42 "src/frontend/token.vl"
+#undef TOK_OF
 int32_t TOK_OF = 48;
 #line 43 "src/frontend/token.vl"
+#undef TOK_MAP
 int32_t TOK_MAP = 49;
 #line 44 "src/frontend/token.vl"
+#undef TOK_RING
 int32_t TOK_RING = 148;
 #line 45 "src/frontend/token.vl"
+#undef TOK_BITSET
 int32_t TOK_BITSET = 149;
 #line 46 "src/frontend/token.vl"
+#undef TOK_HEAP
 int32_t TOK_HEAP = 152;
 #line 47 "src/frontend/token.vl"
+#undef TOK_TEST
 int32_t TOK_TEST = 153;
 #line 48 "src/frontend/token.vl"
+#undef TOK_FAIL
 int32_t TOK_FAIL = 155;
 #line 49 "src/frontend/token.vl"
+#undef TOK_UNSAFE
 int32_t TOK_UNSAFE = 156;
 #line 50 "src/frontend/token.vl"
+#undef TOK_PACT
 int32_t TOK_PACT = 157;
 #line 51 "src/frontend/token.vl"
+#undef TOK_VIEW
 int32_t TOK_VIEW = 158;
 #line 52 "src/frontend/token.vl"
+#undef TOK_SIZEOF
 int32_t TOK_SIZEOF = 159;
 #line 53 "src/frontend/token.vl"
+#undef TOK_ASM
 int32_t TOK_ASM = 160;
 #line 54 "src/frontend/token.vl"
+#undef TOK_WHEN
 int32_t TOK_WHEN = 161;
 #line 57 "src/frontend/token.vl"
+#undef TOK_AT
 int32_t TOK_AT = 50;
 #line 58 "src/frontend/token.vl"
+#undef TOK_PLUS
 int32_t TOK_PLUS = 51;
 #line 59 "src/frontend/token.vl"
+#undef TOK_MINUS
 int32_t TOK_MINUS = 52;
 #line 60 "src/frontend/token.vl"
+#undef TOK_STAR
 int32_t TOK_STAR = 53;
 #line 61 "src/frontend/token.vl"
+#undef TOK_SLASH
 int32_t TOK_SLASH = 54;
 #line 62 "src/frontend/token.vl"
+#undef TOK_PERCENT
 int32_t TOK_PERCENT = 55;
 #line 63 "src/frontend/token.vl"
+#undef TOK_DOT
 int32_t TOK_DOT = 56;
 #line 64 "src/frontend/token.vl"
+#undef TOK_DOTDOT
 int32_t TOK_DOTDOT = 57;
 #line 65 "src/frontend/token.vl"
+#undef TOK_ARROW
 int32_t TOK_ARROW = 58;
 #line 66 "src/frontend/token.vl"
+#undef TOK_COLON
 int32_t TOK_COLON = 59;
 #line 67 "src/frontend/token.vl"
+#undef TOK_COMMA
 int32_t TOK_COMMA = 60;
 #line 68 "src/frontend/token.vl"
+#undef TOK_ASSIGN
 int32_t TOK_ASSIGN = 61;
 #line 69 "src/frontend/token.vl"
+#undef TOK_EQ
 int32_t TOK_EQ = 62;
 #line 70 "src/frontend/token.vl"
+#undef TOK_NEQ
 int32_t TOK_NEQ = 63;
 #line 71 "src/frontend/token.vl"
+#undef TOK_LT
 int32_t TOK_LT = 64;
 #line 72 "src/frontend/token.vl"
+#undef TOK_LTE
 int32_t TOK_LTE = 65;
 #line 73 "src/frontend/token.vl"
+#undef TOK_GT
 int32_t TOK_GT = 66;
 #line 74 "src/frontend/token.vl"
+#undef TOK_GTE
 int32_t TOK_GTE = 67;
 #line 75 "src/frontend/token.vl"
+#undef TOK_PLUS_ASSIGN
 int32_t TOK_PLUS_ASSIGN = 68;
 #line 76 "src/frontend/token.vl"
+#undef TOK_MINUS_ASSIGN
 int32_t TOK_MINUS_ASSIGN = 69;
 #line 77 "src/frontend/token.vl"
+#undef TOK_STAR_ASSIGN
 int32_t TOK_STAR_ASSIGN = 70;
 #line 78 "src/frontend/token.vl"
+#undef TOK_SLASH_ASSIGN
 int32_t TOK_SLASH_ASSIGN = 71;
 #line 79 "src/frontend/token.vl"
+#undef TOK_LPAREN
 int32_t TOK_LPAREN = 72;
 #line 80 "src/frontend/token.vl"
+#undef TOK_RPAREN
 int32_t TOK_RPAREN = 73;
 #line 81 "src/frontend/token.vl"
+#undef TOK_LBRACE
 int32_t TOK_LBRACE = 74;
 #line 82 "src/frontend/token.vl"
+#undef TOK_RBRACE
 int32_t TOK_RBRACE = 75;
 #line 83 "src/frontend/token.vl"
+#undef TOK_LBRACKET
 int32_t TOK_LBRACKET = 76;
 #line 84 "src/frontend/token.vl"
+#undef TOK_RBRACKET
 int32_t TOK_RBRACKET = 77;
 #line 87 "src/frontend/token.vl"
+#undef TOK_AMP
 int32_t TOK_AMP = 80;
 #line 88 "src/frontend/token.vl"
+#undef TOK_PIPE
 int32_t TOK_PIPE = 81;
 #line 89 "src/frontend/token.vl"
+#undef TOK_CARET
 int32_t TOK_CARET = 82;
 #line 90 "src/frontend/token.vl"
+#undef TOK_TILDE
 int32_t TOK_TILDE = 83;
 #line 91 "src/frontend/token.vl"
+#undef TOK_SHL
 int32_t TOK_SHL = 84;
 #line 92 "src/frontend/token.vl"
+#undef TOK_SHR
 int32_t TOK_SHR = 85;
 #line 93 "src/frontend/token.vl"
+#undef TOK_AMP_ASSIGN
 int32_t TOK_AMP_ASSIGN = 86;
 #line 94 "src/frontend/token.vl"
+#undef TOK_PIPE_ASSIGN
 int32_t TOK_PIPE_ASSIGN = 87;
 #line 95 "src/frontend/token.vl"
+#undef TOK_CARET_ASSIGN
 int32_t TOK_CARET_ASSIGN = 88;
 #line 96 "src/frontend/token.vl"
+#undef TOK_SHL_ASSIGN
 int32_t TOK_SHL_ASSIGN = 89;
 #line 97 "src/frontend/token.vl"
+#undef TOK_SHR_ASSIGN
 int32_t TOK_SHR_ASSIGN = 90;
 #line 98 "src/frontend/token.vl"
+#undef TOK_FAT_ARROW
 int32_t TOK_FAT_ARROW = 91;
 #line 99 "src/frontend/token.vl"
+#undef TOK_HASH
 int32_t TOK_HASH = 92;
 #line 100 "src/frontend/token.vl"
+#undef TOK_QUESTION
 int32_t TOK_QUESTION = 93;
 #line 101 "src/frontend/token.vl"
+#undef TOK_DOUBLE_QUESTION
 int32_t TOK_DOUBLE_QUESTION = 94;
 #line 102 "src/frontend/token.vl"
+#undef TOK_BANG
 int32_t TOK_BANG = 95;
 #line 103 "src/frontend/token.vl"
+#undef TOK_COLON_GT
 int32_t TOK_COLON_GT = 96;
 #line 18 "src/common/diag_context.vl"
+#undef g_diag_sources
 DiagSourceEntry* g_diag_sources = NULL;
 #line 19 "src/common/diag_context.vl"
+#undef g_diag_current_file
 const char* g_diag_current_file = "";
 #line 20 "src/common/diag_context.vl"
+#undef g_diag_suppress_snippets
 bool g_diag_suppress_snippets = false;
 #line 21 "src/common/diag_context.vl"
+#undef g_diag_emitted_head
 DiagRowFileEntry* g_diag_emitted_head = NULL;
 #line 22 "src/common/diag_context.vl"
+#undef g_diag_emitted_tail
 DiagRowFileEntry* g_diag_emitted_tail = NULL;
 #line 23 "src/common/diag_context.vl"
+#undef g_diag_emitted_count
 int32_t g_diag_emitted_count = 0;
 #line 25 "src/common/diagnostics.vl"
+#undef g_diag_collector_active
 bool g_diag_collector_active = false;
 #line 26 "src/common/diagnostics.vl"
+#undef g_diag_head
 InMemDiag* g_diag_head = NULL;
 #line 27 "src/common/diagnostics.vl"
+#undef g_diag_tail
 InMemDiag* g_diag_tail = NULL;
 #line 28 "src/common/diagnostics.vl"
+#undef g_diag_count
 int32_t g_diag_count = 0;
 #line 29 "src/common/diagnostics.vl"
+#undef g_total_error_count
 int32_t g_total_error_count = 0;
 #line 30 "src/common/diagnostics.vl"
+#undef g_max_errors
 int32_t g_max_errors = 50;
 #line 319 "src/common/diagnostics.vl"
+#undef g_pretty_color
 bool g_pretty_color = false;
 #line 8 "src/ast/types.vl"
+#undef TYPE_KIND_PRIMITIVE
 int32_t TYPE_KIND_PRIMITIVE = 1;
 #line 9 "src/ast/types.vl"
+#undef TYPE_KIND_POINTER
 int32_t TYPE_KIND_POINTER = 2;
 #line 10 "src/ast/types.vl"
+#undef TYPE_KIND_USER
 int32_t TYPE_KIND_USER = 3;
 #line 11 "src/ast/types.vl"
+#undef TYPE_KIND_VOID
 int32_t TYPE_KIND_VOID = 4;
 #line 4 "src/ast/expr.vl"
+#undef EXPR_INT
 int32_t EXPR_INT = 101;
 #line 5 "src/ast/expr.vl"
+#undef EXPR_FLOAT
 int32_t EXPR_FLOAT = 102;
 #line 6 "src/ast/expr.vl"
+#undef EXPR_STRING
 int32_t EXPR_STRING = 103;
 #line 7 "src/ast/expr.vl"
+#undef EXPR_BOOL
 int32_t EXPR_BOOL = 104;
 #line 8 "src/ast/expr.vl"
+#undef EXPR_NULL
 int32_t EXPR_NULL = 105;
 #line 9 "src/ast/expr.vl"
+#undef EXPR_IDENT
 int32_t EXPR_IDENT = 106;
 #line 10 "src/ast/expr.vl"
+#undef EXPR_BINARY
 int32_t EXPR_BINARY = 107;
 #line 11 "src/ast/expr.vl"
+#undef EXPR_UNARY
 int32_t EXPR_UNARY = 108;
 #line 12 "src/ast/expr.vl"
+#undef EXPR_ADDRESS_OF
 int32_t EXPR_ADDRESS_OF = 109;
 #line 13 "src/ast/expr.vl"
+#undef EXPR_DEREF
 int32_t EXPR_DEREF = 110;
 #line 14 "src/ast/expr.vl"
+#undef EXPR_MEMBER
 int32_t EXPR_MEMBER = 111;
 #line 15 "src/ast/expr.vl"
+#undef EXPR_INDEX
 int32_t EXPR_INDEX = 112;
 #line 16 "src/ast/expr.vl"
+#undef EXPR_CAST
 int32_t EXPR_CAST = 113;
 #line 17 "src/ast/expr.vl"
+#undef EXPR_CALL
 int32_t EXPR_CALL = 114;
 #line 18 "src/ast/expr.vl"
+#undef EXPR_STRUCT_LIT
 int32_t EXPR_STRUCT_LIT = 115;
 #line 19 "src/ast/expr.vl"
+#undef EXPR_VARIANT
 int32_t EXPR_VARIANT = 116;
 #line 21 "src/ast/expr.vl"
+#undef EXPR_SHELF_LIT
 int32_t EXPR_SHELF_LIT = 117;
 #line 22 "src/ast/expr.vl"
+#undef EXPR_MAP_LIT
 int32_t EXPR_MAP_LIT = 118;
 #line 23 "src/ast/expr.vl"
+#undef EXPR_RING_LIT
 int32_t EXPR_RING_LIT = 150;
 #line 24 "src/ast/expr.vl"
+#undef EXPR_BITSET_LIT
 int32_t EXPR_BITSET_LIT = 151;
 #line 25 "src/ast/expr.vl"
+#undef EXPR_HEAP_SHELF_LIT
 int32_t EXPR_HEAP_SHELF_LIT = 153;
 #line 26 "src/ast/expr.vl"
+#undef EXPR_HEAP_MAP_LIT
 int32_t EXPR_HEAP_MAP_LIT = 154;
 #line 27 "src/ast/expr.vl"
+#undef EXPR_OR_RETURN
 int32_t EXPR_OR_RETURN = 119;
 #line 28 "src/ast/expr.vl"
+#undef EXPR_OR_CATCH
 int32_t EXPR_OR_CATCH = 124;
 #line 29 "src/ast/expr.vl"
+#undef EXPR_UNWRAP
 int32_t EXPR_UNWRAP = 120;
 #line 30 "src/ast/expr.vl"
+#undef EXPR_IF
 int32_t EXPR_IF = 121;
 #line 31 "src/ast/expr.vl"
+#undef EXPR_ARRAY_LIT
 int32_t EXPR_ARRAY_LIT = 122;
 #line 32 "src/ast/expr.vl"
+#undef EXPR_TUPLE_LIT
 int32_t EXPR_TUPLE_LIT = 123;
 #line 6 "src/ast/stmt.vl"
+#undef STMT_EXPR
 int32_t STMT_EXPR = 201;
 #line 7 "src/ast/stmt.vl"
+#undef STMT_VAR_DECL
 int32_t STMT_VAR_DECL = 202;
 #line 8 "src/ast/stmt.vl"
+#undef STMT_ASSIGN
 int32_t STMT_ASSIGN = 203;
 #line 9 "src/ast/stmt.vl"
+#undef STMT_RETURN
 int32_t STMT_RETURN = 204;
 #line 10 "src/ast/stmt.vl"
+#undef STMT_IF
 int32_t STMT_IF = 205;
 #line 11 "src/ast/stmt.vl"
+#undef STMT_LOOP
 int32_t STMT_LOOP = 207;
 #line 12 "src/ast/stmt.vl"
+#undef STMT_ZONE
 int32_t STMT_ZONE = 208;
 #line 13 "src/ast/stmt.vl"
+#undef STMT_DEFER
 int32_t STMT_DEFER = 209;
 #line 14 "src/ast/stmt.vl"
+#undef STMT_BLOCK
 int32_t STMT_BLOCK = 210;
 #line 15 "src/ast/stmt.vl"
+#undef STMT_BREAK
 int32_t STMT_BREAK = 211;
 #line 16 "src/ast/stmt.vl"
+#undef STMT_CONTINUE
 int32_t STMT_CONTINUE = 212;
 #line 17 "src/ast/stmt.vl"
+#undef STMT_MATCH
 int32_t STMT_MATCH = 213;
 #line 18 "src/ast/stmt.vl"
+#undef STMT_FAIL
 int32_t STMT_FAIL = 214;
 #line 19 "src/ast/stmt.vl"
+#undef STMT_DESTRUCTURE
 int32_t STMT_DESTRUCTURE = 215;
 #line 20 "src/ast/stmt.vl"
+#undef STMT_UNSAFE
 int32_t STMT_UNSAFE = 216;
 #line 21 "src/ast/stmt.vl"
+#undef STMT_ASM
 int32_t STMT_ASM = 217;
 #line 22 "src/ast/stmt.vl"
+#undef STMT_WHEN
 int32_t STMT_WHEN = 218;
 #line 24 "src/ast/stmt.vl"
+#undef ASM_OP_OUTPUT
 int32_t ASM_OP_OUTPUT = 0;
 #line 25 "src/ast/stmt.vl"
+#undef ASM_OP_INPUT
 int32_t ASM_OP_INPUT = 1;
 #line 26 "src/ast/stmt.vl"
+#undef ASM_OP_CLOBBER
 int32_t ASM_OP_CLOBBER = 2;
 #line 29 "src/ast/stmt.vl"
+#undef DECL_DATA
 int32_t DECL_DATA = 301;
 #line 30 "src/ast/stmt.vl"
+#undef DECL_FUNCTION
 int32_t DECL_FUNCTION = 302;
 #line 31 "src/ast/stmt.vl"
+#undef DECL_EXTERN
 int32_t DECL_EXTERN = 303;
 #line 32 "src/ast/stmt.vl"
+#undef DECL_USE
 int32_t DECL_USE = 304;
 #line 33 "src/ast/stmt.vl"
+#undef DECL_KIND
 int32_t DECL_KIND = 305;
 #line 34 "src/ast/stmt.vl"
+#undef DECL_TYPE_ALIAS
 int32_t DECL_TYPE_ALIAS = 306;
 #line 35 "src/ast/stmt.vl"
+#undef DECL_TEST
 int32_t DECL_TEST = 307;
 #line 36 "src/ast/stmt.vl"
+#undef DECL_PACT
 int32_t DECL_PACT = 308;
 #line 71 "src/analysis/monomorphize_types.vl"
+#undef g_current_mono
 Monomorphizer* g_current_mono = NULL;
 #line 131 "src/analysis/monomorphize_types.vl"
+#undef MONO_MAX_INSTANTIATIONS
 size_t MONO_MAX_INSTANTIATIONS = 1024;
 #line 132 "src/analysis/monomorphize_types.vl"
+#undef MONO_MAX_DEPTH
 size_t MONO_MAX_DEPTH = 64;
 #line 7 "src/analysis/symbol_table.vl"
+#undef SYM_VAR
 int32_t SYM_VAR = 1;
 #line 8 "src/analysis/symbol_table.vl"
+#undef SYM_PARAM
 int32_t SYM_PARAM = 2;
 #line 9 "src/analysis/symbol_table.vl"
+#undef SYM_GLOBAL
 int32_t SYM_GLOBAL = 3;
 #line 46 "src/backend/platform_resolve.vl"
+#undef PLATFORM_WINDOWS
 const char* PLATFORM_WINDOWS = "windows";
 #line 47 "src/backend/platform_resolve.vl"
+#undef PLATFORM_LINUX
 const char* PLATFORM_LINUX = "linux";
 #line 48 "src/backend/platform_resolve.vl"
+#undef PLATFORM_MACOS
 const char* PLATFORM_MACOS = "macos";
 #line 52 "src/backend/platform_resolve.vl"
+#undef SUFFIX_WINDOWS_A
 const char* SUFFIX_WINDOWS_A = "_windows.vl";
 #line 53 "src/backend/platform_resolve.vl"
+#undef SUFFIX_LINUX_A
 const char* SUFFIX_LINUX_A = "_linux.vl";
 #line 54 "src/backend/platform_resolve.vl"
+#undef SUFFIX_MACOS_A
 const char* SUFFIX_MACOS_A = "_macos.vl";
-#line 11 "src/analysis/when_eval.vl"
-bool g_when_debug = false;
-#line 12 "src/analysis/when_eval.vl"
-bool g_when_release = false;
 #line 13 "src/analysis/when_eval.vl"
-const char* g_when_target_triple = "";
+#undef g_when_debug
+bool g_when_debug = false;
 #line 14 "src/analysis/when_eval.vl"
+#undef g_when_release
+bool g_when_release = false;
+#line 15 "src/analysis/when_eval.vl"
+#undef g_when_target_triple
+const char* g_when_target_triple = "";
+#line 16 "src/analysis/when_eval.vl"
+#undef g_when_features
 const char* g_when_features = "";
 #line 4 "std/crypto/hex.vl"
+#undef HEX_CHARS
 const char* HEX_CHARS = "0123456789abcdef";
 #line 49 "std/crypto/sha256.vl"
+#undef g_sha_k
 uint32_t* g_sha_k = NULL;
 #line 5 "std/crypto/crc32.vl"
+#undef g_crc32_table
 uint32_t* g_crc32_table = NULL;
 #line 51 "std/crypto/sha512.vl"
+#undef g_sha512_k
 uint64_t* g_sha512_k = NULL;
 #line 32 "std/crypto/rand.vl"
+#undef g_rand_fallback_seed
 uint64_t g_rand_fallback_seed = ((uint64_t)(0x853C49E65D6F2B8EULL));
 #line 14 "std/crypto/ed25519.vl"
+#undef g_ed_d
 int64_t* g_ed_d = NULL;
 #line 15 "std/crypto/ed25519.vl"
+#undef g_ed_d2
 int64_t* g_ed_d2 = NULL;
 #line 16 "std/crypto/ed25519.vl"
+#undef g_ed_x
 int64_t* g_ed_x = NULL;
 #line 17 "std/crypto/ed25519.vl"
+#undef g_ed_y
 int64_t* g_ed_y = NULL;
 #line 18 "std/crypto/ed25519.vl"
+#undef g_ed_i
 int64_t* g_ed_i = NULL;
 #line 19 "std/crypto/ed25519.vl"
+#undef g_ed_l
 int64_t* g_ed_l = NULL;
 #line 14 "src/common/version.vl"
+#undef VELO_VERSION
 const char* VELO_VERSION = "2.0.0-pre";
 #line 15 "src/common/version.vl"
+#undef VELO_VERSION_LABEL
 const char* VELO_VERSION_LABEL = "Self-Hosted Native Compiler";
 #line 16 "src/common/version.vl"
+#undef VELO_TARGET_LABEL
 const char* VELO_TARGET_LABEL = "Standard C99 / Native Machine Code";
 #line 11 "std/json/lexer.vl"
+#undef JSON_TOK_EOF
 int32_t JSON_TOK_EOF = 0;
 #line 12 "std/json/lexer.vl"
+#undef JSON_TOK_OBJ_START
 int32_t JSON_TOK_OBJ_START = 1;
 #line 13 "std/json/lexer.vl"
+#undef JSON_TOK_OBJ_END
 int32_t JSON_TOK_OBJ_END = 2;
 #line 14 "std/json/lexer.vl"
+#undef JSON_TOK_ARR_START
 int32_t JSON_TOK_ARR_START = 3;
 #line 15 "std/json/lexer.vl"
+#undef JSON_TOK_ARR_END
 int32_t JSON_TOK_ARR_END = 4;
 #line 16 "std/json/lexer.vl"
+#undef JSON_TOK_COLON
 int32_t JSON_TOK_COLON = 5;
 #line 17 "std/json/lexer.vl"
+#undef JSON_TOK_COMMA
 int32_t JSON_TOK_COMMA = 6;
 #line 18 "std/json/lexer.vl"
+#undef JSON_TOK_STRING
 int32_t JSON_TOK_STRING = 7;
 #line 19 "std/json/lexer.vl"
+#undef JSON_TOK_NUMBER
 int32_t JSON_TOK_NUMBER = 8;
 #line 20 "std/json/lexer.vl"
+#undef JSON_TOK_TRUE
 int32_t JSON_TOK_TRUE = 9;
 #line 21 "std/json/lexer.vl"
+#undef JSON_TOK_FALSE
 int32_t JSON_TOK_FALSE = 10;
 #line 22 "std/json/lexer.vl"
+#undef JSON_TOK_NULL
 int32_t JSON_TOK_NULL = 11;
 #line 23 "std/json/lexer.vl"
+#undef JSON_TOK_ERROR
 int32_t JSON_TOK_ERROR = 12;
 #line 11 "std/json/value.vl"
+#undef JSON_NULL
 int32_t JSON_NULL = 0;
 #line 12 "std/json/value.vl"
+#undef JSON_BOOL
 int32_t JSON_BOOL = 1;
 #line 13 "std/json/value.vl"
+#undef JSON_INT
 int32_t JSON_INT = 2;
 #line 14 "std/json/value.vl"
+#undef JSON_FLOAT
 int32_t JSON_FLOAT = 3;
 #line 15 "std/json/value.vl"
+#undef JSON_STRING
 int32_t JSON_STRING = 4;
 #line 16 "std/json/value.vl"
+#undef JSON_ARRAY
 int32_t JSON_ARRAY = 5;
 #line 17 "std/json/value.vl"
+#undef JSON_OBJECT
 int32_t JSON_OBJECT = 6;
 #line 7 "src/common/manifest.vl"
+#undef MTOK_IDENT
 int32_t MTOK_IDENT = 1;
 #line 8 "src/common/manifest.vl"
+#undef MTOK_STRING
 int32_t MTOK_STRING = 2;
 #line 9 "src/common/manifest.vl"
+#undef MTOK_LBRACE
 int32_t MTOK_LBRACE = 3;
 #line 10 "src/common/manifest.vl"
+#undef MTOK_RBRACE
 int32_t MTOK_RBRACE = 4;
 #line 11 "src/common/manifest.vl"
+#undef MTOK_LBRACKET
 int32_t MTOK_LBRACKET = 5;
 #line 12 "src/common/manifest.vl"
+#undef MTOK_RBRACKET
 int32_t MTOK_RBRACKET = 6;
 #line 13 "src/common/manifest.vl"
+#undef MTOK_COLON
 int32_t MTOK_COLON = 7;
 #line 14 "src/common/manifest.vl"
+#undef MTOK_COMMA
 int32_t MTOK_COMMA = 8;
 #line 15 "src/common/manifest.vl"
+#undef MTOK_AT
 int32_t MTOK_AT = 9;
 #line 16 "src/common/manifest.vl"
+#undef MTOK_EOF
 int32_t MTOK_EOF = 10;
 #line 47 "src/lsp/transport.vl"
+#undef LSP_MAX_CONTENT_LENGTH
 size_t LSP_MAX_CONTENT_LENGTH = 16777216;
 #line 4 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_EOF
 int32_t FMT_TOK_EOF = 0;
 #line 5 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_NEWLINE
 int32_t FMT_TOK_NEWLINE = 1;
 #line 6 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_COMMENT_LINE
 int32_t FMT_TOK_COMMENT_LINE = 2;
 #line 7 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_COMMENT_BLOCK
 int32_t FMT_TOK_COMMENT_BLOCK = 3;
 #line 8 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_STRING
 int32_t FMT_TOK_STRING = 4;
 #line 9 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_RAW_STRING
 int32_t FMT_TOK_RAW_STRING = 5;
 #line 10 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_CHAR
 int32_t FMT_TOK_CHAR = 6;
 #line 11 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_NUMBER
 int32_t FMT_TOK_NUMBER = 7;
 #line 12 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_IDENT
 int32_t FMT_TOK_IDENT = 8;
 #line 13 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_KEYWORD
 int32_t FMT_TOK_KEYWORD = 9;
 #line 14 "src/tooling/formatter_token.vl"
+#undef FMT_TOK_SYMBOL
 int32_t FMT_TOK_SYMBOL = 10;
 
 FileHandle io_stdin_handle(void);
@@ -22309,7 +22578,7 @@ ExprNode* parse_unary(Parser* p) {
 #line 135 "src/frontend/parser_expr.vl"
         if ((op_tok.kind == TOK_AT)) {
 #line 136 "src/frontend/parser_expr.vl"
-            if (((operand->kind == EXPR_CAST) && velo_str_starts_with(operand->type_name, "dyn "))) {
+            if ((((operand->kind == EXPR_CAST) && (operand->type_name != NULL)) && velo_str_starts_with(operand->type_name, "dyn "))) {
 #line 137 "src/frontend/parser_expr.vl"
                 ExprNode* inner = make_address_of_expr(operand->operand, op_tok.line, op_tok.col);
 #line 138 "src/frontend/parser_expr.vl"
@@ -50389,81 +50658,81 @@ bool file_or_variant_exists(const char* path) {
     return foreign_variant_exists(path, platform);
 }
 
-#line 16 "src/analysis/when_eval.vl"
-void when_set_build_mode(bool is_debug, bool is_release) {
-#line 17 "src/analysis/when_eval.vl"
-    g_when_debug = is_debug;
 #line 18 "src/analysis/when_eval.vl"
+void when_set_build_mode(bool is_debug, bool is_release) {
+#line 19 "src/analysis/when_eval.vl"
+    g_when_debug = is_debug;
+#line 20 "src/analysis/when_eval.vl"
     g_when_release = is_release;
 }
 
-#line 21 "src/analysis/when_eval.vl"
-void when_set_target_triple(const char* triple) {
-#line 22 "src/analysis/when_eval.vl"
-    if ((triple != NULL)) {
 #line 23 "src/analysis/when_eval.vl"
+void when_set_target_triple(const char* triple) {
+#line 24 "src/analysis/when_eval.vl"
+    if ((triple != NULL)) {
+#line 25 "src/analysis/when_eval.vl"
         g_when_target_triple = triple;
     }
 }
 
-#line 27 "src/analysis/when_eval.vl"
+#line 29 "src/analysis/when_eval.vl"
 void when_add_feature(const char* name) {
-#line 28 "src/analysis/when_eval.vl"
+#line 30 "src/analysis/when_eval.vl"
     if (((name == NULL) || velo_cmp_eq_u_s(((usize)strlen(name)), 0))) {
-#line 28 "src/analysis/when_eval.vl"
+#line 30 "src/analysis/when_eval.vl"
         return;
     }
-#line 29 "src/analysis/when_eval.vl"
-    StringBuilder sb = create_sb(((((usize)strlen(g_when_features)) + ((usize)strlen(name))) + 4));
-#line 30 "src/analysis/when_eval.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(g_when_features)), 0)) {
 #line 31 "src/analysis/when_eval.vl"
+    StringBuilder sb = create_sb(((((usize)strlen(g_when_features)) + ((usize)strlen(name))) + 4));
+#line 32 "src/analysis/when_eval.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(g_when_features)), 0)) {
+#line 33 "src/analysis/when_eval.vl"
         sb_append_str((&(sb)), g_when_features);
     } else {
-#line 33 "src/analysis/when_eval.vl"
+#line 35 "src/analysis/when_eval.vl"
         sb_append_char((&(sb)), ',');
     }
-#line 35 "src/analysis/when_eval.vl"
-    sb_append_str((&(sb)), name);
-#line 36 "src/analysis/when_eval.vl"
-    sb_append_char((&(sb)), ',');
 #line 37 "src/analysis/when_eval.vl"
+    sb_append_str((&(sb)), name);
+#line 38 "src/analysis/when_eval.vl"
+    sb_append_char((&(sb)), ',');
+#line 39 "src/analysis/when_eval.vl"
     g_when_features = sb_to_string((&(sb)));
 }
 
-#line 40 "src/analysis/when_eval.vl"
-bool when_csv_contains(const char* csv, const char* needle) {
-#line 41 "src/analysis/when_eval.vl"
-    if (((csv == NULL) || (needle == NULL))) {
-#line 41 "src/analysis/when_eval.vl"
-        return false;
-    }
 #line 42 "src/analysis/when_eval.vl"
-    size_t clen = ((usize)strlen(csv));
+bool when_csv_contains(const char* csv, const char* needle) {
 #line 43 "src/analysis/when_eval.vl"
-    size_t nlen = ((usize)strlen(needle));
-#line 44 "src/analysis/when_eval.vl"
-    if ((velo_cmp_eq_u_s(clen, 0) || velo_cmp_eq_u_s(nlen, 0))) {
-#line 44 "src/analysis/when_eval.vl"
+    if (((csv == NULL) || (needle == NULL))) {
+#line 43 "src/analysis/when_eval.vl"
         return false;
     }
+#line 44 "src/analysis/when_eval.vl"
+    size_t clen = ((usize)strlen(csv));
 #line 45 "src/analysis/when_eval.vl"
-    size_t start = 0;
+    size_t nlen = ((usize)strlen(needle));
 #line 46 "src/analysis/when_eval.vl"
-    size_t i = 0;
+    if ((velo_cmp_eq_u_s(clen, 0) || velo_cmp_eq_u_s(nlen, 0))) {
+#line 46 "src/analysis/when_eval.vl"
+        return false;
+    }
 #line 47 "src/analysis/when_eval.vl"
-    for (int32_t it = 0; ((i <= clen)); it++) {
+    size_t start = 0;
 #line 48 "src/analysis/when_eval.vl"
-        bool is_sep = (((i == clen) || velo_cmp_eq_u_s(csv[i], ',')) || velo_cmp_eq_u_s(csv[i], ';'));
+    size_t i = 0;
 #line 49 "src/analysis/when_eval.vl"
-        if (is_sep) {
+    for (int32_t it = 0; ((i <= clen)); it++) {
 #line 50 "src/analysis/when_eval.vl"
-            size_t s = start;
+        bool is_sep = (((i == clen) || velo_cmp_eq_u_s(csv[i], ',')) || velo_cmp_eq_u_s(csv[i], ';'));
 #line 51 "src/analysis/when_eval.vl"
+        if (is_sep) {
+#line 52 "src/analysis/when_eval.vl"
+            size_t s = start;
+#line 53 "src/analysis/when_eval.vl"
             size_t e = i;
-#line 52 "src/analysis/when_eval.vl"
+#line 54 "src/analysis/when_eval.vl"
             for (int32_t it = 0; (((s < e) && (velo_cmp_eq_u_s(csv[s], ' ') || velo_cmp_eq_u_s(csv[s], '\t')))); it++) {
-#line 52 "src/analysis/when_eval.vl"
+#line 54 "src/analysis/when_eval.vl"
                 s += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_502: __attribute__((unused));
@@ -50476,9 +50745,9 @@ bool when_csv_contains(const char* csv, const char* needle) {
 #else
             __loop_break_502: ;
 #endif
-#line 53 "src/analysis/when_eval.vl"
+#line 55 "src/analysis/when_eval.vl"
             for (int32_t it = 0; (((e > s) && (velo_cmp_eq_u_s(csv[(e - 1)], ' ') || velo_cmp_eq_u_s(csv[(e - 1)], '\t')))); it++) {
-#line 53 "src/analysis/when_eval.vl"
+#line 55 "src/analysis/when_eval.vl"
                 e -= 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_503: __attribute__((unused));
@@ -50491,22 +50760,22 @@ bool when_csv_contains(const char* csv, const char* needle) {
 #else
             __loop_break_503: ;
 #endif
-#line 54 "src/analysis/when_eval.vl"
-            if (((e - s) == nlen)) {
-#line 55 "src/analysis/when_eval.vl"
-                size_t k = 0;
 #line 56 "src/analysis/when_eval.vl"
-                bool ok = true;
+            if (((e - s) == nlen)) {
 #line 57 "src/analysis/when_eval.vl"
+                size_t k = 0;
+#line 58 "src/analysis/when_eval.vl"
+                bool ok = true;
+#line 59 "src/analysis/when_eval.vl"
                 for (int32_t it = 0; ((k < nlen)); it++) {
-#line 58 "src/analysis/when_eval.vl"
+#line 60 "src/analysis/when_eval.vl"
                     if ((csv[(s + k)] != needle[k])) {
-#line 58 "src/analysis/when_eval.vl"
+#line 60 "src/analysis/when_eval.vl"
                         ok = false;
-#line 58 "src/analysis/when_eval.vl"
+#line 60 "src/analysis/when_eval.vl"
                         goto __loop_break_504;
                     }
-#line 59 "src/analysis/when_eval.vl"
+#line 61 "src/analysis/when_eval.vl"
                     k += 1;
 #if defined(__GNUC__) || defined(__clang__)
                     __loop_cont_504: __attribute__((unused));
@@ -50519,16 +50788,16 @@ bool when_csv_contains(const char* csv, const char* needle) {
 #else
                 __loop_break_504: ;
 #endif
-#line 61 "src/analysis/when_eval.vl"
+#line 63 "src/analysis/when_eval.vl"
                 if (ok) {
-#line 61 "src/analysis/when_eval.vl"
+#line 63 "src/analysis/when_eval.vl"
                     return true;
                 }
             }
-#line 63 "src/analysis/when_eval.vl"
+#line 65 "src/analysis/when_eval.vl"
             start = (i + 1);
         }
-#line 65 "src/analysis/when_eval.vl"
+#line 67 "src/analysis/when_eval.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_501: __attribute__((unused));
@@ -50541,277 +50810,277 @@ bool when_csv_contains(const char* csv, const char* needle) {
 #else
     __loop_break_501: ;
 #endif
-#line 67 "src/analysis/when_eval.vl"
+#line 69 "src/analysis/when_eval.vl"
     return false;
 }
 
-#line 70 "src/analysis/when_eval.vl"
+#line 72 "src/analysis/when_eval.vl"
 bool when_has_feature(const char* name) {
-#line 71 "src/analysis/when_eval.vl"
+#line 73 "src/analysis/when_eval.vl"
     if (when_csv_contains(g_when_features, name)) {
-#line 71 "src/analysis/when_eval.vl"
+#line 73 "src/analysis/when_eval.vl"
         return true;
     }
-#line 72 "src/analysis/when_eval.vl"
-    const char* env_feats = velo_host_getenv("VELO_FEATURES");
-#line 73 "src/analysis/when_eval.vl"
-    if (((env_feats != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_feats)), 0))) {
 #line 74 "src/analysis/when_eval.vl"
+    const char* env_feats = velo_host_getenv("VELO_FEATURES");
+#line 75 "src/analysis/when_eval.vl"
+    if (((env_feats != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_feats)), 0))) {
+#line 76 "src/analysis/when_eval.vl"
         return when_csv_contains(env_feats, name);
     }
-#line 76 "src/analysis/when_eval.vl"
+#line 78 "src/analysis/when_eval.vl"
     return false;
 }
 
-#line 79 "src/analysis/when_eval.vl"
+#line 81 "src/analysis/when_eval.vl"
 bool when_is_debug(void) {
-#line 80 "src/analysis/when_eval.vl"
+#line 82 "src/analysis/when_eval.vl"
     if (g_when_debug) {
-#line 80 "src/analysis/when_eval.vl"
+#line 82 "src/analysis/when_eval.vl"
         return true;
     }
-#line 81 "src/analysis/when_eval.vl"
+#line 83 "src/analysis/when_eval.vl"
     const char* env_mode = velo_host_getenv("VELO_BUILD_MODE");
-#line 82 "src/analysis/when_eval.vl"
+#line 84 "src/analysis/when_eval.vl"
     return ((env_mode != NULL) && velo_str_eq(env_mode, "debug"));
 }
 
-#line 85 "src/analysis/when_eval.vl"
+#line 87 "src/analysis/when_eval.vl"
 bool when_is_release(void) {
-#line 86 "src/analysis/when_eval.vl"
+#line 88 "src/analysis/when_eval.vl"
     if (g_when_release) {
-#line 86 "src/analysis/when_eval.vl"
+#line 88 "src/analysis/when_eval.vl"
         return true;
     }
-#line 87 "src/analysis/when_eval.vl"
+#line 89 "src/analysis/when_eval.vl"
     const char* env_mode = velo_host_getenv("VELO_BUILD_MODE");
-#line 88 "src/analysis/when_eval.vl"
+#line 90 "src/analysis/when_eval.vl"
     return ((env_mode != NULL) && velo_str_eq(env_mode, "release"));
 }
 
-#line 91 "src/analysis/when_eval.vl"
-const char* when_resolve_target_os(void) {
-#line 92 "src/analysis/when_eval.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(g_when_target_triple)), 0)) {
 #line 93 "src/analysis/when_eval.vl"
-        if (((velo_str_contains(g_when_target_triple, "windows") || velo_str_contains(g_when_target_triple, "mingw")) || velo_str_contains(g_when_target_triple, "msvc"))) {
+const char* when_resolve_target_os(void) {
 #line 94 "src/analysis/when_eval.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(g_when_target_triple)), 0)) {
+#line 95 "src/analysis/when_eval.vl"
+        if (((velo_str_contains(g_when_target_triple, "windows") || velo_str_contains(g_when_target_triple, "mingw")) || velo_str_contains(g_when_target_triple, "msvc"))) {
+#line 96 "src/analysis/when_eval.vl"
             return "windows";
         }
-#line 96 "src/analysis/when_eval.vl"
+#line 98 "src/analysis/when_eval.vl"
         if (((velo_str_contains(g_when_target_triple, "darwin") || velo_str_contains(g_when_target_triple, "macos")) || velo_str_contains(g_when_target_triple, "apple"))) {
-#line 97 "src/analysis/when_eval.vl"
+#line 99 "src/analysis/when_eval.vl"
             return "macos";
         }
-#line 99 "src/analysis/when_eval.vl"
+#line 101 "src/analysis/when_eval.vl"
         if (velo_str_contains(g_when_target_triple, "linux")) {
-#line 100 "src/analysis/when_eval.vl"
+#line 102 "src/analysis/when_eval.vl"
             return "linux";
         }
     }
-#line 103 "src/analysis/when_eval.vl"
+#line 105 "src/analysis/when_eval.vl"
     return target_platform();
 }
 
-#line 106 "src/analysis/when_eval.vl"
+#line 108 "src/analysis/when_eval.vl"
 const char* when_resolve_target_arch(void) {
-#line 107 "src/analysis/when_eval.vl"
+#line 109 "src/analysis/when_eval.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(g_when_target_triple)), 0)) {
-#line 108 "src/analysis/when_eval.vl"
+#line 110 "src/analysis/when_eval.vl"
         if ((velo_str_starts_with(g_when_target_triple, "aarch64") || velo_str_starts_with(g_when_target_triple, "arm64"))) {
-#line 108 "src/analysis/when_eval.vl"
+#line 110 "src/analysis/when_eval.vl"
             return "aarch64";
         }
-#line 109 "src/analysis/when_eval.vl"
+#line 111 "src/analysis/when_eval.vl"
         if ((velo_str_starts_with(g_when_target_triple, "x86_64") || velo_str_starts_with(g_when_target_triple, "amd64"))) {
-#line 109 "src/analysis/when_eval.vl"
+#line 111 "src/analysis/when_eval.vl"
             return "x86_64";
         }
-#line 110 "src/analysis/when_eval.vl"
+#line 112 "src/analysis/when_eval.vl"
         if (velo_str_starts_with(g_when_target_triple, "riscv64")) {
-#line 110 "src/analysis/when_eval.vl"
+#line 112 "src/analysis/when_eval.vl"
             return "riscv64";
         }
-#line 111 "src/analysis/when_eval.vl"
+#line 113 "src/analysis/when_eval.vl"
         if (velo_str_starts_with(g_when_target_triple, "wasm32")) {
-#line 111 "src/analysis/when_eval.vl"
+#line 113 "src/analysis/when_eval.vl"
             return "wasm32";
         }
-#line 112 "src/analysis/when_eval.vl"
+#line 114 "src/analysis/when_eval.vl"
         if (((velo_str_starts_with(g_when_target_triple, "i686") || velo_str_starts_with(g_when_target_triple, "i386")) || velo_str_starts_with(g_when_target_triple, "x86-"))) {
-#line 112 "src/analysis/when_eval.vl"
+#line 114 "src/analysis/when_eval.vl"
             return "x86";
         }
-#line 113 "src/analysis/when_eval.vl"
+#line 115 "src/analysis/when_eval.vl"
         if (velo_str_starts_with(g_when_target_triple, "arm")) {
-#line 113 "src/analysis/when_eval.vl"
+#line 115 "src/analysis/when_eval.vl"
             return "arm";
         }
     }
-#line 115 "src/analysis/when_eval.vl"
-    const char* env_arch = velo_host_getenv("VELO_TARGET_ARCH");
-#line 116 "src/analysis/when_eval.vl"
-    if (((env_arch != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_arch)), 0))) {
 #line 117 "src/analysis/when_eval.vl"
+    const char* env_arch = velo_host_getenv("VELO_TARGET_ARCH");
+#line 118 "src/analysis/when_eval.vl"
+    if (((env_arch != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_arch)), 0))) {
+#line 119 "src/analysis/when_eval.vl"
         return env_arch;
     }
-#line 119 "src/analysis/when_eval.vl"
-    return "x86_64";
+#line 121 "src/analysis/when_eval.vl"
+    return velo_host_arch();
 }
 
-#line 122 "src/analysis/when_eval.vl"
+#line 124 "src/analysis/when_eval.vl"
 const char* eval_when_str(ExprNode* e, const char* file_path, size_t* errs) {
-#line 123 "src/analysis/when_eval.vl"
+#line 125 "src/analysis/when_eval.vl"
     if ((e == NULL)) {
-#line 123 "src/analysis/when_eval.vl"
+#line 125 "src/analysis/when_eval.vl"
         return NULL;
     }
-#line 124 "src/analysis/when_eval.vl"
+#line 126 "src/analysis/when_eval.vl"
     if ((e->kind == EXPR_STRING)) {
-#line 124 "src/analysis/when_eval.vl"
+#line 126 "src/analysis/when_eval.vl"
         return e->str_val;
     }
-#line 125 "src/analysis/when_eval.vl"
+#line 127 "src/analysis/when_eval.vl"
     if ((e->kind == EXPR_IDENT)) {
-#line 126 "src/analysis/when_eval.vl"
+#line 128 "src/analysis/when_eval.vl"
         if (velo_str_eq(e->str_val, "target_os")) {
-#line 126 "src/analysis/when_eval.vl"
+#line 128 "src/analysis/when_eval.vl"
             return when_resolve_target_os();
         }
-#line 127 "src/analysis/when_eval.vl"
+#line 129 "src/analysis/when_eval.vl"
         if (velo_str_eq(e->str_val, "target_arch")) {
-#line 127 "src/analysis/when_eval.vl"
+#line 129 "src/analysis/when_eval.vl"
             return when_resolve_target_arch();
         }
     }
-#line 129 "src/analysis/when_eval.vl"
-    report_error(file_path, e->line, e->col, "expected string literal, 'target_os', or 'target_arch' in 'when' comparison");
-#line 130 "src/analysis/when_eval.vl"
-    errs[0] += 1;
 #line 131 "src/analysis/when_eval.vl"
+    report_error(file_path, e->line, e->col, "expected string literal, 'target_os', or 'target_arch' in 'when' comparison");
+#line 132 "src/analysis/when_eval.vl"
+    errs[0] += 1;
+#line 133 "src/analysis/when_eval.vl"
     return NULL;
 }
 
-#line 134 "src/analysis/when_eval.vl"
+#line 136 "src/analysis/when_eval.vl"
 bool eval_when_cond(ExprNode* cond, bool is_freestanding, const char* file_path, size_t* errs) {
-#line 135 "src/analysis/when_eval.vl"
+#line 137 "src/analysis/when_eval.vl"
     if ((cond == NULL)) {
-#line 135 "src/analysis/when_eval.vl"
+#line 137 "src/analysis/when_eval.vl"
         return false;
     }
-#line 136 "src/analysis/when_eval.vl"
+#line 138 "src/analysis/when_eval.vl"
     if ((cond->kind == EXPR_BOOL)) {
-#line 136 "src/analysis/when_eval.vl"
+#line 138 "src/analysis/when_eval.vl"
         return cond->bool_val;
     }
-#line 137 "src/analysis/when_eval.vl"
+#line 139 "src/analysis/when_eval.vl"
     if ((cond->kind == EXPR_IDENT)) {
-#line 138 "src/analysis/when_eval.vl"
+#line 140 "src/analysis/when_eval.vl"
         if (velo_str_eq(cond->str_val, "debug")) {
-#line 138 "src/analysis/when_eval.vl"
+#line 140 "src/analysis/when_eval.vl"
             return when_is_debug();
         }
-#line 139 "src/analysis/when_eval.vl"
+#line 141 "src/analysis/when_eval.vl"
         if (velo_str_eq(cond->str_val, "release")) {
-#line 139 "src/analysis/when_eval.vl"
+#line 141 "src/analysis/when_eval.vl"
             return when_is_release();
         }
-#line 140 "src/analysis/when_eval.vl"
+#line 142 "src/analysis/when_eval.vl"
         if (velo_str_eq(cond->str_val, "freestanding")) {
-#line 140 "src/analysis/when_eval.vl"
+#line 142 "src/analysis/when_eval.vl"
             return is_freestanding;
         }
-#line 141 "src/analysis/when_eval.vl"
-        report_error(file_path, cond->line, cond->col, velo_str_format("unknown compile-time condition '%s' in 'when' (expected debug, release, freestanding, target_os, target_arch, or feature(\"...\"))", (const char*)(cond->str_val)));
-#line 142 "src/analysis/when_eval.vl"
-        errs[0] += 1;
 #line 143 "src/analysis/when_eval.vl"
+        report_error(file_path, cond->line, cond->col, velo_str_format("unknown compile-time condition '%s' in 'when' (expected debug, release, freestanding, target_os, target_arch, or feature(\"...\"))", (const char*)(cond->str_val)));
+#line 144 "src/analysis/when_eval.vl"
+        errs[0] += 1;
+#line 145 "src/analysis/when_eval.vl"
         return false;
     }
-#line 145 "src/analysis/when_eval.vl"
+#line 147 "src/analysis/when_eval.vl"
     if (((cond->kind == EXPR_UNARY) && ((cond->op == TOK_NOT) || (cond->op == TOK_BANG)))) {
-#line 146 "src/analysis/when_eval.vl"
+#line 148 "src/analysis/when_eval.vl"
         return (!eval_when_cond(cond->operand, is_freestanding, file_path, errs));
     }
-#line 148 "src/analysis/when_eval.vl"
-    if ((cond->kind == EXPR_BINARY)) {
-#line 149 "src/analysis/when_eval.vl"
-        if ((cond->op == TOK_AND)) {
 #line 150 "src/analysis/when_eval.vl"
+    if ((cond->kind == EXPR_BINARY)) {
+#line 151 "src/analysis/when_eval.vl"
+        if ((cond->op == TOK_AND)) {
+#line 152 "src/analysis/when_eval.vl"
             bool lv = eval_when_cond(cond->left, is_freestanding, file_path, errs);
-#line 151 "src/analysis/when_eval.vl"
+#line 153 "src/analysis/when_eval.vl"
             if ((!lv)) {
-#line 151 "src/analysis/when_eval.vl"
+#line 153 "src/analysis/when_eval.vl"
                 return false;
             }
-#line 152 "src/analysis/when_eval.vl"
+#line 154 "src/analysis/when_eval.vl"
             return eval_when_cond(cond->right, is_freestanding, file_path, errs);
         }
-#line 154 "src/analysis/when_eval.vl"
+#line 156 "src/analysis/when_eval.vl"
         if ((cond->op == TOK_OR)) {
-#line 155 "src/analysis/when_eval.vl"
+#line 157 "src/analysis/when_eval.vl"
             bool lv = eval_when_cond(cond->left, is_freestanding, file_path, errs);
-#line 156 "src/analysis/when_eval.vl"
+#line 158 "src/analysis/when_eval.vl"
             if (lv) {
-#line 156 "src/analysis/when_eval.vl"
+#line 158 "src/analysis/when_eval.vl"
                 return true;
             }
-#line 157 "src/analysis/when_eval.vl"
+#line 159 "src/analysis/when_eval.vl"
             return eval_when_cond(cond->right, is_freestanding, file_path, errs);
         }
-#line 159 "src/analysis/when_eval.vl"
-        if (((cond->op == TOK_EQ) || (cond->op == TOK_NEQ))) {
-#line 160 "src/analysis/when_eval.vl"
-            const char* ls = eval_when_str(cond->left, file_path, errs);
 #line 161 "src/analysis/when_eval.vl"
+        if (((cond->op == TOK_EQ) || (cond->op == TOK_NEQ))) {
+#line 162 "src/analysis/when_eval.vl"
+            const char* ls = eval_when_str(cond->left, file_path, errs);
+#line 163 "src/analysis/when_eval.vl"
             const char* rs = eval_when_str(cond->right, file_path, errs);
-#line 162 "src/analysis/when_eval.vl"
+#line 164 "src/analysis/when_eval.vl"
             if (((ls == NULL) || (rs == NULL))) {
-#line 162 "src/analysis/when_eval.vl"
+#line 164 "src/analysis/when_eval.vl"
                 return false;
             }
-#line 163 "src/analysis/when_eval.vl"
+#line 165 "src/analysis/when_eval.vl"
             if ((cond->op == TOK_EQ)) {
-#line 163 "src/analysis/when_eval.vl"
+#line 165 "src/analysis/when_eval.vl"
                 return velo_str_eq(ls, rs);
             }
-#line 164 "src/analysis/when_eval.vl"
+#line 166 "src/analysis/when_eval.vl"
             return velo_str_neq(ls, rs);
         }
     }
-#line 167 "src/analysis/when_eval.vl"
-    if (((((cond->kind == EXPR_CALL) && (cond->callee != NULL)) && (cond->callee->kind == EXPR_IDENT)) && velo_str_eq(cond->callee->str_val, "feature"))) {
-#line 168 "src/analysis/when_eval.vl"
-        if (((velo_cmp_eq_u_s(cond->arg_count, 1) && (cond->first_arg != NULL)) && (cond->first_arg->kind == EXPR_STRING))) {
 #line 169 "src/analysis/when_eval.vl"
+    if (((((cond->kind == EXPR_CALL) && (cond->callee != NULL)) && (cond->callee->kind == EXPR_IDENT)) && velo_str_eq(cond->callee->str_val, "feature"))) {
+#line 170 "src/analysis/when_eval.vl"
+        if (((velo_cmp_eq_u_s(cond->arg_count, 1) && (cond->first_arg != NULL)) && (cond->first_arg->kind == EXPR_STRING))) {
+#line 171 "src/analysis/when_eval.vl"
             return when_has_feature(cond->first_arg->str_val);
         }
-#line 171 "src/analysis/when_eval.vl"
-        report_error(file_path, cond->line, cond->col, "feature() in 'when' requires a single string literal argument");
-#line 172 "src/analysis/when_eval.vl"
-        errs[0] += 1;
 #line 173 "src/analysis/when_eval.vl"
+        report_error(file_path, cond->line, cond->col, "feature() in 'when' requires a single string literal argument");
+#line 174 "src/analysis/when_eval.vl"
+        errs[0] += 1;
+#line 175 "src/analysis/when_eval.vl"
         return false;
     }
-#line 175 "src/analysis/when_eval.vl"
-    report_error(file_path, cond->line, cond->col, "non-constant expression in 'when' condition");
-#line 176 "src/analysis/when_eval.vl"
-    errs[0] += 1;
 #line 177 "src/analysis/when_eval.vl"
+    report_error(file_path, cond->line, cond->col, "non-constant expression in 'when' condition");
+#line 178 "src/analysis/when_eval.vl"
+    errs[0] += 1;
+#line 179 "src/analysis/when_eval.vl"
     return false;
 }
 
-#line 180 "src/analysis/when_eval.vl"
-size_t count_stmt_list(StmtNode* head) {
-#line 181 "src/analysis/when_eval.vl"
-    size_t n = 0;
 #line 182 "src/analysis/when_eval.vl"
+size_t count_stmt_list(StmtNode* head) {
+#line 183 "src/analysis/when_eval.vl"
+    size_t n = 0;
+#line 184 "src/analysis/when_eval.vl"
     StmtNode* c = head;
-#line 183 "src/analysis/when_eval.vl"
+#line 185 "src/analysis/when_eval.vl"
     for (int32_t it = 0; ((c != NULL)); it++) {
-#line 183 "src/analysis/when_eval.vl"
+#line 185 "src/analysis/when_eval.vl"
         n += 1;
-#line 183 "src/analysis/when_eval.vl"
+#line 185 "src/analysis/when_eval.vl"
         c = c->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_505: __attribute__((unused));
@@ -50824,72 +51093,72 @@ size_t count_stmt_list(StmtNode* head) {
 #else
     __loop_break_505: ;
 #endif
-#line 184 "src/analysis/when_eval.vl"
+#line 186 "src/analysis/when_eval.vl"
     return n;
 }
 
-#line 187 "src/analysis/when_eval.vl"
+#line 189 "src/analysis/when_eval.vl"
 void prune_when_block(StmtNode* blk, bool is_freestanding, const char* file_path, size_t* errs) {
-#line 188 "src/analysis/when_eval.vl"
+#line 190 "src/analysis/when_eval.vl"
     if ((blk == NULL)) {
-#line 188 "src/analysis/when_eval.vl"
+#line 190 "src/analysis/when_eval.vl"
         return;
     }
-#line 189 "src/analysis/when_eval.vl"
-    if ((blk->kind == STMT_BLOCK)) {
-#line 190 "src/analysis/when_eval.vl"
-        blk->first_stmt = prune_when_list(blk->first_stmt, is_freestanding, file_path, errs);
 #line 191 "src/analysis/when_eval.vl"
+    if ((blk->kind == STMT_BLOCK)) {
+#line 192 "src/analysis/when_eval.vl"
+        blk->first_stmt = prune_when_list(blk->first_stmt, is_freestanding, file_path, errs);
+#line 193 "src/analysis/when_eval.vl"
         blk->stmt_count = count_stmt_list(blk->first_stmt);
     } else {
-#line 193 "src/analysis/when_eval.vl"
+#line 195 "src/analysis/when_eval.vl"
         prune_when_children(blk, is_freestanding, file_path, errs);
     }
 }
 
-#line 197 "src/analysis/when_eval.vl"
-void prune_when_children(StmtNode* node, bool is_freestanding, const char* file_path, size_t* errs) {
-#line 198 "src/analysis/when_eval.vl"
-    if ((node == NULL)) {
-#line 198 "src/analysis/when_eval.vl"
-        return;
-    }
 #line 199 "src/analysis/when_eval.vl"
-    if ((node->kind == STMT_BLOCK)) {
+void prune_when_children(StmtNode* node, bool is_freestanding, const char* file_path, size_t* errs) {
 #line 200 "src/analysis/when_eval.vl"
-        node->first_stmt = prune_when_list(node->first_stmt, is_freestanding, file_path, errs);
-#line 201 "src/analysis/when_eval.vl"
-        node->stmt_count = count_stmt_list(node->first_stmt);
-#line 202 "src/analysis/when_eval.vl"
+    if ((node == NULL)) {
+#line 200 "src/analysis/when_eval.vl"
         return;
     }
+#line 201 "src/analysis/when_eval.vl"
+    if ((node->kind == STMT_BLOCK)) {
+#line 202 "src/analysis/when_eval.vl"
+        node->first_stmt = prune_when_list(node->first_stmt, is_freestanding, file_path, errs);
+#line 203 "src/analysis/when_eval.vl"
+        node->stmt_count = count_stmt_list(node->first_stmt);
 #line 204 "src/analysis/when_eval.vl"
+        return;
+    }
+#line 206 "src/analysis/when_eval.vl"
     if ((node->body != NULL)) {
-#line 205 "src/analysis/when_eval.vl"
+#line 207 "src/analysis/when_eval.vl"
         prune_when_block(node->body, is_freestanding, file_path, errs);
     }
-#line 207 "src/analysis/when_eval.vl"
+#line 209 "src/analysis/when_eval.vl"
     if ((node->else_branch != NULL)) {
-#line 208 "src/analysis/when_eval.vl"
+#line 210 "src/analysis/when_eval.vl"
         prune_when_block(node->else_branch, is_freestanding, file_path, errs);
     }
-#line 210 "src/analysis/when_eval.vl"
+#line 212 "src/analysis/when_eval.vl"
     if ((node->deferred_stmt != NULL)) {
-#line 211 "src/analysis/when_eval.vl"
+#line 213 "src/analysis/when_eval.vl"
         prune_when_block(node->deferred_stmt, is_freestanding, file_path, errs);
     }
-#line 213 "src/analysis/when_eval.vl"
-    if ((node->kind == STMT_MATCH)) {
-#line 214 "src/analysis/when_eval.vl"
-        CaseNode* cc = node->first_case;
 #line 215 "src/analysis/when_eval.vl"
-        for (int32_t it = 0; ((cc != NULL)); it++) {
+    if ((node->kind == STMT_MATCH)) {
 #line 216 "src/analysis/when_eval.vl"
-            if ((cc->body != NULL)) {
+        CaseNode* cc = node->first_case;
 #line 217 "src/analysis/when_eval.vl"
+        for (int32_t it = 0; ((cc != NULL)); it++) {
+#line 218 "src/analysis/when_eval.vl"
+            if ((cc->body != NULL)) {
+#line 219 "src/analysis/when_eval.vl"
                 prune_when_block(cc->body, is_freestanding, file_path, errs);
             }
-#line 219 "src/analysis/when_eval.vl"
+#line 221 "src/analysis/when_eval.vl"
             cc = cc->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_506: __attribute__((unused));
@@ -50905,72 +51174,72 @@ void prune_when_children(StmtNode* node, bool is_freestanding, const char* file_
     }
 }
 
-#line 224 "src/analysis/when_eval.vl"
+#line 226 "src/analysis/when_eval.vl"
 StmtNode* select_when_branch(StmtNode* node, bool is_freestanding, const char* file_path, size_t* errs) {
-#line 225 "src/analysis/when_eval.vl"
+#line 227 "src/analysis/when_eval.vl"
     if ((node == NULL)) {
-#line 225 "src/analysis/when_eval.vl"
+#line 227 "src/analysis/when_eval.vl"
         return NULL;
     }
-#line 226 "src/analysis/when_eval.vl"
+#line 228 "src/analysis/when_eval.vl"
     bool ok = eval_when_cond(node->expr, is_freestanding, file_path, errs);
-#line 227 "src/analysis/when_eval.vl"
+#line 229 "src/analysis/when_eval.vl"
     if (ok) {
-#line 228 "src/analysis/when_eval.vl"
+#line 230 "src/analysis/when_eval.vl"
         if ((node->body == NULL)) {
-#line 228 "src/analysis/when_eval.vl"
+#line 230 "src/analysis/when_eval.vl"
             return NULL;
         }
-#line 229 "src/analysis/when_eval.vl"
+#line 231 "src/analysis/when_eval.vl"
         return prune_when_list(node->body->first_stmt, is_freestanding, file_path, errs);
     }
-#line 231 "src/analysis/when_eval.vl"
+#line 233 "src/analysis/when_eval.vl"
     if ((node->else_branch == NULL)) {
-#line 231 "src/analysis/when_eval.vl"
+#line 233 "src/analysis/when_eval.vl"
         return NULL;
     }
-#line 232 "src/analysis/when_eval.vl"
+#line 234 "src/analysis/when_eval.vl"
     if ((node->else_branch->kind == STMT_WHEN)) {
-#line 233 "src/analysis/when_eval.vl"
+#line 235 "src/analysis/when_eval.vl"
         return select_when_branch(node->else_branch, is_freestanding, file_path, errs);
     }
-#line 235 "src/analysis/when_eval.vl"
+#line 237 "src/analysis/when_eval.vl"
     return prune_when_list(node->else_branch->first_stmt, is_freestanding, file_path, errs);
 }
 
-#line 238 "src/analysis/when_eval.vl"
-StmtNode* prune_when_list(StmtNode* head, bool is_freestanding, const char* file_path, size_t* errs) {
-#line 239 "src/analysis/when_eval.vl"
-    StmtNode* out_head = NULL;
 #line 240 "src/analysis/when_eval.vl"
-    StmtNode* out_tail = NULL;
+StmtNode* prune_when_list(StmtNode* head, bool is_freestanding, const char* file_path, size_t* errs) {
 #line 241 "src/analysis/when_eval.vl"
-    StmtNode* cur = head;
+    StmtNode* out_head = NULL;
 #line 242 "src/analysis/when_eval.vl"
-    for (int32_t it = 0; ((cur != NULL)); it++) {
+    StmtNode* out_tail = NULL;
 #line 243 "src/analysis/when_eval.vl"
-        StmtNode* nxt = cur->next;
+    StmtNode* cur = head;
 #line 244 "src/analysis/when_eval.vl"
-        cur->next = NULL;
+    for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 245 "src/analysis/when_eval.vl"
-        if ((cur->kind == STMT_WHEN)) {
+        StmtNode* nxt = cur->next;
 #line 246 "src/analysis/when_eval.vl"
-            StmtNode* taken = select_when_branch(cur, is_freestanding, file_path, errs);
+        cur->next = NULL;
 #line 247 "src/analysis/when_eval.vl"
-            if ((taken != NULL)) {
+        if ((cur->kind == STMT_WHEN)) {
 #line 248 "src/analysis/when_eval.vl"
-                if ((out_head == NULL)) {
+            StmtNode* taken = select_when_branch(cur, is_freestanding, file_path, errs);
 #line 249 "src/analysis/when_eval.vl"
+            if ((taken != NULL)) {
+#line 250 "src/analysis/when_eval.vl"
+                if ((out_head == NULL)) {
+#line 251 "src/analysis/when_eval.vl"
                     out_head = taken;
                 } else {
-#line 251 "src/analysis/when_eval.vl"
+#line 253 "src/analysis/when_eval.vl"
                     out_tail->next = taken;
                 }
-#line 253 "src/analysis/when_eval.vl"
+#line 255 "src/analysis/when_eval.vl"
                 StmtNode* t = taken;
-#line 254 "src/analysis/when_eval.vl"
+#line 256 "src/analysis/when_eval.vl"
                 for (int32_t it = 0; ((t->next != NULL)); it++) {
-#line 254 "src/analysis/when_eval.vl"
+#line 256 "src/analysis/when_eval.vl"
                     t = t->next;
 #if defined(__GNUC__) || defined(__clang__)
                     __loop_cont_508: __attribute__((unused));
@@ -50983,26 +51252,26 @@ StmtNode* prune_when_list(StmtNode* head, bool is_freestanding, const char* file
 #else
                 __loop_break_508: ;
 #endif
-#line 255 "src/analysis/when_eval.vl"
+#line 257 "src/analysis/when_eval.vl"
                 out_tail = t;
             }
         } else {
-#line 258 "src/analysis/when_eval.vl"
-            prune_when_children(cur, is_freestanding, file_path, errs);
-#line 259 "src/analysis/when_eval.vl"
-            if ((out_head == NULL)) {
 #line 260 "src/analysis/when_eval.vl"
-                out_head = cur;
+            prune_when_children(cur, is_freestanding, file_path, errs);
 #line 261 "src/analysis/when_eval.vl"
+            if ((out_head == NULL)) {
+#line 262 "src/analysis/when_eval.vl"
+                out_head = cur;
+#line 263 "src/analysis/when_eval.vl"
                 out_tail = cur;
             } else {
-#line 263 "src/analysis/when_eval.vl"
+#line 265 "src/analysis/when_eval.vl"
                 out_tail->next = cur;
-#line 264 "src/analysis/when_eval.vl"
+#line 266 "src/analysis/when_eval.vl"
                 out_tail = cur;
             }
         }
-#line 267 "src/analysis/when_eval.vl"
+#line 269 "src/analysis/when_eval.vl"
         cur = nxt;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_507: __attribute__((unused));
@@ -51015,24 +51284,24 @@ StmtNode* prune_when_list(StmtNode* head, bool is_freestanding, const char* file
 #else
     __loop_break_507: ;
 #endif
-#line 269 "src/analysis/when_eval.vl"
+#line 271 "src/analysis/when_eval.vl"
     return out_head;
 }
 
-#line 273 "src/analysis/when_eval.vl"
+#line 275 "src/analysis/when_eval.vl"
 size_t eval_when_program(ProgramNode* prog, bool is_freestanding, const char* file_path) {
-#line 274 "src/analysis/when_eval.vl"
+#line 276 "src/analysis/when_eval.vl"
     if ((prog == NULL)) {
-#line 274 "src/analysis/when_eval.vl"
+#line 276 "src/analysis/when_eval.vl"
         return 0;
     }
-#line 275 "src/analysis/when_eval.vl"
-    size_t errs = 0;
-#line 276 "src/analysis/when_eval.vl"
-    prog->first_decl = prune_when_list(prog->first_decl, is_freestanding, file_path, (&(errs)));
 #line 277 "src/analysis/when_eval.vl"
-    prog->decl_count = count_stmt_list(prog->first_decl);
+    size_t errs = 0;
 #line 278 "src/analysis/when_eval.vl"
+    prog->first_decl = prune_when_list(prog->first_decl, is_freestanding, file_path, (&(errs)));
+#line 279 "src/analysis/when_eval.vl"
+    prog->decl_count = count_stmt_list(prog->first_decl);
+#line 280 "src/analysis/when_eval.vl"
     return errs;
 }
 
@@ -52776,40 +53045,55 @@ bool is_c_keyword(const char* name) {
         return true;
     }
 #line 204 "src/backend/codegen_types.vl"
+    if (((velo_str_eq(name, "SOCK_STREAM") || velo_str_eq(name, "SOCK_DGRAM")) || velo_str_eq(name, "SOCK_RAW"))) {
+#line 204 "src/backend/codegen_types.vl"
+        return true;
+    }
+#line 205 "src/backend/codegen_types.vl"
+    if (((velo_str_eq(name, "IPPROTO_IP") || velo_str_eq(name, "IPPROTO_TCP")) || velo_str_eq(name, "IPPROTO_UDP"))) {
+#line 205 "src/backend/codegen_types.vl"
+        return true;
+    }
+#line 206 "src/backend/codegen_types.vl"
+    if (((velo_str_eq(name, "SHUT_RD") || velo_str_eq(name, "SHUT_WR")) || velo_str_eq(name, "SHUT_RDWR"))) {
+#line 206 "src/backend/codegen_types.vl"
+        return true;
+    }
+#line 207 "src/backend/codegen_types.vl"
     return false;
 }
 
-#line 208 "src/backend/codegen_types.vl"
+#line 211 "src/backend/codegen_types.vl"
 const char* c_ident(const char* name) {
-#line 209 "src/backend/codegen_types.vl"
+#line 212 "src/backend/codegen_types.vl"
     if (is_c_keyword(name)) {
-#line 209 "src/backend/codegen_types.vl"
+#line 212 "src/backend/codegen_types.vl"
         return velo_str_concat("v_", name);
     }
-#line 210 "src/backend/codegen_types.vl"
+#line 213 "src/backend/codegen_types.vl"
     return name;
 }
 
-#line 214 "src/backend/codegen_types.vl"
+#line 217 "src/backend/codegen_types.vl"
 void emit_func_temp_decl(SymbolTable* st, const char* c_type, const char* prefix, int32_t tmp_id) {
-#line 215 "src/backend/codegen_types.vl"
+#line 218 "src/backend/codegen_types.vl"
     if (((st == NULL) || (st->func_temps_sb == NULL))) {
-#line 215 "src/backend/codegen_types.vl"
+#line 218 "src/backend/codegen_types.vl"
         return;
     }
-#line 216 "src/backend/codegen_types.vl"
-    StringBuilder* tsb = ((StringBuilder*)(st->func_temps_sb));
-#line 217 "src/backend/codegen_types.vl"
-    sb_append_indent(tsb, 1);
-#line 218 "src/backend/codegen_types.vl"
-    sb_append_str(tsb, c_type);
 #line 219 "src/backend/codegen_types.vl"
-    sb_append_char(tsb, ' ');
+    StringBuilder* tsb = ((StringBuilder*)(st->func_temps_sb));
 #line 220 "src/backend/codegen_types.vl"
-    sb_append_str(tsb, prefix);
+    sb_append_indent(tsb, 1);
 #line 221 "src/backend/codegen_types.vl"
-    sb_append_int(tsb, tmp_id);
+    sb_append_str(tsb, c_type);
 #line 222 "src/backend/codegen_types.vl"
+    sb_append_char(tsb, ' ');
+#line 223 "src/backend/codegen_types.vl"
+    sb_append_str(tsb, prefix);
+#line 224 "src/backend/codegen_types.vl"
+    sb_append_int(tsb, tmp_id);
+#line 225 "src/backend/codegen_types.vl"
     sb_append_str(tsb, ";\n");
 }
 
@@ -67164,24 +67448,36 @@ void emit_type_declarations(StringBuilder* sb, SymbolTable* st, ProgramNode* pro
 #line 361 "src/backend/codegen_decl.vl"
             if (is_fixed_array_type(inferred_type)) {
 #line 362 "src/backend/codegen_decl.vl"
+                sb_append_str(sb, "#undef ");
+#line 362 "src/backend/codegen_decl.vl"
+                sb_append_str(sb, c_ident(cur->name));
+#line 362 "src/backend/codegen_decl.vl"
+                sb_append_char(sb, '\n');
+#line 363 "src/backend/codegen_decl.vl"
                 emit_array_var_decl(sb, st, cur, 0);
             } else {
-#line 364 "src/backend/codegen_decl.vl"
-                emit_type_str_then_space(sb, inferred_type);
-#line 364 "src/backend/codegen_decl.vl"
+#line 365 "src/backend/codegen_decl.vl"
+                sb_append_str(sb, "#undef ");
+#line 365 "src/backend/codegen_decl.vl"
                 sb_append_str(sb, c_ident(cur->name));
 #line 365 "src/backend/codegen_decl.vl"
+                sb_append_char(sb, '\n');
+#line 366 "src/backend/codegen_decl.vl"
+                emit_type_str_then_space(sb, inferred_type);
+#line 366 "src/backend/codegen_decl.vl"
+                sb_append_str(sb, c_ident(cur->name));
+#line 367 "src/backend/codegen_decl.vl"
                 if ((cur->val_expr != NULL)) {
-#line 365 "src/backend/codegen_decl.vl"
+#line 367 "src/backend/codegen_decl.vl"
                     sb_append_str(sb, " = ");
-#line 365 "src/backend/codegen_decl.vl"
+#line 367 "src/backend/codegen_decl.vl"
                     emit_c_expr(sb, st, cur->val_expr);
                 }
-#line 366 "src/backend/codegen_decl.vl"
+#line 368 "src/backend/codegen_decl.vl"
                 sb_append_str(sb, ";\n");
             }
         }
-#line 369 "src/backend/codegen_decl.vl"
+#line 371 "src/backend/codegen_decl.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_668: __attribute__((unused));
@@ -67194,7 +67490,7 @@ void emit_type_declarations(StringBuilder* sb, SymbolTable* st, ProgramNode* pro
 #else
     __loop_break_668: ;
 #endif
-#line 371 "src/backend/codegen_decl.vl"
+#line 373 "src/backend/codegen_decl.vl"
     sb_append_line(sb, "", 0);
 }
 
@@ -75058,7 +75354,7 @@ void record_cache_action(const char* action, const char* stem, const char* hash)
 #line 2 "src/backend/driver_run.vl"
 int32_t os_system(const char* cmd) {
 #line 2 "src/backend/driver_run.vl"
-    return system(cmd);
+    return velo_system(cmd);
 }
 
 #line 15 "src/backend/driver_run.vl"
@@ -79538,7 +79834,7 @@ DepLocation manifest_resolve_dep_full(const char* m_dir, DependencySpec* dep, bo
 #line 126 "src/common/manifest_resolve.vl"
             StringBuilder clone_sb = create_sb(512);
 #line 127 "src/common/manifest_resolve.vl"
-            sb_append_str((&(clone_sb)), "git clone --depth 1");
+            sb_append_str((&(clone_sb)), "git -c core.askPass=true -c credential.helper= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 clone --depth 1");
 #line 128 "src/common/manifest_resolve.vl"
             if (((dep->tag != NULL) && velo_cmp_gt_u_s(((usize)strlen(dep->tag)), 0))) {
 #line 129 "src/common/manifest_resolve.vl"
@@ -79768,7 +80064,7 @@ DepLocation manifest_resolve_dep_full(const char* m_dir, DependencySpec* dep, bo
 #line 272 "src/common/manifest_resolve.vl"
         StringBuilder curl_sb = create_sb(512);
 #line 273 "src/common/manifest_resolve.vl"
-        sb_append_str((&(curl_sb)), "curl -sSf -L");
+        sb_append_str((&(curl_sb)), "curl -sSf -L --connect-timeout 10 --max-time 30");
 #line 274 "src/common/manifest_resolve.vl"
         if (insecure) {
 #line 275 "src/common/manifest_resolve.vl"
@@ -88017,7 +88313,10 @@ const char* resolve_default_output_exe(const char* m_dir, const char* pkg_name) 
 #line 47 "src/backend/driver_pkg.vl"
     sb_append_str((&(name_sb)), pkg_name);
 #line 48 "src/backend/driver_pkg.vl"
-    sb_append_str((&(name_sb)), ".exe");
+    if (is_windows_platform()) {
+#line 48 "src/backend/driver_pkg.vl"
+        sb_append_str((&(name_sb)), ".exe");
+    }
 #line 49 "src/backend/driver_pkg.vl"
     const char* exe_name = sb_to_string((&(name_sb)));
 #line 50 "src/backend/driver_pkg.vl"
@@ -88603,7 +88902,10 @@ int32_t handle_pkg_command(int32_t argc, const char** argv, bool unsafe_index) {
 #line 360 "src/backend/driver_pkg.vl"
         sb_append_str((&(exe_sb)), m.pkg.name);
 #line 361 "src/backend/driver_pkg.vl"
-        sb_append_str((&(exe_sb)), ".exe");
+        if (is_windows_platform()) {
+#line 361 "src/backend/driver_pkg.vl"
+            sb_append_str((&(exe_sb)), ".exe");
+        }
 #line 362 "src/backend/driver_pkg.vl"
         const char* run_exe_path = sb_to_string((&(exe_sb)));
 #line 364 "src/backend/driver_pkg.vl"
@@ -89796,7 +90098,7 @@ const char* lsp_path_to_uri(const char* path) {
 #line 235 "src/lsp/transport.vl"
     size_t start_idx = 0;
 #line 236 "src/lsp/transport.vl"
-    if (((velo_cmp_gt_u_s(plen, 2) && velo_cmp_eq_u_s(path[0], '/')) && velo_cmp_eq_u_s(path[2], ':'))) {
+    if ((velo_cmp_gt_u_s(plen, 0) && velo_cmp_eq_u_s(path[0], '/'))) {
 #line 237 "src/lsp/transport.vl"
         start_idx = 1;
     }

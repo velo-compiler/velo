@@ -16,15 +16,15 @@ view data AddrInfo {
     socktype: i32
     protocol: i32
     addrlen: usize
-    addr: @u8
     canonname: @u8
+    addr: @u8
     next: @AddrInfo
 }
 
 // Foreign BSD bindings (<netdb.h>)
-view extern act getaddrinfo(nodename: string, servname: string, hints: @AddrInfo, res: @@AddrInfo) -> i32
-view extern act freeaddrinfo(ai: @AddrInfo)
-view extern act getnameinfo(sa: @u8, salen: i32, host: @u8, hostlen: u32, serv: @u8, servlen: u32, flags: i32) -> i32
+view extern act velo_posix_getaddrinfo(nodename: string, servname: string, hints: @void, res: @@void) -> i32
+view extern act velo_posix_freeaddrinfo(ai: @void)
+view extern act velo_posix_getnameinfo(sa: @u8, salen: i32, host: @u8, hostlen: u32, serv: @u8, servlen: u32, flags: i32) -> i32
 
 // Helper checking if a string shelf already contains a given string
 act shelf_has_str(s: @RawShelf, item: string) -> bool {
@@ -61,20 +61,21 @@ view act net_lookup(host: string) -> string or string {
     hints.canonname = null
     hints.next = null
 
-    mut res_ptr: @AddrInfo = null
-    let rc = getaddrinfo(host, null, @hints, @res_ptr)
+    mut res_raw: @void = null
+    let rc = velo_posix_getaddrinfo(host, null, (@hints) as @void, @res_raw)
+    let res_ptr = res_raw as @AddrInfo
     if rc != 0 or res_ptr == null {
         fail "DNS lookup failed for host"
     }
 
     mut host_buf: @u8 = heap_alloc(64)
     if host_buf == null {
-        freeaddrinfo(res_ptr)
+        velo_posix_freeaddrinfo(res_raw)
         fail "Out of memory"
     }
 
-    let nrc = getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
-    freeaddrinfo(res_ptr)
+    let nrc = velo_posix_getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
+    velo_posix_freeaddrinfo(res_raw)
 
     if nrc != 0 {
         heap_free(host_buf)
@@ -100,20 +101,21 @@ view act net_lookup_ipv4(host: string) -> string or string {
     hints.canonname = null
     hints.next = null
 
-    mut res_ptr: @AddrInfo = null
-    let rc = getaddrinfo(host, null, @hints, @res_ptr)
+    mut res_raw: @void = null
+    let rc = velo_posix_getaddrinfo(host, null, (@hints) as @void, @res_raw)
+    let res_ptr = res_raw as @AddrInfo
     if rc != 0 or res_ptr == null {
         fail "IPv4 lookup failed for host"
     }
 
     mut host_buf: @u8 = heap_alloc(64)
     if host_buf == null {
-        freeaddrinfo(res_ptr)
+        velo_posix_freeaddrinfo(res_raw)
         fail "Out of memory"
     }
 
-    let nrc = getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
-    freeaddrinfo(res_ptr)
+    let nrc = velo_posix_getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
+    velo_posix_freeaddrinfo(res_raw)
 
     if nrc != 0 {
         heap_free(host_buf)
@@ -139,20 +141,21 @@ view act net_lookup_ipv6(host: string) -> string or string {
     hints.canonname = null
     hints.next = null
 
-    mut res_ptr: @AddrInfo = null
-    let rc = getaddrinfo(host, null, @hints, @res_ptr)
+    mut res_raw: @void = null
+    let rc = velo_posix_getaddrinfo(host, null, (@hints) as @void, @res_raw)
+    let res_ptr = res_raw as @AddrInfo
     if rc != 0 or res_ptr == null {
         fail "IPv6 lookup failed for host"
     }
 
     mut host_buf: @u8 = heap_alloc(64)
     if host_buf == null {
-        freeaddrinfo(res_ptr)
+        velo_posix_freeaddrinfo(res_raw)
         fail "Out of memory"
     }
 
-    let nrc = getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
-    freeaddrinfo(res_ptr)
+    let nrc = velo_posix_getnameinfo(res_ptr.addr, res_ptr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
+    velo_posix_freeaddrinfo(res_raw)
 
     if nrc != 0 {
         heap_free(host_buf)
@@ -178,8 +181,9 @@ view act net_lookup_all(host: string) -> RawShelf or string {
     hints.canonname = null
     hints.next = null
 
-    mut res_ptr: @AddrInfo = null
-    let rc = getaddrinfo(host, null, @hints, @res_ptr)
+    mut res_raw: @void = null
+    let rc = velo_posix_getaddrinfo(host, null, (@hints) as @void, @res_raw)
+    let res_ptr = res_raw as @AddrInfo
     if rc != 0 or res_ptr == null {
         fail "DNS lookup failed for host"
     }
@@ -189,7 +193,7 @@ view act net_lookup_all(host: string) -> RawShelf or string {
     loop curr != null {
         mut host_buf: @u8 = heap_alloc(64)
         if host_buf != null {
-            let nrc = getnameinfo(curr.addr, curr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
+            let nrc = velo_posix_getnameinfo(curr.addr, curr.addrlen as i32, host_buf, 64 as u32, null, 0 as u32, NI_NUMERICHOST)
             if nrc == 0 {
                 let ip_str = host_buf as string
                 if not shelf_has_str(@shelf, ip_str) {
@@ -205,7 +209,7 @@ view act net_lookup_all(host: string) -> RawShelf or string {
         }
         curr = curr.next
     }
-    freeaddrinfo(res_ptr)
+    velo_posix_freeaddrinfo(res_raw)
 
     if shelf.len == 0 {
         shelf_free(@shelf)
