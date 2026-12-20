@@ -12,6 +12,7 @@ use "codegen_line.vl"
 use "codegen_expr.vl"
 use "codegen_stmt.vl"
 use "outcome_promo_gen.vl"
+use "dyn_pact_gen.vl"
 
 data OrTypeNode {
     type_name: string
@@ -315,6 +316,8 @@ act emit_return_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, inde
                 sb_append_char(sb, '('); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = true, .as = { .val = ")
                 emit_c_expr(sb, st, stmt.val_expr)
                 sb_append_str(sb, " } }")
+            } else if is_dyn_pact_type(st.current_func_ret_type) {
+                emit_dyn_pact_box(sb, st, stmt.val_expr, st.current_func_ret_type)
             } else {
                 emit_c_expr(sb, st, stmt.val_expr)
             }
@@ -354,6 +357,9 @@ act emit_return_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, inde
             } else {
                 sb_append_char(sb, '('); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = true };\n")
             }
+        } else if is_dyn_pact_type(st.current_func_ret_type) {
+            emit_dyn_pact_box(sb, st, stmt.val_expr, st.current_func_ret_type)
+            sb_append_str(sb, ";\n")
         } else {
             emit_c_expr(sb, st, stmt.val_expr)
             sb_append_str(sb, ";\n")

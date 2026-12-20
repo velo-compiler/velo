@@ -14,6 +14,7 @@ use "outcome_gen.vl"
 use "array_gen.vl"
 use "tuple_gen.vl"
 use "codegen_types.vl"
+use "dyn_pact_gen.vl"
 
 // Checks if a function name corresponds to an anonymous lifted function.
 act is_anon_act_name(name: string) -> bool {
@@ -286,6 +287,8 @@ act emit_type_declarations(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramN
         }
         cur = cur.next
     }
+
+    emit_dyn_pact_type_decls(sb, prog)
 
     // 3. Struct full definitions
     cur = prog.first_decl

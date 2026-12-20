@@ -32,6 +32,7 @@ use "literal_check.vl"
 use "privacy_checks.vl"
 use "typo_hints.vl"
 use "or_checks.vl"
+use "dyn_pact.vl"
 
 act widen_if_branch_types(t1: string, t2: string) -> string {
     if t1 == t2 { return t1 }
@@ -50,6 +51,7 @@ act is_known_type(st: @SymbolTable, name: string) -> bool {
     loop str.len(clean) > 0 and clean[0] == '@' { clean = strip_pointer_prefix(clean) }
     clean = resolve_import_rename(st, st.current_file, clean)
     if is_act_type(clean) or is_primitive_type(clean) or is_tuple_type(clean) or is_fixed_array_type(clean) { return true }
+    if is_dyn_pact_type(clean) { return find_pact(st, dyn_pact_name(clean)) != null }
     if clean == "Allocator" or clean == "Thread" or clean == "Mutex" or clean == "File" or clean == "dyn" { return true }
     return is_shelf_type(clean) or is_map_type(clean) or is_ring_type(clean) or is_bitset_type(clean) or is_or_type(clean) or find_struct(st, clean) != null or find_kind(st, clean) != null
 }
@@ -177,6 +179,7 @@ act infer_expr_type(st: @SymbolTable, expr: @ExprNode) -> string {
     if expr.kind == EXPR_CAST {
         let src_ty = infer_expr_type(st, expr.operand); let dst_ty = expr.type_name
         if src_ty == "dyn" { check_dyn_unbox_target(st, dst_ty, expr.line, expr.col); return dst_ty }
+        if is_dyn_pact_type(dst_ty) { dyn_pact_check_coercion(st, dst_ty, src_ty, expr.line, expr.col); return dst_ty }
         if not is_known_type(st, dst_ty) { report_error("semantic", expr.line, expr.col, "[VELO-E0043] Unknown target type '{dst_ty}' in 'as' cast"); st.error_count += 1; return "unknown" }
         let dst_is_ptr = (str.len(dst_ty) > 0 and dst_ty[0] == '@') or dst_ty == "string"
         if is_int_type(src_ty) and dst_is_ptr and st.strict_safety and st.current_unsafe_depth <= 0 {
@@ -208,6 +211,7 @@ act infer_expr_type(st: @SymbolTable, expr: @ExprNode) -> string {
             if is_map_type(target_type) { return check_map_member_call(st, expr) }
             if is_ring_type(target_type) or is_bitset_type(target_type) { return check_coll9_member_call(st, expr) }
             if is_or_type(target_type) { return check_or_member_call(st, expr) }
+            if is_dyn_pact_type(target_type) { return check_dyn_pact_method_call(st, expr, target_type) }
             if target != null and target.kind == EXPR_IDENT {
                 let k_sym = find_kind(st, target.str_val)
                 if k_sym != null {
@@ -221,7 +225,8 @@ act infer_expr_type(st: @SymbolTable, expr: @ExprNode) -> string {
                 let f_sym = find_struct_field(st_sym, expr.callee.member_name)
                 if is_act_type(f_sym.type_name) { return check_act_call(st, expr, f_sym.type_name) }
             }
-            let fn_sym = find_function(st, expr.callee.member_name)
+            mut fn_sym = find_function(st, dyn_method_symbol_name(clean_type, expr.callee.member_name))
+            if fn_sym == null { fn_sym = find_function(st, expr.callee.member_name) }
             if fn_sym != null {
                 check_fn_privacy(st, fn_sym, expr.callee.member_name, expr.line, expr.col)
                 if fn_sym.first_param != null { check_method_receiver(st, expr.callee.target, target_type, fn_sym.first_param.type_name) }

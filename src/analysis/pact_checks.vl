@@ -73,9 +73,14 @@ act pact_signature_matches(fn_sym: @FunctionSym, clean_concrete: string, req_m: 
 
 // Searches registered functions for a method matching the pact requirement for the concrete type.
 act pact_method_is_satisfied(st: @SymbolTable, clean_concrete: string, req_m: @StmtNode) -> bool {
+    mut qsb = create_sb(str.len(clean_concrete) + str.len(req_m.name) + 3)
+    sb_append_str(@qsb, clean_concrete)
+    sb_append_str(@qsb, "__")
+    sb_append_str(@qsb, req_m.name)
+    let qualified = sb_to_string(@qsb)
     mut fn_sym = st.first_function
     loop fn_sym != null {
-        if fn_sym.name == req_m.name and fn_sym.param_count == req_m.param_count {
+        if (fn_sym.name == qualified or fn_sym.name == req_m.name) and fn_sym.param_count == req_m.param_count {
             if pact_signature_matches(fn_sym, clean_concrete, req_m) {
                 return true
             }

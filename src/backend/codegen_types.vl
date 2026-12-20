@@ -5,6 +5,7 @@ use "../common/utils.vl"
 use "../common/string_builder.vl"
 use "../common/act_types.vl"
 use "../analysis/misc_checks.vl"
+use "../analysis/dyn_pact.vl"
 
 // Typed C representation metadata for code generation.
 data CType {
@@ -84,6 +85,7 @@ act map_type_to_c(type_name: string) -> string {
     if prim.name != null { return prim.name }
     // 5.2 slice 2: the shelf[dyn] tagged box (VeloDyn lives in velo_runtime.h)
     if type_name == "dyn" { return "VeloDyn" }
+    if is_dyn_pact_type(type_name) { return dyn_pact_c_name(dyn_pact_name(type_name)) }
     // §4.1: @Allocator in Velo → VeloZoneArena in C (the @ prefix adds the * making VeloZoneArena*)
     if type_name == "Allocator" { return "VeloZoneArena" }
     // §4.2: @Thread → VeloThreadCtx (@ adds *); @Mutex stays an opaque void*

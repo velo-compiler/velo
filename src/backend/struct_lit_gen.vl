@@ -3,8 +3,10 @@
 use "../ast/expr.vl"
 use "../analysis/symbol_table.vl"
 use "../analysis/privacy_checks.vl"
+use "../analysis/dyn_pact.vl"
 use "../common/string_builder.vl"
 use "codegen_expr.vl"
+use "dyn_pact_gen.vl"
 
 act emit_struct_lit_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     let resolved_type = resolve_import_rename(st, st.current_file, expr.type_name)
@@ -28,7 +30,11 @@ act emit_struct_lit_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) 
             }
             sb_append_str(sb, " }")
         } else {
-            emit_c_expr(sb, st, cur_init.value)
+            let st_s = find_struct(st, resolved_type)
+            mut sf_t: @StructFieldSym = null
+            if st_s != null { sf_t = find_struct_field(st_s, cur_init.name) }
+            if sf_t != null and is_dyn_pact_type(sf_t.type_name) { emit_dyn_pact_box(sb, st, cur_init.value, sf_t.type_name) }
+            else { emit_c_expr(sb, st, cur_init.value) }
         }
         need_sep = true
         cur_init = cur_init.next

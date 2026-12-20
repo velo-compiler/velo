@@ -27,6 +27,8 @@ use "reflect_gen.vl"
 use "codegen_expr.vl"
 use "outcome_promo_gen.vl"
 use "../analysis/privacy_checks.vl"
+use "../analysis/dyn_pact.vl"
+use "dyn_pact_gen.vl"
 
 act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     if is_module_alias_call(st, expr) {
@@ -152,13 +154,15 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
         }
         if is_ring_type(infer_expr_type(st, expr.callee.target)) or is_bitset_type(infer_expr_type(st, expr.callee.target)) { emit_coll9_call(sb, st, expr); return } // 5.2 slice 9
         if is_or_type(infer_expr_type(st, expr.callee.target)) { emit_or_member_call(sb, st, expr); return }
+        if is_dyn_pact_type(infer_expr_type(st, expr.callee.target)) { emit_dyn_pact_call(sb, st, expr, infer_expr_type(st, expr.callee.target)); return }
     }
     if expr.callee.kind == EXPR_MEMBER {
         let target_type = infer_expr_type(st, expr.callee.target)
         let clean_type = strip_pointer_prefix(target_type)
         let st_sym = find_struct(st, clean_type)
         if st_sym == null or find_struct_field(st_sym, expr.callee.member_name) == null {
-            let fn_sym = find_function(st, expr.callee.member_name)
+            mut fn_sym = find_function(st, dyn_method_symbol_name(clean_type, expr.callee.member_name))
+            if fn_sym == null { fn_sym = find_function(st, expr.callee.member_name) }
             if fn_sym != null {
                 sb_append_str(sb, fn_sym.name)
                 sb_append_char(sb, '(')
@@ -180,12 +184,14 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
                     sb_append_str(sb, ", ")
                 }
                 mut cur_a = expr.first_arg
+                mut cur_mp: @ParamSym = null
+                if fn_sym.first_param != null { cur_mp = fn_sym.first_param.next }
                 loop cur_a != null {
-                    emit_c_expr(sb, st, cur_a)
-                    if cur_a.next != null {
-                        sb_append_str(sb, ", ")
-                    }
+                    if cur_mp != null and is_dyn_pact_type(cur_mp.type_name) { emit_dyn_pact_box(sb, st, cur_a, cur_mp.type_name) }
+                    else { emit_c_expr(sb, st, cur_a) }
+                    if cur_a.next != null { sb_append_str(sb, ", ") }
                     cur_a = cur_a.next
+                    if cur_mp != null { cur_mp = cur_mp.next }
                 }
                 sb_append_char(sb, ')')
                 return
@@ -225,15 +231,19 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     }
 
     // Standard function call
+    mut call_fn: @FunctionSym = null
+    if expr.callee != null and expr.callee.kind == EXPR_IDENT { call_fn = find_function(st, resolve_import_rename(st, st.current_file, expr.callee.str_val)) }
     emit_c_expr(sb, st, expr.callee)
     sb_append_char(sb, '(')
     mut cur_arg = expr.first_arg
+    mut cur_fp: @ParamSym = null
+    if call_fn != null { cur_fp = call_fn.first_param }
     loop cur_arg != null {
-        emit_c_expr(sb, st, cur_arg)
-        if cur_arg.next != null {
-            sb_append_str(sb, ", ")
-        }
+        if cur_fp != null and is_dyn_pact_type(cur_fp.type_name) { emit_dyn_pact_box(sb, st, cur_arg, cur_fp.type_name) }
+        else { emit_c_expr(sb, st, cur_arg) }
+        if cur_arg.next != null { sb_append_str(sb, ", ") }
         cur_arg = cur_arg.next
+        if cur_fp != null { cur_fp = cur_fp.next }
     }
     sb_append_char(sb, ')')
 }

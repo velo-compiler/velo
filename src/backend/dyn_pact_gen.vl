@@ -1,0 +1,241 @@
+// C99 code generator for type-safe dynamic pact fat pointers (`dyn Pact`).
+use "../ast/types.vl"
+use "../ast/expr.vl"
+use "../ast/stmt.vl"
+use "../analysis/symbol_table.vl"
+use "../analysis/type_checker.vl"
+use "../analysis/dyn_pact.vl"
+use "../common/string_builder.vl"
+use "../common/utils.vl"
+use "codegen_types.vl"
+use "codegen_expr.vl"
+
+// Emits forward vtable typedef and fat-pointer struct definition for every DECL_PACT.
+// Placed before struct full definitions so `data` structs can contain `dyn Pact` fields.
+act emit_dyn_pact_type_decls(sb: @StringBuilder, prog: @ProgramNode) {
+    mut cur = prog.first_decl
+    mut found = false
+    loop cur != null {
+        if cur.kind == DECL_PACT {
+            if not found {
+                sb_append_str(sb, "/* Dynamic pact fat-pointer types */\n")
+                found = true
+            }
+            let pname = cur.name
+            sb_append_str(sb, "typedef struct VeloVTable_")
+            sb_append_str(sb, pname)
+            sb_append_str(sb, " VeloVTable_")
+            sb_append_str(sb, pname)
+            sb_append_str(sb, ";\n")
+            sb_append_str(sb, "typedef struct VeloDynPact_")
+            sb_append_str(sb, pname)
+            sb_append_str(sb, " { void* data; const VeloVTable_")
+            sb_append_str(sb, pname)
+            sb_append_str(sb, "* vtable; } VeloDynPact_")
+            sb_append_str(sb, pname)
+            sb_append_str(sb, ";\n")
+        }
+        cur = cur.next
+    }
+    if found { sb_append_str(sb, "\n") }
+}
+
+// Emits C parameter list for a pact method after the leading `void* __self` parameter.
+act emit_dyn_pact_extra_params(sb: @StringBuilder, req_m: @StmtNode) {
+    if req_m == null or req_m.first_param == null { return }
+    mut cur_p = req_m.first_param.next
+    mut idx: i32 = 1
+    loop cur_p != null {
+        sb_append_str(sb, ", ")
+        emit_type_str_then_space(sb, cur_p.type_name)
+        sb_append_str(sb, "__a")
+        sb_append_int(sb, idx)
+        idx += 1
+        cur_p = cur_p.next
+    }
+}
+
+// Emits full vtable structs, static inline dispatch helpers, static thunks, and static const vtables.
+// Placed after function forward prototypes so all struct definitions and concrete functions are visible.
+act emit_dyn_pact_vtables(sb: @StringBuilder, st: @SymbolTable, prog: @ProgramNode) {
+    mut cur_p = prog.first_decl
+    mut any_emitted = false
+    loop cur_p != null {
+        if cur_p.kind == DECL_PACT {
+            let pact_sym = find_pact(st, cur_p.name)
+            if pact_sym != null {
+                if not any_emitted {
+                    sb_append_str(sb, "/* Dynamic pact vtables and dispatch helpers */\n")
+                    any_emitted = true
+                }
+                let pname = pact_sym.name
+                // 1. VTable struct definition
+                sb_append_str(sb, "struct VeloVTable_")
+                sb_append_str(sb, pname)
+                sb_append_str(sb, " {\n")
+                mut cur_m = pact_sym.first_method
+                loop cur_m != null {
+                    mut ret_t = cur_m.return_type
+                    if ret_t == null or str.len(ret_t) == 0 { ret_t = "void" }
+                    sb_append_str(sb, "    ")
+                    sb_append_str(sb, map_type_to_c(ret_t))
+                    sb_append_str(sb, " (*")
+                    sb_append_str(sb, c_ident(cur_m.name))
+                    sb_append_str(sb, ")(void* __self")
+                    emit_dyn_pact_extra_params(sb, cur_m)
+                    sb_append_str(sb, ");\n")
+                    cur_m = cur_m.next
+                }
+                sb_append_str(sb, "};\n")
+
+                // 2. static inline dispatch helpers (evaluate receiver expression strictly once)
+                cur_m = pact_sym.first_method
+                loop cur_m != null {
+                    mut ret_t = cur_m.return_type
+                    if ret_t == null or str.len(ret_t) == 0 { ret_t = "void" }
+                    let ret_c = map_type_to_c(ret_t)
+                    sb_append_str(sb, "static inline ")
+                    sb_append_str(sb, ret_c)
+                    sb_append_str(sb, " __velo_dyn_call_")
+                    sb_append_str(sb, pname)
+                    sb_append_char(sb, '_')
+                    sb_append_str(sb, cur_m.name)
+                    sb_append_str(sb, "(VeloDynPact_")
+                    sb_append_str(sb, pname)
+                    sb_append_str(sb, " __d")
+                    emit_dyn_pact_extra_params(sb, cur_m)
+                    sb_append_str(sb, ") { ")
+                    if ret_c != "void" { sb_append_str(sb, "return ") }
+                    sb_append_str(sb, "__d.vtable->")
+                    sb_append_str(sb, c_ident(cur_m.name))
+                    sb_append_str(sb, "(__d.data")
+                    if cur_m.first_param != null {
+                        mut ap = cur_m.first_param.next
+                        mut aidx: i32 = 1
+                        loop ap != null {
+                            sb_append_str(sb, ", __a")
+                            sb_append_int(sb, aidx)
+                            aidx += 1
+                            ap = ap.next
+                        }
+                    }
+                    sb_append_str(sb, "); }\n")
+                    cur_m = cur_m.next
+                }
+
+                // 3. Thunks and static const vtables for each satisfying data struct
+                mut cur_d = prog.first_decl
+                loop cur_d != null {
+                    if cur_d.kind == DECL_DATA and (cur_d.type_params == null or str.len(cur_d.type_params) == 0) {
+                        if dyn_pact_struct_satisfies(st, cur_d.name, pact_sym) {
+                            let sname = cur_d.name
+                            // Emit static thunks
+                            cur_m = pact_sym.first_method
+                            loop cur_m != null {
+                                let fn_sym = dyn_pact_find_method_fn(st, sname, cur_m)
+                                mut ret_t = cur_m.return_type
+                                if ret_t == null or str.len(ret_t) == 0 { ret_t = "void" }
+                                let ret_c = map_type_to_c(ret_t)
+                                sb_append_str(sb, "static ")
+                                sb_append_str(sb, ret_c)
+                                sb_append_str(sb, " __velo_dyn_thunk_")
+                                sb_append_str(sb, pname)
+                                sb_append_char(sb, '_')
+                                sb_append_str(sb, sname)
+                                sb_append_char(sb, '_')
+                                sb_append_str(sb, cur_m.name)
+                                sb_append_str(sb, "(void* __self")
+                                emit_dyn_pact_extra_params(sb, cur_m)
+                                sb_append_str(sb, ") { ")
+                                if ret_c != "void" { sb_append_str(sb, "return ") }
+                                sb_append_str(sb, c_ident(fn_sym.name))
+                                sb_append_char(sb, '(')
+                                let p0_is_ptr = fn_sym.first_param != null and str.len(fn_sym.first_param.type_name) > 0 and fn_sym.first_param.type_name[0] == '@'
+                                if p0_is_ptr {
+                                    sb_append_str(sb, "("); sb_append_str(sb, c_ident(sname)); sb_append_str(sb, "*)__self")
+                                } else {
+                                    sb_append_str(sb, "*("); sb_append_str(sb, c_ident(sname)); sb_append_str(sb, "*)__self")
+                                }
+                                if cur_m.first_param != null {
+                                    mut ap = cur_m.first_param.next
+                                    mut aidx: i32 = 1
+                                    loop ap != null {
+                                        sb_append_str(sb, ", __a")
+                                        sb_append_int(sb, aidx)
+                                        aidx += 1
+                                        ap = ap.next
+                                    }
+                                }
+                                sb_append_str(sb, "); }\n")
+                                cur_m = cur_m.next
+                            }
+                            // Emit static const vtable instance
+                            sb_append_str(sb, "static const VeloVTable_")
+                            sb_append_str(sb, pname)
+                            sb_append_str(sb, " __velo_vtable_")
+                            sb_append_str(sb, pname)
+                            sb_append_char(sb, '_')
+                            sb_append_str(sb, sname)
+                            sb_append_str(sb, " = { ")
+                            cur_m = pact_sym.first_method
+                            loop cur_m != null {
+                                sb_append_char(sb, '.')
+                                sb_append_str(sb, c_ident(cur_m.name))
+                                sb_append_str(sb, " = __velo_dyn_thunk_")
+                                sb_append_str(sb, pname)
+                                sb_append_char(sb, '_')
+                                sb_append_str(sb, sname)
+                                sb_append_char(sb, '_')
+                                sb_append_str(sb, cur_m.name)
+                                if cur_m.next != null { sb_append_str(sb, ", ") }
+                                cur_m = cur_m.next
+                            }
+                            sb_append_str(sb, " };\n")
+                        }
+                    }
+                    cur_d = cur_d.next
+                }
+            }
+        }
+        cur_p = cur_p.next
+    }
+    if any_emitted { sb_append_str(sb, "\n") }
+}
+
+// Emits a `dyn Pact` fat-pointer value from `expr`, boxing `@Concrete` if needed.
+act emit_dyn_pact_box(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode, dst_type: string) {
+    let src_type = infer_expr_type(st, expr)
+    if src_type == dst_type {
+        emit_c_expr(sb, st, expr)
+        return
+    }
+    let pname = dyn_pact_name(dst_type)
+    let clean_concrete = strip_pointer_prefix(src_type)
+    sb_append_str(sb, "((VeloDynPact_")
+    sb_append_str(sb, pname)
+    sb_append_str(sb, "){ .data = (void*)(")
+    emit_c_expr(sb, st, expr)
+    sb_append_str(sb, "), .vtable = &__velo_vtable_")
+    sb_append_str(sb, pname)
+    sb_append_char(sb, '_')
+    sb_append_str(sb, clean_concrete)
+    sb_append_str(sb, " })")
+}
+
+// Emits a dynamic dispatch method call on a `dyn Pact` receiver.
+act emit_dyn_pact_call(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode, target_type: string) {
+    let pname = dyn_pact_name(target_type)
+    sb_append_str(sb, "__velo_dyn_call_")
+    sb_append_str(sb, pname)
+    sb_append_char(sb, '_')
+    sb_append_str(sb, expr.callee.member_name)
+    sb_append_char(sb, '(')
+    emit_c_expr(sb, st, expr.callee.target)
+    mut cur_a = expr.first_arg
+    loop cur_a != null {
+        sb_append_str(sb, ", ")
+        emit_c_expr(sb, st, cur_a)
+        cur_a = cur_a.next
+    }
+    sb_append_char(sb, ')')
+}

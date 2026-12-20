@@ -33,6 +33,8 @@ use "reflect_gen.vl"
 use "codegen_call.vl"
 use "codegen_lit.vl"
 use "../analysis/scope.vl"
+use "../analysis/dyn_pact.vl"
+use "dyn_pact_gen.vl"
 use "../analysis/narrow_flow.vl"
 use "../analysis/privacy_checks.vl"
 
@@ -232,6 +234,7 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     // 5. Explicit cast (5.2 slice 2: a cast off a raw dyn unboxes instead)
     if expr.kind == EXPR_CAST {
         if infer_expr_type(st, expr.operand) == "dyn" { emit_dyn_unbox(sb, st, expr.operand, expr.type_name); return }
+        if is_dyn_pact_type(expr.type_name) { emit_dyn_pact_box(sb, st, expr.operand, expr.type_name); return }
         sb_append_str(sb, "(("); sb_append_str(sb, map_type_to_c(expr.type_name)); sb_append_str(sb, ")(")
         emit_c_expr(sb, st, expr.operand); sb_append_str(sb, "))"); return
     }

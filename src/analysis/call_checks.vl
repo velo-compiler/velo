@@ -8,6 +8,7 @@ use "../common/act_types.vl"
 use "../common/diagnostics.vl"
 use "../common/string_builder.vl"
 use "../common/utils.vl"
+use "dyn_pact.vl"
 
 // Validates method receiver compatibility against the first parameter of a method.
 act check_method_receiver(st: @SymbolTable, target: @ExprNode, target_t: string, expected_t: string) {
@@ -211,4 +212,47 @@ act check_method_call_mismatch(st: @SymbolTable, expr: @ExprNode, fn_sym: @Funct
     if st.error_count > prev_err {
         report_fn_defined_note(fn_sym)
     }
+}
+
+// Type-checks a dynamic dispatch method call on a `dyn Pact` receiver.
+act check_dyn_pact_method_call(st: @SymbolTable, expr: @ExprNode, target_type: string) -> string {
+    let pname = dyn_pact_name(target_type)
+    let pact_sym = find_pact(st, pname)
+    if pact_sym == null {
+        report_error("semantic", expr.line, expr.col, "Unknown pact '" + pname + "'")
+        st.error_count += 1; return "unknown"
+    }
+    let req_m = dyn_pact_find_req_method(pact_sym, expr.callee.member_name)
+    if req_m == null {
+        mut msb = create_sb(96 + str.len(pname) + str.len(expr.callee.member_name))
+        sb_append_str(@msb, "Pact '"); sb_append_str(@msb, pname)
+        sb_append_str(@msb, "' has no method '"); sb_append_str(@msb, expr.callee.member_name); sb_append_char(@msb, '\'')
+        report_error("semantic", expr.line, expr.col, sb_to_string(@msb))
+        st.error_count += 1; return "unknown"
+    }
+    if expr.arg_count + 1 != req_m.param_count {
+        report_error("semantic", expr.line, expr.col, "Mismatched argument count in dyn pact method call")
+        st.error_count += 1
+    }
+    mut cur_a = expr.first_arg
+    mut cur_p: @ParamNode = null
+    if req_m.first_param != null { cur_p = req_m.first_param.next }
+    mut arg_idx: i32 = 1
+    loop cur_a != null and cur_p != null {
+        let adapt_ok = try_adapt_int_literal(st, cur_p.type_name, cur_a, cur_a.line, cur_a.col)
+        let a_type = infer_expr_type(st, cur_a)
+        if is_dyn_pact_type(cur_p.type_name) {
+            dyn_pact_check_coercion(st, cur_p.type_name, a_type, cur_a.line, cur_a.col)
+        } else if not types_are_compatible(cur_p.type_name, a_type) and adapt_ok {
+            mut msb = create_sb(128)
+            sb_append_str(@msb, "[VELO-E0028] Type mismatch in call argument "); sb_append_int(@msb, arg_idx)
+            sb_append_str(@msb, ": expected '"); sb_append_str(@msb, cur_p.type_name)
+            sb_append_str(@msb, "', got '"); sb_append_str(@msb, a_type); sb_append_char(@msb, '\'')
+            report_error("semantic", cur_a.line, cur_a.col, sb_to_string(@msb))
+            st.error_count += 1
+        }
+        arg_idx += 1; cur_a = cur_a.next; cur_p = cur_p.next
+    }
+    if req_m.return_type == null or str.len(req_m.return_type) == 0 { return "void" }
+    return req_m.return_type
 }

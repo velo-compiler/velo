@@ -4830,3 +4830,26 @@ Velo deliberately omits `#if`/`#ifdef` preprocessor macros (`SPECIFICATION.md §
   - Rebuilt full self-hosted bootstrap chain (`Gen2 == Gen3`), refreshed `bootstrap.c` and `website/public/bootstrap.c`.
 - *Residual Limitation:* Const-generic array expressions like `[N + 1]T` inside type annotations are not yet evaluated in type-position syntax; constant expressions inside function bodies (e.g., `N * 2`, `R * C`) fold normally.
 - *Verification:* `tests/test_const_generics.py`, `tests/test_when_comptime.py`, `tests/test_generics.py`, and `tests/test_bootstrap_snapshot.py` — **18 passed in 57.11s**; `scripts/check_determinism.py` (`SHA-256 MATCH`); `scripts/count_lines.py` clean (all files <= 400 lines).
+
+---
+
+# Phase 97: Dynamic Polymorphism (`dyn Pact`) & Non-Escaping Stack Closures (P1) - [IN PROGRESS]
+
+## Defect
+
+Velo's `pact` contracts only supported compile-time monomorphized generics (`[T: Pact]`), leaving no type-safe runtime polymorphism (fat pointers with static vtables) for heterogeneous collections, loggers, writers, or allocators without raw `@void` casts, and multiple structs in the same module could not implement the same pact method name cleanly. Likewise, anonymous `act(...) => ...` lambdas only supported non-capturing function pointers and could not capture enclosing local variables.
+
+## Tasks
+
+**97.1 [COMPLETED]** Add type-safe `dyn Pact` fat pointers with static C99 vtables and namespaced struct methods (`act Type.method(...)`).
+
+- *Former Defect:* `dyn` was only valid as the dynamic box element `shelf[dyn]`; there was no `dyn Pact` fat-pointer type, no static vtable generation, and flat function naming prevented two `data` structs in the same module from implementing the same `pact` method name.
+- *Fix Applied:*
+  - Extended `parse_type_annotation_ex` (`src/frontend/parser.vl`) to parse `dyn <PactName>`, extended `parse_act_decl` (`src/frontend/parser_decl.vl`) to parse `act Type.method(...)` (mangled to `Type__method`), and reassociated `@expr as dyn Pact` in `src/frontend/parser_expr.vl`.
+  - Added `src/analysis/dyn_pact.vl` (fat-pointer type predicates, `Type__method` / UFCS method resolution, pact satisfaction checks, and `@Concrete -> dyn Pact` coercion validation) and wired `dyn Pact` method checking and implicit/explicit coercions across `pact_checks.vl`, `type_checker.vl`, `call_checks.vl`, `literal_check.vl`, and `type_checker_stmt.vl`.
+  - Added `src/backend/dyn_pact_gen.vl` emitting 2-word `VeloDynPact_<Pact> { void* data; const VeloVTable_<Pact>* vtable; }` structs, `static inline` single-evaluation dispatch helpers, C99-compliant `static` thunks (supporting both `@Self` and `Self` receivers), and `static const` vtables, wired into `codegen_types.vl`, `codegen_decl.vl`, `codegen_c.vl`, `codegen_expr.vl`, `codegen_call.vl`, `codegen_stmt.vl`, `struct_lit_gen.vl`, and `outcome_gen.vl`.
+  - Rebuilt full self-hosted 3-stage bootstrap chain (`Gen2 == Gen3 SHA-256`), refreshed `bootstrap.c` and `website/public/bootstrap.c`.
+- *Residual Limitation:* `dyn Pact` requires a pointer `@Concrete` to a `data` struct (no boxing of primitive types or heap-owned trait objects); generic `pact` definitions are not yet supported.
+- *Verification:* `tests/test_dyn_pact.py`, `tests/test_pacts.py`, and `tests/test_bootstrap_snapshot.py` — **17 passed in 55.85s**; `scripts/check_determinism.py` (`SHA-256 MATCH`); `scripts/count_lines.py` clean (all files <= 400 lines).
+
+**97.2 [IN PROGRESS]** Add non-escaping stack closures for anonymous `act(...) => expr` and `act(...) { ... }` expressions capturing enclosing local variables.

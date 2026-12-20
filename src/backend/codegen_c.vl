@@ -14,6 +14,7 @@ use "test_gen.vl"
 use "codegen_line.vl"
 use "codegen_decl.vl"
 use "codegen_types.vl"
+use "dyn_pact_gen.vl"
 
 // Emits complete C99 translation unit from an AST ProgramNode.
 act emit_translation_unit(st: @SymbolTable, prog: @ProgramNode) -> string {
@@ -44,6 +45,7 @@ act emit_translation_unit(st: @SymbolTable, prog: @ProgramNode) -> string {
         cur = cur.next
     }
     sb_append_line(@sb, "", 0)
+    emit_dyn_pact_vtables(@sb, st, prog)
 
     // 6. Function bodies
     cur = prog.first_decl

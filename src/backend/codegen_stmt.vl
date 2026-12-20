@@ -25,6 +25,7 @@ use "range_gen.vl"
 use "math_gen.vl"
 use "codegen_types.vl"
 use "intrinsic_emitter.vl"
+use "dyn_pact_gen.vl"
 
 // Block-Scope Cleanup Architecture (Phase 58: AUDIT-2026-11-07):
 // 1. Lexical Scope: defers execute at block exit '}', before C and symbol scopes close.
@@ -146,7 +147,8 @@ act emit_c_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i
                         sb_append_char(sb, '('); sb_append_str(sb, opt_c); sb_append_str(sb, "){ .has = true, .val = "); emit_c_expr(sb, st, stmt.val_expr); sb_append_str(sb, " }")
                     } else { emit_c_expr(sb, st, stmt.val_expr) }
                 } else { emit_c_expr(sb, st, stmt.val_expr) }
-            } else { emit_c_expr(sb, st, stmt.val_expr) }
+            } else if is_dyn_pact_type(stmt.type_name) { emit_dyn_pact_box(sb, st, stmt.val_expr, stmt.type_name) }
+            else { emit_c_expr(sb, st, stmt.val_expr) }
         }
         sb_append_str(sb, ";\n"); return
     }
@@ -229,8 +231,9 @@ act emit_c_stmt(sb: @StringBuilder, st: @SymbolTable, stmt: @StmtNode, indent: i
         }
         if emit_div_assign_guard(sb, st, stmt, indent) { return }
         sb_append_indent(sb, indent); emit_c_expr(sb, st, stmt.expr); sb_append_char(sb, ' '); sb_append_str(sb, map_assign_op(stmt.op))
-        sb_append_char(sb, ' '); emit_c_expr(sb, st, stmt.val_expr); sb_append_str(sb, ";\n")
-        return
+        sb_append_char(sb, ' ')
+        if stmt.op == TOK_ASSIGN and is_dyn_pact_type(target_t) { emit_dyn_pact_box(sb, st, stmt.val_expr, target_t) } else { emit_c_expr(sb, st, stmt.val_expr) }
+        sb_append_str(sb, ";\n"); return
     }
 
     // 3. Expression statement

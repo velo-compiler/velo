@@ -108,6 +108,15 @@ act parse_function_decl(p: @Parser) -> @StmtNode {
     } else {
         let name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected function name")
         fname = copy_slice_to_string(p.source, name_tok.start, name_tok.length)
+        if parser_match(p, TOK_DOT) {
+            let m_tok = parser_consume(p, TOK_IDENTIFIER, "Expected method name after '.'")
+            let mname = copy_slice_to_string(p.source, m_tok.start, m_tok.length)
+            mut msb = create_sb(str.len(fname) + str.len(mname) + 3)
+            sb_append_str(@msb, fname)
+            sb_append_str(@msb, "__")
+            sb_append_str(@msb, mname)
+            fname = sb_to_string(@msb)
+        }
     }
     let type_params = parse_type_params(p)
 
