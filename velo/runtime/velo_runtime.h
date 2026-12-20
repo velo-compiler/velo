@@ -16,6 +16,9 @@
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 #define _POSIX_C_SOURCE 200112L
 #endif
+#if defined(__APPLE__) && !defined(_DARWIN_C_SOURCE)
+#define _DARWIN_C_SOURCE
+#endif
 
 // Phase 70 / Task 70.2: rand_s (the CRT's CSPRNG) is declared by <stdlib.h> only
 // when this is defined BEFORE the first system include. It replaces the direct
@@ -104,6 +107,8 @@
 #ifndef MAP_ANONYMOUS
 #ifdef MAP_ANON
 #define MAP_ANONYMOUS MAP_ANON
+#elif defined(__APPLE__)
+#define MAP_ANONYMOUS 0x1000
 #else
 #define MAP_ANONYMOUS 0x20
 #endif
