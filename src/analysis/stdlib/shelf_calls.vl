@@ -10,12 +10,12 @@ use "../core/type_checker.vl"
 use "shelf_checks.vl"
 use "../checks/dyn_checks.vl"
 use "../core/symbol_table.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "../../ast/expr.vl"
 use "../../ast/types.vl"
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 
 // sorted() element families: any integer width, f32/f64 (per-width compares),
 // string (strcmp). bool / tagged dyn boxes / concrete user rows / pointer

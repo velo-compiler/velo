@@ -20,7 +20,7 @@ Exit status is 0 when Gen2 and Gen3 agree and non-zero otherwise. It is part
 of the release gate, so a green run is the precondition for regenerating
 `bootstrap.c` and for cutting a release.
 
-The contract is enforced by `tests/test_ci_matrix.py`
+The contract is enforced by `tests/platform/test_ci_matrix.py`
 (`test_check_determinism_is_encoding_independent` for behaviour across
 codecs, `test_check_determinism_output_is_ascii` for the source).
 """

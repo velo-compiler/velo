@@ -1,6 +1,6 @@
 // Type inspection, slot extraction, and key-family predicates for Velo map types.
-use "../../common/utils.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/text/string_builder.vl"
 
 // True for `Map[K, V]` (or `@Map[K, V]`). Bare `Map` reads false here — the
 // parser rejects that spelling itself with the identical wording on both

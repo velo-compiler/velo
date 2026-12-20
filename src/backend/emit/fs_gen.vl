@@ -4,7 +4,7 @@
 // ============================================================================
 use "../../ast/expr.vl"
 use "../../analysis/core/symbol_table.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../codegen/intrinsic_emitter.vl"
 
 act emit_fs_call(sb: @StringBuilder, st: @SymbolTable, member: string, expr: @ExprNode) {

@@ -1,12 +1,12 @@
 // Semantic validation and type inference for fixed-size stack arrays ([N]T).
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
-use "../../common/string_builder.vl"
-use "../../common/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
 use "../core/symbol_table.vl"
 use "../checks/literal_check.vl"
 use "range_checks.vl"
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 
 // Infers the type of an array literal [e0, e1, ...] as "[N]T".
 act infer_array_lit(st: @SymbolTable, expr: @ExprNode) -> string {

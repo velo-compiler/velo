@@ -6,14 +6,14 @@
 // Adding a new intrinsic requires only one table entry in intrinsic_c_target,
 // eliminating sliver modules and semicolon-chained if-ladders.
 // ============================================================================
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "codegen_types.vl"
 use "codegen_expr.vl"
 

@@ -9,8 +9,8 @@ extern act system(cmd: string) -> i32
 use std.io
 use std.fs
 use std.path
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Rejects empty strings, ASCII control characters, and shell metacharacters
 // that can trigger command injection in /bin/sh or cmd.exe.

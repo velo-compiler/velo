@@ -4,7 +4,7 @@
 // to stay under the 400-line budget. The C text matches velo/codegen_c.py's
 // emit branches byte for byte.
 // ============================================================================
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
@@ -12,8 +12,8 @@ use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
 use "../../analysis/stdlib/shelf_checks.vl"
 use "../../analysis/checks/dyn_checks.vl"
-use "../../common/string_builder.vl"
-use "../../common/act_types.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/core/act_types.vl"
 use "../codegen/codegen_types.vl"
 use "../codegen/codegen_expr.vl"
 use "shelf_gen.vl"

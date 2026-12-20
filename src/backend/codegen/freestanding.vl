@@ -1,7 +1,7 @@
 use std.str
-use "../../common/diagnostics.vl"
-use "../../common/intrinsics.vl"
-use "../../common/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/core/intrinsics.vl"
+use "../../common/text/string_builder.vl"
 
 // Checks whether a module import path targets Velo's hosted standard library.
 act freestanding_is_hosted_std(mod_path: string) -> bool {

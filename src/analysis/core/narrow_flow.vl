@@ -1,5 +1,5 @@
 // Flow-sensitive type narrowing analysis for optional types (?T).
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"

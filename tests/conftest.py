@@ -34,6 +34,12 @@ from pathlib import Path
 
 import pytest
 
+_TESTS_ROOT = Path(__file__).resolve().parent
+for _sub in (_TESTS_ROOT, _TESTS_ROOT / "stdlib", _TESTS_ROOT / "compiler"):
+    _s = str(_sub)
+    if _s not in sys.path:
+        sys.path.insert(0, _s)
+
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BIN_DIR = REPO_ROOT / "bin"
 

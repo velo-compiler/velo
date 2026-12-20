@@ -16,7 +16,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent.resolve()
 VERSION_FILE = REPO_ROOT / "VERSION"
-VERSION_VL = REPO_ROOT / "src" / "common" / "version.vl"
+VERSION_VL = REPO_ROOT / "src" / "common" / "core" / "version.vl"
 
 _SEMVER = r"^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$"
 

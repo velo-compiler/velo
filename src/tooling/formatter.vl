@@ -2,8 +2,8 @@
 use std.io
 use std.fs
 use std.path
-use "../common/string_builder.vl"
-use "../common/utils.vl"
+use "../common/text/string_builder.vl"
+use "../common/text/utils.vl"
 use "formatter_token.vl"
 use "formatter_rules.vl"
 

@@ -1,14 +1,14 @@
 // Semantic analysis and type checks for tuple types, tuple literals, member access, and destructuring.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../../ast/tuple_types.vl"
 use "../core/symbol_table.vl"
 use "../core/type_checker.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Infers the static tuple type for a tuple literal `(e0, e1, ...)`.
 act infer_tuple_lit(st: @SymbolTable, expr: @ExprNode) -> string {

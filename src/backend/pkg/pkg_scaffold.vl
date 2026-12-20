@@ -5,10 +5,10 @@ extern act velo_host_getenv(key: string) -> string
 use std.io
 use std.fs
 use std.path
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
-use "../../common/semver.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
+use "../../common/pkg/semver.vl"
 use "pkg_commands.vl"
 use "pkg_manifest_edit.vl"
 

@@ -1,11 +1,11 @@
 // C99 match / on statement code generator for Velo AST statements.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "codegen_expr.vl"
 use "codegen_stmt.vl"
 

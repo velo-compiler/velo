@@ -5,7 +5,7 @@
 // homogeneous literals, row-copy writes, index types) already ran in the
 // checker; this file only shapes the C.
 // ============================================================================
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
@@ -13,8 +13,8 @@ use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
 use "../../analysis/stdlib/shelf_checks.vl"
 use "../../analysis/checks/dyn_checks.vl"
-use "../../common/string_builder.vl"
-use "../../common/act_types.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/core/act_types.vl"
 use "../codegen/codegen_types.vl"
 use "../codegen/codegen_expr.vl"
 use "../codegen/codegen_stmt.vl"

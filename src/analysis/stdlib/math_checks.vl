@@ -11,11 +11,11 @@
 use "../core/type_checker.vl"
 use "../core/symbol_table.vl"
 use "range_checks.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 
 // Digit strings MUST stay character-identical with velo/codegen_c.py
 // MATH_CONSTANTS (both compilers spell the same decimal bytes into the

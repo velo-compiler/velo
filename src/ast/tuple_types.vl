@@ -1,6 +1,6 @@
 // Tuple type representation, parsing, and C name mangling utilities for Velo.
-use "../common/utils.vl"
-use "../common/string_builder.vl"
+use "../common/text/utils.vl"
+use "../common/text/string_builder.vl"
 
 // Checks if a type name represents a tuple type (e.g. "(string, bool)" or "@(i32, f64)").
 act is_tuple_type(name: string) -> bool {

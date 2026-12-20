@@ -4,9 +4,9 @@ use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../core/symbol_table.vl"
 use "pact_checks.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Returns true if type_name is a dynamic pact fat pointer (`dyn PactName`).
 act is_dyn_pact_type(type_name: string) -> bool {

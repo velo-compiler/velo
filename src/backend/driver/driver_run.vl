@@ -4,8 +4,8 @@ act os_system(cmd: string) -> i32 { return velo_system(cmd) }
 use std.io
 use std.fs
 use std.mem
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "driver_cc.vl"
 use "driver.vl"
 use "driver_cache.vl"

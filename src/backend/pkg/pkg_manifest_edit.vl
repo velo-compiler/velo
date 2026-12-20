@@ -1,6 +1,6 @@
 // Manifest identifier validation and safe 'deps { ... }' rewriting helpers.
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Returns true when `name` is a valid Velo package identifier (`[a-zA-Z_][a-zA-Z0-9_]*`).
 act pkg_is_valid_ident(name: string) -> bool {

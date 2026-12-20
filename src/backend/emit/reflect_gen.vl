@@ -3,7 +3,7 @@ use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../analysis/core/symbol_table.vl"
 use "../../analysis/checks/reflect_checks.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../codegen/codegen_expr.vl"
 
 act emit_reflect_call(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {

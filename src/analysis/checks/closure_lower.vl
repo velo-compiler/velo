@@ -1,13 +1,13 @@
 // Non-escaping stack closures (`dyn act(...) -> Ret`): capture analysis, AST lowering, and escape checks.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../core/symbol_table.vl"
-use "../../common/act_types.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/core/act_types.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Returns true if type_name is a non-escaping stack closure type (`dyn act(...) -> ...`).
 act is_closure_type(type_name: string) -> bool {

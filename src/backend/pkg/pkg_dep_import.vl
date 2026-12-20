@@ -2,9 +2,9 @@
 // against local dependencies in `velo.pkg` and cached dependencies in `.velo_cache/deps/`.
 use std.fs
 use std.mem
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
 use "../driver/platform_resolve.vl"
 
 // Splits `mod_path` into package name prefix and optional relative subpath ("" if root import).

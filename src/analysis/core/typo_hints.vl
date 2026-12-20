@@ -1,8 +1,8 @@
 // Bounded case-insensitive Levenshtein typo suggestions for compiler diagnostics.
 use std.mem
 use "symbol_table.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
 
 act typo_to_lower(c: u8) -> u8 {
     if c >= 'A' and c <= 'Z' {

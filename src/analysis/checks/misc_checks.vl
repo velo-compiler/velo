@@ -7,9 +7,9 @@ use "../stdlib/ring_checks.vl"
 use "../stdlib/bitset_checks.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // 5.2 slice 9: the ring literal element ladder (pre-slice-2 shelf spirit, no
 // dyn arm): homogeneous unchanged, all-numeric-with-float widens to f64, ANY other mix is one strict differ error. Memoized like the shelf ladder.

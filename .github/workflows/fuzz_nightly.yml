@@ -76,4 +76,4 @@ jobs:
 
       - name: Run pytest fuzz suite
         run: |
-          python -m pytest tests/test_fuzz_transpiler.py -v
+          python -m pytest tests/tooling/test_fuzz_transpiler.py -v

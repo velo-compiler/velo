@@ -9,9 +9,9 @@ use std.fs
 use std.mem
 use std.crypto
 use sys.os
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/version.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/core/version.vl"
 use "platform_resolve.vl"
 use "driver.vl"
 

@@ -38,7 +38,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 VERSION_FILE = REPO_ROOT / "VERSION"
-VERSION_VL = REPO_ROOT / "src" / "common" / "version.vl"
+VERSION_VL = REPO_ROOT / "src" / "common" / "core" / "version.vl"
 BOOTSTRAP_C = REPO_ROOT / "bootstrap.c"
 MAIN_VL = REPO_ROOT / "src" / "main.vl"
 

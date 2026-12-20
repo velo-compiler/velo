@@ -7,9 +7,9 @@ use "../stdlib/shelf_checks.vl"
 use "../stdlib/map_checks.vl"
 use "../../ast/expr.vl"
 use "../../ast/types.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Determines whether type_name represents a pointer, zone-backed string/collection, optional, or struct containing one.
 act is_pointer_or_zone_type_ex(st: @SymbolTable, type_name: string, depth: i32) -> bool {

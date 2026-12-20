@@ -1,11 +1,11 @@
 // Compile-time conditional compilation (`when`) evaluator and AST pruning pass (Phase 96.1).
 use std.str
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "../../backend/driver/platform_resolve.vl"
 
 extern act velo_host_arch() -> string

@@ -2,14 +2,14 @@
 use std.io
 use std.fs
 use std.mem
-use "../../frontend/token.vl"
-use "../../frontend/lexer.vl"
-use "../../frontend/parser.vl"
+use "../../frontend/lexer/token.vl"
+use "../../frontend/lexer/lexer.vl"
+use "../../frontend/parser/parser.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "doc_comments.vl"
 use "docgen_json.vl"
 

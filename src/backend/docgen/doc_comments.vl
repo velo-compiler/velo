@@ -1,8 +1,8 @@
 // Doc comment extractor for Velo AST declarations, doc generation, and LSP hovers.
 use std.io
 use std.mem
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Scans backwards to extract block doc comments (/** ... */)
 act extract_block_doc(source: string, block_start: usize, block_end: usize) -> string {

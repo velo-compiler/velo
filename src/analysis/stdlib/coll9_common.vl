@@ -2,9 +2,9 @@
 use "../core/symbol_table.vl"
 use "../core/type_checker.vl"
 use "../../ast/expr.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // The mut-root gate for every ring/bitset mutator (the shelf mut-binding API).
 act check_coll9_mut_root(st: @SymbolTable, target: @ExprNode, verb: string, word: string, tail: string) {

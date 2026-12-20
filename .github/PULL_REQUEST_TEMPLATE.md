@@ -34,7 +34,7 @@ Every pull request in Velo adheres to the **Task Execution Contract** (Section 5
   bin\velo.exe emit-c src/main.vl -o bootstrap.c
   ```
 - [ ] SHA-256 of `emit-c src/main.vl` output is bit-for-bit identical between Gen2 and Gen3.
-- [ ] Snapshot verified via `python -m pytest tests/test_bootstrap_snapshot.py`.
+- [ ] Snapshot verified via `python -m pytest tests/platform/test_bootstrap_snapshot.py`.
 
 ### 5. Code Standards & Repository Guardrails
 - [ ] All new/modified `.vl` files are written in UTF-8 **without BOM** (lexer rejects `\ufeff`).

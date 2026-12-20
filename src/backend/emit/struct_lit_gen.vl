@@ -4,7 +4,7 @@ use "../../ast/expr.vl"
 use "../../analysis/core/symbol_table.vl"
 use "../../analysis/checks/privacy_checks.vl"
 use "../../analysis/checks/dyn_pact.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../codegen/codegen_expr.vl"
 use "dyn_pact_gen.vl"
 

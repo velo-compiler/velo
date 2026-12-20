@@ -1,5 +1,5 @@
 // C preprocessor #line directive emitter for native debugging.
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../../analysis/core/symbol_table.vl"
 
 // Emits normalized source file path to the string builder.

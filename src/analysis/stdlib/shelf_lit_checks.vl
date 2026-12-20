@@ -3,9 +3,9 @@ use "../core/symbol_table.vl"
 use "../core/type_checker.vl"
 use "../checks/dyn_checks.vl"
 use "../../ast/expr.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Runs the shelf literal checks and MEMOIZES the element type on the node
 // (bare elem string on success, "unknown" on failure) via bool_val, so later

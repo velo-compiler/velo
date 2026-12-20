@@ -1,6 +1,6 @@
 // Type representation and descriptors for the Velo programming language AST.
-use "../common/utils.vl"
-use "../common/string_builder.vl"
+use "../common/text/utils.vl"
+use "../common/text/string_builder.vl"
 use "tuple_types.vl"
 use "int_types.vl"
 

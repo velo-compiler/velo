@@ -37,10 +37,10 @@
 // The compiler therefore never has to import a platform-specific std module in
 // order to learn what it is running on -- which is what made the old predicate
 // circular.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../analysis/core/symbol_table.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 
 // Platform keys. These are the three targets the project claims (Phase 70).
 let PLATFORM_WINDOWS: string = "windows"

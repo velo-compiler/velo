@@ -1,5 +1,5 @@
 // Whole-program multi-pass semantic analysis and type verification for Velo.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
@@ -12,8 +12,8 @@ use "../checks/pact_checks.vl"
 use "../checks/privacy_checks.vl"
 use "../checks/closure_lower.vl"
 use "../../ast/int_types.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
 
 // 2.3: Validates that a default field initializer's inferred type is compatible with the declared field type.
 act check_struct_default_field(st: @SymbolTable, cur_f: @FieldNode) {

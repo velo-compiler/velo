@@ -12,9 +12,9 @@
 use std.io
 use std.mem
 use std.fs
-use "../../common/utils.vl"
-use "../../common/diagnostics.vl"
-use "../../common/intrinsics.vl"
+use "../../common/text/utils.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/core/intrinsics.vl"
 
 // Returns true if s starts with prefix (byte-by-byte comparison).
 act recon_starts_with(s: string, prefix: string) -> bool {

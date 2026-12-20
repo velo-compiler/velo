@@ -1,9 +1,9 @@
 // Compile-time loop unrolling and dead-branch elimination for struct reflection.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../common/utils.vl"
+use "../../common/text/utils.vl"
 use "monomorphize_types.vl"
 use "../checks/reflect_checks.vl"
 

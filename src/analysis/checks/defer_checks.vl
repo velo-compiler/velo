@@ -24,7 +24,7 @@
 // assignment or `zone` is ordinary cleanup work and stays valid.
 use "../../ast/stmt.vl"
 use "../core/symbol_table.vl"
-use "../../common/diagnostics.vl"
+use "../../common/diag/diagnostics.vl"
 
 // The user-facing keyword for a transfer statement, for the diagnostic.
 act defer_transfer_keyword(stmt: @StmtNode) -> string {

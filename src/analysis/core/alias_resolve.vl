@@ -2,13 +2,13 @@
 // A dedicated stage that runs before every monomorphization pass so alias names
 // (`aka EntityId = u64`) resolve to their primitive targets everywhere, even in
 // programs that contain no generics.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
-use "../../common/utils.vl"
-use "../../common/string_builder.vl"
-use "../../common/diagnostics.vl"
+use "../../common/text/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
 use "../mono/monomorphize_types.vl"
 
 // Finds a registered alias by name.

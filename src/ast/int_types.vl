@@ -1,5 +1,5 @@
 // Integer and floating-point type compatibility and conversion diagnostics.
-use "../common/string_builder.vl"
+use "../common/text/string_builder.vl"
 
 // Checks if a type name is a signed integer type.
 act is_signed_int_name(name: string) -> bool {

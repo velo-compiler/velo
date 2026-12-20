@@ -3,7 +3,7 @@ use std.io
 use std.mem
 use std.str
 use std.json
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 
 // Reads a single header line terminated by '\n' (ignoring '\r').
 // Returns number of characters read, or -1 on EOF.

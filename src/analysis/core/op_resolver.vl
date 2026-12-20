@@ -1,7 +1,7 @@
 // Operator overloading resolver for semantic analysis and code generation.
-use "../../frontend/token.vl"
-use "../../common/utils.vl"
-use "../../common/op_types.vl"
+use "../../frontend/lexer/token.vl"
+use "../../common/text/utils.vl"
+use "../../common/core/op_types.vl"
 use "symbol_table.vl"
 
 // Extracts the base binary operator token for compound assignments (e.g. += -> +).

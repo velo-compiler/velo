@@ -4,11 +4,11 @@ use std.io
 use std.mem
 use std.str
 use std.fs
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../frontend/token.vl"
-use "../../frontend/lexer.vl"
-use "../../frontend/parser.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../frontend/lexer/token.vl"
+use "../../frontend/lexer/lexer.vl"
+use "../../frontend/parser/parser.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "transport.vl"

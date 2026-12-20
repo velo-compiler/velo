@@ -9,14 +9,14 @@
 // "))". Args were compile-checked (arity + widening ladder) at inference by
 // src/analysis/math_checks.vl; unknown members never reach the emitter.
 // ============================================================================
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
 use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
 use "../../analysis/stdlib/math_checks.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../codegen/codegen_types.vl"
 use "../codegen/codegen_expr.vl"
 

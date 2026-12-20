@@ -10,10 +10,10 @@
 // ============================================================================
 use "../core/symbol_table.vl"
 use "../core/op_resolver.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../frontend/token.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../frontend/lexer/token.vl"
 
 // 5.2 slice 2 (shelf[dyn]) ladder families — keep in exact sync with Stage 1's
 // DYN_INT_TYPES (= SHELF_INT_TYPES) / DYN_FLOAT_TYPES in velo/monomorphize.py.

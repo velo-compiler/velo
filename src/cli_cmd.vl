@@ -2,8 +2,8 @@
 use std.io
 use "backend/driver/driver.vl"
 use "backend/driver/driver_determinism.vl"
-use "common/string_builder.vl"
-use "common/utils.vl"
+use "common/text/string_builder.vl"
+use "common/text/utils.vl"
 
 // Prints the command-line usage manual.
 act print_usage() {

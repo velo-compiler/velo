@@ -1,5 +1,5 @@
 // Lexical scope stack, symbol registration, and struct/function registry for Velo.
-use "../../common/diagnostics.vl"
+use "../../common/diag/diagnostics.vl"
 use "../../ast/expr.vl"
 use "scope.vl"
 

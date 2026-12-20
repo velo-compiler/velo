@@ -1,9 +1,9 @@
 // Shared type and operator mapping utilities for C99 code generation.
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 use "../../ast/types.vl"
-use "../../common/utils.vl"
-use "../../common/string_builder.vl"
-use "../../common/act_types.vl"
+use "../../common/text/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/core/act_types.vl"
 use "../../analysis/checks/misc_checks.vl"
 use "../../analysis/checks/dyn_pact.vl"
 use "../../analysis/checks/closure_lower.vl"

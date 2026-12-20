@@ -4,10 +4,10 @@
 use std.io
 use std.fs
 use std.mem
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
-use "../../common/semver.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
+use "../../common/pkg/semver.vl"
 use "pkg_lock.vl"
 
 // Recursively prints the dependency tree for a package manifest.

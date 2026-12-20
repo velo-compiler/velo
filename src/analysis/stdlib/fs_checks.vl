@@ -13,10 +13,10 @@
 // function).
 use "../core/type_checker.vl"
 use "../core/symbol_table.vl"
-use "../../common/diagnostics.vl"
-use "../../common/string_builder.vl"
+use "../../common/diag/diagnostics.vl"
+use "../../common/text/string_builder.vl"
 use "../../ast/expr.vl"
-use "../../frontend/token.vl"
+use "../../frontend/lexer/token.vl"
 
 // Signature text per checked member. Must stay character-identical with
 // velo/codegen_c.py::FS_SIGS.

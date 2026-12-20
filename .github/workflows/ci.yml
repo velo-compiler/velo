@@ -94,7 +94,7 @@ jobs:
 
       - name: Run package and dependency graph test suite
         run: |
-          python -m pytest tests/test_pkg_semver.py tests/test_pkg_tree_verify.py tests/test_pkg_install_fetches.py tests/test_pkg_publish.py tests/test_pkg_registry.py tests/test_pkg_resolve.py tests/test_pkg_security.py -q
+          python -m pytest tests/pkg/test_pkg_semver.py tests/pkg/test_pkg_tree_verify.py tests/pkg/test_pkg_install_fetches.py tests/pkg/test_pkg_publish.py tests/pkg/test_pkg_registry.py tests/pkg/test_pkg_resolve.py tests/pkg/test_pkg_security.py -q
 
   windows-gcc:
     name: Windows Server 2022 (MSYS2 UCRT64 GCC)

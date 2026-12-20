@@ -4,8 +4,8 @@
 use std.io
 use std.fs
 use std.crypto
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "driver.vl"
 use "driver_cc.vl"
 use "driver_run.vl"

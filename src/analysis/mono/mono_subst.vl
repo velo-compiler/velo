@@ -1,6 +1,6 @@
 // String manipulation and generic type substitution algorithms for monomorphization.
-use "../../common/utils.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/text/string_builder.vl"
 
 act mono_concat(a: string, b: string) -> string {
     if a == null { return b }

@@ -1,8 +1,8 @@
 // Backend compiler driver helper for GCC and MSVC (cl.exe).
 use std.fs
 use sys.os
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "../codegen/freestanding.vl"
 use "platform_resolve.vl"
 

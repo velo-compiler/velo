@@ -1,9 +1,9 @@
 // Package command dispatcher for 'velo pkg' (check, lock, install, update, build, run)
 use std.io
 use std.fs
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
 use "../driver/driver_cc.vl"
 use "../driver/driver.vl"
 use "pkg_lock.vl"

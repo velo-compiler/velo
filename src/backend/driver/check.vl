@@ -19,8 +19,8 @@
 use std.io
 use std.mem
 use std.fs
-use "../../common/utils.vl"
-use "../../common/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/text/string_builder.vl"
 use "driver.vl"
 use "../codegen/pretty_recon.vl"
 

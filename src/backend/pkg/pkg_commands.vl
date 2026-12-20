@@ -6,11 +6,11 @@ extern act velo_host_getpid() -> u32
 use std.io
 use std.fs
 use std.json
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
-use "../../common/manifest_resolve.vl"
-use "../../common/semver.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
+use "../../common/pkg/manifest_resolve.vl"
+use "../../common/pkg/semver.vl"
 use "../driver/driver_cc.vl"
 use "../driver/driver_run.vl"
 use "pkg_lock.vl"

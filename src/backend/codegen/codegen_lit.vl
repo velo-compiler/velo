@@ -5,8 +5,8 @@ use "../../analysis/core/symbol_table.vl"
 use "../../analysis/core/type_checker.vl"
 use "../../analysis/checks/literal_check.vl"
 use "../../analysis/checks/reflect_checks.vl"
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "codegen_types.vl"
 
 // Emits an EXPR_INT literal node safely into a C99 string builder.

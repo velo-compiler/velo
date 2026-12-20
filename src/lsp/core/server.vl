@@ -6,8 +6,8 @@ use std.mem
 use std.str
 use std.json
 use std.fs
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
 use "transport.vl"
 use "analysis.vl"
 use "doc_store.vl"

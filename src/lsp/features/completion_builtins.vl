@@ -3,7 +3,7 @@
 use std.io
 use std.mem
 use std.str
-use "../../common/string_builder.vl"
+use "../../common/text/string_builder.vl"
 use "../../ast/types.vl"
 use "../../ast/stmt.vl"
 use "../core/transport.vl"

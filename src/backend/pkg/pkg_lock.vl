@@ -2,9 +2,9 @@
 use std.io
 use std.fs
 use std.crypto
-use "../../common/string_builder.vl"
-use "../../common/utils.vl"
-use "../../common/manifest.vl"
+use "../../common/text/string_builder.vl"
+use "../../common/text/utils.vl"
+use "../../common/pkg/manifest.vl"
 
 data LockEntry {
     name: string

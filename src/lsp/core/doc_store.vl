@@ -6,7 +6,7 @@ use std.mem
 use std.str
 use std.json
 use std.fs
-use "../../common/utils.vl"
+use "../../common/text/utils.vl"
 use "analysis.vl"
 
 // In-memory document tracking node (singly linked list).

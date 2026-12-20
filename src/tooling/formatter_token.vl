@@ -1,5 +1,5 @@
 // Lexical token scanner for the Velo standalone code formatter.
-use "../common/utils.vl"
+use "../common/text/utils.vl"
 
 let FMT_TOK_EOF: i32 = 0
 let FMT_TOK_NEWLINE: i32 = 1
