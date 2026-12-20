@@ -63,13 +63,8 @@ def test_ci_workflow_exists_and_configured():
             )
 
 
-def test_all_workflows_run_on_windows():
-    """Windows-only CI (2026-12-16): every job in every workflow runs on Windows.
-
-    The former Linux/macOS matrix jobs were removed by owner decision. This
-    guard fails if a non-Windows runner creeps back into ci.yml,
-    fuzz_nightly.yml, or pages.yml.
-    """
+def test_all_workflows_use_supported_runners():
+    """Verify workflows use supported Windows, Linux, and macOS runners."""
     yaml = pytest.importorskip("yaml")
     workflows_dir = REPO_ROOT / ".github" / "workflows"
     for filename in ("ci.yml", "fuzz_nightly.yml", "pages.yml"):
@@ -80,18 +75,22 @@ def test_all_workflows_run_on_windows():
         assert jobs, f"{filename} declares no jobs"
         for name, job in jobs.items():
             runs_on = str(job.get("runs-on") or "")
-            assert "windows" in runs_on, (
-                f"{filename} job {name} must run on a Windows runner, "
+            assert any(p in runs_on for p in ("windows", "ubuntu", "macos")), (
+                f"{filename} job {name} must run on a supported runner, "
                 f"got runs-on={runs_on!r}"
             )
 
 
-def test_windows_jobs_cover_gcc_and_msvc():
-    """Both Windows backends must be exercised: MSYS2 GCC and MSVC cl.exe."""
+def test_ci_jobs_cover_windows_linux_and_macos():
+    """CI must exercise Windows (GCC + MSVC), Linux (GCC), and macOS (Clang)."""
     yaml = pytest.importorskip("yaml")
     jobs = yaml.safe_load(CI_YML.read_text(encoding="utf-8"))["jobs"]
     assert "windows-gcc" in jobs, "ci.yml must define a windows-gcc job"
     assert "windows-msvc" in jobs, "ci.yml must define a windows-msvc job"
+    assert "linux-gcc" in jobs, "ci.yml must define a linux-gcc job"
+    assert "macos-clang" in jobs, "ci.yml must define a macos-clang job"
+    assert "ubuntu" in str(jobs["linux-gcc"].get("runs-on") or "")
+    assert "macos" in str(jobs["macos-clang"].get("runs-on") or "")
 
 
 def test_every_job_runs_the_test_suite():

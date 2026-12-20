@@ -11,13 +11,9 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# Windows-only CI (owner decision, 2026-12-16): every job runs on
-# windows-2022. The former Linux/macOS matrix jobs and the Linux
-# ASan+UBSan sanitizer lane were removed; see the "Windows-only
-# GitHub Actions" entry in gaps.md for rationale and residuals.
-# Unlike the previous two-tier setup (Phase 76 / Task 76.6), heavy
-# jobs are no longer gated off push events: every job below runs on
-# push, pull_request, and workflow_dispatch.
+# Cross-platform CI: Windows (MSYS2 GCC + MSVC), Linux (GCC), and
+# macOS (Clang). Every job below runs on push, pull_request, and
+# workflow_dispatch.
 jobs:
   fast:
     # Pure-Python tests only -- no C compiler invocation -- so it
@@ -193,6 +189,78 @@ jobs:
       - name: Run the full suite against the MSVC-built compiler
         env:
           VELO_BIN: bin\velo_msvc.exe
+        run: |
+          python -m pytest tests -q
+
+  linux-gcc:
+    name: Linux (Ubuntu GCC)
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python test runner
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml cryptography
+
+      - name: Bootstrap self-hosted Velo compiler (3-stage Gen1 -> Gen2 -> Gen3)
+        env:
+          CC: gcc
+        run: |
+          bash scripts/bootstrap.sh --full
+
+      - name: Verify code formatting (velo fmt --check)
+        env:
+          FMT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          python scripts/check_formatting.py --changed --base "$FMT_BASE"
+
+      - name: Run test suite
+        run: |
+          python -m pytest tests -q
+
+  macos-clang:
+    name: macOS (Apple Clang)
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python test runner
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest pyyaml cryptography
+
+      - name: Bootstrap self-hosted Velo compiler (3-stage Gen1 -> Gen2 -> Gen3)
+        env:
+          CC: clang
+        run: |
+          bash scripts/bootstrap.sh --full
+
+      - name: Verify code formatting (velo fmt --check)
+        env:
+          FMT_BASE: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || github.event.before }}
+        run: |
+          python scripts/check_formatting.py --changed --base "$FMT_BASE"
+
+      - name: Run test suite
         run: |
           python -m pytest tests -q
 
