@@ -361,7 +361,7 @@
         },
         {
           "name": "keyword.control.flow.velo",
-          "match": "\\b(if|else|return|break|continue|fail)\\b"
+          "match": "\\b(if|else|when|return|break|continue|fail)\\b"
         },
         {
           "name": "keyword.control.match.on.velo",

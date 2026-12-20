@@ -155,7 +155,8 @@ act mono_subst_single(t: string, p: string, a: string) -> string {
         if rb < tlen {
             let sz_part = copy_slice_to_string(t, at_n + 1, rb - at_n - 1)
             let el_part = copy_slice_to_string(t, rb + 1, tlen - rb - 1)
-            let new_sz = if sz_part == p { a } else { sz_part }
+            mut new_sz = sz_part
+            if sz_part == p { new_sz = a }
             let new_el = mono_subst_single(el_part, p, a)
             mut asb = create_sb(at_n + str.len(new_sz) + str.len(new_el) + 4)
             mut k: usize = 0

@@ -83,6 +83,9 @@ act append_cc_target_and_mode_flags(sb: @StringBuilder, actual_cc: string, opt_f
     sb_append_str(sb, "-fwrapv -std=c99 ")
     if is_freestanding {
         sb_append_str(sb, "-ffreestanding -fno-builtin ")
+        if has_target and str.starts_with(target_triple, "x86_64") {
+            sb_append_str(sb, "-mno-red-zone -mno-mmx -mno-sse -mno-sse2 ")
+        }
         if not compile_only {
             sb_append_str(sb, "-nostdlib ")
         }

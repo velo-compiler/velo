@@ -24965,18 +24965,23 @@ const char* mono_subst_single(const char* t, const char* p, const char* a) {
 #line 157 "src/analysis/mono_subst.vl"
             const char* el_part = copy_slice_to_string(t, (rb + 1), ((tlen - rb) - 1));
 #line 158 "src/analysis/mono_subst.vl"
-            const char* new_sz = ((velo_str_eq(sz_part, p)) ? (a) : (sz_part));
+            const char* new_sz = sz_part;
 #line 159 "src/analysis/mono_subst.vl"
-            const char* new_el = mono_subst_single(el_part, p, a);
+            if (velo_str_eq(sz_part, p)) {
+#line 159 "src/analysis/mono_subst.vl"
+                new_sz = a;
+            }
 #line 160 "src/analysis/mono_subst.vl"
-            StringBuilder asb = create_sb((((at_n + ((usize)strlen(new_sz))) + ((usize)strlen(new_el))) + 4));
+            const char* new_el = mono_subst_single(el_part, p, a);
 #line 161 "src/analysis/mono_subst.vl"
+            StringBuilder asb = create_sb((((at_n + ((usize)strlen(new_sz))) + ((usize)strlen(new_el))) + 4));
+#line 162 "src/analysis/mono_subst.vl"
             size_t k = 0;
-#line 162 "src/analysis/mono_subst.vl"
+#line 163 "src/analysis/mono_subst.vl"
             for (int32_t it = 0; ((k < at_n)); it++) {
-#line 162 "src/analysis/mono_subst.vl"
+#line 163 "src/analysis/mono_subst.vl"
                 sb_append_char((&(asb)), '@');
-#line 162 "src/analysis/mono_subst.vl"
+#line 163 "src/analysis/mono_subst.vl"
                 k += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_239: __attribute__((unused));
@@ -24989,82 +24994,82 @@ const char* mono_subst_single(const char* t, const char* p, const char* a) {
 #else
             __loop_break_239: ;
 #endif
-#line 163 "src/analysis/mono_subst.vl"
-            sb_append_char((&(asb)), '[');
 #line 164 "src/analysis/mono_subst.vl"
-            sb_append_str((&(asb)), new_sz);
+            sb_append_char((&(asb)), '[');
 #line 165 "src/analysis/mono_subst.vl"
-            sb_append_char((&(asb)), ']');
+            sb_append_str((&(asb)), new_sz);
 #line 166 "src/analysis/mono_subst.vl"
-            sb_append_str((&(asb)), new_el);
+            sb_append_char((&(asb)), ']');
 #line 167 "src/analysis/mono_subst.vl"
+            sb_append_str((&(asb)), new_el);
+#line 168 "src/analysis/mono_subst.vl"
             return sb_to_string((&(asb)));
         }
     }
-#line 170 "src/analysis/mono_subst.vl"
+#line 171 "src/analysis/mono_subst.vl"
     const char* at_p = mono_concat("@", p);
-#line 171 "src/analysis/mono_subst.vl"
+#line 172 "src/analysis/mono_subst.vl"
     if (velo_str_eq(t, at_p)) {
-#line 171 "src/analysis/mono_subst.vl"
+#line 172 "src/analysis/mono_subst.vl"
         return mono_concat("@", a);
     }
-#line 172 "src/analysis/mono_subst.vl"
+#line 173 "src/analysis/mono_subst.vl"
     const char* at_at_p = mono_concat("@@", p);
-#line 173 "src/analysis/mono_subst.vl"
+#line 174 "src/analysis/mono_subst.vl"
     if (velo_str_eq(t, at_at_p)) {
-#line 173 "src/analysis/mono_subst.vl"
+#line 174 "src/analysis/mono_subst.vl"
         return mono_concat("@@", a);
     }
-#line 175 "src/analysis/mono_subst.vl"
-    const char* b1 = mono_concat("[", mono_concat(p, "]"));
 #line 176 "src/analysis/mono_subst.vl"
-    const char* r1 = mono_concat("[", mono_concat(a, "]"));
+    const char* b1 = mono_concat("[", mono_concat(p, "]"));
 #line 177 "src/analysis/mono_subst.vl"
-    const char* b2 = mono_concat("[", mono_concat(p, ", "));
+    const char* r1 = mono_concat("[", mono_concat(a, "]"));
 #line 178 "src/analysis/mono_subst.vl"
-    const char* r2 = mono_concat("[", mono_concat(a, ", "));
+    const char* b2 = mono_concat("[", mono_concat(p, ", "));
 #line 179 "src/analysis/mono_subst.vl"
-    const char* b3 = mono_concat(", ", mono_concat(p, "]"));
+    const char* r2 = mono_concat("[", mono_concat(a, ", "));
 #line 180 "src/analysis/mono_subst.vl"
-    const char* r3 = mono_concat(", ", mono_concat(a, "]"));
+    const char* b3 = mono_concat(", ", mono_concat(p, "]"));
 #line 181 "src/analysis/mono_subst.vl"
-    const char* b4 = mono_concat(", ", mono_concat(p, ", "));
+    const char* r3 = mono_concat(", ", mono_concat(a, "]"));
 #line 182 "src/analysis/mono_subst.vl"
+    const char* b4 = mono_concat(", ", mono_concat(p, ", "));
+#line 183 "src/analysis/mono_subst.vl"
     const char* r4 = mono_concat(", ", mono_concat(a, ", "));
-#line 184 "src/analysis/mono_subst.vl"
-    const char* res = mono_str_replace(t, b1, r1);
 #line 185 "src/analysis/mono_subst.vl"
-    res = mono_str_replace(res, b2, r2);
+    const char* res = mono_str_replace(t, b1, r1);
 #line 186 "src/analysis/mono_subst.vl"
-    res = mono_str_replace(res, b3, r3);
+    res = mono_str_replace(res, b2, r2);
 #line 187 "src/analysis/mono_subst.vl"
-    res = mono_str_replace(res, b4, r4);
+    res = mono_str_replace(res, b3, r3);
 #line 188 "src/analysis/mono_subst.vl"
+    res = mono_str_replace(res, b4, r4);
+#line 189 "src/analysis/mono_subst.vl"
     return res;
 }
 
-#line 192 "src/analysis/mono_subst.vl"
+#line 193 "src/analysis/mono_subst.vl"
 const char* mono_strip_bounds(const char* params) {
-#line 193 "src/analysis/mono_subst.vl"
+#line 194 "src/analysis/mono_subst.vl"
     if ((params == NULL)) {
-#line 193 "src/analysis/mono_subst.vl"
+#line 194 "src/analysis/mono_subst.vl"
         return NULL;
     }
-#line 194 "src/analysis/mono_subst.vl"
-    size_t len = ((usize)strlen(params));
 #line 195 "src/analysis/mono_subst.vl"
-    StringBuilder sb = create_sb((len + 1));
+    size_t len = ((usize)strlen(params));
 #line 196 "src/analysis/mono_subst.vl"
-    size_t start = 0;
+    StringBuilder sb = create_sb((len + 1));
 #line 197 "src/analysis/mono_subst.vl"
-    bool first = true;
+    size_t start = 0;
 #line 198 "src/analysis/mono_subst.vl"
-    for (int32_t it = 0; ((start <= len)); it++) {
+    bool first = true;
 #line 199 "src/analysis/mono_subst.vl"
+    for (int32_t it = 0; ((start <= len)); it++) {
+#line 200 "src/analysis/mono_subst.vl"
         size_t end = start;
-#line 200 "src/analysis/mono_subst.vl"
+#line 201 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; (((end < len) && velo_cmp_ne_u_s(params[end], ','))); it++) {
-#line 200 "src/analysis/mono_subst.vl"
+#line 201 "src/analysis/mono_subst.vl"
             end += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_241: __attribute__((unused));
@@ -25077,33 +25082,33 @@ const char* mono_strip_bounds(const char* params) {
 #else
         __loop_break_241: ;
 #endif
-#line 201 "src/analysis/mono_subst.vl"
-        const char* item = mono_trim(copy_slice_to_string(params, start, (end - start)));
 #line 202 "src/analysis/mono_subst.vl"
-        if (velo_str_starts_with(item, "const ")) {
+        const char* item = mono_trim(copy_slice_to_string(params, start, (end - start)));
 #line 203 "src/analysis/mono_subst.vl"
+        if (velo_str_starts_with(item, "const ")) {
+#line 204 "src/analysis/mono_subst.vl"
             item = mono_trim(copy_slice_to_string(item, 6, (((usize)strlen(item)) - 6)));
         }
-#line 205 "src/analysis/mono_subst.vl"
-        int32_t colon = mono_find_char(item, ':');
 #line 206 "src/analysis/mono_subst.vl"
-        if ((colon >= 0)) {
+        int32_t colon = mono_find_char(item, ':');
 #line 207 "src/analysis/mono_subst.vl"
+        if ((colon >= 0)) {
+#line 208 "src/analysis/mono_subst.vl"
             item = mono_trim(copy_slice_to_string(item, 0, ((size_t)(colon))));
         }
-#line 209 "src/analysis/mono_subst.vl"
+#line 210 "src/analysis/mono_subst.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(item)), 0)) {
-#line 210 "src/analysis/mono_subst.vl"
+#line 211 "src/analysis/mono_subst.vl"
             if ((!first)) {
-#line 210 "src/analysis/mono_subst.vl"
+#line 211 "src/analysis/mono_subst.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 211 "src/analysis/mono_subst.vl"
-            sb_append_str((&(sb)), item);
 #line 212 "src/analysis/mono_subst.vl"
+            sb_append_str((&(sb)), item);
+#line 213 "src/analysis/mono_subst.vl"
             first = false;
         }
-#line 214 "src/analysis/mono_subst.vl"
+#line 215 "src/analysis/mono_subst.vl"
         start = (end + 1);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_240: __attribute__((unused));
@@ -25116,32 +25121,32 @@ const char* mono_strip_bounds(const char* params) {
 #else
     __loop_break_240: ;
 #endif
-#line 216 "src/analysis/mono_subst.vl"
+#line 217 "src/analysis/mono_subst.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 220 "src/analysis/mono_subst.vl"
+#line 221 "src/analysis/mono_subst.vl"
 const char* mono_lookup_const_arg(const char* ident, const char* params, const char* args) {
-#line 221 "src/analysis/mono_subst.vl"
+#line 222 "src/analysis/mono_subst.vl"
     if ((((ident == NULL) || (params == NULL)) || (args == NULL))) {
-#line 221 "src/analysis/mono_subst.vl"
+#line 222 "src/analysis/mono_subst.vl"
         return NULL;
     }
-#line 222 "src/analysis/mono_subst.vl"
-    size_t plen = ((usize)strlen(params));
 #line 223 "src/analysis/mono_subst.vl"
-    size_t alen = ((usize)strlen(args));
+    size_t plen = ((usize)strlen(params));
 #line 224 "src/analysis/mono_subst.vl"
-    size_t ps = 0;
+    size_t alen = ((usize)strlen(args));
 #line 225 "src/analysis/mono_subst.vl"
-    size_t as0 = 0;
+    size_t ps = 0;
 #line 226 "src/analysis/mono_subst.vl"
-    for (int32_t it = 0; (((ps < plen) && (as0 < alen))); it++) {
+    size_t as0 = 0;
 #line 227 "src/analysis/mono_subst.vl"
+    for (int32_t it = 0; (((ps < plen) && (as0 < alen))); it++) {
+#line 228 "src/analysis/mono_subst.vl"
         size_t pe = ps;
-#line 228 "src/analysis/mono_subst.vl"
+#line 229 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; (((pe < plen) && velo_cmp_ne_u_s(params[pe], ','))); it++) {
-#line 228 "src/analysis/mono_subst.vl"
+#line 229 "src/analysis/mono_subst.vl"
             pe += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_243: __attribute__((unused));
@@ -25154,28 +25159,28 @@ const char* mono_lookup_const_arg(const char* ident, const char* params, const c
 #else
         __loop_break_243: ;
 #endif
-#line 229 "src/analysis/mono_subst.vl"
-        size_t ae = as0;
 #line 230 "src/analysis/mono_subst.vl"
-        int32_t depth = 0;
+        size_t ae = as0;
 #line 231 "src/analysis/mono_subst.vl"
+        int32_t depth = 0;
+#line 232 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; ((ae < alen)); it++) {
-#line 232 "src/analysis/mono_subst.vl"
+#line 233 "src/analysis/mono_subst.vl"
             if (velo_cmp_eq_u_s(args[ae], '[')) {
-#line 232 "src/analysis/mono_subst.vl"
+#line 233 "src/analysis/mono_subst.vl"
                 depth += 1;
             } else
-#line 233 "src/analysis/mono_subst.vl"
+#line 234 "src/analysis/mono_subst.vl"
             if (velo_cmp_eq_u_s(args[ae], ']')) {
-#line 233 "src/analysis/mono_subst.vl"
+#line 234 "src/analysis/mono_subst.vl"
                 depth -= 1;
             } else
-#line 234 "src/analysis/mono_subst.vl"
+#line 235 "src/analysis/mono_subst.vl"
             if ((velo_cmp_eq_u_s(args[ae], ',') && (depth == 0))) {
-#line 234 "src/analysis/mono_subst.vl"
+#line 235 "src/analysis/mono_subst.vl"
                 goto __loop_break_244;
             }
-#line 235 "src/analysis/mono_subst.vl"
+#line 236 "src/analysis/mono_subst.vl"
             ae += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_244: __attribute__((unused));
@@ -25188,28 +25193,28 @@ const char* mono_lookup_const_arg(const char* ident, const char* params, const c
 #else
         __loop_break_244: ;
 #endif
-#line 237 "src/analysis/mono_subst.vl"
-        const char* cur_p = mono_trim(copy_slice_to_string(params, ps, (pe - ps)));
 #line 238 "src/analysis/mono_subst.vl"
-        if (velo_str_starts_with(cur_p, "const ")) {
+        const char* cur_p = mono_trim(copy_slice_to_string(params, ps, (pe - ps)));
 #line 239 "src/analysis/mono_subst.vl"
-            const char* cname = mono_trim(copy_slice_to_string(cur_p, 6, (((usize)strlen(cur_p)) - 6)));
+        if (velo_str_starts_with(cur_p, "const ")) {
 #line 240 "src/analysis/mono_subst.vl"
+            const char* cname = mono_trim(copy_slice_to_string(cur_p, 6, (((usize)strlen(cur_p)) - 6)));
+#line 241 "src/analysis/mono_subst.vl"
             int32_t col = mono_find_char(cname, ':');
-#line 241 "src/analysis/mono_subst.vl"
+#line 242 "src/analysis/mono_subst.vl"
             if ((col >= 0)) {
-#line 241 "src/analysis/mono_subst.vl"
+#line 242 "src/analysis/mono_subst.vl"
                 cname = mono_trim(copy_slice_to_string(cname, 0, ((size_t)(col))));
             }
-#line 242 "src/analysis/mono_subst.vl"
-            if (velo_str_eq(cname, ident)) {
 #line 243 "src/analysis/mono_subst.vl"
+            if (velo_str_eq(cname, ident)) {
+#line 244 "src/analysis/mono_subst.vl"
                 return mono_trim(copy_slice_to_string(args, as0, (ae - as0)));
             }
         }
-#line 246 "src/analysis/mono_subst.vl"
-        ps = (pe + 1);
 #line 247 "src/analysis/mono_subst.vl"
+        ps = (pe + 1);
+#line 248 "src/analysis/mono_subst.vl"
         as0 = (ae + 1);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_242: __attribute__((unused));
@@ -25222,28 +25227,28 @@ const char* mono_lookup_const_arg(const char* ident, const char* params, const c
 #else
     __loop_break_242: ;
 #endif
-#line 249 "src/analysis/mono_subst.vl"
+#line 250 "src/analysis/mono_subst.vl"
     return NULL;
 }
 
-#line 253 "src/analysis/mono_subst.vl"
+#line 254 "src/analysis/mono_subst.vl"
 const char* mono_lookup_const_type(const char* ident, const char* params) {
-#line 254 "src/analysis/mono_subst.vl"
+#line 255 "src/analysis/mono_subst.vl"
     if (((ident == NULL) || (params == NULL))) {
-#line 254 "src/analysis/mono_subst.vl"
+#line 255 "src/analysis/mono_subst.vl"
         return "i32";
     }
-#line 255 "src/analysis/mono_subst.vl"
-    size_t plen = ((usize)strlen(params));
 #line 256 "src/analysis/mono_subst.vl"
-    size_t ps = 0;
+    size_t plen = ((usize)strlen(params));
 #line 257 "src/analysis/mono_subst.vl"
-    for (int32_t it = 0; ((ps < plen)); it++) {
+    size_t ps = 0;
 #line 258 "src/analysis/mono_subst.vl"
+    for (int32_t it = 0; ((ps < plen)); it++) {
+#line 259 "src/analysis/mono_subst.vl"
         size_t pe = ps;
-#line 259 "src/analysis/mono_subst.vl"
+#line 260 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; (((pe < plen) && velo_cmp_ne_u_s(params[pe], ','))); it++) {
-#line 259 "src/analysis/mono_subst.vl"
+#line 260 "src/analysis/mono_subst.vl"
             pe += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_246: __attribute__((unused));
@@ -25256,26 +25261,26 @@ const char* mono_lookup_const_type(const char* ident, const char* params) {
 #else
         __loop_break_246: ;
 #endif
-#line 260 "src/analysis/mono_subst.vl"
-        const char* cur_p = mono_trim(copy_slice_to_string(params, ps, (pe - ps)));
 #line 261 "src/analysis/mono_subst.vl"
-        if (velo_str_starts_with(cur_p, "const ")) {
+        const char* cur_p = mono_trim(copy_slice_to_string(params, ps, (pe - ps)));
 #line 262 "src/analysis/mono_subst.vl"
-            const char* rest = mono_trim(copy_slice_to_string(cur_p, 6, (((usize)strlen(cur_p)) - 6)));
+        if (velo_str_starts_with(cur_p, "const ")) {
 #line 263 "src/analysis/mono_subst.vl"
-            int32_t col = mono_find_char(rest, ':');
+            const char* rest = mono_trim(copy_slice_to_string(cur_p, 6, (((usize)strlen(cur_p)) - 6)));
 #line 264 "src/analysis/mono_subst.vl"
-            if ((col >= 0)) {
+            int32_t col = mono_find_char(rest, ':');
 #line 265 "src/analysis/mono_subst.vl"
-                const char* cname = mono_trim(copy_slice_to_string(rest, 0, ((size_t)(col))));
+            if ((col >= 0)) {
 #line 266 "src/analysis/mono_subst.vl"
-                if (velo_str_eq(cname, ident)) {
+                const char* cname = mono_trim(copy_slice_to_string(rest, 0, ((size_t)(col))));
 #line 267 "src/analysis/mono_subst.vl"
+                if (velo_str_eq(cname, ident)) {
+#line 268 "src/analysis/mono_subst.vl"
                     return mono_trim(copy_slice_to_string(rest, ((size_t)((col + 1))), ((((usize)strlen(rest)) - ((size_t)(col))) - 1)));
                 }
             }
         }
-#line 271 "src/analysis/mono_subst.vl"
+#line 272 "src/analysis/mono_subst.vl"
         ps = (pe + 1);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_245: __attribute__((unused));
@@ -25288,36 +25293,36 @@ const char* mono_lookup_const_type(const char* ident, const char* params) {
 #else
     __loop_break_245: ;
 #endif
-#line 273 "src/analysis/mono_subst.vl"
+#line 274 "src/analysis/mono_subst.vl"
     return "i32";
 }
 
-#line 276 "src/analysis/mono_subst.vl"
+#line 277 "src/analysis/mono_subst.vl"
 const char* mono_subst(const char* t, const char* params, const char* args) {
-#line 277 "src/analysis/mono_subst.vl"
+#line 278 "src/analysis/mono_subst.vl"
     if ((((t == NULL) || (params == NULL)) || (args == NULL))) {
-#line 277 "src/analysis/mono_subst.vl"
+#line 278 "src/analysis/mono_subst.vl"
         return t;
     }
-#line 278 "src/analysis/mono_subst.vl"
-    const char* clean_params = mono_strip_bounds(params);
 #line 279 "src/analysis/mono_subst.vl"
-    size_t plen = ((usize)strlen(clean_params));
+    const char* clean_params = mono_strip_bounds(params);
 #line 280 "src/analysis/mono_subst.vl"
-    size_t alen = ((usize)strlen(args));
+    size_t plen = ((usize)strlen(clean_params));
 #line 281 "src/analysis/mono_subst.vl"
-    const char* res = t;
+    size_t alen = ((usize)strlen(args));
 #line 282 "src/analysis/mono_subst.vl"
-    size_t ps = 0;
+    const char* res = t;
 #line 283 "src/analysis/mono_subst.vl"
-    size_t as0 = 0;
+    size_t ps = 0;
 #line 284 "src/analysis/mono_subst.vl"
-    for (int32_t it = 0; (((ps < plen) && (as0 < alen))); it++) {
+    size_t as0 = 0;
 #line 285 "src/analysis/mono_subst.vl"
+    for (int32_t it = 0; (((ps < plen) && (as0 < alen))); it++) {
+#line 286 "src/analysis/mono_subst.vl"
         size_t pe = ps;
-#line 286 "src/analysis/mono_subst.vl"
+#line 287 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; (((pe < plen) && velo_cmp_ne_u_s(clean_params[pe], ','))); it++) {
-#line 286 "src/analysis/mono_subst.vl"
+#line 287 "src/analysis/mono_subst.vl"
             pe += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_248: __attribute__((unused));
@@ -25330,28 +25335,28 @@ const char* mono_subst(const char* t, const char* params, const char* args) {
 #else
         __loop_break_248: ;
 #endif
-#line 287 "src/analysis/mono_subst.vl"
-        size_t ae = as0;
 #line 288 "src/analysis/mono_subst.vl"
-        int32_t depth = 0;
+        size_t ae = as0;
 #line 289 "src/analysis/mono_subst.vl"
+        int32_t depth = 0;
+#line 290 "src/analysis/mono_subst.vl"
         for (int32_t it = 0; ((ae < alen)); it++) {
-#line 290 "src/analysis/mono_subst.vl"
+#line 291 "src/analysis/mono_subst.vl"
             if (velo_cmp_eq_u_s(args[ae], '[')) {
-#line 290 "src/analysis/mono_subst.vl"
+#line 291 "src/analysis/mono_subst.vl"
                 depth += 1;
             } else
-#line 291 "src/analysis/mono_subst.vl"
+#line 292 "src/analysis/mono_subst.vl"
             if (velo_cmp_eq_u_s(args[ae], ']')) {
-#line 291 "src/analysis/mono_subst.vl"
+#line 292 "src/analysis/mono_subst.vl"
                 depth -= 1;
             } else
-#line 292 "src/analysis/mono_subst.vl"
+#line 293 "src/analysis/mono_subst.vl"
             if ((velo_cmp_eq_u_s(args[ae], ',') && (depth == 0))) {
-#line 292 "src/analysis/mono_subst.vl"
+#line 293 "src/analysis/mono_subst.vl"
                 goto __loop_break_249;
             }
-#line 293 "src/analysis/mono_subst.vl"
+#line 294 "src/analysis/mono_subst.vl"
             ae += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_249: __attribute__((unused));
@@ -25364,18 +25369,18 @@ const char* mono_subst(const char* t, const char* params, const char* args) {
 #else
         __loop_break_249: ;
 #endif
-#line 295 "src/analysis/mono_subst.vl"
-        const char* p = mono_trim(copy_slice_to_string(clean_params, ps, (pe - ps)));
 #line 296 "src/analysis/mono_subst.vl"
-        const char* a = mono_trim(copy_slice_to_string(args, as0, (ae - as0)));
+        const char* p = mono_trim(copy_slice_to_string(clean_params, ps, (pe - ps)));
 #line 297 "src/analysis/mono_subst.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(p)), 0) && velo_cmp_gt_u_s(((usize)strlen(a)), 0))) {
+        const char* a = mono_trim(copy_slice_to_string(args, as0, (ae - as0)));
 #line 298 "src/analysis/mono_subst.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(p)), 0) && velo_cmp_gt_u_s(((usize)strlen(a)), 0))) {
+#line 299 "src/analysis/mono_subst.vl"
             res = mono_subst_single(res, p, a);
         }
-#line 300 "src/analysis/mono_subst.vl"
-        ps = (pe + 1);
 #line 301 "src/analysis/mono_subst.vl"
+        ps = (pe + 1);
+#line 302 "src/analysis/mono_subst.vl"
         as0 = (ae + 1);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_247: __attribute__((unused));
@@ -25388,7 +25393,7 @@ const char* mono_subst(const char* t, const char* params, const char* args) {
 #else
     __loop_break_247: ;
 #endif
-#line 303 "src/analysis/mono_subst.vl"
+#line 304 "src/analysis/mono_subst.vl"
     return res;
 }
 
@@ -43188,92 +43193,100 @@ const char* check_dyn_pact_method_call(SymbolTable* st, ExprNode* expr, const ch
 #line 222 "src/analysis/call_checks.vl"
     if ((pact_sym == NULL)) {
 #line 223 "src/analysis/call_checks.vl"
-        report_error("semantic", expr->line, expr->col, velo_str_concat(velo_str_concat("Unknown pact '", pname), "'"));
+        StringBuilder msb = create_sb((32 + ((usize)strlen(pname))));
 #line 224 "src/analysis/call_checks.vl"
-        st->error_count += 1;
+        sb_append_str((&(msb)), "Unknown pact '");
 #line 224 "src/analysis/call_checks.vl"
-        return "unknown";
-    }
-#line 226 "src/analysis/call_checks.vl"
-    StmtNode* req_m = dyn_pact_find_req_method(pact_sym, expr->callee->member_name);
-#line 227 "src/analysis/call_checks.vl"
-    if ((req_m == NULL)) {
-#line 228 "src/analysis/call_checks.vl"
-        StringBuilder msb = create_sb(((96 + ((usize)strlen(pname))) + ((usize)strlen(expr->callee->member_name))));
-#line 229 "src/analysis/call_checks.vl"
-        sb_append_str((&(msb)), "Pact '");
-#line 229 "src/analysis/call_checks.vl"
         sb_append_str((&(msb)), pname);
-#line 230 "src/analysis/call_checks.vl"
-        sb_append_str((&(msb)), "' has no method '");
-#line 230 "src/analysis/call_checks.vl"
-        sb_append_str((&(msb)), expr->callee->member_name);
-#line 230 "src/analysis/call_checks.vl"
+#line 224 "src/analysis/call_checks.vl"
         sb_append_char((&(msb)), '\'');
-#line 231 "src/analysis/call_checks.vl"
+#line 225 "src/analysis/call_checks.vl"
         report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
-#line 232 "src/analysis/call_checks.vl"
+#line 226 "src/analysis/call_checks.vl"
         st->error_count += 1;
-#line 232 "src/analysis/call_checks.vl"
+#line 226 "src/analysis/call_checks.vl"
         return "unknown";
     }
+#line 228 "src/analysis/call_checks.vl"
+    StmtNode* req_m = dyn_pact_find_req_method(pact_sym, expr->callee->member_name);
+#line 229 "src/analysis/call_checks.vl"
+    if ((req_m == NULL)) {
+#line 230 "src/analysis/call_checks.vl"
+        StringBuilder msb = create_sb(((96 + ((usize)strlen(pname))) + ((usize)strlen(expr->callee->member_name))));
+#line 231 "src/analysis/call_checks.vl"
+        sb_append_str((&(msb)), "Pact '");
+#line 231 "src/analysis/call_checks.vl"
+        sb_append_str((&(msb)), pname);
+#line 232 "src/analysis/call_checks.vl"
+        sb_append_str((&(msb)), "' has no method '");
+#line 232 "src/analysis/call_checks.vl"
+        sb_append_str((&(msb)), expr->callee->member_name);
+#line 232 "src/analysis/call_checks.vl"
+        sb_append_char((&(msb)), '\'');
+#line 233 "src/analysis/call_checks.vl"
+        report_error("semantic", expr->line, expr->col, sb_to_string((&(msb))));
 #line 234 "src/analysis/call_checks.vl"
-    if (((expr->arg_count + 1) != req_m->param_count)) {
-#line 235 "src/analysis/call_checks.vl"
-        report_error("semantic", expr->line, expr->col, "Mismatched argument count in dyn pact method call");
+        st->error_count += 1;
+#line 234 "src/analysis/call_checks.vl"
+        return "unknown";
+    }
 #line 236 "src/analysis/call_checks.vl"
+    if (((expr->arg_count + 1) != req_m->param_count)) {
+#line 237 "src/analysis/call_checks.vl"
+        report_error("semantic", expr->line, expr->col, "Mismatched argument count in dyn pact method call");
+#line 238 "src/analysis/call_checks.vl"
         st->error_count += 1;
     }
-#line 238 "src/analysis/call_checks.vl"
+#line 240 "src/analysis/call_checks.vl"
     ExprNode* cur_a = expr->first_arg;
-#line 239 "src/analysis/call_checks.vl"
+#line 241 "src/analysis/call_checks.vl"
     ParamNode* cur_p = NULL;
-#line 240 "src/analysis/call_checks.vl"
+#line 242 "src/analysis/call_checks.vl"
     if ((req_m->first_param != NULL)) {
-#line 240 "src/analysis/call_checks.vl"
+#line 242 "src/analysis/call_checks.vl"
         cur_p = req_m->first_param->next;
     }
-#line 241 "src/analysis/call_checks.vl"
-    int32_t arg_idx = 1;
-#line 242 "src/analysis/call_checks.vl"
-    for (int32_t it = 0; (((cur_a != NULL) && (cur_p != NULL))); it++) {
 #line 243 "src/analysis/call_checks.vl"
-        bool adapt_ok = try_adapt_int_literal(st, cur_p->type_name, cur_a, cur_a->line, cur_a->col);
+    int32_t arg_idx = 1;
 #line 244 "src/analysis/call_checks.vl"
-        const char* a_type = infer_expr_type(st, cur_a);
+    for (int32_t it = 0; (((cur_a != NULL) && (cur_p != NULL))); it++) {
 #line 245 "src/analysis/call_checks.vl"
-        if (is_dyn_pact_type(cur_p->type_name)) {
+        bool adapt_ok = try_adapt_int_literal(st, cur_p->type_name, cur_a, cur_a->line, cur_a->col);
 #line 246 "src/analysis/call_checks.vl"
+        const char* a_type = infer_expr_type(st, cur_a);
+#line 247 "src/analysis/call_checks.vl"
+        if (is_dyn_pact_type(cur_p->type_name)) {
+#line 248 "src/analysis/call_checks.vl"
             dyn_pact_check_coercion(st, cur_p->type_name, a_type, cur_a->line, cur_a->col);
         } else
-#line 247 "src/analysis/call_checks.vl"
+#line 249 "src/analysis/call_checks.vl"
         if (((!types_are_compatible(cur_p->type_name, a_type)) && adapt_ok)) {
-#line 248 "src/analysis/call_checks.vl"
+#line 250 "src/analysis/call_checks.vl"
             StringBuilder msb = create_sb(128);
-#line 249 "src/analysis/call_checks.vl"
+#line 251 "src/analysis/call_checks.vl"
             sb_append_str((&(msb)), "[VELO-E0028] Type mismatch in call argument ");
-#line 249 "src/analysis/call_checks.vl"
+#line 251 "src/analysis/call_checks.vl"
             sb_append_int((&(msb)), arg_idx);
-#line 250 "src/analysis/call_checks.vl"
-            sb_append_str((&(msb)), ": expected '");
-#line 250 "src/analysis/call_checks.vl"
-            sb_append_str((&(msb)), cur_p->type_name);
-#line 251 "src/analysis/call_checks.vl"
-            sb_append_str((&(msb)), "', got '");
-#line 251 "src/analysis/call_checks.vl"
-            sb_append_str((&(msb)), a_type);
-#line 251 "src/analysis/call_checks.vl"
-            sb_append_char((&(msb)), '\'');
 #line 252 "src/analysis/call_checks.vl"
-            report_error("semantic", cur_a->line, cur_a->col, sb_to_string((&(msb))));
+            sb_append_str((&(msb)), ": expected '");
+#line 252 "src/analysis/call_checks.vl"
+            sb_append_str((&(msb)), cur_p->type_name);
 #line 253 "src/analysis/call_checks.vl"
+            sb_append_str((&(msb)), "', got '");
+#line 253 "src/analysis/call_checks.vl"
+            sb_append_str((&(msb)), a_type);
+#line 253 "src/analysis/call_checks.vl"
+            sb_append_char((&(msb)), '\'');
+#line 254 "src/analysis/call_checks.vl"
+            report_error("semantic", cur_a->line, cur_a->col, sb_to_string((&(msb))));
+#line 255 "src/analysis/call_checks.vl"
             st->error_count += 1;
         }
-#line 255 "src/analysis/call_checks.vl"
+#line 257 "src/analysis/call_checks.vl"
         arg_idx += 1;
-#line 255 "src/analysis/call_checks.vl"
+#line 257 "src/analysis/call_checks.vl"
         cur_a = cur_a->next;
-#line 255 "src/analysis/call_checks.vl"
+#line 257 "src/analysis/call_checks.vl"
         cur_p = cur_p->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_418: __attribute__((unused));
@@ -43286,38 +43299,38 @@ const char* check_dyn_pact_method_call(SymbolTable* st, ExprNode* expr, const ch
 #else
     __loop_break_418: ;
 #endif
-#line 257 "src/analysis/call_checks.vl"
+#line 259 "src/analysis/call_checks.vl"
     if (((req_m->return_type == NULL) || velo_cmp_eq_u_s(((usize)strlen(req_m->return_type)), 0))) {
-#line 257 "src/analysis/call_checks.vl"
+#line 259 "src/analysis/call_checks.vl"
         return "void";
     }
-#line 258 "src/analysis/call_checks.vl"
+#line 260 "src/analysis/call_checks.vl"
     return req_m->return_type;
 }
 
-#line 262 "src/analysis/call_checks.vl"
+#line 264 "src/analysis/call_checks.vl"
 const char* resolve_anon_act_expr(SymbolTable* st, ExprNode* expr) {
-#line 263 "src/analysis/call_checks.vl"
+#line 265 "src/analysis/call_checks.vl"
     if (((expr->type_name != NULL) && velo_cmp_gt_u_s(((usize)strlen(expr->type_name)), 0))) {
-#line 263 "src/analysis/call_checks.vl"
+#line 265 "src/analysis/call_checks.vl"
         return expr->type_name;
     }
-#line 264 "src/analysis/call_checks.vl"
+#line 266 "src/analysis/call_checks.vl"
     StmtNode* func_node = ((StmtNode*)(expr->body_stmt));
-#line 265 "src/analysis/call_checks.vl"
+#line 267 "src/analysis/call_checks.vl"
     if ((func_node == NULL)) {
-#line 265 "src/analysis/call_checks.vl"
+#line 267 "src/analysis/call_checks.vl"
         return "unknown";
     }
-#line 266 "src/analysis/call_checks.vl"
+#line 268 "src/analysis/call_checks.vl"
     CapNameNode* bound = NULL;
-#line 267 "src/analysis/call_checks.vl"
+#line 269 "src/analysis/call_checks.vl"
     ParamNode* p = func_node->first_param;
-#line 268 "src/analysis/call_checks.vl"
+#line 270 "src/analysis/call_checks.vl"
     for (int32_t it = 0; ((p != NULL)); it++) {
-#line 268 "src/analysis/call_checks.vl"
+#line 270 "src/analysis/call_checks.vl"
         cap_list_add((&(bound)), p->name, p->type_name, false);
-#line 268 "src/analysis/call_checks.vl"
+#line 270 "src/analysis/call_checks.vl"
         p = p->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_419: __attribute__((unused));
@@ -43330,25 +43343,25 @@ const char* resolve_anon_act_expr(SymbolTable* st, ExprNode* expr) {
 #else
     __loop_break_419: ;
 #endif
-#line 269 "src/analysis/call_checks.vl"
-    CapNameNode* caps = NULL;
-#line 270 "src/analysis/call_checks.vl"
-    scan_stmt_captures(st, func_node->body, (&(bound)), (&(caps)));
 #line 271 "src/analysis/call_checks.vl"
-    FunctionSym* fn_sym = find_function(st, func_node->name);
+    CapNameNode* caps = NULL;
 #line 272 "src/analysis/call_checks.vl"
-    if ((caps == NULL)) {
+    scan_stmt_captures(st, func_node->body, (&(bound)), (&(caps)));
 #line 273 "src/analysis/call_checks.vl"
-        if (velo_str_eq(func_node->return_type, "auto")) {
+    FunctionSym* fn_sym = find_function(st, func_node->name);
 #line 274 "src/analysis/call_checks.vl"
-            enter_scope(st);
+    if ((caps == NULL)) {
 #line 275 "src/analysis/call_checks.vl"
+        if (velo_str_eq(func_node->return_type, "auto")) {
+#line 276 "src/analysis/call_checks.vl"
+            enter_scope(st);
+#line 277 "src/analysis/call_checks.vl"
             ParamNode* cp = func_node->first_param;
-#line 276 "src/analysis/call_checks.vl"
+#line 278 "src/analysis/call_checks.vl"
             for (int32_t it = 0; ((cp != NULL)); it++) {
-#line 276 "src/analysis/call_checks.vl"
+#line 278 "src/analysis/call_checks.vl"
                 define_parameter(st, cp->name, cp->type_name, cp->line, cp->col);
-#line 276 "src/analysis/call_checks.vl"
+#line 278 "src/analysis/call_checks.vl"
                 cp = cp->next;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_420: __attribute__((unused));
@@ -43361,76 +43374,76 @@ const char* resolve_anon_act_expr(SymbolTable* st, ExprNode* expr) {
 #else
             __loop_break_420: ;
 #endif
-#line 277 "src/analysis/call_checks.vl"
-            const char* inf_r = "void";
-#line 278 "src/analysis/call_checks.vl"
-            if (((((func_node->body != NULL) && (func_node->body->first_stmt != NULL)) && (func_node->body->first_stmt->kind == STMT_RETURN)) && (func_node->body->first_stmt->val_expr != NULL))) {
 #line 279 "src/analysis/call_checks.vl"
+            const char* inf_r = "void";
+#line 280 "src/analysis/call_checks.vl"
+            if (((((func_node->body != NULL) && (func_node->body->first_stmt != NULL)) && (func_node->body->first_stmt->kind == STMT_RETURN)) && (func_node->body->first_stmt->val_expr != NULL))) {
+#line 281 "src/analysis/call_checks.vl"
                 inf_r = infer_expr_type(st, func_node->body->first_stmt->val_expr);
             }
-#line 281 "src/analysis/call_checks.vl"
-            exit_scope(st);
-#line 282 "src/analysis/call_checks.vl"
-            if ((((inf_r != NULL) && velo_str_neq(inf_r, "auto")) && velo_str_neq(inf_r, "unknown"))) {
 #line 283 "src/analysis/call_checks.vl"
+            exit_scope(st);
+#line 284 "src/analysis/call_checks.vl"
+            if ((((inf_r != NULL) && velo_str_neq(inf_r, "auto")) && velo_str_neq(inf_r, "unknown"))) {
+#line 285 "src/analysis/call_checks.vl"
                 func_node->return_type = inf_r;
-#line 284 "src/analysis/call_checks.vl"
+#line 286 "src/analysis/call_checks.vl"
                 if ((fn_sym != NULL)) {
-#line 284 "src/analysis/call_checks.vl"
+#line 286 "src/analysis/call_checks.vl"
                     fn_sym->return_type = inf_r;
                 }
             } else {
-#line 286 "src/analysis/call_checks.vl"
+#line 288 "src/analysis/call_checks.vl"
                 func_node->return_type = "void";
-#line 287 "src/analysis/call_checks.vl"
+#line 289 "src/analysis/call_checks.vl"
                 if ((fn_sym != NULL)) {
-#line 287 "src/analysis/call_checks.vl"
+#line 289 "src/analysis/call_checks.vl"
                     fn_sym->return_type = "void";
                 }
             }
         }
-#line 290 "src/analysis/call_checks.vl"
+#line 292 "src/analysis/call_checks.vl"
         expr->type_name = build_closure_sig(func_node->first_param, func_node->return_type, false);
-#line 291 "src/analysis/call_checks.vl"
+#line 293 "src/analysis/call_checks.vl"
         return expr->type_name;
     }
-#line 293 "src/analysis/call_checks.vl"
-    StringBuilder esb = create_sb((16 + ((usize)strlen(func_node->name))));
-#line 294 "src/analysis/call_checks.vl"
-    sb_append_str((&(esb)), "__velo_env_");
-#line 294 "src/analysis/call_checks.vl"
-    sb_append_str((&(esb)), func_node->name);
 #line 295 "src/analysis/call_checks.vl"
-    const char* env_name = sb_to_string((&(esb)));
+    StringBuilder esb = create_sb((16 + ((usize)strlen(func_node->name))));
 #line 296 "src/analysis/call_checks.vl"
-    const char* env_ptr_t = prepend_pointer_prefix(env_name);
+    sb_append_str((&(esb)), "__velo_env_");
+#line 296 "src/analysis/call_checks.vl"
+    sb_append_str((&(esb)), func_node->name);
 #line 297 "src/analysis/call_checks.vl"
-    StructSym* env_sym = register_struct(st, env_name, func_node->line, func_node->col);
+    const char* env_name = sb_to_string((&(esb)));
 #line 298 "src/analysis/call_checks.vl"
-    CapNameNode* cap_cur = caps;
+    const char* env_ptr_t = prepend_pointer_prefix(env_name);
 #line 299 "src/analysis/call_checks.vl"
-    ExprNode* last_arg = NULL;
+    StructSym* env_sym = register_struct(st, env_name, func_node->line, func_node->col);
 #line 300 "src/analysis/call_checks.vl"
-    for (int32_t it = 0; ((cap_cur != NULL)); it++) {
+    CapNameNode* cap_cur = caps;
 #line 301 "src/analysis/call_checks.vl"
-        struct_add_field(env_sym, cap_cur->name, prepend_pointer_prefix(cap_cur->type_name), false, NULL, func_node->line, func_node->col);
+    ExprNode* last_arg = NULL;
 #line 302 "src/analysis/call_checks.vl"
-        ExprNode* cid = make_ident_expr(cap_cur->name, expr->line, expr->col);
+    for (int32_t it = 0; ((cap_cur != NULL)); it++) {
 #line 303 "src/analysis/call_checks.vl"
+        struct_add_field(env_sym, cap_cur->name, prepend_pointer_prefix(cap_cur->type_name), false, NULL, func_node->line, func_node->col);
+#line 304 "src/analysis/call_checks.vl"
+        ExprNode* cid = make_ident_expr(cap_cur->name, expr->line, expr->col);
+#line 305 "src/analysis/call_checks.vl"
         cid->type_name = cap_cur->type_name;
-#line 304 "src/analysis/call_checks.vl"
+#line 306 "src/analysis/call_checks.vl"
         if ((expr->first_arg == NULL)) {
-#line 304 "src/analysis/call_checks.vl"
+#line 306 "src/analysis/call_checks.vl"
             expr->first_arg = cid;
-#line 304 "src/analysis/call_checks.vl"
+#line 306 "src/analysis/call_checks.vl"
             last_arg = cid;
         } else {
-#line 304 "src/analysis/call_checks.vl"
+#line 306 "src/analysis/call_checks.vl"
             last_arg->next = cid;
-#line 304 "src/analysis/call_checks.vl"
+#line 306 "src/analysis/call_checks.vl"
             last_arg = cid;
         }
-#line 305 "src/analysis/call_checks.vl"
+#line 307 "src/analysis/call_checks.vl"
         cap_cur = cap_cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_421: __attribute__((unused));
@@ -43443,59 +43456,59 @@ const char* resolve_anon_act_expr(SymbolTable* st, ExprNode* expr) {
 #else
     __loop_break_421: ;
 #endif
-#line 307 "src/analysis/call_checks.vl"
-    rewrite_stmt_captures(func_node->body, caps);
-#line 308 "src/analysis/call_checks.vl"
-    ParamNode* orig_params = func_node->first_param;
 #line 309 "src/analysis/call_checks.vl"
-    ParamNode* env_param = make_param_node("__env_raw", "@void", func_node->line, func_node->col);
+    rewrite_stmt_captures(func_node->body, caps);
 #line 310 "src/analysis/call_checks.vl"
-    env_param->next = orig_params;
+    ParamNode* orig_params = func_node->first_param;
 #line 311 "src/analysis/call_checks.vl"
-    func_node->first_param = env_param;
+    ParamNode* env_param = make_param_node("__env_raw", "@void", func_node->line, func_node->col);
 #line 312 "src/analysis/call_checks.vl"
-    func_node->param_count += 1;
+    env_param->next = orig_params;
 #line 313 "src/analysis/call_checks.vl"
-    ExprNode* raw_id = make_ident_expr("__env_raw", func_node->line, func_node->col);
+    func_node->first_param = env_param;
 #line 314 "src/analysis/call_checks.vl"
-    ExprNode* cast_e = make_cast_expr(raw_id, env_ptr_t, func_node->line, func_node->col);
+    func_node->param_count += 1;
 #line 315 "src/analysis/call_checks.vl"
-    StmtNode* env_decl = make_var_decl_stmt("__env", env_ptr_t, cast_e, false, func_node->line, func_node->col);
+    ExprNode* raw_id = make_ident_expr("__env_raw", func_node->line, func_node->col);
 #line 316 "src/analysis/call_checks.vl"
-    if ((func_node->body != NULL)) {
+    ExprNode* cast_e = make_cast_expr(raw_id, env_ptr_t, func_node->line, func_node->col);
 #line 317 "src/analysis/call_checks.vl"
-        env_decl->next = func_node->body->first_stmt;
+    StmtNode* env_decl = make_var_decl_stmt("__env", env_ptr_t, cast_e, false, func_node->line, func_node->col);
 #line 318 "src/analysis/call_checks.vl"
-        func_node->body->first_stmt = env_decl;
+    if ((func_node->body != NULL)) {
 #line 319 "src/analysis/call_checks.vl"
+        env_decl->next = func_node->body->first_stmt;
+#line 320 "src/analysis/call_checks.vl"
+        func_node->body->first_stmt = env_decl;
+#line 321 "src/analysis/call_checks.vl"
         func_node->body->stmt_count += 1;
     }
-#line 321 "src/analysis/call_checks.vl"
+#line 323 "src/analysis/call_checks.vl"
     if ((fn_sym != NULL)) {
-#line 322 "src/analysis/call_checks.vl"
+#line 324 "src/analysis/call_checks.vl"
         ParamSym* ps = ((ParamSym*)velo_mem_alloc(sizeof(ParamSym), (size_t)(1)));
-#line 323 "src/analysis/call_checks.vl"
+#line 325 "src/analysis/call_checks.vl"
         ps->name = "__env_raw";
-#line 323 "src/analysis/call_checks.vl"
+#line 325 "src/analysis/call_checks.vl"
         ps->type_name = "@void";
-#line 323 "src/analysis/call_checks.vl"
+#line 325 "src/analysis/call_checks.vl"
         ps->next = fn_sym->first_param;
-#line 324 "src/analysis/call_checks.vl"
+#line 326 "src/analysis/call_checks.vl"
         fn_sym->first_param = ps;
-#line 324 "src/analysis/call_checks.vl"
+#line 326 "src/analysis/call_checks.vl"
         fn_sym->param_count += 1;
     }
-#line 326 "src/analysis/call_checks.vl"
-    if (velo_str_eq(func_node->return_type, "auto")) {
-#line 327 "src/analysis/call_checks.vl"
-        enter_scope(st);
 #line 328 "src/analysis/call_checks.vl"
+    if (velo_str_eq(func_node->return_type, "auto")) {
+#line 329 "src/analysis/call_checks.vl"
+        enter_scope(st);
+#line 330 "src/analysis/call_checks.vl"
         ParamNode* cp = func_node->first_param;
-#line 329 "src/analysis/call_checks.vl"
+#line 331 "src/analysis/call_checks.vl"
         for (int32_t it = 0; ((cp != NULL)); it++) {
-#line 329 "src/analysis/call_checks.vl"
+#line 331 "src/analysis/call_checks.vl"
             define_parameter(st, cp->name, cp->type_name, cp->line, cp->col);
-#line 329 "src/analysis/call_checks.vl"
+#line 331 "src/analysis/call_checks.vl"
             cp = cp->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_422: __attribute__((unused));
@@ -43508,39 +43521,39 @@ const char* resolve_anon_act_expr(SymbolTable* st, ExprNode* expr) {
 #else
         __loop_break_422: ;
 #endif
-#line 330 "src/analysis/call_checks.vl"
-        define_variable(st, "__env", env_ptr_t, false, func_node->line, func_node->col);
-#line 331 "src/analysis/call_checks.vl"
-        const char* inf_r = "void";
 #line 332 "src/analysis/call_checks.vl"
-        if ((((((func_node->body != NULL) && (func_node->body->first_stmt != NULL)) && (func_node->body->first_stmt->next != NULL)) && (func_node->body->first_stmt->next->kind == STMT_RETURN)) && (func_node->body->first_stmt->next->val_expr != NULL))) {
+        define_variable(st, "__env", env_ptr_t, false, func_node->line, func_node->col);
 #line 333 "src/analysis/call_checks.vl"
+        const char* inf_r = "void";
+#line 334 "src/analysis/call_checks.vl"
+        if ((((((func_node->body != NULL) && (func_node->body->first_stmt != NULL)) && (func_node->body->first_stmt->next != NULL)) && (func_node->body->first_stmt->next->kind == STMT_RETURN)) && (func_node->body->first_stmt->next->val_expr != NULL))) {
+#line 335 "src/analysis/call_checks.vl"
             inf_r = infer_expr_type(st, func_node->body->first_stmt->next->val_expr);
         }
-#line 335 "src/analysis/call_checks.vl"
-        exit_scope(st);
-#line 336 "src/analysis/call_checks.vl"
-        if ((((inf_r != NULL) && velo_str_neq(inf_r, "auto")) && velo_str_neq(inf_r, "unknown"))) {
 #line 337 "src/analysis/call_checks.vl"
+        exit_scope(st);
+#line 338 "src/analysis/call_checks.vl"
+        if ((((inf_r != NULL) && velo_str_neq(inf_r, "auto")) && velo_str_neq(inf_r, "unknown"))) {
+#line 339 "src/analysis/call_checks.vl"
             func_node->return_type = inf_r;
-#line 338 "src/analysis/call_checks.vl"
+#line 340 "src/analysis/call_checks.vl"
             if ((fn_sym != NULL)) {
-#line 338 "src/analysis/call_checks.vl"
+#line 340 "src/analysis/call_checks.vl"
                 fn_sym->return_type = inf_r;
             }
         } else {
-#line 340 "src/analysis/call_checks.vl"
+#line 342 "src/analysis/call_checks.vl"
             func_node->return_type = "void";
-#line 341 "src/analysis/call_checks.vl"
+#line 343 "src/analysis/call_checks.vl"
             if ((fn_sym != NULL)) {
-#line 341 "src/analysis/call_checks.vl"
+#line 343 "src/analysis/call_checks.vl"
                 fn_sym->return_type = "void";
             }
         }
     }
-#line 344 "src/analysis/call_checks.vl"
+#line 346 "src/analysis/call_checks.vl"
     expr->type_name = build_closure_sig(orig_params, func_node->return_type, true);
-#line 345 "src/analysis/call_checks.vl"
+#line 347 "src/analysis/call_checks.vl"
     return expr->type_name;
 }
 
@@ -68712,14 +68725,19 @@ void append_cc_target_and_mode_flags(StringBuilder* sb, const char* actual_cc, c
 #line 85 "src/backend/freestanding.vl"
         sb_append_str(sb, "-ffreestanding -fno-builtin ");
 #line 86 "src/backend/freestanding.vl"
-        if ((!compile_only)) {
+        if ((has_target && velo_str_starts_with(target_triple, "x86_64"))) {
 #line 87 "src/backend/freestanding.vl"
+            sb_append_str(sb, "-mno-red-zone -mno-mmx -mno-sse -mno-sse2 ");
+        }
+#line 89 "src/backend/freestanding.vl"
+        if ((!compile_only)) {
+#line 90 "src/backend/freestanding.vl"
             sb_append_str(sb, "-nostdlib ");
         }
     }
-#line 90 "src/backend/freestanding.vl"
+#line 93 "src/backend/freestanding.vl"
     if (compile_only) {
-#line 91 "src/backend/freestanding.vl"
+#line 94 "src/backend/freestanding.vl"
         sb_append_str(sb, "-c ");
     }
 }

@@ -76,7 +76,7 @@ KEYWORDS = [
     "defer", "else", "extern", "fail", "false", "heap", "if", "in", "it",
     "kind", "let", "loop", "map", "mut", "not", "null", "of", "on",
     "op", "or", "pact", "return", "ring", "shelf", "sizeof", "test", "true",
-    "unsafe", "use", "view", "zone"
+    "unsafe", "use", "view", "when", "zone"
 ]
 
 
