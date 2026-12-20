@@ -30,7 +30,7 @@ act create_fmt_token_list(initial_cap: usize) -> FmtTokenList {
     mut cap = initial_cap
     if cap < 128 { cap = 128 }
     mut buf: @FmtToken = mem.alloc(@FmtToken, cap)
-    return FmtTokenList{
+    return FmtTokenList {
         tokens: buf,
         len: 0,
         cap: cap,
@@ -49,7 +49,7 @@ act add_fmt_token(list: @FmtTokenList, kind: i32, text: string, line: i32, col: 
         list.tokens = new_buf
         list.cap = new_cap
     }
-    list.tokens[list.len] = FmtToken{
+    list.tokens[list.len] = FmtToken {
         kind: kind,
         text: text,
         line: line,
