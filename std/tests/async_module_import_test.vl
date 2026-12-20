@@ -24,4 +24,3 @@ act main() -> i32 {
     io.println_str("OK: std.async module import test passed")
     return 0
 }
-

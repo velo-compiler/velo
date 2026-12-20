@@ -187,8 +187,6 @@ act test_file_create_write_read_seek() -> bool {
     return true
 }
 
-
-
 act test_stdout_raw_write() -> bool {
     let stdout_h = io_stdout_handle()
     let msg = "" // Don't pollute console output during automated test run, or write 0 bytes
@@ -228,4 +226,3 @@ act main() -> i32 {
     io.println("PASS: std.io.handle all assertions succeeded")
     return 0
 }
-
