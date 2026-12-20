@@ -34,7 +34,9 @@ use "codegen_call.vl"
 use "codegen_lit.vl"
 use "../analysis/scope.vl"
 use "../analysis/dyn_pact.vl"
+use "../analysis/closure_lower.vl"
 use "dyn_pact_gen.vl"
+use "closure_gen.vl"
 use "../analysis/narrow_flow.vl"
 use "../analysis/privacy_checks.vl"
 
@@ -73,6 +75,7 @@ act emit_c_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     if expr.kind == EXPR_BOOL { if expr.bool_val { sb_append_str(sb, "true") } else { sb_append_str(sb, "false") }; return }
     if expr.kind == EXPR_NULL { sb_append_str(sb, "NULL"); return }
     if expr.kind == EXPR_IDENT {
+        if expr.body_stmt != null and is_closure_type(expr.type_name) { emit_closure_literal(sb, expr); return }
         let ren_name = resolve_import_rename(st, st.current_file, expr.str_val)
         let sym = resolve_variable(st, ren_name)
         if sym != null and sym.is_narrowed {

@@ -28,7 +28,9 @@ use "codegen_expr.vl"
 use "outcome_promo_gen.vl"
 use "../analysis/privacy_checks.vl"
 use "../analysis/dyn_pact.vl"
+use "../analysis/closure_lower.vl"
 use "dyn_pact_gen.vl"
+use "closure_gen.vl"
 
 act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     if is_module_alias_call(st, expr) {
@@ -188,6 +190,7 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
                 if fn_sym.first_param != null { cur_mp = fn_sym.first_param.next }
                 loop cur_a != null {
                     if cur_mp != null and is_dyn_pact_type(cur_mp.type_name) { emit_dyn_pact_box(sb, st, cur_a, cur_mp.type_name) }
+                    else if cur_mp != null and is_closure_type(cur_mp.type_name) { emit_closure_box(sb, st, cur_a, cur_mp.type_name) }
                     else { emit_c_expr(sb, st, cur_a) }
                     if cur_a.next != null { sb_append_str(sb, ", ") }
                     cur_a = cur_a.next
@@ -230,7 +233,19 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
         sb_append_char(sb, ')'); return
     }
 
-    // Standard function call
+    // Standard function call (or stack closure call)
+    if expr.callee != null and expr.callee.kind == EXPR_IDENT {
+        if expr.callee.body_stmt != null and is_closure_type(expr.callee.type_name) {
+            emit_closure_call(sb, st, expr, expr.callee.type_name); return
+        }
+        let cv = resolve_variable(st, resolve_import_rename(st, st.current_file, expr.callee.str_val))
+        if cv != null and is_closure_type(cv.type_name) {
+            emit_closure_call(sb, st, expr, cv.type_name); return
+        }
+    } else if expr.callee != null {
+        let callee_t = infer_expr_type(st, expr.callee)
+        if is_closure_type(callee_t) { emit_closure_call(sb, st, expr, callee_t); return }
+    }
     mut call_fn: @FunctionSym = null
     if expr.callee != null and expr.callee.kind == EXPR_IDENT { call_fn = find_function(st, resolve_import_rename(st, st.current_file, expr.callee.str_val)) }
     emit_c_expr(sb, st, expr.callee)
@@ -240,6 +255,7 @@ act emit_call_expr(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode) {
     if call_fn != null { cur_fp = call_fn.first_param }
     loop cur_arg != null {
         if cur_fp != null and is_dyn_pact_type(cur_fp.type_name) { emit_dyn_pact_box(sb, st, cur_arg, cur_fp.type_name) }
+        else if cur_fp != null and is_closure_type(cur_fp.type_name) { emit_closure_box(sb, st, cur_arg, cur_fp.type_name) }
         else { emit_c_expr(sb, st, cur_arg) }
         if cur_arg.next != null { sb_append_str(sb, ", ") }
         cur_arg = cur_arg.next

@@ -4833,7 +4833,7 @@ Velo deliberately omits `#if`/`#ifdef` preprocessor macros (`SPECIFICATION.md §
 
 ---
 
-# Phase 97: Dynamic Polymorphism (`dyn Pact`) & Non-Escaping Stack Closures (P1) - [IN PROGRESS]
+# Phase 97: Dynamic Polymorphism (`dyn Pact`) & Non-Escaping Stack Closures (P1) - [COMPLETED]
 
 ## Defect
 
@@ -4852,4 +4852,13 @@ Velo's `pact` contracts only supported compile-time monomorphized generics (`[T:
 - *Residual Limitation:* `dyn Pact` requires a pointer `@Concrete` to a `data` struct (no boxing of primitive types or heap-owned trait objects); generic `pact` definitions are not yet supported.
 - *Verification:* `tests/test_dyn_pact.py`, `tests/test_pacts.py`, and `tests/test_bootstrap_snapshot.py` — **17 passed in 55.85s**; `scripts/check_determinism.py` (`SHA-256 MATCH`); `scripts/count_lines.py` clean (all files <= 400 lines).
 
-**97.2 [IN PROGRESS]** Add non-escaping stack closures for anonymous `act(...) => expr` and `act(...) { ... }` expressions capturing enclosing local variables.
+**97.2 [COMPLETED]** Add non-escaping stack closures (`dyn act(...) -> Ret`) for anonymous `act(...) => expr` and `act(...) { ... }` expressions capturing enclosing local variables.
+
+- *Former Defect:* Anonymous `act(...)` expressions lifted immediately to top-level functions during parsing with no access to enclosing local variables, forcing manual context structs or preventing ergonomic callbacks over collections.
+- *Fix Applied:*
+  - Extended `parse_type_annotation_ex` (`src/frontend/parser.vl`) to parse `dyn act(T1, T2) -> Ret` non-escaping stack closure types and attached the lifted `func_node` to `expr.body_stmt` in `src/frontend/parser_primary.vl`.
+  - Added `src/analysis/closure_lower.vl` and `resolve_anon_act_expr` (`src/analysis/call_checks.vl`) performing free-variable capture analysis against enclosing local scopes, synthesizing stack capture environment structs (`__velo_env_*`), rewriting captured references to synthetic dereferences (preserving `VELO-E0026` immutability checks while remaining `--strict-safety` compatible), and enforcing compile-time non-escape rules (`VELO-E0045` for returns/globals/struct fields; `VELO-E0046` for passing capturing closures to plain `act(...)` C function pointers).
+  - Added `src/backend/closure_gen.vl` emitting 2-word `VeloClosure_<mangled>` structs, ISO C99 block-lifetime compound literals for zero-heap-allocation stack capture environments, static adapter thunks so non-capturing `act(...)` functions coerce seamlessly to `dyn act(...)`, and `static inline` single-eval call helpers.
+  - Rebuilt full self-hosted 3-stage bootstrap chain (`Gen2 == Gen3 SHA-256 aa26ca82...`), refreshed `bootstrap.c` and `website/public/bootstrap.c`.
+- *Residual Limitation:* Closures are strictly non-escaping (cannot be returned from functions or stored in globals/structs); heap-allocated escaping closures are intentionally excluded to preserve Velo's zero-GC, explicit-allocation model.
+- *Verification:* `tests/test_stack_closures.py` (4/4 passed), `tests/test_closures.py` (8/8 passed), `tests/test_dyn_pact.py` (4/4 passed), `tests/test_bootstrap_snapshot.py` (6/6 passed); `scripts/check_determinism.py` (`SHA-256 MATCH`); `scripts/count_lines.py` clean (all files <= 399 lines).

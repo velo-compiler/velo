@@ -10,6 +10,7 @@ use "../frontend/token.vl"
 use "privacy_checks.vl"
 use "typo_hints.vl"
 use "dyn_pact.vl"
+use "closure_lower.vl"
 
 // Parses an unsigned 64-bit integer from decimal, hex, binary, or octal text, checking for arithmetic overflow.
 act parse_u64_checked(s: string, out_overflow: @bool) -> u64 {
@@ -347,6 +348,7 @@ act adapt_and_check_call_args(st: @SymbolTable, expr: @ExprNode, first_param: @P
         let adapt_ok = try_adapt_int_literal(st, cur_p.type_name, cur_a, cur_a.line, cur_a.col)
         let a_type = infer_expr_type(st, cur_a)
         if is_dyn_pact_type(cur_p.type_name) { dyn_pact_check_coercion(st, cur_p.type_name, a_type, cur_a.line, cur_a.col) }
+        else if check_closure_compat(st, cur_p.type_name, a_type, cur_a.line, cur_a.col) {}
         else if not types_are_compatible(cur_p.type_name, a_type) {
             if not adapt_ok {}
             else if is_int_type(cur_p.type_name) and is_int_type(a_type) {

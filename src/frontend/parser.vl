@@ -174,6 +174,14 @@ act parse_type_annotation_inner(p: @Parser, allow_or: bool) -> string {
         sb_append_str(@hsb, "heap ")
         sb_append_str(@hsb, raw_name)
         base_name = sb_to_string(@hsb)
+    } else if raw_name == "dyn" and parser_check(p, TOK_ACT) {
+        // Phase 97.2: `dyn act(T1, T2) -> Ret` non-escaping stack closure
+        let act_sig = parse_type_annotation_ex(p, allow_or)
+        mut dsb = create_sb(str.len(act_sig) + 6)
+        sb_append_str(@dsb, "dyn ")
+        sb_append_str(@dsb, act_sig)
+        base_name = sb_to_string(@dsb)
+        return wrap_type_modifiers(p, base_name, at_count, is_opt, false)
     } else if raw_name == "dyn" and parser_check(p, TOK_IDENTIFIER) {
         // Phase 97.1: `dyn PactName` type-safe fat pointer
         let pact_tok = parser_advance(p)

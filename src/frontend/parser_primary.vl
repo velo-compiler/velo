@@ -63,7 +63,9 @@ act parse_anon_act(p: @Parser) -> @ExprNode {
     let anon_name = parser_next_anon_name(p)
     let func_node = make_function_decl(anon_name, first_param, count, ret_type, body, act_tok.line, act_tok.col)
     parser_add_anon_decl(p, func_node)
-    return make_ident_expr(anon_name, act_tok.line, act_tok.col)
+    mut id_expr = make_ident_expr(anon_name, act_tok.line, act_tok.col)
+    id_expr.body_stmt = func_node as @void
+    return id_expr
 }
 
 // Parses an if-else conditional expression (`if c { a } else { b }` or chained `else if`).

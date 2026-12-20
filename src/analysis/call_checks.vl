@@ -9,6 +9,7 @@ use "../common/diagnostics.vl"
 use "../common/string_builder.vl"
 use "../common/utils.vl"
 use "dyn_pact.vl"
+use "closure_lower.vl"
 
 // Validates method receiver compatibility against the first parameter of a method.
 act check_method_receiver(st: @SymbolTable, target: @ExprNode, target_t: string, expected_t: string) {
@@ -255,4 +256,91 @@ act check_dyn_pact_method_call(st: @SymbolTable, expr: @ExprNode, target_type: s
     }
     if req_m.return_type == null or str.len(req_m.return_type) == 0 { return "void" }
     return req_m.return_type
+}
+
+// Resolves an anonymous `act(...)` expression, lowering captures into a stack closure if needed.
+act resolve_anon_act_expr(st: @SymbolTable, expr: @ExprNode) -> string {
+    if expr.type_name != null and str.len(expr.type_name) > 0 { return expr.type_name }
+    let func_node = expr.body_stmt as @StmtNode
+    if func_node == null { return "unknown" }
+    mut bound: @CapNameNode = null
+    mut p = func_node.first_param
+    loop p != null { cap_list_add(@bound, p.name, p.type_name, false); p = p.next }
+    mut caps: @CapNameNode = null
+    scan_stmt_captures(st, func_node.body, @bound, @caps)
+    let fn_sym = find_function(st, func_node.name)
+    if caps == null {
+        if func_node.return_type == "auto" {
+            enter_scope(st)
+            mut cp = func_node.first_param
+            loop cp != null { define_parameter(st, cp.name, cp.type_name, cp.line, cp.col); cp = cp.next }
+            mut inf_r = "void"
+            if func_node.body != null and func_node.body.first_stmt != null and func_node.body.first_stmt.kind == STMT_RETURN and func_node.body.first_stmt.val_expr != null {
+                inf_r = infer_expr_type(st, func_node.body.first_stmt.val_expr)
+            }
+            exit_scope(st)
+            if inf_r != null and inf_r != "auto" and inf_r != "unknown" {
+                func_node.return_type = inf_r
+                if fn_sym != null { fn_sym.return_type = inf_r }
+            } else {
+                func_node.return_type = "void"
+                if fn_sym != null { fn_sym.return_type = "void" }
+            }
+        }
+        expr.type_name = build_closure_sig(func_node.first_param, func_node.return_type, false)
+        return expr.type_name
+    }
+    mut esb = create_sb(16 + str.len(func_node.name))
+    sb_append_str(@esb, "__velo_env_"); sb_append_str(@esb, func_node.name)
+    let env_name = sb_to_string(@esb)
+    let env_ptr_t = prepend_pointer_prefix(env_name)
+    let env_sym = register_struct(st, env_name, func_node.line, func_node.col)
+    mut cap_cur = caps
+    mut last_arg: @ExprNode = null
+    loop cap_cur != null {
+        struct_add_field(env_sym, cap_cur.name, prepend_pointer_prefix(cap_cur.type_name), false, null, func_node.line, func_node.col)
+        mut cid = make_ident_expr(cap_cur.name, expr.line, expr.col)
+        cid.type_name = cap_cur.type_name
+        if expr.first_arg == null { expr.first_arg = cid; last_arg = cid } else { last_arg.next = cid; last_arg = cid }
+        cap_cur = cap_cur.next
+    }
+    rewrite_stmt_captures(func_node.body, caps)
+    let orig_params = func_node.first_param
+    let env_param = make_param_node("__env_raw", "@void", func_node.line, func_node.col)
+    env_param.next = orig_params
+    func_node.first_param = env_param
+    func_node.param_count += 1
+    let raw_id = make_ident_expr("__env_raw", func_node.line, func_node.col)
+    let cast_e = make_cast_expr(raw_id, env_ptr_t, func_node.line, func_node.col)
+    let env_decl = make_var_decl_stmt("__env", env_ptr_t, cast_e, false, func_node.line, func_node.col)
+    if func_node.body != null {
+        env_decl.next = func_node.body.first_stmt
+        func_node.body.first_stmt = env_decl
+        func_node.body.stmt_count += 1
+    }
+    if fn_sym != null {
+        mut ps: @ParamSym = mem.alloc(@ParamSym, 1)
+        ps.name = "__env_raw"; ps.type_name = "@void"; ps.next = fn_sym.first_param
+        fn_sym.first_param = ps; fn_sym.param_count += 1
+    }
+    if func_node.return_type == "auto" {
+        enter_scope(st)
+        mut cp = func_node.first_param
+        loop cp != null { define_parameter(st, cp.name, cp.type_name, cp.line, cp.col); cp = cp.next }
+        define_variable(st, "__env", env_ptr_t, false, func_node.line, func_node.col)
+        mut inf_r = "void"
+        if func_node.body != null and func_node.body.first_stmt != null and func_node.body.first_stmt.next != null and func_node.body.first_stmt.next.kind == STMT_RETURN and func_node.body.first_stmt.next.val_expr != null {
+            inf_r = infer_expr_type(st, func_node.body.first_stmt.next.val_expr)
+        }
+        exit_scope(st)
+        if inf_r != null and inf_r != "auto" and inf_r != "unknown" {
+            func_node.return_type = inf_r
+            if fn_sym != null { fn_sym.return_type = inf_r }
+        } else {
+            func_node.return_type = "void"
+            if fn_sym != null { fn_sym.return_type = "void" }
+        }
+    }
+    expr.type_name = build_closure_sig(orig_params, func_node.return_type, true)
+    return expr.type_name
 }

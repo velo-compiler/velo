@@ -10,6 +10,7 @@ use "shelf_checks.vl"
 use "literal_check.vl"
 use "pact_checks.vl"
 use "privacy_checks.vl"
+use "closure_lower.vl"
 use "../ast/int_types.vl"
 use "../common/diagnostics.vl"
 use "../common/string_builder.vl"
@@ -136,6 +137,7 @@ act check_program(st: @SymbolTable, prog: @ProgramNode) -> bool {
             mut cur_f = cur.first_field
             loop cur_f != null {
                 check_type_privacy(st, cur_f.type_name, cur_f.line, cur_f.col)
+                reject_closure_escape(st, cur_f.type_name, "be stored in a data struct field", cur_f.line, cur_f.col)
                 cur_f.type_name = normalize_type_rename(st, cur.file_path, cur_f.type_name)
                 struct_add_field(st_sym, cur_f.name, cur_f.type_name, cur_f.has_default, cur_f.default_value, cur_f.line, cur_f.col)
                 check_struct_default_field(st, cur_f)
@@ -184,6 +186,7 @@ act check_program(st: @SymbolTable, prog: @ProgramNode) -> bool {
             if inf_type == null or str.len(inf_type) == 0 {
                 if cur.val_expr != null { inf_type = infer_expr_type(st, cur.val_expr) } else { inf_type = "i32" }
             }
+            reject_closure_escape(st, inf_type, "be stored in a global variable", cur.line, cur.col)
             define_variable(st, cur.name, inf_type, cur.is_mut, cur.line, cur.col)
             if st.global_scope != null and st.global_scope.first_sym != null {
                 st.global_scope.first_sym.is_view = cur.is_view
@@ -200,6 +203,7 @@ act check_program(st: @SymbolTable, prog: @ProgramNode) -> bool {
             st.current_file = cur.file_path
             diag_set_current_file(cur.file_path)
             check_type_privacy(st, cur.return_type, cur.line, cur.col)
+            reject_closure_escape(st, cur.return_type, "be returned from a function", cur.line, cur.col)
             cur.return_type = normalize_type_rename(st, cur.file_path, cur.return_type)
             let fn_sym = register_function(st, cur.name, cur.return_type, cur.kind == DECL_EXTERN, cur.line, cur.col)
             fn_sym.is_view = cur.is_view
@@ -223,7 +227,7 @@ act check_program(st: @SymbolTable, prog: @ProgramNode) -> bool {
         iter += 1
         cur = prog.first_decl
         loop cur != null {
-            if cur.kind == DECL_FUNCTION and cur.return_type != null and cur.return_type == "auto" and cur.body != null {
+            if cur.kind == DECL_FUNCTION and cur.return_type != null and cur.return_type == "auto" and cur.body != null and not str.starts_with(cur.name, "_velo_anon_act_") {
                 st.current_file = cur.file_path
                 diag_set_current_file(cur.file_path)
                 enter_scope(st)
@@ -246,7 +250,7 @@ act check_program(st: @SymbolTable, prog: @ProgramNode) -> bool {
     }
     cur = prog.first_decl
     loop cur != null {
-        if cur.kind == DECL_FUNCTION and cur.return_type != null and cur.return_type == "auto" {
+        if cur.kind == DECL_FUNCTION and cur.return_type != null and cur.return_type == "auto" and not str.starts_with(cur.name, "_velo_anon_act_") {
             cur.return_type = "void"
             let fn_sym = find_function(st, cur.name)
             if fn_sym != null { fn_sym.return_type = "void" }
