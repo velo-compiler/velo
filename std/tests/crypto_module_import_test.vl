@@ -120,6 +120,30 @@ act main() -> i32 {
     heap_free(a_k as @void); heap_free(a_n as @void); heap_free(a_aad as @void)
     heap_free(a_ct as @void); heap_free(a_tag as @void); heap_free(a_dec as @void)
 
-    io.println_str("PASS: std.crypto umbrella import all tests passed")
+    // 10. Track 14: HKDF-SHA256 & HMAC-SHA256 boundary & failure-path hardening
+    mut prk_buf: [32]u8
+    mut okm_buf: [64]u8
+    if hkdf_sha256_expand(@prk_buf[0], 32, null, 0, @okm_buf[0], 0) {
+        io.println_str("FAIL: hkdf_sha256_expand accepted zero okm_len")
+        return 18
+    }
+    if hkdf_sha256_expand(@prk_buf[0], 32, null, 0, @okm_buf[0], (255 * 32) + 1) {
+        io.println_str("FAIL: hkdf_sha256_expand accepted okm_len > 255*32")
+        return 19
+    }
+    if hkdf_sha256_expand(@prk_buf[0], 32, null, 8, @okm_buf[0], 32) {
+        io.println_str("FAIL: hkdf_sha256_expand accepted null info with non-zero len")
+        return 20
+    }
+    if !hkdf_sha256_expand(@prk_buf[0], 32, "ctx" as @u8, 3, @okm_buf[0], 32) {
+        io.println_str("FAIL: hkdf_sha256_expand rejected valid inputs")
+        return 21
+    }
+    if hmac_sha256_verify("secret", "velo", null) or hmac_sha256_verify("secret", "velo", "short") {
+        io.println_str("FAIL: hmac_sha256_verify accepted null or short tag")
+        return 22
+    }
+
+    io.println_str("PASS: std.crypto umbrella + Track 14 hardening tests passed")
     return 0
 }

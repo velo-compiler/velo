@@ -251,6 +251,48 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ---
 
+## Track 14: `std/crypto` OOM, Overflow & Secret-Hygiene Hardening
+
+- [x] **T14.1 — HKDF-SHA256 RFC 5869 length, overflow, and OOM hardening**
+  - **Files:** `std/crypto/hkdf.vl`
+  - **Scope:** Guard `okm_len > 255 * 32` before `(okm_len + 31) / 32`, reject `info == null and info_len > 0`, guard `info_len` before `32 + info_len + 1`, and add `null` checks with partial-OOM cleanup across `hkdf_sha256_extract`, `hkdf_sha256_expand`, and `hkdf_sha256`.
+  - **Acceptance:** Invalid lengths and OOM paths fail closed without overflow, null dereference, or leaks.
+
+- [x] **T14.2 — HMAC-SHA256 OOM & secret-zeroization hardening**
+  - **Files:** `std/crypto/hmac.vl`, `std/tests/crypto_module_import_test.vl`
+  - **Scope:** Add `null` checks and partial-OOM zeroization/cleanup for intermediate key/pad/digest buffers in `hmac_sha256` and `hmac_sha256_hash`, zero `hex_str` before freeing in `hmac_sha256_verify`, and extend crypto regression tests.
+  - **Acceptance:** All HMAC/HKDF error paths fail cleanly with secrets wiped before free.
+
+---
+
+## Track 15: `std/http` Chunked Codec & Request Smuggling Hardening
+
+- [ ] **T15.1 — HTTP/1.1 chunked codec RFC 9112 compliance & overflow hardening**
+  - **Files:** `std/http/chunked.vl`
+  - **Scope:** Reject non-extension garbage after hex chunk-size digits, require the terminating CRLF after the final `0` chunk, and guard `http_encode_chunked_body` against size-calculation overflow.
+  - **Acceptance:** Malformed chunk lines and truncated terminal chunks are rejected cleanly.
+
+- [ ] **T15.2 — HTTP/1.1 request smuggling & header-validation hardening**
+  - **Files:** `std/http/request.vl`, `std/tests/http_module_import_test.vl`
+  - **Scope:** Audit and harden request header parsing against smuggling vectors (conflicting `Content-Length` + `Transfer-Encoding`, duplicate `Content-Length`, malformed headers) with regression tests.
+  - **Acceptance:** Ambiguous or smuggled HTTP/1.1 requests are rejected deterministically.
+
+---
+
+## Track 16: Package Manager Security Hardening
+
+- [ ] **T16.1 — Tar-archive temp-path & entry validation hardening**
+  - **Files:** `src/backend/pkg/pkg_security.vl`
+  - **Scope:** Validate `name` (rejecting path separators and shell metacharacters) in `pkg_validate_tar_archive` before building temp file paths passed to `system(...)`, reject DEL (`0x7F`) in `pkg_validate_safe_arg`, and reject control chars and NTFS ADS colons (`:`) in `pkg_tar_entry_is_safe`.
+  - **Acceptance:** Package name injection and control-char/ADS tar entries are rejected before shell or archive execution.
+
+- [ ] **T16.2 — Compiler & package security verification**
+  - **Files:** `tests/tooling/test_pkg_security_hardening.py` (new)
+  - **Scope:** Verify full compiler check (`velo.exe check src\main.vl`) and add security regression tests covering the hardened package validation rules.
+  - **Acceptance:** Full compiler check and security tests pass cleanly.
+
+---
+
 ## Suggested Execution Order
 
 1. **Track 1 (T1.1 → T1.4):** Unifies error handling across `std/` so every later track builds on clean `T or Error` APIs.
@@ -260,3 +302,4 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 5. **Track 5 (T5.1 → T5.2):** Catches and eliminates subtle cross-feature compiler edge cases.
 6. **Track 6 → Track 10 (Hardening):** Hardens parser/lexer resilience, escape/defer/closure soundness, monomorphizer/control-flow checks, C99 runtime UB safety, and formatter/`std/` edge cases.
 7. **Track 11 → Track 13 (Deep Hardening):** Hardens TLS 1.3 & X.509 DER parsing, `std/async` reactor/TCP error paths, LSP transport framing, and C99 codegen edge cases.
+8. **Track 14 → Track 16 (Security & Protocol Hardening):** Hardens `std/crypto` HKDF/HMAC OOM & secret hygiene, `std/http` chunked/request smuggling defenses, and package manager archive/shell validation.

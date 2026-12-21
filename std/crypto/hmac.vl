@@ -10,6 +10,7 @@ view act hmac_sha256(key: @u8, key_len: usize, data: @u8, data_len: usize, out_d
     if out_digest == null { return }
 
     mut k: @u8 = heap_alloc(64)
+    if k == null { return }
     crypto_zero(k, 64)
 
     // Step 1: Normalize key to 64 bytes
@@ -28,6 +29,15 @@ view act hmac_sha256(key: @u8, key_len: usize, data: @u8, data_len: usize, out_d
     // Step 2: Inner hash = SHA256((k ^ 0x36) || data)
     mut ipad: @u8 = heap_alloc(64)
     mut opad: @u8 = heap_alloc(64)
+    mut inner_digest: @u8 = heap_alloc(32)
+    if ipad == null or opad == null or inner_digest == null {
+        crypto_zero(k, 64)
+        heap_free(k)
+        if ipad != null { heap_free(ipad) }
+        if opad != null { heap_free(opad) }
+        if inner_digest != null { heap_free(inner_digest) }
+        return
+    }
     mut j: usize = 0
     loop j < 64 {
         ipad[j] = k[j] ^ (0x36 as u8)
@@ -42,7 +52,6 @@ view act hmac_sha256(key: @u8, key_len: usize, data: @u8, data_len: usize, out_d
     if data != null and data_len > 0 {
         sha256_update(@inner_state, data, data_len)
     }
-    mut inner_digest: @u8 = heap_alloc(32)
     sha256_final(@inner_state, inner_digest)
 
     // Step 3: Outer hash = SHA256((k ^ 0x5C) || inner_digest)
@@ -67,6 +76,7 @@ view act hmac_sha256(key: @u8, key_len: usize, data: @u8, data_len: usize, out_d
 // Computes a 64-character lowercase hex HMAC-SHA256 string for binary data.
 view act hmac_sha256_hash(key: @u8, key_len: usize, data: @u8, data_len: usize) -> string {
     mut digest: @u8 = heap_alloc(32)
+    if digest == null { return "" }
     hmac_sha256(key, key_len, data, data_len, digest)
     let hex_res = bytes_to_hex(digest, 32)
     crypto_zero(digest, 32)
@@ -119,8 +129,11 @@ view act hmac_sha256_verify(key: string, data: string, tag: string) -> bool {
     mut is_valid = false
     if tag_len == 64 {
         let hex_str = bytes_to_hex(computed, 32)
-        is_valid = crypto_secure_eq(hex_str as @u8, tag as @u8, 64)
-        heap_free(hex_str as @u8)
+        if hex_str != null {
+            is_valid = crypto_secure_eq(hex_str as @u8, tag as @u8, 64)
+            crypto_zero(hex_str as @u8, 64)
+            heap_free(hex_str as @u8)
+        }
     } else if tag_len == 32 {
         is_valid = crypto_secure_eq(computed, tag as @u8, 32)
     } else {
