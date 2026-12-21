@@ -138,6 +138,38 @@ act mono_find_or_sep(s: string) -> i32 {
 act mono_subst_single(t: string, p: string, a: string) -> string {
     if t == null { return null }
     if t == p { return a }
+    // Handle optional types `?T` recursively
+    let tlen0 = str.len(t)
+    if tlen0 > 1 and t[0] == '?' {
+        let inner_opt = copy_slice_to_string(t, 1, tlen0 - 1)
+        return mono_concat("?", mono_subst_single(inner_opt, p, a))
+    }
+    // Handle tuple types `(T1, T2, ...)` recursively
+    if tlen0 >= 2 and t[0] == '(' and t[tlen0 - 1] == ')' {
+        mut tsb = create_sb(tlen0 + str.len(a) + 8)
+        sb_append_char(@tsb, '(')
+        mut ts: usize = 1
+        mut first_te = true
+        loop ts < tlen0 - 1 {
+            mut te = ts
+            mut td: i32 = 0
+            loop te < tlen0 - 1 {
+                if t[te] == '(' or t[te] == '[' { td += 1 }
+                else if t[te] == ')' or t[te] == ']' { td -= 1 }
+                else if t[te] == ',' and td == 0 { break }
+                te += 1
+            }
+            let epart = mono_trim(copy_slice_to_string(t, ts, te - ts))
+            if str.len(epart) > 0 {
+                if not first_te { sb_append_str(@tsb, ", ") }
+                sb_append_str(@tsb, mono_subst_single(epart, p, a))
+                first_te = false
+            }
+            ts = te + 1
+        }
+        sb_append_char(@tsb, ')')
+        return sb_to_string(@tsb)
+    }
     // Handle algebraic outcome types `<succ> or <err>` cleanly (Phase 88)
     let or_pos = mono_find_or_sep(t)
     if or_pos >= 0 {

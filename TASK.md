@@ -169,12 +169,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 8: Type System & Monomorphizer Hardening
 
-- [ ] **T8.1 — Recursive monomorphization depth guard & nested generic substitution**
+- [x] **T8.1 — Recursive monomorphization depth guard & nested generic substitution**
   - **Files:** `src/analysis/mono/monomorphize.vl`, `src/analysis/mono/mono_subst.vl`, `src/analysis/mono/mono_clone.vl`, `tests/compiler/test_generics_hardening.py` (new)
   - **Scope:** Guard against infinite recursive generic instantiation (e.g. `data Loop[T] { next: Loop[@T] }`) with a bounded depth limit and clean diagnostic; audit nested generic substitution across tuples, optionals (`?T`), outcomes (`T or E`), arrays (`[N]T`), and closures.
   - **Acceptance:** Recursive generic blowups fail cleanly with a clear error instead of OOM; nested compound generics substitute cleanly.
 
-- [ ] **T8.2 — Pattern exhaustiveness & definite-return hardening**
+- [x] **T8.2 — Pattern exhaustiveness & definite-return hardening**
   - **Files:** `src/analysis/core/type_checker_stmt.vl`, `src/analysis/checks/misc_checks.vl`, `tests/compiler/test_control_flow_hardening.py` (new)
   - **Scope:** Tighten `on` exhaustiveness over `kind` variants (missing or duplicate arms) and definite-return analysis across `if`/`else`, `on`, and `loop` branches.
   - **Acceptance:** Missing variants and non-returning control paths are caught consistently at check time.
