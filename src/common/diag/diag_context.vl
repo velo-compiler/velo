@@ -359,5 +359,32 @@ act diag_help_for_message(msg: string) -> string {
     if diag_starts_with(msg, "[VELO-E0037]") {
         return "use 'or |err| fail ...' to convert custom error types, or return 'T or Error'"
     }
+    if diag_starts_with(msg, "[VELO-E0002]") {
+        return "check the function signature in the note below and pass the required arguments"
+    }
+    if diag_starts_with(msg, "[VELO-E0028]") {
+        return "check the parameter type in the function signature or convert explicitly with 'as <Type>'"
+    }
+    if diag_starts_with(msg, "[VELO-E0029]") {
+        return "match the field's declared type in the 'data' definition"
+    }
+    if diag_starts_with(msg, "[VELO-E0040]") {
+        return "mark the symbol with 'view' in its defining module or import it explicitly"
+    }
+    if diag_starts_with(msg, "[VELO-E0045]") {
+        return "stack closures ('dyn act(...)') cannot escape; pass them downward or use a non-capturing 'act(...)'"
+    }
+    if diag_starts_with(msg, "Return type mismatch") {
+        return "ensure the returned expression matches the function's declared return type"
+    }
+    if diag_starts_with(msg, "cannot return pointer allocated inside lexical zone") or diag_starts_with(msg, "zone-allocated pointer escapes") {
+        return "allocate with an outer arena/heap or return a value copy instead of a zone-local pointer"
+    }
+    if diag_starts_with(msg, "Type '") {
+        return "implement the required 'act Type.method(self: @Type, ...)' method to satisfy the pact"
+    }
+    if diag_starts_with(msg, "Const generic argument") {
+        return "pass a compile-time non-negative integer literal for 'const' generic parameters"
+    }
     return ""
 }

@@ -16,6 +16,7 @@ act is_pointer_or_zone_type_ex(st: @SymbolTable, type_name: string, depth: i32) 
     if type_name == null or str.len(type_name) == 0 or depth > 8 { return false }
     if type_name[0] == '@' { return true }
     if type_name == "string" { return true }
+    if str.starts_with(type_name, "dyn ") { return true }
     if is_optional_type(type_name) {
         return is_pointer_or_zone_type_ex(st, optional_inner_type(type_name), depth + 1)
     }

@@ -44,7 +44,12 @@ act mono_clone_expr(m: @Monomorphizer, e: @ExprNode, scope: @ScopeEntry, params:
             cnode.str_val = c_val; cnode.type_name = mono_lookup_const_type(e.str_val, params)
             return cnode
         }
-        return make_ident_expr(e.str_val, e.line, e.col)
+        mut id_node = make_ident_expr(e.str_val, e.line, e.col)
+        if e.body_stmt != null { id_node.body_stmt = e.body_stmt }
+        if e.type_name != null and str.len(e.type_name) > 0 {
+            id_node.type_name = mono_subst(e.type_name, params, args)
+        }
+        return id_node
     }
 
     if e.kind == EXPR_BINARY {

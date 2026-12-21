@@ -117,7 +117,7 @@ Close the small daily friction points that show up immediately when writing real
 
 Harden the Stage-2 compiler (`src/`) by exercising combinations of existing features that are individually tested but rarely combined together.
 
-- [ ] **T5.1 — Cross-feature compiler stress suite**
+- [x] **T5.1 — Cross-feature compiler stress suite**
   - **Files:** `tests/compiler/test_feature_intersections.py` (new)
   - **Scope:** Write end-to-end compile-and-run tests combining:
     1. Generics + `pact` constraints + `or return` / `or wrap` + `defer`
@@ -127,8 +127,8 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
     5. Const generics + SIMD vectors + tuples + `match`
   - **Acceptance:** Every intersection compiles cleanly with zero C warnings under both GCC and MSVC and executes with exact expected output; any compiler bug uncovered is fixed in `src/` with a regression test.
 
-- [ ] **T5.2 — Compiler diagnostic clarity audit**
-  - **Files:** `src/common/diag/`, `tests/compiler/test_diagnostics_pretty.py`
+- [x] **T5.2 — Compiler diagnostic clarity audit**
+  - **Files:** `src/common/diag/`, `tests/tooling/test_diagnostics_pretty.py`
   - **Scope:** Audit the 10 most common type/escape/privacy/pact errors (`type mismatch`, `zone escape`, `private symbol`, `missing pact method`, `undefined symbol`) to ensure every diagnostic includes exact file:line:col, source snippet, and actionable fix hint.
   - **Acceptance:** Snapshot tests verify clear, non-cascading diagnostics on all 10 failure patterns.
 

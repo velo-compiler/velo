@@ -145,6 +145,57 @@ act mono_subst_single(t: string, p: string, a: string) -> string {
         let rhs = copy_slice_to_string(t, (or_pos as usize) + 4, str.len(t) - ((or_pos as usize) + 4))
         return mono_concat(mono_subst_single(lhs, p, a), mono_concat(" or ", mono_subst_single(rhs, p, a)))
     }
+    // Handle stack closure and function pointer types: `dyn act(T1, T2) -> Ret` and `act(T1, T2) -> Ret`
+    if str.starts_with(t, "dyn act(") {
+        let inner_act = copy_slice_to_string(t, 4, str.len(t) - 4)
+        return mono_concat("dyn ", mono_subst_single(inner_act, p, a))
+    }
+    if str.starts_with(t, "act(") {
+        let alen = str.len(t)
+        mut depth: i32 = 0
+        mut rp: usize = 3
+        loop rp < alen {
+            if t[rp] == '(' { depth += 1 }
+            else if t[rp] == ')' {
+                depth -= 1
+                if depth == 0 { break }
+            }
+            rp += 1
+        }
+        if rp < alen {
+            mut fsb = create_sb(alen + str.len(a) + 8)
+            sb_append_str(@fsb, "act(")
+            mut ps: usize = 4
+            mut first_p = true
+            loop ps < rp {
+                mut pe = ps
+                mut pd: i32 = 0
+                loop pe < rp {
+                    if t[pe] == '(' or t[pe] == '[' { pd += 1 }
+                    else if t[pe] == ')' or t[pe] == ']' { pd -= 1 }
+                    else if t[pe] == ',' and pd == 0 { break }
+                    pe += 1
+                }
+                let ppart = mono_trim(copy_slice_to_string(t, ps, pe - ps))
+                if str.len(ppart) > 0 {
+                    if not first_p { sb_append_str(@fsb, ", ") }
+                    sb_append_str(@fsb, mono_subst_single(ppart, p, a))
+                    first_p = false
+                }
+                ps = pe + 1
+            }
+            sb_append_char(@fsb, ')')
+            if rp + 1 < alen {
+                let tail = mono_trim(copy_slice_to_string(t, rp + 1, alen - rp - 1))
+                if str.starts_with(tail, "->") {
+                    let ret_part = mono_trim(copy_slice_to_string(tail, 2, str.len(tail) - 2))
+                    sb_append_str(@fsb, " -> ")
+                    sb_append_str(@fsb, mono_subst_single(ret_part, p, a))
+                }
+            }
+            return sb_to_string(@fsb)
+        }
+    }
     // Handle fixed-size stack array types `[N]T` and `@[N]T` (Phase 96.2)
     let tlen = str.len(t)
     mut at_n: usize = 0

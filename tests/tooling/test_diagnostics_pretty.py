@@ -532,3 +532,179 @@ def test_color_modes_native(tmp_path):
     assert data["ok"] is False
 
 
+# ---------------- Track 5 / T5.2: 10-pattern diagnostic clarity snapshots ----------------
+
+def _assert_diag_snapshot(out: str, path: str, line: int, col: int, snippet: str, msg_part: str):
+    assert f"{path}:{line}:{col}: error:" in out, out
+    assert msg_part in out, out
+    assert f"{line} | {snippet}" in out, out
+    caret_lines = [ln for ln in out.splitlines() if "| " in ln and "^" in ln]
+    assert len(caret_lines) >= 1, out
+
+
+def test_t52_diagnostic_clarity_10_common_patterns_native(tmp_path):
+    """T5.2: Snapshot checks for the 10 most common type/escape/privacy/pact/closure/const errors."""
+    if not os.path.exists(str(velo_exe())):
+        pytest.skip("bin/velo.exe not built; skipping native test")
+
+    # 1. Return type mismatch
+    p1 = _write(tmp_path, "01_type_mismatch.vl", 'act main() -> i32 {\n    return "wrong"\n}\n')
+    r1 = _run_native(["check", p1])
+    assert r1.returncode == 1
+    _assert_diag_snapshot(r1.stdout + r1.stderr, p1, 2, 5, '    return "wrong"', "Return type mismatch")
+
+    # 2. Zone escape
+    p2 = _write(
+        tmp_path,
+        "02_zone_escape.vl",
+        "use sys.mem\nact leak() -> @i32 {\n    zone {\n        let p: @i32 = mem.alloc(@i32, 1)\n        return p\n    }\n}\nact main() -> i32 { return 0 }\n",
+    )
+    r2 = _run_native(["check", p2])
+    assert r2.returncode == 1
+    _assert_diag_snapshot(
+        r2.stdout + r2.stderr,
+        p2,
+        5,
+        9,
+        "        return p",
+        "cannot return pointer allocated inside lexical zone",
+    )
+
+    # 3. Private symbol access across modules
+    _write(tmp_path, "03_priv_helper.vl", "act secret() -> i32 {\n    return 99\n}\n")
+    p3 = _write(
+        tmp_path,
+        "03_private_symbol.vl",
+        'use "03_priv_helper.vl"\nact main() -> i32 {\n    return secret()\n}\n',
+    )
+    r3 = _run_native(["check", p3])
+    assert r3.returncode == 1
+    _assert_diag_snapshot(
+        r3.stdout + r3.stderr,
+        p3,
+        3,
+        19,
+        "    return secret()",
+        "[VELO-E0040] 'secret' is private",
+    )
+
+    # 4. Missing pact method on concrete type
+    p4 = _write(
+        tmp_path,
+        "04_missing_pact_method.vl",
+        "pact Greeter {\n    act greet(self: @Self) -> i32\n}\ndata Bot { id: i32 }\nact run(g: dyn Greeter) -> i32 { return g.greet() }\nact main() -> i32 {\n    let b = Bot { id: 1 }\n    return run(@b)\n}\n",
+    )
+    r4 = _run_native(["check", p4])
+    assert r4.returncode == 1
+    out4 = r4.stdout + r4.stderr
+    _assert_diag_snapshot(
+        out4,
+        p4,
+        8,
+        16,
+        "    return run(@b)",
+        "Type 'Bot' does not satisfy pact 'Greeter': missing method 'greet'",
+    )
+    assert ": note: function 'run' defined here" in out4
+
+    # 5. Undefined symbol with 'did you mean' hint
+    p5 = _write(
+        tmp_path,
+        "05_undefined_symbol.vl",
+        "act main() -> i32 {\n    let counter: i32 = 10\n    return countr + 1\n}\n",
+    )
+    r5 = _run_native(["check", p5])
+    assert r5.returncode == 1
+    _assert_diag_snapshot(
+        r5.stdout + r5.stderr,
+        p5,
+        3,
+        12,
+        "    return countr + 1",
+        "[VELO-E0001] Undeclared identifier: did you mean 'counter'?",
+    )
+
+    # 6. Undefined function with 'did you mean' hint
+    p6 = _write(
+        tmp_path,
+        "06_undefined_function.vl",
+        "act compute_sum(a: i32, b: i32) -> i32 { return a + b }\nact main() -> i32 {\n    return comput_sum(1, 2)\n}\n",
+    )
+    r6 = _run_native(["check", p6])
+    assert r6.returncode == 1
+    _assert_diag_snapshot(
+        r6.stdout + r6.stderr,
+        p6,
+        3,
+        23,
+        "    return comput_sum(1, 2)",
+        "[VELO-E0030] Call to undefined function: did you mean 'compute_sum'?",
+    )
+
+    # 7. Mismatched argument count with definition note
+    p7 = _write(
+        tmp_path,
+        "07_arg_count_mismatch.vl",
+        "act add_two(a: i32, b: i32) -> i32 { return a + b }\nact main() -> i32 {\n    return add_two(1)\n}\n",
+    )
+    r7 = _run_native(["check", p7])
+    assert r7.returncode == 1
+    out7 = r7.stdout + r7.stderr
+    _assert_diag_snapshot(
+        out7,
+        p7,
+        3,
+        20,
+        "    return add_two(1)",
+        "[VELO-E0002] Mismatched argument count in function call",
+    )
+    assert ": note: function 'add_two' defined here" in out7
+
+    # 8. Mutating an immutable `let` binding with actionable `= help:`
+    p8 = _write(
+        tmp_path,
+        "08_immutable_assign.vl",
+        "act main() -> i32 {\n    let x: i32 = 5\n    x = 10\n    return x\n}\n",
+    )
+    r8 = _run_native(["check", p8])
+    assert r8.returncode == 1
+    out8 = r8.stdout + r8.stderr
+    _assert_diag_snapshot(out8, p8, 3, 5, "    x = 10", "[VELO-E0026]")
+    assert "= help: declare the binding with 'mut' to allow reassignment" in out8
+
+    # 9. Escaping capturing stack closure
+    p9 = _write(
+        tmp_path,
+        "09_closure_escape.vl",
+        "act make_bad() -> dyn act(i32) -> i32 {\n    let k = 5\n    return act(x: i32) => x + k\n}\nact main() -> i32 { return 0 }\n",
+    )
+    r9 = _run_native(["check", p9])
+    assert r9.returncode == 1
+    _assert_diag_snapshot(
+        r9.stdout + r9.stderr,
+        p9,
+        3,
+        5,
+        "    return act(x: i32) => x + k",
+        "[VELO-E0045] Non-escaping stack closure cannot be returned from a function",
+    )
+
+    # 10. Invalid const generic argument
+    p10 = _write(
+        tmp_path,
+        "10_invalid_const_generic.vl",
+        "data Buf[T, const N: usize] {\n    items: [N]T\n}\nact main() -> i32 {\n    let b = Buf[i32, string] { items: [1, 2] }\n    return 0\n}\n",
+    )
+    r10 = _run_native(["check", p10])
+    assert r10.returncode == 1
+    _assert_diag_snapshot(
+        r10.stdout + r10.stderr,
+        p10,
+        1,
+        1,
+        "data Buf[T, const N: usize] {",
+        "Const generic argument 'string' must be a non-negative integer literal",
+    )
+
+
+
