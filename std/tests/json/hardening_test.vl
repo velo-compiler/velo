@@ -1,0 +1,117 @@
+// T3.1: Hardening tests for std.json (max depth, surrogate pairs, escapes, pretty-print round-trip).
+use "../../json/parser.vl"
+use "../../json/writer.vl"
+use "../../mem/arena.vl"
+use "../../mem/heap.vl"
+use "../../str/slice.vl"
+use "../../io/print.vl"
+
+act test_deep_nesting_rejected() -> bool {
+    // 10,000 nested '[' characters must fail cleanly with a depth error instead of overflowing the stack.
+    let n: usize = 10000
+    let buf: @u8 = heap_alloc(n + 1)
+    if buf == null { return false }
+    defer heap_free(buf)
+    mut i: usize = 0
+    loop i < n {
+        buf[i] = '[' as u8
+        i += 1
+    }
+    buf[n] = 0 as u8
+
+    mut arena = arena_init(65536)
+    defer arena_free(@arena)
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let root = json_parse(@arena, slice_from_raw(buf, n), @err)
+    if root != null { return false }
+    if err.message.len == 0 { return false }
+
+    // Custom max_depth = 4: depth 4 succeeds, depth 5 fails.
+    mut err4 = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let ok4 = json_parse_with_max_depth(@arena, slice_from_str("[[[[1]]]]"), 4, @err4)
+    if ok4 == null { return false }
+
+    mut err5 = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let fail5 = json_parse_with_max_depth(@arena, slice_from_str("[[[[[1]]]]]"), 4, @err5)
+    if fail5 != null { return false }
+
+    // Object nesting depth also enforced.
+    mut err_obj = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let fail_obj = json_parse_with_max_depth(@arena, slice_from_str("{\"a\":{\"b\":{\"c\":1}}}"), 2, @err_obj)
+    if fail_obj != null { return false }
+
+    return true
+}
+
+act test_surrogates_and_escapes() -> bool {
+    mut arena = arena_init(16384)
+    defer arena_free(@arena)
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+
+    // Valid UTF-16 surrogate pair: \uD83D\uDE00 -> U+1F600 (F0 9F 98 80)
+    let v = json_parse_str(@arena, "\"\\uD83D\\uDE00\"", @err)
+    if v == null or !json_is_string(v) { return false }
+    let s = json_as_str(v)
+    if s.len != 4 { return false }
+    if s.ptr[0] != 0xF0 as u8 or s.ptr[1] != 0x9F as u8 or s.ptr[2] != 0x98 as u8 or s.ptr[3] != 0x80 as u8 {
+        return false
+    }
+
+    // Lone high surrogate must be rejected
+    if json_parse_str(@arena, "\"\\uD83D\"", @err) != null { return false }
+    if json_parse_str(@arena, "\"\\uD83Dabc\"", @err) != null { return false }
+    if json_parse_str(@arena, "\"\\uD83D\\u0041\"", @err) != null { return false }
+
+    // Lone low surrogate must be rejected
+    if json_parse_str(@arena, "\"\\uDE00\"", @err) != null { return false }
+
+    // Lone surrogate in object key must be rejected
+    if json_parse_str(@arena, "{\"\\uD800\": 1}", @err) != null { return false }
+
+    // Invalid escapes, truncated strings, and trailing garbage must be rejected
+    if json_parse_str(@arena, "\"\\q\"", @err) != null { return false }
+    if json_parse_str(@arena, "\"\\u12\"", @err) != null { return false }
+    if json_parse_str(@arena, "\"unterminated", @err) != null { return false }
+    if json_parse_str(@arena, "{\"a\": 1} extra", @err) != null { return false }
+    if json_parse_str(@arena, "123 456", @err) != null { return false }
+
+    return true
+}
+
+act test_pretty_print_roundtrip() -> bool {
+    mut arena = arena_init(32768)
+    defer arena_free(@arena)
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+
+    let src = "{\"name\":\"velo\",\"nums\":[1,2,3],\"nested\":{\"ok\":true,\"empty\":[]}}"
+    let root = json_parse_str(@arena, src, @err)
+    if root == null { return false }
+
+    let pretty = json_stringify_pretty_str(@arena, root, 2)
+    if str.len(pretty) <= str.len(src) { return false }
+
+    // Re-parse pretty-printed JSON and verify values match
+    let reparsed = json_parse_str(@arena, pretty, @err)
+    if reparsed == null or !json_is_object(reparsed) { return false }
+
+    let name_v = json_obj_get_str(reparsed, "name")
+    if name_v == null or !slice_eq_str(json_as_str(name_v), "velo") { return false }
+
+    let nums_v = json_obj_get_str(reparsed, "nums")
+    if nums_v == null or json_array_len(nums_v) != 3 { return false }
+
+    let nested_v = json_obj_get_str(reparsed, "nested")
+    if nested_v == null { return false }
+    let ok_v = json_obj_get_str(nested_v, "ok")
+    if ok_v == null or !json_as_bool(ok_v, false) { return false }
+
+    return true
+}
+
+act main() -> i32 {
+    if !test_deep_nesting_rejected() { println(slice_from_str("FAIL: deep nesting limit")); return 1 }
+    if !test_surrogates_and_escapes() { println(slice_from_str("FAIL: surrogates and escapes")); return 1 }
+    if !test_pretty_print_roundtrip() { println(slice_from_str("FAIL: pretty-print round-trip")); return 1 }
+    println(slice_from_str("PASS: std.json hardening all tests passed"))
+    return 0
+}

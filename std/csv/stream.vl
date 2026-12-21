@@ -56,6 +56,7 @@ view act csv_scan_quoted_stream(r: @CsvReader, arena: @Arena, out_slice: @StrSli
 
 // Parses an unquoted field from @BufferedReader stream.
 view act csv_scan_unquoted_stream(r: @CsvReader, arena: @Arena, out_slice: @StrSlice) {
+    let delim = csv_reader_delim(r)
     mut sb = sb_init(arena, 32)
     loop {
         if r.stream.pos >= r.stream.limit {
@@ -65,7 +66,7 @@ view act csv_scan_unquoted_stream(r: @CsvReader, arena: @Arena, out_slice: @StrS
         mut cur = start
         loop cur < r.stream.limit {
             let c = r.stream.buf[cur]
-            if c == CSV_COMMA or c == CSV_LF or c == CSV_CR { break }
+            if c == delim or c == CSV_LF or c == CSV_CR { break }
             cur += 1
         }
         if cur > start {
@@ -92,7 +93,8 @@ view act csv_parse_field_stream(r: @CsvReader, arena: @Arena, record_row: usize)
         if !csv_scan_quoted_stream(r, arena, @fslice) { return null }
         mut next_c: u8 = 0 as u8
         if reader_peek_byte(r.stream, @next_c) {
-            if next_c != CSV_COMMA and next_c != CSV_LF and next_c != CSV_CR {
+            let delim = csv_reader_delim(r)
+            if next_c != delim and next_c != CSV_LF and next_c != CSV_CR {
                 csv_set_error(r, "stray data after closing quote", record_row)
                 r.is_eof = true
                 return null
@@ -127,7 +129,7 @@ view act csv_read_record_stream(r: @CsvReader, arena: @Arena, out: @CsvRecord) -
         count += 1
         mut c: u8 = 0 as u8
         if reader_peek_byte(r.stream, @c) {
-            if c == CSV_COMMA {
+            if c == csv_reader_delim(r) {
                 reader_read_byte(r.stream, @c)
                 continue
             }

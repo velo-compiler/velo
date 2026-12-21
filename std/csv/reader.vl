@@ -10,8 +10,10 @@ use "../io/buffered_reader.vl"
 use "common.vl"
 use "stream.vl"
 
-// Initializes a CSV reader over a StrSlice view.
-view act csv_reader_init(s: StrSlice) -> CsvReader {
+// Initializes a CSV reader over a StrSlice view with a custom delimiter.
+view act csv_reader_init_delim(s: StrSlice, delim: u8) -> CsvReader {
+    mut d = delim
+    if d == 0 as u8 or d == CSV_DQUOTE or d == CSV_LF or d == CSV_CR { d = CSV_COMMA }
     return CsvReader {
         stream: null,
         src: s,
@@ -22,7 +24,18 @@ view act csv_reader_init(s: StrSlice) -> CsvReader {
         err_msg: slice_from_raw(null, 0),
         is_stream: false,
         is_eof: s.len == 0,
+        delim: d,
     }
+}
+
+// Initializes a CSV reader over a StrSlice view.
+view act csv_reader_init(s: StrSlice) -> CsvReader {
+    return csv_reader_init_delim(s, CSV_COMMA)
+}
+
+// Initializes a CSV reader over a null-terminated Velo string with a custom delimiter.
+view act csv_reader_init_str_delim(s: string, delim: u8) -> CsvReader {
+    return csv_reader_init_delim(slice_from_str(s), delim)
 }
 
 // Initializes a CSV reader over a null-terminated Velo string.
@@ -30,8 +43,10 @@ view act csv_reader_init_str(s: string) -> CsvReader {
     return csv_reader_init(slice_from_str(s))
 }
 
-// Initializes an incremental streaming CSV reader over an @BufferedReader.
-view act csv_reader_init_stream(stream: @BufferedReader) -> CsvReader {
+// Initializes an incremental streaming CSV reader over an @BufferedReader with a custom delimiter.
+view act csv_reader_init_stream_delim(stream: @BufferedReader, delim: u8) -> CsvReader {
+    mut d = delim
+    if d == 0 as u8 or d == CSV_DQUOTE or d == CSV_LF or d == CSV_CR { d = CSV_COMMA }
     return CsvReader {
         stream: stream,
         src: slice_from_raw(null, 0),
@@ -42,7 +57,13 @@ view act csv_reader_init_stream(stream: @BufferedReader) -> CsvReader {
         err_msg: slice_from_raw(null, 0),
         is_stream: true,
         is_eof: stream == null,
+        delim: d,
     }
+}
+
+// Initializes an incremental streaming CSV reader over an @BufferedReader.
+view act csv_reader_init_stream(stream: @BufferedReader) -> CsvReader {
+    return csv_reader_init_stream_delim(stream, CSV_COMMA)
 }
 
 // Returns true when the reader has consumed all input or recorded an error.
@@ -121,13 +142,14 @@ view act csv_parse_field(r: @CsvReader, arena: @Arena, record_row: usize) -> @Cs
         return null
     }
     mut fslice = slice_from_raw(null, 0)
+    let delim = csv_reader_delim(r)
     mut quoted = false
     if r.src.ptr[r.pos] == CSV_DQUOTE {
         quoted = true
         if !csv_scan_quoted(r, arena, @fslice) { return null }
         if r.pos < r.src.len {
             let c = r.src.ptr[r.pos]
-            if c != CSV_COMMA and c != CSV_LF and c != CSV_CR {
+            if c != delim and c != CSV_LF and c != CSV_CR {
                 csv_set_error(r, "stray data after closing quote", record_row)
                 r.pos = r.src.len
                 return null
@@ -138,7 +160,7 @@ view act csv_parse_field(r: @CsvReader, arena: @Arena, record_row: usize) -> @Cs
         mut k = r.pos
         loop k < r.src.len {
             let c = r.src.ptr[k]
-            if c == CSV_COMMA or c == CSV_LF or c == CSV_CR { break }
+            if c == delim or c == CSV_LF or c == CSV_CR { break }
             k += 1
         }
         fslice = slice_sub(r.src, start, k)
@@ -166,7 +188,7 @@ view act csv_read_record_mem(r: @CsvReader, arena: @Arena, out: @CsvRecord) -> b
         count += 1
         if r.pos < r.src.len {
             let c = r.src.ptr[r.pos]
-            if c == CSV_COMMA {
+            if c == csv_reader_delim(r) {
                 r.pos += 1
                 continue
             }

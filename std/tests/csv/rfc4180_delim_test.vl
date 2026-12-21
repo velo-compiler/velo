@@ -1,0 +1,126 @@
+// T3.2: RFC 4180 compliance and custom delimiter tests for std.csv (in-memory & streaming).
+use "../../csv/reader.vl"
+use "../../mem/arena.vl"
+use "../../io/handle.vl"
+use "../../io/buffered_reader.vl"
+use "../../io.vl"
+use "../../io/print.vl"
+
+act write_temp_csv(path: string, content: string) -> bool {
+    let fh = io_file_open_str(path, IO_CREATE | IO_TRUNCATE | IO_WRITE)
+    if !io_is_valid_handle(fh) { return false }
+    io_raw_write(fh, content as @u8, str.len(content))
+    io_file_close(fh)
+    return true
+}
+
+act test_rfc4180_crlf_multiline_quotes() -> bool {
+    let src = "id,note,tag\r\n1,\"line one\r\nline two\",\"say \"\"hi\"\"\"\r\n2,\"a,b,c\",plain\n"
+    mut r = csv_reader_init_str(src)
+    mut arena = arena_init(8192)
+    defer arena_free(@arena)
+    mut rec = CsvRecord { row: 0, first: null, count: 0, ok: false }
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 or csv_record_field_str(@rec, 0, @arena) != "id" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 { return false }
+    if csv_record_field_str(@rec, 0, @arena) != "1" { return false }
+    if csv_record_field_str(@rec, 1, @arena) != "line one\r\nline two" { return false }
+    if csv_record_field_str(@rec, 2, @arena) != "say \"hi\"" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 { return false }
+    if csv_record_field_str(@rec, 1, @arena) != "a,b,c" { return false }
+    if csv_record_field_str(@rec, 2, @arena) != "plain" { return false }
+    arena_reset(@arena)
+
+    return !csv_read_record(@r, @arena, @rec)
+}
+
+act test_custom_delim_tsv_and_semicolon() -> bool {
+    // Tab-separated values (TSV)
+    let tsv = "k\tv\tnote\nalpha\t1,234\t\"tab\there\"\n"
+    mut rt = csv_reader_init_str_delim(tsv, CSV_TAB)
+    mut arena = arena_init(8192)
+    defer arena_free(@arena)
+    mut rec = CsvRecord { row: 0, first: null, count: 0, ok: false }
+
+    if !csv_read_record(@rt, @arena, @rec) { return false }
+    if rec.count != 3 or csv_record_field_str(@rec, 2, @arena) != "note" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@rt, @arena, @rec) { return false }
+    if rec.count != 3 { return false }
+    if csv_record_field_str(@rec, 0, @arena) != "alpha" { return false }
+    if csv_record_field_str(@rec, 1, @arena) != "1,234" { return false }
+    if csv_record_field_str(@rec, 2, @arena) != "tab\there" { return false }
+    arena_reset(@arena)
+
+    // Semicolon-separated values via csv_reader_set_delimiter
+    let sc = "item;price;desc\r\nwidget;9,99;\"semi;colon \"\"ok\"\"\"\r\n"
+    mut rs = csv_reader_init_str(sc)
+    csv_reader_set_delimiter(@rs, CSV_SEMICOLON)
+
+    if !csv_read_record(@rs, @arena, @rec) { return false }
+    if rec.count != 3 or csv_record_field_str(@rec, 1, @arena) != "price" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@rs, @arena, @rec) { return false }
+    if rec.count != 3 { return false }
+    if csv_record_field_str(@rec, 0, @arena) != "widget" { return false }
+    if csv_record_field_str(@rec, 1, @arena) != "9,99" { return false }
+    if csv_record_field_str(@rec, 2, @arena) != "semi;colon \"ok\"" { return false }
+    arena_reset(@arena)
+
+    return true
+}
+
+act test_streaming_custom_delim() -> bool {
+    let path = "scratch_csv_rfc4180_delim.csv"
+    let content = "c1;c2;c3\r\n\"multi\nline\";\"q\"\"q\";42,5\r\nend;ok;done\n"
+    if !write_temp_csv(path, content) { return false }
+
+    let fh = io_file_open_str(path, IO_READ)
+    if !io_is_valid_handle(fh) {
+        io_file_delete_str(path)
+        return false
+    }
+    defer io_file_delete_str(path)
+    defer io_file_close(fh)
+
+    mut br = reader_init(fh)
+    defer reader_free(@br)
+    mut r = csv_reader_init_stream_delim(@br, CSV_SEMICOLON)
+    mut arena = arena_init(4096)
+    defer arena_free(@arena)
+    mut rec = CsvRecord { row: 0, first: null, count: 0, ok: false }
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 or csv_record_field_str(@rec, 0, @arena) != "c1" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 { return false }
+    if csv_record_field_str(@rec, 0, @arena) != "multi\nline" { return false }
+    if csv_record_field_str(@rec, 1, @arena) != "q\"q" { return false }
+    if csv_record_field_str(@rec, 2, @arena) != "42,5" { return false }
+    arena_reset(@arena)
+
+    if !csv_read_record(@r, @arena, @rec) { return false }
+    if rec.count != 3 or csv_record_field_str(@rec, 2, @arena) != "done" { return false }
+    arena_reset(@arena)
+
+    return !csv_read_record(@r, @arena, @rec)
+}
+
+act main() -> i32 {
+    if !test_rfc4180_crlf_multiline_quotes() { println(slice_from_str("FAIL: RFC 4180 CRLF multiline quotes")); return 1 }
+    if !test_custom_delim_tsv_and_semicolon() { println(slice_from_str("FAIL: custom delimiters TSV and semicolon")); return 1 }
+    if !test_streaming_custom_delim() { println(slice_from_str("FAIL: streaming custom delimiter")); return 1 }
+    println(slice_from_str("PASS: std.csv RFC 4180 and custom delimiter tests passed"))
+    return 0
+}

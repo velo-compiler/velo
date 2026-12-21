@@ -67,7 +67,7 @@ Upgrade `std.net` and `std.http` from basic request/response helpers into resili
 
 Guarantee that every parser in `std/` is memory-safe, stack-safe, and spec-compliant under malformed or hostile input.
 
-- [ ] **T3.1 — Harden `std/json` (depth limits, surrogate pairs, pretty-printing)**
+- [x] **T3.1 — Harden `std/json` (depth limits, surrogate pairs, pretty-printing)**
   - **Files:** `std/json/parser.vl`, `std/json/unescape.vl`, `std/json/writer.vl`, `tests/stdlib/test_std_json.py`
   - **Scope:**
     - Enforce a configurable max nesting depth (default `128`) so `[[[[...` returns a clean parse error instead of overflowing the C stack.
@@ -75,12 +75,12 @@ Guarantee that every parser in `std/` is memory-safe, stack-safe, and spec-compl
     - Add `json_write_pretty(doc, indent_spaces)` to `std/json/writer.vl`.
   - **Acceptance:** Deep-nesting (10,000 `[`), truncated strings, surrogate pairs, and pretty-print round-trip tests all pass.
 
-- [ ] **T3.2 — Harden `std/csv` (RFC 4180 compliance & streaming reader)**
+- [x] **T3.2 — Harden `std/csv` (RFC 4180 compliance & streaming reader)**
   - **Files:** `std/csv/`, `tests/stdlib/test_std_csv.py`
   - **Scope:** Verify/fix quoted multiline fields, escaped double-quotes (`""`), CRLF vs LF line endings, custom delimiters (`\t`, `;`), and add a streaming row-by-row reader that doesn't load entire files into memory.
   - **Acceptance:** RFC 4180 edge-case corpus passes without truncation or allocation spikes.
 
-- [ ] **T3.3 — Adversarial fuzz & sanitizer corpus for `std/` parsers**
+- [x] **T3.3 — Adversarial fuzz & sanitizer corpus for `std/` parsers**
   - **Files:** `tests/tooling/test_stdlib_fuzz_corpus.py` (new)
   - **Scope:** Build a deterministic malformed-input regression corpus covering `std.json`, `std.http`, `std.url`, `std.csv`, `std.compress`, `std.encoding`, and `std.patt` (empty inputs, truncated headers, invalid UTF-8, huge lengths, pathological regex patterns).
   - **Acceptance:** Zero crashes, zero panics, and clean pass under Linux `scripts/bootstrap_sanitized.sh` (ASan + UBSan).

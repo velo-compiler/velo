@@ -4,10 +4,12 @@ use "../mem/ops.vl"
 use "../str/slice.vl"
 use "../io/buffered_reader.vl"
 
-view let CSV_COMMA: u8 = 44   // ','
-view let CSV_DQUOTE: u8 = 34  // '"'
-view let CSV_LF: u8 = 10      // '\n'
-view let CSV_CR: u8 = 13      // '\r'
+view let CSV_COMMA: u8 = 44 // ','
+view let CSV_TAB: u8 = 9 // '\t'
+view let CSV_SEMICOLON: u8 = 59 // ';'
+view let CSV_DQUOTE: u8 = 34 // '"'
+view let CSV_LF: u8 = 10 // '\n'
+view let CSV_CR: u8 = 13 // '\r'
 
 // Single parsed CSV field view into source buffer or arena memory.
 view data CsvField {
@@ -35,6 +37,20 @@ view data CsvReader {
     err_msg: StrSlice,
     is_stream: bool,
     is_eof: bool,
+    delim: u8,
+}
+
+// Returns the active field delimiter byte for `r`, defaulting to ','.
+view act csv_reader_delim(r: @CsvReader) -> u8 {
+    if r == null or r.delim == 0 as u8 { return CSV_COMMA }
+    return r.delim
+}
+
+// Configures a custom field delimiter (e.g. '\t' or ';') on an initialized CsvReader.
+view act csv_reader_set_delimiter(r: @CsvReader, delim: u8) {
+    if r != null and delim != 0 as u8 and delim != CSV_DQUOTE and delim != CSV_LF and delim != CSV_CR {
+        r.delim = delim
+    }
 }
 
 // Returns the 1-based row number of the recorded parse error, or 0.

@@ -1,0 +1,210 @@
+// T3.3: Deterministic adversarial malformed-input fuzz corpus across std parsers.
+// Exercises std.json, std.http, std.url, std.csv, std.compress, std.encoding, and std.patt.
+use "../json/parser.vl"
+use "../http/request.vl"
+use "../http/chunked.vl"
+use "../url/parse.vl"
+use "../csv/reader.vl"
+use "../compress/gzip.vl"
+use "../compress/zlib.vl"
+use "../encoding/base64.vl"
+use "../encoding/hex.vl"
+use "../patt.vl"
+use "../mem/arena.vl"
+use "../mem/heap.vl"
+use "../str/slice.vl"
+use "../coll/shelf.vl"
+use "../io/print.vl"
+
+act expect_gzip_fail(data: @u8, len: usize) -> bool {
+    mut res = gzip_decode(data, len)
+    if res.ok {
+        shelf_free(@res.val)
+        return false
+    }
+    return true
+}
+
+act expect_zlib_fail(data: @u8, len: usize) -> bool {
+    mut res = zlib_decode(data, len)
+    if res.ok {
+        shelf_free(@res.val)
+        return false
+    }
+    return true
+}
+
+act fuzz_json_case(arena: @Arena, s: string) {
+    arena_reset(arena)
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let _v = json_parse_str(arena, s, @err)
+}
+
+act fuzz_json() -> bool {
+    mut arena = arena_init(65536)
+    defer arena_free(@arena)
+
+    fuzz_json_case(@arena, "")
+    fuzz_json_case(@arena, "   \t\r\n  ")
+    fuzz_json_case(@arena, "\"unterminated")
+    fuzz_json_case(@arena, "\"\\uD800\"")
+    fuzz_json_case(@arena, "\"\\uDFFF\"")
+    fuzz_json_case(@arena, "\"\\u12G4\"")
+    fuzz_json_case(@arena, "\"\\x41\"")
+    fuzz_json_case(@arena, "[1,2,]")
+    fuzz_json_case(@arena, "{\"a\":}")
+    fuzz_json_case(@arena, "1e99999999999")
+    fuzz_json_case(@arena, "true false")
+    fuzz_json_case(@arena, "{123: 456}")
+
+    // 5,000-deep nested objects must fail cleanly with depth limit
+    let n: usize = 5000
+    let deep: @u8 = heap_alloc(n * 5 + 1)
+    if deep == null { return false }
+    defer heap_free(deep)
+    mut k: usize = 0
+    loop k < n {
+        deep[k * 5 + 0] = '{' as u8
+        deep[k * 5 + 1] = '"' as u8
+        deep[k * 5 + 2] = 'a' as u8
+        deep[k * 5 + 3] = '"' as u8
+        deep[k * 5 + 4] = ':' as u8
+        k += 1
+    }
+    deep[n * 5] = 0 as u8
+    arena_reset(@arena)
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let r = json_parse(@arena, slice_from_raw(deep, n * 5), @err)
+    return r == null
+}
+
+act fuzz_http() -> bool {
+    let _r0 = http_parse_request("")
+    let _r1 = http_parse_request("GARBAGE_NO_SPACES")
+    let _r2 = http_parse_request("GET / HTTP/1.1\r\nBadHeaderWithoutColon\r\n\r\n")
+    let _r3 = http_parse_request("POST / HTTP/1.1\r\nContent-Length: 999999999999999\r\n\r\nhi")
+    let _r4 = http_parse_request("POST / HTTP/1.1\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n")
+    let _r5 = http_parse_request("POST / HTTP/1.1\r\nTransfer-Encoding: chunked\r\n\r\nZZZZ\r\nhello")
+
+    // Adversarial chunked decoder inputs
+    let bad_chunks: [5]string = ["", "ZZZZ\r\n", "FFFFFFFF\r\nabc", "5\r\nhi", "1\r\na\r\n"]
+    mut c: usize = 0
+    loop c < 5 {
+        mut out_body: string = ""
+        let ok = http_decode_chunked_body(bad_chunks[c], @out_body)
+        if ok { return false }
+        c += 1
+    }
+    return true
+}
+
+act fuzz_url() -> bool {
+    let bad_urls: [8]string = ["", "123://bad-scheme", "velo://host:999999/path", "velo://host:abc/path", "velo://host:0/path", "velo://[::1/unclosed", "velo://user:pass@:80", "://missing-scheme"]
+    mut i: usize = 0
+    loop i < 8 {
+        mut u = Url {
+            scheme: "", username: "", password: "", host: "", hostname: "",
+            port: 0, path: "", raw_query: "", fragment: "",
+            is_absolute: false, is_valid: false,
+        }
+        let _ok = url_parse(bad_urls[i], @u)
+        i += 1
+    }
+    return true
+}
+
+act fuzz_csv() -> bool {
+    mut arena = arena_init(8192)
+    defer arena_free(@arena)
+    let bad_csvs: [6]string = ["", "\"unterminated quote", "\"ok\"stray,next", "\"\"\"\"\"\"\"", "\r\r\n\n", "a;\"b\r\nc\";\"\"\"d\"\"\""]
+    mut i: usize = 0
+    loop i < 6 {
+        arena_reset(@arena)
+        mut r = csv_reader_init_str(bad_csvs[i])
+        mut rec = CsvRecord { row: 0, first: null, count: 0, ok: false }
+        mut guard: usize = 0
+        loop guard < 16 and csv_read_record(@r, @arena, @rec) {
+            guard += 1
+        }
+        i += 1
+    }
+    return true
+}
+
+act fuzz_compress() -> bool {
+    mut empty: [1]u8 = [0 as u8]
+    if !expect_gzip_fail(@empty[0], 0) { return false }
+    if !expect_zlib_fail(@empty[0], 0) { return false }
+
+    // Bad gzip flags + truncated FEXTRA
+    mut bad_gz: [20]u8
+    mut g: usize = 0
+    loop g < 20 { bad_gz[g] = 0 as u8; g += 1 }
+    bad_gz[0] = 0x1F as u8
+    bad_gz[1] = 0x8B as u8
+    bad_gz[2] = 0x08 as u8
+    bad_gz[3] = 0x04 as u8
+    bad_gz[10] = 0xFF as u8
+    bad_gz[11] = 0xFF as u8
+    if !expect_gzip_fail(@bad_gz[0], 20) { return false }
+
+    // Bad zlib header check bits
+    mut bad_zl: [12]u8
+    mut z: usize = 0
+    loop z < 12 { bad_zl[z] = 0 as u8; z += 1 }
+    bad_zl[0] = 0x78 as u8
+    bad_zl[1] = 0x02 as u8
+    bad_zl[2] = 0x03 as u8
+    if !expect_zlib_fail(@bad_zl[0], 12) { return false }
+
+    // Valid zlib header (0x78 0x01) with garbage deflate payload
+    bad_zl[1] = 0x01 as u8
+    bad_zl[2] = 0xFF as u8
+    bad_zl[3] = 0xFF as u8
+    if !expect_zlib_fail(@bad_zl[0], 12) { return false }
+
+    return true
+}
+
+act fuzz_encoding() -> bool {
+    let bad_b64: [5]string = ["", "A", "====", "ab!d", "abc=d"]
+    mut i: usize = 0
+    loop i < 5 {
+        let _r = base64_try_decode(bad_b64[i])
+        i += 1
+    }
+    let bad_hex: [5]string = ["", "a", "zz", "0g", "12345"]
+    mut j: usize = 0
+    loop j < 5 {
+        let _r = hex_try_decode(bad_hex[j])
+        j += 1
+    }
+    return true
+}
+
+act fuzz_patt() -> bool {
+    let bad_patts: [7]string = ["", "(unclosed", "[a-z", "\\", "*abc", "+", "(((a)))"]
+    mut i: usize = 0
+    loop i < 7 {
+        mut p = patt_comp(bad_patts[i])
+        let _m = patt_test(@p, "hello world 123")
+        i += 1
+    }
+
+    // Pathological ReDoS pattern must run in linear time under Thompson NFA
+    mut evil = patt_comp("(a+)+b")
+    let matched = patt_test(@evil, "aaaaaaaaaaaaaaaaaaaaaaaaaaaaac")
+    return !matched
+}
+
+act main() -> i32 {
+    if !fuzz_json() { println(slice_from_str("FAIL: fuzz std.json")); return 1 }
+    if !fuzz_http() { println(slice_from_str("FAIL: fuzz std.http")); return 1 }
+    if !fuzz_url() { println(slice_from_str("FAIL: fuzz std.url")); return 1 }
+    if !fuzz_csv() { println(slice_from_str("FAIL: fuzz std.csv")); return 1 }
+    if !fuzz_compress() { println(slice_from_str("FAIL: fuzz std.compress")); return 1 }
+    if !fuzz_encoding() { println(slice_from_str("FAIL: fuzz std.encoding")); return 1 }
+    if !fuzz_patt() { println(slice_from_str("FAIL: fuzz std.patt")); return 1 }
+    println(slice_from_str("PASS: stdlib adversarial fuzz corpus all tests passed"))
+    return 0
+}

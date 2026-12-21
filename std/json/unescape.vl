@@ -84,22 +84,26 @@ view act json_unescape(raw: StrSlice, dest: @u8, dest_cap: usize, out_len: @usiz
                 r_idx += 4
 
                 mut final_rune = code
+                if code >= 0xDC00 as u32 and code <= 0xDFFF as u32 {
+                    return false
+                }
                 if code >= 0xD800 as u32 and code <= 0xDBFF as u32 {
-                    if r_idx + 6 <= raw.len and raw.ptr[r_idx] == 92 as u8 and raw.ptr[r_idx + 1] == 117 as u8 {
-                        mut low_code: u32 = 0
-                        mut lk: usize = 0
-                        mut valid_low = true
-                        loop lk < 4 {
-                            let lhv = hex_digit_val(raw.ptr[r_idx + 2 + lk])
-                            if lhv < 0 { valid_low = false; break }
-                            low_code = (low_code << 4) | (lhv as u32)
-                            lk += 1
-                        }
-                        if valid_low and low_code >= 0xDC00 as u32 and low_code <= 0xDFFF as u32 {
-                            r_idx += 6
-                            final_rune = 0x10000 as u32 + (((code - 0xD800 as u32) << 10) | (low_code - 0xDC00 as u32))
-                        }
+                    if r_idx + 6 > raw.len or raw.ptr[r_idx] != 92 as u8 or raw.ptr[r_idx + 1] != 117 as u8 {
+                        return false
                     }
+                    mut low_code: u32 = 0
+                    mut lk: usize = 0
+                    loop lk < 4 {
+                        let lhv = hex_digit_val(raw.ptr[r_idx + 2 + lk])
+                        if lhv < 0 { return false }
+                        low_code = (low_code << 4) | (lhv as u32)
+                        lk += 1
+                    }
+                    if low_code < 0xDC00 as u32 or low_code > 0xDFFF as u32 {
+                        return false
+                    }
+                    r_idx += 6
+                    final_rune = 0x10000 as u32 + (((code - 0xD800 as u32) << 10) | (low_code - 0xDC00 as u32))
                 }
 
                 let written = utf8_encode_rune(final_rune, dest + w_idx, dest_cap - w_idx)

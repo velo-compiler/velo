@@ -62,6 +62,18 @@ def test_std_csv_stream_reader():
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "OK: std.csv stream reader tests passed" in res.stdout
 
+def test_std_csv_rfc4180_and_delimiters():
+    test_vl = REPO_ROOT / "std" / "tests" / "csv" / "rfc4180_delim_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env()
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "PASS: std.csv RFC 4180 and custom delimiter tests passed" in res.stdout
+
 def test_std_csv_streaming_1m_rows_bounded_memory(tmp_path):
     csv_file = REPO_ROOT / "scratch_1m_rows.csv"
     exe_file = tmp_path / "csv_1m.exe"
