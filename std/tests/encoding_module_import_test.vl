@@ -22,10 +22,26 @@ act main() -> i32 {
     assert_eq_str(hx, "74657374", "hex encode")
     assert_eq_str(hex_decode_str(hx), "test", "hex decode")
 
+    // Track 18: RFC 4648 Base64, Base32, and Hex validation hardening
+    assert_true(base64_is_valid("dGVzdA=="), "valid padded base64")
+    assert_true(base64_is_valid("dGVzdA"), "valid unpadded base64")
+    assert_true(!base64_is_valid("A"), "reject base64 len % 4 == 1")
+    assert_true(!base64_is_valid("=="), "reject all-padding base64")
+    assert_true(!base64_is_valid("A=="), "reject unaligned padded base64")
+
+    assert_true(base32_is_valid("ORSXG5A="), "valid padded base32")
+    assert_true(!base32_is_valid("A"), "reject base32 len % 8 == 1")
+    assert_true(!base32_is_valid("ABC"), "reject base32 len % 8 == 3")
+    assert_true(!base32_is_valid("======"), "reject all-padding base32")
+    assert_true(!base32_is_valid("OR="), "reject unaligned padded base32")
+
+    assert_true(hex_is_valid("74657374"), "valid hex")
+    assert_true(!hex_is_valid("abc"), "reject odd-length hex")
+
     if test_get_failed_asserts() != 0 {
         return 1
     }
 
-    io.println_str("PASS: std.encoding umbrella import all tests passed")
+    io.println_str("PASS: std.encoding umbrella + Track 18 hardening tests passed")
     return 0
 }

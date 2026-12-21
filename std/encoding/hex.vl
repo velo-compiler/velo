@@ -7,7 +7,7 @@ view let HEX_UPPER: string = "0123456789ABCDEF"
 
 // Encodes raw binary data into a hexadecimal string.
 view act hex_encode(data: @u8, len: usize, upper: bool) -> string {
-    if data == null or len == 0 { return "" }
+    if data == null or len == 0 or len > ((1 as usize) << 29) { return "" }
 
     let out_len = len * 2
     let out: @u8 = heap_alloc(out_len + 1)
@@ -20,8 +20,8 @@ view act hex_encode(data: @u8, len: usize, upper: bool) -> string {
     mut o: usize = 0
     loop i < len {
         let b = data[i]
-        out[o] = table[((b >> 4) & 0x0F) as usize]
-        out[o + 1] = table[(b & 0x0F) as usize]
+        out[o] = table[ ((b >> 4) & 0x0F) as usize]
+        out[o + 1] = table[ (b & 0x0F) as usize]
         i += 1
         o += 2
     }
@@ -77,6 +77,7 @@ view act hex_decode(s: string, out_len: @usize) -> @u8 {
     if in_len == 0 or (in_len % 2) != 0 {
         if out_len != null { out_len[0] = 0 }
         let empty_buf: @u8 = heap_alloc(1)
+        if empty_buf == null { return null }
         empty_buf[0] = 0 as u8
         return empty_buf
     }

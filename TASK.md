@@ -309,12 +309,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 18: `std/encoding` RFC 4648 Validation, Overflow & OOM Hardening
 
-- [ ] **T18.1 — Base64, Base32, and Hex RFC 4648 length/padding & OOM guards**
+- [x] **T18.1 — Base64, Base32, and Hex RFC 4648 length/padding & OOM guards**
   - **Files:** `std/encoding/base64.vl`, `std/encoding/base32.vl`, `std/encoding/hex.vl`
   - **Scope:** Reject impossible RFC 4648 lengths and malformed padding in `base64_is_valid` and `base32_is_valid`, add `null` checks on `heap_alloc(1)` in `base64_decode`/`base32_decode`/`hex_decode`, and guard encoder output sizes against overflow.
   - **Acceptance:** Invalid RFC 4648 lengths/padding are rejected and OOM/overflow paths fail cleanly.
 
-- [ ] **T18.2 — `std/encoding` hardening regression tests**
+- [x] **T18.2 — `std/encoding` hardening regression tests**
   - **Files:** `std/tests/encoding_module_import_test.vl`
   - **Scope:** Add regression assertions for impossible Base64/Base32 lengths, malformed padding, and hex decode boundaries.
   - **Acceptance:** All encoding tests pass `velo.exe check` and `velo.exe emit-c`.

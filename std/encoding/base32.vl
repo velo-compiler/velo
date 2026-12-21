@@ -5,7 +5,7 @@ view let B32_ALPHABET: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"
 
 // Encodes raw binary data into an RFC 4648 Base32 string with padding.
 view act base32_encode(data: @u8, len: usize) -> string {
-    if data == null or len == 0 { return "" }
+    if data == null or len == 0 or len > ((1 as usize) << 28) { return "" }
 
     let full_blocks = len / 5
     let remainder = len % 5
@@ -31,14 +31,14 @@ view act base32_encode(data: @u8, len: usize) -> string {
         let b4 = data[in_idx + 4] as u64
         let block = (b0 << 32) | (b1 << 24) | (b2 << 16) | (b3 << 8) | b4
 
-        out[out_idx]     = B32_ALPHABET[((block >> 35) & 0x1F) as usize]
-        out[out_idx + 1] = B32_ALPHABET[((block >> 30) & 0x1F) as usize]
-        out[out_idx + 2] = B32_ALPHABET[((block >> 25) & 0x1F) as usize]
-        out[out_idx + 3] = B32_ALPHABET[((block >> 20) & 0x1F) as usize]
-        out[out_idx + 4] = B32_ALPHABET[((block >> 15) & 0x1F) as usize]
-        out[out_idx + 5] = B32_ALPHABET[((block >> 10) & 0x1F) as usize]
-        out[out_idx + 6] = B32_ALPHABET[((block >> 5)  & 0x1F) as usize]
-        out[out_idx + 7] = B32_ALPHABET[(block         & 0x1F) as usize]
+        out[out_idx] = B32_ALPHABET[ ((block >> 35) & 0x1F) as usize]
+        out[out_idx + 1] = B32_ALPHABET[ ((block >> 30) & 0x1F) as usize]
+        out[out_idx + 2] = B32_ALPHABET[ ((block >> 25) & 0x1F) as usize]
+        out[out_idx + 3] = B32_ALPHABET[ ((block >> 20) & 0x1F) as usize]
+        out[out_idx + 4] = B32_ALPHABET[ ((block >> 15) & 0x1F) as usize]
+        out[out_idx + 5] = B32_ALPHABET[ ((block >> 10) & 0x1F) as usize]
+        out[out_idx + 6] = B32_ALPHABET[ ((block >> 5) & 0x1F) as usize]
+        out[out_idx + 7] = B32_ALPHABET[ (block & 0x1F) as usize]
 
         in_idx += 5
         out_idx += 8
@@ -48,8 +48,8 @@ view act base32_encode(data: @u8, len: usize) -> string {
     if remainder == 1 {
         let b0 = data[in_idx] as u64
         let block = b0 << 32
-        out[out_idx]     = B32_ALPHABET[((block >> 35) & 0x1F) as usize]
-        out[out_idx + 1] = B32_ALPHABET[((block >> 30) & 0x1F) as usize]
+        out[out_idx] = B32_ALPHABET[ ((block >> 35) & 0x1F) as usize]
+        out[out_idx + 1] = B32_ALPHABET[ ((block >> 30) & 0x1F) as usize]
         out[out_idx + 2] = '=' as u8
         out[out_idx + 3] = '=' as u8
         out[out_idx + 4] = '=' as u8
@@ -61,10 +61,10 @@ view act base32_encode(data: @u8, len: usize) -> string {
         let b0 = data[in_idx] as u64
         let b1 = data[in_idx + 1] as u64
         let block = (b0 << 32) | (b1 << 24)
-        out[out_idx]     = B32_ALPHABET[((block >> 35) & 0x1F) as usize]
-        out[out_idx + 1] = B32_ALPHABET[((block >> 30) & 0x1F) as usize]
-        out[out_idx + 2] = B32_ALPHABET[((block >> 25) & 0x1F) as usize]
-        out[out_idx + 3] = B32_ALPHABET[((block >> 20) & 0x1F) as usize]
+        out[out_idx] = B32_ALPHABET[ ((block >> 35) & 0x1F) as usize]
+        out[out_idx + 1] = B32_ALPHABET[ ((block >> 30) & 0x1F) as usize]
+        out[out_idx + 2] = B32_ALPHABET[ ((block >> 25) & 0x1F) as usize]
+        out[out_idx + 3] = B32_ALPHABET[ ((block >> 20) & 0x1F) as usize]
         out[out_idx + 4] = '=' as u8
         out[out_idx + 5] = '=' as u8
         out[out_idx + 6] = '=' as u8
@@ -75,11 +75,11 @@ view act base32_encode(data: @u8, len: usize) -> string {
         let b1 = data[in_idx + 1] as u64
         let b2 = data[in_idx + 2] as u64
         let block = (b0 << 32) | (b1 << 24) | (b2 << 16)
-        out[out_idx]     = B32_ALPHABET[((block >> 35) & 0x1F) as usize]
-        out[out_idx + 1] = B32_ALPHABET[((block >> 30) & 0x1F) as usize]
-        out[out_idx + 2] = B32_ALPHABET[((block >> 25) & 0x1F) as usize]
-        out[out_idx + 3] = B32_ALPHABET[((block >> 20) & 0x1F) as usize]
-        out[out_idx + 4] = B32_ALPHABET[((block >> 15) & 0x1F) as usize]
+        out[out_idx] = B32_ALPHABET[ ((block >> 35) & 0x1F) as usize]
+        out[out_idx + 1] = B32_ALPHABET[ ((block >> 30) & 0x1F) as usize]
+        out[out_idx + 2] = B32_ALPHABET[ ((block >> 25) & 0x1F) as usize]
+        out[out_idx + 3] = B32_ALPHABET[ ((block >> 20) & 0x1F) as usize]
+        out[out_idx + 4] = B32_ALPHABET[ ((block >> 15) & 0x1F) as usize]
         out[out_idx + 5] = '=' as u8
         out[out_idx + 6] = '=' as u8
         out[out_idx + 7] = '=' as u8
@@ -90,13 +90,13 @@ view act base32_encode(data: @u8, len: usize) -> string {
         let b2 = data[in_idx + 2] as u64
         let b3 = data[in_idx + 3] as u64
         let block = (b0 << 32) | (b1 << 24) | (b2 << 16) | (b3 << 8)
-        out[out_idx]     = B32_ALPHABET[((block >> 35) & 0x1F) as usize]
-        out[out_idx + 1] = B32_ALPHABET[((block >> 30) & 0x1F) as usize]
-        out[out_idx + 2] = B32_ALPHABET[((block >> 25) & 0x1F) as usize]
-        out[out_idx + 3] = B32_ALPHABET[((block >> 20) & 0x1F) as usize]
-        out[out_idx + 4] = B32_ALPHABET[((block >> 15) & 0x1F) as usize]
-        out[out_idx + 5] = B32_ALPHABET[((block >> 10) & 0x1F) as usize]
-        out[out_idx + 6] = B32_ALPHABET[((block >> 5)  & 0x1F) as usize]
+        out[out_idx] = B32_ALPHABET[ ((block >> 35) & 0x1F) as usize]
+        out[out_idx + 1] = B32_ALPHABET[ ((block >> 30) & 0x1F) as usize]
+        out[out_idx + 2] = B32_ALPHABET[ ((block >> 25) & 0x1F) as usize]
+        out[out_idx + 3] = B32_ALPHABET[ ((block >> 20) & 0x1F) as usize]
+        out[out_idx + 4] = B32_ALPHABET[ ((block >> 15) & 0x1F) as usize]
+        out[out_idx + 5] = B32_ALPHABET[ ((block >> 10) & 0x1F) as usize]
+        out[out_idx + 6] = B32_ALPHABET[ ((block >> 5) & 0x1F) as usize]
         out[out_idx + 7] = '=' as u8
         out_idx += 8
     }
@@ -146,6 +146,11 @@ view act base32_is_valid(s: string) -> bool {
         }
         i += 1
     }
+    let data_len = len - pad_count
+    if data_len == 0 { return false }
+    if pad_count > 0 and (len % 8) != 0 { return false }
+    let rem = data_len % 8
+    if rem == 1 or rem == 3 or rem == 6 { return false }
     return true
 }
 
@@ -160,6 +165,7 @@ view act base32_decode(s: string, out_len: @usize) -> @u8 {
     if in_len == 0 {
         if out_len != null { out_len[0] = 0 }
         let empty_buf: @u8 = heap_alloc(1)
+        if empty_buf == null { return null }
         empty_buf[0] = 0 as u8
         return empty_buf
     }
