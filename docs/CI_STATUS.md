@@ -18,9 +18,10 @@ entry is not an Actions run URL, or when the cited commit is not an ancestor of
 | `deps-lock` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
 | `windows-gcc` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
 | `windows-msvc` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
+| `linux-gcc` | https://github.com/velo-compiler/velo/actions/runs/50833051619 | `8cb17bb` | 2026-12-21 |
 | `clean-checkout` | https://github.com/velo-compiler/velo/actions/runs/50542034523 | `ea3451c` | 2026-12-20 |
 
-Observed run #42 job durations on `windows-2022` (33m 25s total wall-clock): `fast` 29s, `deps-lock` 5m 14s, `windows-gcc` 22m 13s, `windows-msvc` 20m 12s, `clean-checkout` 33m 0s.
+Observed run #42 job durations on `windows-2022` (33m 25s total wall-clock): `fast` 29s, `deps-lock` 5m 14s, `windows-gcc` 22m 13s, `windows-msvc` 20m 12s, `clean-checkout` 33m 0s. `linux-gcc` was onboarded in run `50833051619` (`8cb17bb`, 3,000 passed; `os_get_cwd` arena fix follows immediately).
 
 ## Lanes
 

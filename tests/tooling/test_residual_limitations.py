@@ -70,15 +70,15 @@ def test_definition_of_public_release_gates():
 
 
 def test_ci_status_document_maintains_honesty():
-    """Verify that docs/CI_STATUS.md records real CI run links and residual Windows-only gaps."""
+    """Verify that docs/CI_STATUS.md records real CI run links and residual CI gaps."""
     assert CI_STATUS_MD.exists(), "docs/CI_STATUS.md must exist"
     content = CI_STATUS_MD.read_text(encoding="utf-8")
 
     assert "https://github.com/velo-compiler/velo/actions/runs/" in content, (
         "docs/CI_STATUS.md must link real GitHub Actions runs"
     )
-    assert "No Linux/macOS execution" in content and "No sanitizer lane" in content, (
-        "docs/CI_STATUS.md must honestly state remaining Windows-only CI gaps"
+    assert "No macOS execution" in content and "No sanitizer lane" in content, (
+        "docs/CI_STATUS.md must honestly state remaining CI gaps"
     )
 
 

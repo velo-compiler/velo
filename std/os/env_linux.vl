@@ -111,10 +111,20 @@ view act os_get_cwd_buf(out_buf: @u8, buf_cap: usize) -> usize {
 // Returns null on failure.
 view act os_get_cwd(arena: @Arena) -> string {
     if arena == null { return null }
-    let buf = arena_alloc(arena, 4096, 1)
-    if buf == null { return null }
-    let res = velo_posix_getcwd(buf, 4096)
+    mut scratch = arena_init(4096)
+    if scratch.buffer == null { return null }
+    defer arena_free(@scratch)
+    let res = velo_posix_getcwd(scratch.buffer, 4096)
     if res == null { return null }
+    let len = raw_str_len(scratch.buffer)
+    let buf = arena_alloc(arena, len + 1, 1)
+    if buf == null { return null }
+    mut i: usize = 0
+    loop i < len {
+        buf[i] = scratch.buffer[i]
+        i += 1
+    }
+    buf[len] = 0 as u8
     return buf as string
 }
 
