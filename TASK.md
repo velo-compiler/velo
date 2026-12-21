@@ -38,22 +38,22 @@ Currently only `std/fs/try_ops.vl` and `std/os/try_ops.vl` expose composable `T 
 
 Upgrade `std.net` and `std.http` from basic request/response helpers into resilient, production-capable server and client primitives.
 
-- [ ] **T2.1 — Socket options & clean shutdown in `std/net`**
+- [x] **T2.1 — Socket options & clean shutdown in `std/net`**
   - **Files:** `std/net/socket_linux.vl`, `std/net/socket_windows.vl`, `std/net/socket_macos.vl`, `std/net/tcp.vl`, `tests/stdlib/test_std_net.py`
   - **Scope:** Expose `tcp_set_nodelay(sock, bool)`, `tcp_set_reuseaddr(sock, bool)`, `tcp_set_read_timeout(sock, ms)`, `tcp_set_write_timeout(sock, ms)`, and `tcp_shutdown_write(sock)`.
   - **Acceptance:** Read timeout test verifies a stalled peer times out cleanly with `ErrorKind.Timeout` on both Windows and Linux.
 
-- [ ] **T2.2 — IPv6 (`AF_INET6`) support in `std/net`**
+- [x] **T2.2 — IPv6 (`AF_INET6`) support in `std/net`**
   - **Files:** `std/net/addr.vl`, `std/net/types_*.vl`, `std/net/socket_*.vl`, `std/net/dns_*.vl`, `tests/stdlib/test_std_net.py`
   - **Scope:** Support IPv6 address parsing (`::1`, `[::1]:8080`), dual-stack/IPv6 TCP listen & connect, and `AAAA` DNS resolution.
   - **Acceptance:** Loopback IPv6 (`[::1]`) listen/connect/echo test passes on Linux and Windows.
 
-- [ ] **T2.3 — HTTP/1.1 keep-alive & chunked transfer encoding in `std/http`**
+- [x] **T2.3 — HTTP/1.1 keep-alive & chunked transfer encoding in `std/http`**
   - **Files:** `std/http/request.vl`, `std/http/response.vl`, `std/http/server.vl`, `std/http/client.vl`, `tests/stdlib/test_std_http.py`
   - **Scope:** Support `Transfer-Encoding: chunked` decoding (requests + responses) and encoding, plus `Connection: keep-alive` connection reuse across multiple requests on one TCP stream.
   - **Acceptance:** Client sends 3 sequential HTTP/1.1 requests over one persistent connection and exchanges chunked bodies cleanly.
 
-- [ ] **T2.4 — Request limits, timeouts, query/form parsing, and lightweight router in `std/http`**
+- [x] **T2.4 — Request limits, timeouts, query/form parsing, and lightweight router in `std/http`**
   - **Files:** `std/http/router.vl` (new), `std/http/url.vl`, `std/http/server.vl`, `std/http.vl`, `tests/stdlib/test_std_http.py`
   - **Scope:**
     - Enforce configurable `max_header_bytes` (default 16 KB) and `max_body_bytes` (default 10 MB), returning `413 Payload Too Large` / `431 Request Header Fields Too Large` instead of OOMing.

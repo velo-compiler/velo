@@ -97,6 +97,7 @@
 #include <signal.h>
 #include <poll.h>
 #include <errno.h>
+#include <sys/time.h>
 #include <pthread.h>
 // Phase 70 / Task 70.2: _NSGetExecutablePath is the only supported way to ask
 // a macOS process where its own binary lives; /proc/self/exe does not exist there.
@@ -204,6 +205,18 @@ static inline int32_t velo_posix_fcntl(int32_t fd, int32_t cmd, int32_t arg) {
 }
 static inline int32_t velo_posix_setsockopt(int32_t s, int32_t level, int32_t optname, int32_t* optval, uint32_t optlen) {
     return (int32_t)setsockopt((int)s, (int)level, (int)optname, (const void*)optval, (socklen_t)optlen);
+}
+static inline int32_t velo_posix_set_timeout(int32_t s, int32_t optname, uint32_t timeout_ms) {
+    struct timeval tv;
+    tv.tv_sec = (time_t)(timeout_ms / 1000u);
+    tv.tv_usec = (suseconds_t)((timeout_ms % 1000u) * 1000u);
+    return (int32_t)setsockopt((int)s, SOL_SOCKET, (int)optname, (const void*)&tv, (socklen_t)sizeof(tv));
+}
+static inline int32_t velo_posix_shutdown(int32_t s, int32_t how) {
+    return (int32_t)shutdown((int)s, (int)how);
+}
+static inline int32_t velo_posix_last_errno(void) {
+    return (int32_t)errno;
 }
 static inline int32_t velo_posix_connect(int32_t s, void* name, uint32_t namelen) {
     return (int32_t)connect((int)s, (const struct sockaddr*)name, (socklen_t)namelen);

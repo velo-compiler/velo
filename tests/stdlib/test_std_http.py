@@ -190,3 +190,191 @@ def test_std_http_try_ops():
     assert "OK: std.http.try_ops tests passed" in res.stdout
 
 
+def test_std_http_router_query_chunked():
+    test_vl = REPO_ROOT / "std" / "tests" / "http" / "router_query_chunked_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env(),
+        timeout=30,
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "OK: std.http router, query & chunked tests passed" in res.stdout
+
+
+def test_std_http_keepalive_and_chunked_e2e(tmp_path):
+    """T2.3: Client sends 3 sequential HTTP/1.1 requests over ONE persistent connection including chunked response."""
+    import socket
+    import threading
+
+    connections = []
+
+    srv = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    srv.bind(("127.0.0.1", 0))
+    port = srv.getsockname()[1]
+    srv.listen(4)
+
+    def ka_server():
+        try:
+            conn, _ = srv.accept()
+            connections.append(1)
+            for idx in range(3):
+                data = b""
+                while b"\r\n\r\n" not in data:
+                    chunk = conn.recv(4096)
+                    if not chunk:
+                        break
+                    data += chunk
+                if not data:
+                    break
+                if idx == 0:
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\nConnection: keep-alive\r\n\r\nfirst")
+                elif idx == 1:
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nContent-Length: 6\r\nConnection: keep-alive\r\n\r\nsecond")
+                else:
+                    conn.sendall(b"HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\nConnection: close\r\n\r\n5\r\nthird\r\n6\r\n-chunk\r\n0\r\n\r\n")
+            conn.close()
+        except Exception:
+            pass
+        finally:
+            srv.close()
+
+    t = threading.Thread(target=ka_server, daemon=True)
+    t.start()
+
+    src = tmp_path / "keepalive_e2e.vl"
+    src.write_text(
+        f"""use std.io
+use std.http
+
+act main() -> i32 {{
+    let c_res = http_conn_open("127.0.0.1", {port} as u16)
+    if not c_res.ok {{ return 1 }}
+    let conn = c_res.val
+
+    let r1 = http_conn_get(conn, "/one")
+    if not r1.ok or r1.val.body != "first" {{ http_conn_close(conn); return 2 }}
+
+    let r2 = http_conn_post(conn, "/two", "text/plain", "hi")
+    if not r2.ok or r2.val.body != "second" {{ http_conn_close(conn); return 3 }}
+
+    let r3 = http_conn_get(conn, "/three")
+    if not r3.ok or r3.val.body != "third-chunk" {{ http_conn_close(conn); return 4 }}
+
+    if conn.requests_sent != 3 {{ http_conn_close(conn); return 5 }}
+    http_conn_close(conn)
+    println_str("OK: http keep-alive 3-request e2e passed")
+    return 0
+}}
+""",
+        encoding="utf-8",
+    )
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(src)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env(),
+        timeout=30,
+    )
+    assert res.returncode == 0, f"run failed ({res.returncode}):\n{res.stdout}\n{res.stderr}"
+    assert "OK: http keep-alive 3-request e2e passed" in res.stdout
+    assert len(connections) == 1
+
+
+def test_std_http_server_limits_431_and_413(tmp_path):
+    """T2.4: Oversized headers return 431 and oversized bodies return 413 cleanly."""
+    import socket
+    import threading
+
+    # Serve two raw client payloads to a Velo server with tight limits (128B header, 32B body)
+    srv_ready = threading.Event()
+    port_box = []
+    client_results = []
+
+    def raw_client():
+        srv_ready.wait(timeout=10)
+        port = port_box[0]
+        # 1. Oversized header -> expect 431
+        s1 = socket.create_connection(("127.0.0.1", port), timeout=5)
+        s1.sendall(b"GET / HTTP/1.1\r\nX-Big: " + (b"A" * 200) + b"\r\n\r\n")
+        client_results.append(s1.recv(1024).decode("ascii", errors="replace"))
+        s1.close()
+        # 2. Oversized body -> expect 413
+        s2 = socket.create_connection(("127.0.0.1", port), timeout=5)
+        s2.sendall(b"POST /up HTTP/1.1\r\nContent-Length: 200\r\n\r\n" + (b"B" * 200))
+        client_results.append(s2.recv(1024).decode("ascii", errors="replace"))
+        s2.close()
+
+    # Pick a free port
+    probe = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    probe.bind(("127.0.0.1", 0))
+    free_port = probe.getsockname()[1]
+    probe.close()
+    port_box.append(free_port)
+
+    src = tmp_path / "limits_server.vl"
+    src.write_text(
+        f"""use std.io
+use std.net
+use std.http
+
+act main() -> i32 {{
+    let srv = http_server_listen("127.0.0.1", {free_port} as u16)
+    if srv == null {{ return 1 }}
+    println_str("READY")
+    mut lim = HttpServerLimits {{ max_header_bytes: 128, max_body_bytes: 32, read_timeout_ms: 2000 as u32 }}
+    mut handled: i32 = 0
+    loop handled < 2 {{
+        let client = tcp_accept(srv.listener)
+        if client == null {{ break }}
+        mut req = http_request_make("GET", "/")
+        mut err_status: u16 = 0 as u16
+        if not http_server_read_request(client, @lim, @req, @err_status) {{
+            if err_status != (0 as u16) {{
+                http_respond_text(client, err_status, "limit exceeded")
+            }} else {{
+                tcp_close(client)
+            }}
+        }} else {{
+            http_respond_text(client, 200 as u16, "ok")
+            http_request_free(@req)
+        }}
+        handled += 1
+    }}
+    http_server_close(srv)
+    return 0
+}}
+""",
+        encoding="utf-8",
+    )
+
+    t = threading.Thread(target=raw_client, daemon=True)
+    t.start()
+    proc = subprocess.Popen(
+        [str(VELO_EXE), "run", str(src)],
+        cwd=str(REPO_ROOT),
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env(),
+    )
+    try:
+        line = proc.stdout.readline()
+        assert "READY" in line
+        srv_ready.set()
+        out, err = proc.communicate(timeout=20)
+        t.join(timeout=5)
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+
+    assert proc.returncode == 0, f"server failed ({proc.returncode}): {err}"
+    assert len(client_results) == 2
+    assert "431" in client_results[0], f"Expected 431, got: {client_results[0]}"
+    assert "413" in client_results[1], f"Expected 413, got: {client_results[1]}"
+
+
+

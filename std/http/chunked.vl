@@ -1,0 +1,134 @@
+// std.http.chunked — RFC 9112 HTTP/1.1 Transfer-Encoding: chunked codec.
+use "../mem/heap.vl"
+
+// Returns true if Transfer-Encoding value matches "chunked" (ASCII case-insensitive).
+view act http_is_chunked_te(te: string) -> bool {
+    if te == null { return false }
+    let n = str.len(te)
+    if n != 7 { return false }
+    let target = "chunked"
+    mut i: usize = 0
+    loop i < 7 {
+        mut c = te[i]
+        if c >= 'A' as u8 and c <= 'Z' as u8 { c = c + (32 as u8) }
+        if c != target[i] { return false }
+        i += 1
+    }
+    return true
+}
+
+// Decodes an HTTP/1.1 Transfer-Encoding: chunked payload into out_body.
+view act http_decode_chunked_body(raw: string, out_body: @string) -> bool {
+    if raw == null or out_body == null { return false }
+    let total = str.len(raw)
+    mut buf: @u8 = heap_alloc(total + 1)
+    if buf == null { return false }
+    mut pos: usize = 0
+    mut out_len: usize = 0
+    loop pos < total {
+        mut chunk_size: usize = 0
+        mut digits: usize = 0
+        loop pos < total {
+            let c = raw[pos]
+            mut d: usize = 16
+            if c >= '0' as u8 and c <= '9' as u8 { d = (c - ('0' as u8)) as usize }
+            else if c >= 'a' as u8 and c <= 'f' as u8 { d = 10 + ((c - ('a' as u8)) as usize) }
+            else if c >= 'A' as u8 and c <= 'F' as u8 { d = 10 + ((c - ('A' as u8)) as usize) }
+            else { break }
+            if chunk_size > (total / 16) + 1 { heap_free(buf); return false }
+            chunk_size = chunk_size * 16 + d
+            digits += 1
+            pos += 1
+        }
+        if digits == 0 { heap_free(buf); return false }
+        // Skip optional chunk extensions until LF
+        loop pos < total and raw[pos] != '\n' as u8 { pos += 1 }
+        if pos >= total { heap_free(buf); return false }
+        pos += 1
+        if chunk_size == 0 {
+            buf[out_len] = 0 as u8
+            out_body.@ = buf as string
+            return true
+        }
+        if chunk_size > total - pos or out_len + chunk_size > total { heap_free(buf); return false }
+        mut ci: usize = 0
+        loop ci < chunk_size { buf[out_len] = raw[pos]; out_len += 1; pos += 1; ci += 1 }
+        if pos < total and raw[pos] == '\r' as u8 { pos += 1 }
+        if pos >= total or raw[pos] != '\n' as u8 { heap_free(buf); return false }
+        pos += 1
+    }
+    heap_free(buf)
+    return false
+}
+
+// Writes `val` as lowercase hexadecimal into `buf` at `pos`, returning new `pos`.
+act http_write_hex_into(buf: @u8, pos: usize, val: usize) -> usize {
+    let hex = "0123456789abcdef"
+    if val == 0 {
+        buf[pos] = '0' as u8
+        return pos + 1
+    }
+    mut tmp: [20]u8
+    mut count: usize = 0
+    mut n = val
+    loop n > 0 {
+        tmp[count] = hex[n & 15]
+        count += 1
+        n = n >> 4
+    }
+    mut p = pos
+    mut i = count
+    loop i > 0 {
+        i -= 1
+        buf[p] = tmp[i]
+        p += 1
+    }
+    return p
+}
+
+// Encodes `body` into an HTTP/1.1 Transfer-Encoding: chunked wire payload.
+// `chunk_size` controls the max bytes per chunk (defaults to 4096 when 0).
+view act http_encode_chunked_body(body: string, chunk_size: usize) -> string {
+    mut b = body
+    if b == null { b = "" }
+    let total = str.len(b)
+    if total == 0 {
+        mut z: @u8 = heap_alloc(6)
+        if z == null { return "0\r\n\r\n" }
+        z[0] = '0' as u8; z[1] = '\r' as u8; z[2] = '\n' as u8
+        z[3] = '\r' as u8; z[4] = '\n' as u8; z[5] = 0 as u8
+        return z as string
+    }
+    mut csz = chunk_size
+    if csz == 0 { csz = 4096 }
+    let num_chunks = (total + csz - 1) / csz
+    let cap = total + num_chunks * 24 + 16
+    mut out: @u8 = heap_alloc(cap)
+    if out == null { return "" }
+
+    mut pos: usize = 0
+    mut offset: usize = 0
+    loop offset < total {
+        mut n = total - offset
+        if n > csz { n = csz }
+        pos = http_write_hex_into(out, pos, n)
+        out[pos] = '\r' as u8; pos += 1
+        out[pos] = '\n' as u8; pos += 1
+        mut i: usize = 0
+        loop i < n {
+            out[pos] = b[offset + i]
+            pos += 1
+            i += 1
+        }
+        out[pos] = '\r' as u8; pos += 1
+        out[pos] = '\n' as u8; pos += 1
+        offset += n
+    }
+    out[pos] = '0' as u8; pos += 1
+    out[pos] = '\r' as u8; pos += 1
+    out[pos] = '\n' as u8; pos += 1
+    out[pos] = '\r' as u8; pos += 1
+    out[pos] = '\n' as u8; pos += 1
+    out[pos] = 0 as u8
+    return out as string
+}

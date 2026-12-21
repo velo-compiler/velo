@@ -1,0 +1,69 @@
+// T2.3 & T2.4 unit test — verifies chunked codec, query/form parsing, and zero-regex path router.
+use std.io
+use std.http
+
+act main() -> i32 {
+    // 1. Chunked encoding + decoding round-trip
+    let encoded = http_encode_chunked_body("Hello Velo Chunked World!", 6)
+    mut decoded: string = ""
+    if not http_decode_chunked_body(encoded, @decoded) { return 1 }
+    if decoded != "Hello Velo Chunked World!" { return 2 }
+
+    let empty_enc = http_encode_chunked_body("", 4)
+    mut empty_dec: string = "nonempty"
+    if not http_decode_chunked_body(empty_enc, @empty_dec) { return 3 }
+    if empty_dec != "" { return 4 }
+
+    // 2. Chunked HTTP request parsing + CL/TE smuggling guard
+    let chunked_req_raw = "POST /items HTTP/1.1\r\nHost: localhost\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n6\r\n world\r\n0\r\n\r\n"
+    mut req = http_parse_request(chunked_req_raw)
+    if req.method != "POST" or req.body != "hello world" or req.content_length != 11 { return 5 }
+    http_request_free(@req)
+
+    let smuggle_raw = "POST /items HTTP/1.1\r\nHost: localhost\r\nContent-Length: 5\r\nTransfer-Encoding: chunked\r\n\r\n5\r\nhello\r\n0\r\n\r\n"
+    mut bad_req = http_parse_request(smuggle_raw)
+    if bad_req.method != "INVALID" { return 6 }
+    http_request_free(@bad_req)
+
+    // 3. Percent-decoded query string & form-urlencoded parsing
+    mut q = http_parse_query("?page=2&q=hello%20world+velo&tag=a%2Bb")
+    if http_params_get(@q, "page") != "2" { return 7 }
+    if http_params_get(@q, "q") != "hello world velo" { return 8 }
+    if http_params_get(@q, "tag") != "a+b" { return 9 }
+    http_params_free(@q)
+
+    mut form = http_parse_form("user=alice%40velo&role=lead+dev")
+    if http_params_get(@form, "user") != "alice@velo" { return 10 }
+    if http_params_get(@form, "role") != "lead dev" { return 11 }
+    http_params_free(@form)
+
+    // 4. Zero-regex path router (static + named params + query stripping)
+    mut router = http_router_new()
+    http_router_add(@router, "GET", "/health", 1)
+    http_router_add(@router, "GET", "/users/:id/posts/:pid", 2)
+    http_router_add(@router, "POST", "/users/:id", 3)
+    http_router_add(@router, "*", "/status", 4)
+
+    mut m1 = http_router_match(@router, "GET", "/health")
+    if not m1.matched or m1.route_id != 1 { return 12 }
+    http_route_match_free(@m1)
+
+    mut m2 = http_router_match(@router, "GET", "/users/42/posts/99?sort=desc")
+    if not m2.matched or m2.route_id != 2 { return 13 }
+    if http_params_get(@m2.params, "id") != "42" { return 14 }
+    if http_params_get(@m2.params, "pid") != "99" { return 15 }
+    http_route_match_free(@m2)
+
+    mut m3 = http_router_match(@router, "DELETE", "/users/42")
+    if m3.matched { return 16 }
+    http_route_match_free(@m3)
+
+    mut m4 = http_router_match(@router, "PUT", "/status")
+    if not m4.matched or m4.route_id != 4 { return 17 }
+    http_route_match_free(@m4)
+
+    http_router_free(@router)
+
+    println_str("OK: std.http router, query & chunked tests passed")
+    return 0
+}

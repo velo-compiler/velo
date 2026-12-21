@@ -3,6 +3,7 @@ use "../error.vl"
 use "../mem/ops.vl"
 use "types.vl"
 use "addr.vl"
+use "socket.vl"
 use "dns.vl"
 use "tcp.vl"
 use "udp.vl"
@@ -12,8 +13,8 @@ view act tcp_try_listen(ip: string, port: u16) -> @TcpListener or Error {
     if ip == null or raw_str_len(ip as @u8) == 0 {
         fail error_with_kind(ErrorKind.InvalidInput, 22, "empty TCP listen address")
     }
-    if not is_numeric_ipv4(ip) {
-        fail error_with_kind(ErrorKind.InvalidInput, 22, "invalid IPv4 listen address: {ip}")
+    if not is_numeric_ipv4(ip) and not is_numeric_ipv6(ip) {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "invalid IP listen address: {ip}")
     }
     let listener = tcp_listen(ip, port)
     if listener == null {
@@ -56,6 +57,9 @@ view act tcp_try_read(stream: @TcpStream, buf: @u8, max_len: usize) -> i32 or Er
     }
     let n = tcp_read(stream, buf, max_len)
     if n < 0 {
+        if socket_last_error_is_timeout() {
+            fail error_with_kind(ErrorKind.Timeout, 110, "TCP read timed out")
+        }
         fail error_with_kind(ErrorKind.Network, 104, "TCP read failed")
     }
     return n
@@ -68,6 +72,9 @@ view act tcp_try_write(stream: @TcpStream, buf: @u8, len: usize) -> i32 or Error
     }
     let n = tcp_write(stream, buf, len)
     if n < 0 {
+        if socket_last_error_is_timeout() {
+            fail error_with_kind(ErrorKind.Timeout, 110, "TCP write timed out")
+        }
         fail error_with_kind(ErrorKind.Network, 32, "TCP write failed")
     }
     return n
@@ -80,6 +87,9 @@ view act tcp_try_write_str(stream: @TcpStream, text: string) -> i32 or Error {
     }
     let n = tcp_write_str(stream, text)
     if n < 0 {
+        if socket_last_error_is_timeout() {
+            fail error_with_kind(ErrorKind.Timeout, 110, "TCP string write timed out")
+        }
         fail error_with_kind(ErrorKind.Network, 32, "TCP string write failed")
     }
     return n
@@ -108,6 +118,18 @@ view act dns_try_resolve(host: string) -> string or Error {
     let res = net_lookup(host)
     if not res.ok {
         fail error_with_kind(ErrorKind.Network, 101, "DNS resolution failed for {host}: {res.err}")
+    }
+    return res.val
+}
+
+// Resolves a hostname to an IPv6 (AAAA) address via DNS, returning `string or Error`.
+view act dns_try_resolve_ipv6(host: string) -> string or Error {
+    if host == null or raw_str_len(host as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty hostname for IPv6 DNS lookup")
+    }
+    let res = net_lookup_ipv6(host)
+    if not res.ok {
+        fail error_with_kind(ErrorKind.Network, 101, "IPv6 DNS resolution failed for {host}: {res.err}")
     }
     return res.val
 }

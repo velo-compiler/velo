@@ -1,0 +1,157 @@
+// std.http.router — Zero-regex HTTP path router supporting static routes and :param segments (T2.4).
+use "../mem/heap.vl"
+use "url.vl"
+
+view data HttpRoute {
+    method: string
+    pattern: string
+    route_id: i32
+}
+
+view data HttpRouteMatch {
+    matched: bool
+    route_id: i32
+    params: HttpParamMap
+}
+
+view data HttpRouter {
+    routes: @HttpRoute
+    count: usize
+    cap: usize
+}
+
+// Creates a new empty HTTP router.
+view act http_router_new() -> HttpRouter {
+    let cap: usize = 16
+    let ptr = heap_alloc(cap * sizeof(HttpRoute)) as @HttpRoute
+    return HttpRouter {
+        routes: ptr,
+        count: 0,
+        cap: if ptr != null { cap } else { 0 as usize },
+    }
+}
+
+// Registers a route with HTTP `method` (or "*" for any method), path `pattern` (e.g. "/users/:id/posts/:pid"), and `route_id`.
+view act http_router_add(r: @HttpRouter, method: string, pattern: string, route_id: i32) -> bool {
+    if r == null or method == null or pattern == null { return false }
+    if r.count >= r.cap {
+        let new_cap = if r.cap == 0 { 16 as usize } else { r.cap * 2 }
+        let new_arr = heap_alloc(new_cap * sizeof(HttpRoute)) as @HttpRoute
+        if new_arr == null { return false }
+        mut i: usize = 0
+        loop i < r.count {
+            new_arr[i] = r.routes[i]
+            i += 1
+        }
+        if r.routes != null { heap_free(r.routes as @u8) }
+        r.routes = new_arr
+        r.cap = new_cap
+    }
+    r.routes[r.count] = HttpRoute { method: method, pattern: pattern, route_id: route_id }
+    r.count += 1
+    return true
+}
+
+// Internal helper: matches a single route pattern against a clean path (without query string), populating `out_params`.
+act http_match_pattern(pattern: string, path: string, out_params: @HttpParamMap) -> bool {
+    let plen = str.len(pattern)
+    let ulen = str.len(path)
+    mut pi: usize = 0
+    mut ui: usize = 0
+
+    // Skip leading '/'
+    if pi < plen and pattern[pi] == '/' as u8 { pi += 1 }
+    if ui < ulen and path[ui] == '/' as u8 { ui += 1 }
+
+    loop {
+        if pi >= plen and ui >= ulen { return true }
+        if pi >= plen or ui >= ulen { return false }
+
+        mut p_end = pi
+        loop p_end < plen and pattern[p_end] != '/' as u8 { p_end += 1 }
+        mut u_end = ui
+        loop u_end < ulen and path[u_end] != '/' as u8 { u_end += 1 }
+
+        let seg_plen = p_end - pi
+        let seg_ulen = u_end - ui
+
+        if seg_plen > 1 and pattern[pi] == ':' as u8 {
+            if seg_ulen == 0 { return false }
+            let param_name = url_substr(pattern, pi + 1, seg_plen - 1)
+            let raw_val = url_substr(path, ui, seg_ulen)
+            let dec_val = http_percent_decode(raw_val, false)
+            http_params_add(out_params, param_name, dec_val)
+        } else {
+            if seg_plen != seg_ulen { return false }
+            mut k: usize = 0
+            loop k < seg_plen {
+                if pattern[pi + k] != path[ui + k] { return false }
+                k += 1
+            }
+        }
+
+        pi = if p_end < plen { p_end + 1 } else { plen }
+        ui = if u_end < ulen { u_end + 1 } else { ulen }
+    }
+    return false
+}
+
+// Matches `method` and `path` (ignoring any trailing `?query`) against registered routes.
+view act http_router_match(r: @HttpRouter, method: string, path: string) -> HttpRouteMatch {
+    mut empty = HttpRouteMatch {
+        matched: false,
+        route_id: -1,
+        params: HttpParamMap { items: null, count: 0, cap: 0 },
+    }
+    if r == null or r.routes == null or method == null or path == null {
+        return empty
+    }
+
+    // Strip query string if present
+    let plen = str.len(path)
+    mut clean_len = plen
+    mut qi: usize = 0
+    loop qi < plen {
+        if path[qi] == '?' as u8 {
+            clean_len = qi
+            break
+        }
+        qi += 1
+    }
+    let clean_path = if clean_len < plen { url_substr(path, 0, clean_len) } else { path }
+
+    mut i: usize = 0
+    loop i < r.count {
+        let rt = r.routes[i]
+        if rt.method == "*" or rt.method == method {
+            mut params = http_params_new(4)
+            if http_match_pattern(rt.pattern, clean_path, @params) {
+                return HttpRouteMatch {
+                    matched: true,
+                    route_id: rt.route_id,
+                    params: params,
+                }
+            }
+            http_params_free(@params)
+        }
+        i += 1
+    }
+    return empty
+}
+
+// Frees parameter storage inside an HttpRouteMatch.
+view act http_route_match_free(m: @HttpRouteMatch) {
+    if m == null { return }
+    http_params_free(@m.params)
+}
+
+// Frees the router table.
+view act http_router_free(r: @HttpRouter) {
+    if r == null { return }
+    if r.routes != null {
+        heap_free(r.routes as @u8)
+        r.routes = null
+    }
+    r.count = 0
+    r.cap = 0
+}

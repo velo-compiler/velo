@@ -38,6 +38,9 @@ view extern act velo_posix_sendto(s: i32, buf: @u8, len: usize, flags: i32, to: 
 view extern act velo_posix_close(fd: i32) -> i32
 view extern act velo_posix_fcntl(fd: i32, cmd: i32, arg: i32) -> i32
 view extern act velo_posix_setsockopt(s: i32, level: i32, optname: i32, optval: @i32, optlen: u32) -> i32
+view extern act velo_posix_set_timeout(s: i32, optname: i32, timeout_ms: u32) -> i32
+view extern act velo_posix_shutdown(s: i32, how: i32) -> i32
+view extern act velo_posix_last_errno() -> i32
 view extern act velo_posix_connect(s: i32, name: @void, namelen: u32) -> i32
 
 // POSIX sockets need no process-wide initialisation, so this reports success
@@ -113,13 +116,43 @@ view act socket_set_reuse_addr(s: @Socket, reuse: bool) -> bool {
     return res == 0
 }
 
+// Enables or disables Nagle's algorithm (TCP_NODELAY).
+view act socket_set_nodelay(s: @Socket, nodelay: bool) -> bool {
+    if not socket_is_valid(s) { return false }
+    mut val: i32 = 0
+    if nodelay { val = 1 }
+    return velo_posix_setsockopt(s.fd as i32, IPPROTO_TCP, TCP_NODELAY, @val, 4) == 0
+}
+
+// Sets the receive timeout (SO_RCVTIMEO) on the socket in milliseconds.
+view act socket_set_read_timeout(s: @Socket, timeout_ms: u32) -> bool {
+    if not socket_is_valid(s) { return false }
+    return velo_posix_set_timeout(s.fd as i32, SO_RCVTIMEO, timeout_ms) == 0
+}
+
+// Sets the send timeout (SO_SNDTIMEO) on the socket in milliseconds.
+view act socket_set_write_timeout(s: @Socket, timeout_ms: u32) -> bool {
+    if not socket_is_valid(s) { return false }
+    return velo_posix_set_timeout(s.fd as i32, SO_SNDTIMEO, timeout_ms) == 0
+}
+
 // Sets the send and receive timeout on the socket in milliseconds.
 view act socket_set_timeout(s: @Socket, timeout_ms: u32) -> bool {
+    let r1 = socket_set_read_timeout(s, timeout_ms)
+    let r2 = socket_set_write_timeout(s, timeout_ms)
+    return r1 and r2
+}
+
+// Shuts down the write half of the socket (SHUT_WR = 1).
+view act socket_shutdown_write(s: @Socket) -> bool {
     if not socket_is_valid(s) { return false }
-    mut ms: i32 = timeout_ms as i32
-    let r1 = velo_posix_setsockopt(s.fd as i32, SOL_SOCKET, SO_RCVTIMEO, @ms, 4)
-    let r2 = velo_posix_setsockopt(s.fd as i32, SOL_SOCKET, SO_SNDTIMEO, @ms, 4)
-    return r1 == 0 and r2 == 0
+    return velo_posix_shutdown(s.fd as i32, 1) == 0
+}
+
+// Returns true if the last Linux errno indicates a timeout (EAGAIN/EWOULDBLOCK=11 or ETIMEDOUT=110).
+view act socket_last_error_is_timeout() -> bool {
+    let err = velo_posix_last_errno()
+    return err == 11 or err == 110
 }
 
 // Enables or disables datagram broadcast (SO_BROADCAST).
@@ -136,9 +169,14 @@ view act socket_set_broadcast(s: @Socket, enabled: bool) -> bool {
     return res == 0
 }
 
-// Binds a socket to a local IPv4 address and port.
+// Binds a socket to a local IPv4 or IPv6 address and port.
 view act socket_bind(s: @Socket, ip: string, port: u16) -> bool {
     if not socket_is_valid(s) { return false }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        if not sockaddr_in6_init(@addr6, ip, port) { return false }
+        return velo_posix_bind(s.fd as i32, (@addr6) as @void, 28) == 0
+    }
     mut addr: SockAddrIn
     sockaddr_in_init(@addr, ip, port)
     let res = velo_posix_bind(s.fd as i32, (@addr) as @void, 16)
@@ -154,16 +192,21 @@ view act socket_listen(s: @Socket, backlog: i32) -> bool {
     return res == 0
 }
 
-// Connects a stream socket to a remote server.
+// Connects a stream socket to a remote IPv4 or IPv6 server.
 view act socket_connect(s: @Socket, ip: string, port: u16) -> bool {
     if not socket_is_valid(s) { return false }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        if not sockaddr_in6_init(@addr6, ip, port) { return false }
+        return velo_posix_connect(s.fd as i32, (@addr6) as @void, 28) == 0
+    }
     mut addr: SockAddrIn
     sockaddr_in_init(@addr, ip, port)
     let res = velo_posix_connect(s.fd as i32, (@addr) as @void, 16)
     return res == 0
 }
 
-// Accepts an incoming connection on a listening socket.
+// Accepts an incoming connection on an IPv4 or IPv6 listening socket.
 view act socket_accept(s: @Socket, out_addr: @SocketAddr) -> Socket {
     if not socket_is_valid(s) {
         return Socket {
@@ -171,6 +214,32 @@ view act socket_accept(s: @Socket, out_addr: @SocketAddr) -> Socket {
             family: s.family,
             type_: s.type_,
             is_closed: true,
+            is_nonblocking: false,
+        }
+    }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        mut len6: u32 = 28
+        let client_fd6 = velo_posix_accept(s.fd as i32, (@addr6) as @void, @len6)
+        if client_fd6 < 0 {
+            return Socket {
+                fd: INVALID_SOCKET,
+                family: s.family,
+                type_: s.type_,
+                is_closed: true,
+                is_nonblocking: false,
+            }
+        }
+        if out_addr != null {
+            out_addr.port = net_ntohs(addr6.port)
+            out_addr.raw_ip = 0 as u32
+            out_addr.ip = net_format_ipv6(@addr6.addr[0])
+        }
+        return Socket {
+            fd: client_fd6 as i64,
+            family: s.family,
+            type_: s.type_,
+            is_closed: false,
             is_nonblocking: false,
         }
     }

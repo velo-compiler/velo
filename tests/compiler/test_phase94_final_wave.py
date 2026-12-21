@@ -61,11 +61,16 @@ act main() -> i32 {
         println_str("FAIL_MAX_U64"); return 7
     }
 
-    // 3. Transfer-Encoding: chunked explicitly rejected in http_parse_request
+    // 3. Transfer-Encoding: chunked decoded in http_parse_request, while CL+TE smuggling is rejected
     let raw_req = "POST /upload HTTP/1.1\\r\\nHost: x\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n5\\r\\nhello\\r\\n0\\r\\n\\r\\n"
     let parsed_req = http_parse_request(raw_req)
-    if parsed_req.method != "INVALID" or str.len(parsed_req.body) != 0 {
+    if parsed_req.method != "POST" or parsed_req.body != "hello" or parsed_req.content_length != 5 {
         println_str("FAIL_REQ_CHUNKED"); return 8
+    }
+    let smuggle_req = "POST /upload HTTP/1.1\\r\\nHost: x\\r\\nContent-Length: 5\\r\\nTransfer-Encoding: chunked\\r\\n\\r\\n5\\r\\nhello\\r\\n0\\r\\n\\r\\n"
+    let parsed_smuggle = http_parse_request(smuggle_req)
+    if parsed_smuggle.method != "INVALID" or str.len(parsed_smuggle.body) != 0 {
+        println_str("FAIL_REQ_SMUGGLE"); return 8
     }
 
     // 4. Transfer-Encoding: chunked decoded in http_parse_response

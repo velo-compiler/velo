@@ -17,9 +17,10 @@ view data TcpStream {
     peer_addr: SocketAddr
 }
 
-// Binds and starts listening for incoming TCP connections on the specified IP and port.
+// Binds and starts listening for incoming TCP connections on the specified IPv4 or IPv6 IP and port.
 view act tcp_listen(ip: string, port: u16) -> @TcpListener {
-    mut s = socket_create(AF_INET, SOCK_STREAM, IPPROTO_TCP)
+    let family = if is_numeric_ipv6(ip) { AF_INET6 } else { AF_INET }
+    mut s = socket_create(family, SOCK_STREAM, IPPROTO_TCP)
     if not socket_is_valid(@s) {
         return null
     }
@@ -38,7 +39,26 @@ view act tcp_listen(ip: string, port: u16) -> @TcpListener {
 
     mut listener: @TcpListener = heap_alloc(sizeof(TcpListener)) as @TcpListener
     listener.sock = s
-    listener.local_addr = socket_addr_make(ip, port)
+    listener.local_addr = SocketAddr { ip: net_strip_ipv6_brackets(ip), port: port, raw_ip: if family == AF_INET { net_parse_ipv4(ip) } else { 0 as u32 } }
+    return listener
+}
+
+// Binds and starts listening on an IPv6 address (e.g. "::1" or "::") and port.
+view act tcp_listen_v6(ip: string, port: u16) -> @TcpListener {
+    mut s = socket_create(AF_INET6, SOCK_STREAM, IPPROTO_TCP)
+    if not socket_is_valid(@s) { return null }
+    socket_set_reuse_addr(@s, true)
+    if not socket_bind(@s, ip, port) {
+        socket_close(@s)
+        return null
+    }
+    if not socket_listen(@s, 128) {
+        socket_close(@s)
+        return null
+    }
+    mut listener: @TcpListener = heap_alloc(sizeof(TcpListener)) as @TcpListener
+    listener.sock = s
+    listener.local_addr = SocketAddr { ip: net_strip_ipv6_brackets(ip), port: port, raw_ip: 0 as u32 }
     return listener
 }
 
@@ -60,12 +80,22 @@ view act tcp_accept(listener: @TcpListener) -> @TcpStream {
     return stream
 }
 
-// Establishes a TCP connection to a remote IP address or hostname and port. Returns a connected TcpStream or null.
+// Establishes a TCP connection to a remote IPv4/IPv6 address or hostname and port.
 view act tcp_connect(host_or_ip: string, port: u16) -> @TcpStream {
+    if is_numeric_ipv6(host_or_ip) {
+        return tcp_connect_v6(host_or_ip, port)
+    }
     mut target_ip = host_or_ip
     if not is_numeric_ipv4(host_or_ip) {
-        let resolved = net_lookup_ipv4(host_or_ip) or host_or_ip
-        target_ip = resolved
+        let resolved = net_lookup_ipv4(host_or_ip)
+        if resolved.ok {
+            target_ip = resolved.val
+        } else {
+            let resolved6 = net_lookup_ipv6(host_or_ip)
+            if resolved6.ok {
+                return tcp_connect_v6(resolved6.val, port)
+            }
+        }
     }
 
     mut s = socket_create(AF_INET, SOCK_STREAM, IPPROTO_TCP)
@@ -81,6 +111,25 @@ view act tcp_connect(host_or_ip: string, port: u16) -> @TcpStream {
     mut stream: @TcpStream = heap_alloc(sizeof(TcpStream)) as @TcpStream
     stream.sock = s
     stream.peer_addr = socket_addr_make(target_ip, port)
+    return stream
+}
+
+// Establishes an IPv6 TCP connection to an IPv6 literal or hostname (resolving AAAA records).
+view act tcp_connect_v6(host_or_ip: string, port: u16) -> @TcpStream {
+    mut target_ip = host_or_ip
+    if not is_numeric_ipv6(host_or_ip) {
+        let resolved = net_lookup_ipv6(host_or_ip) or host_or_ip
+        target_ip = resolved
+    }
+    mut s = socket_create(AF_INET6, SOCK_STREAM, IPPROTO_TCP)
+    if not socket_is_valid(@s) { return null }
+    if not socket_connect(@s, target_ip, port) {
+        socket_close(@s)
+        return null
+    }
+    mut stream: @TcpStream = heap_alloc(sizeof(TcpStream)) as @TcpStream
+    stream.sock = s
+    stream.peer_addr = SocketAddr { ip: net_strip_ipv6_brackets(target_ip), port: port, raw_ip: 0 as u32 }
     return stream
 }
 
@@ -124,10 +173,40 @@ view act tcp_set_nonblocking(stream: @TcpStream, nonblocking: bool) -> bool {
     return socket_set_nonblocking(@stream.sock, nonblocking)
 }
 
+// Enables or disables TCP_NODELAY on the TCP stream.
+view act tcp_set_nodelay(stream: @TcpStream, nodelay: bool) -> bool {
+    if stream == null { return false }
+    return socket_set_nodelay(@stream.sock, nodelay)
+}
+
+// Enables or disables SO_REUSEADDR on the TCP listener.
+view act tcp_set_reuseaddr(listener: @TcpListener, reuse: bool) -> bool {
+    if listener == null { return false }
+    return socket_set_reuse_addr(@listener.sock, reuse)
+}
+
+// Sets the receive timeout (SO_RCVTIMEO) on the stream in milliseconds.
+view act tcp_set_read_timeout(stream: @TcpStream, ms: u32) -> bool {
+    if stream == null { return false }
+    return socket_set_read_timeout(@stream.sock, ms)
+}
+
+// Sets the send timeout (SO_SNDTIMEO) on the stream in milliseconds.
+view act tcp_set_write_timeout(stream: @TcpStream, ms: u32) -> bool {
+    if stream == null { return false }
+    return socket_set_write_timeout(@stream.sock, ms)
+}
+
 // Sets the send and receive timeout on the stream in milliseconds.
 view act tcp_set_timeout(stream: @TcpStream, ms: u32) -> bool {
     if stream == null { return false }
     return socket_set_timeout(@stream.sock, ms)
+}
+
+// Shuts down the write half of the TCP stream (sends FIN to peer while keeping reads open).
+view act tcp_shutdown_write(stream: @TcpStream) -> bool {
+    if stream == null { return false }
+    return socket_shutdown_write(@stream.sock)
 }
 
 // Closes the TCP connection and releases resources.

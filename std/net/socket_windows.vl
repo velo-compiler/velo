@@ -23,6 +23,8 @@ view extern act send(s: i64, buf: @u8, len: i32, flags: i32) -> i32
 view extern act recvfrom(s: i64, buf: @u8, len: i32, flags: i32, from: @SockAddrIn, fromlen: @i32) -> i32
 view extern act sendto(s: i64, buf: @u8, len: i32, flags: i32, to: @SockAddrIn, tolen: i32) -> i32
 view extern act closesocket(s: i64) -> i32
+view extern act shutdown(s: i64, how: i32) -> i32
+view extern act WSAGetLastError() -> i32
 view extern act ioctlsocket(s: i64, cmd: i32, argp: @u32) -> i32
 view extern act setsockopt(s: i64, level: i32, optname: i32, optval: @i32, optlen: i32) -> i32
 view extern act connect(s: i64, name: @SockAddrIn, namelen: i32) -> i32
@@ -110,13 +112,45 @@ view act socket_set_reuse_addr(s: @Socket, reuse: bool) -> bool {
     return res == 0
 }
 
-// Sets the send and receive timeout on the socket in milliseconds.
-view act socket_set_timeout(s: @Socket, timeout_ms: u32) -> bool {
+// Enables or disables Nagle's algorithm (TCP_NODELAY).
+view act socket_set_nodelay(s: @Socket, nodelay: bool) -> bool {
+    if not socket_is_valid(s) { return false }
+    mut val: i32 = 0
+    if nodelay { val = 1 }
+    let res = setsockopt(s.fd, IPPROTO_TCP, TCP_NODELAY, @val, 4)
+    return res == 0
+}
+
+// Sets the receive timeout (SO_RCVTIMEO) on the socket in milliseconds.
+view act socket_set_read_timeout(s: @Socket, timeout_ms: u32) -> bool {
     if not socket_is_valid(s) { return false }
     mut ms: i32 = timeout_ms as i32
-    let r1 = setsockopt(s.fd, SOL_SOCKET, SO_RCVTIMEO, @ms, 4)
-    let r2 = setsockopt(s.fd, SOL_SOCKET, SO_SNDTIMEO, @ms, 4)
-    return r1 == 0 and r2 == 0
+    return setsockopt(s.fd, SOL_SOCKET, SO_RCVTIMEO, @ms, 4) == 0
+}
+
+// Sets the send timeout (SO_SNDTIMEO) on the socket in milliseconds.
+view act socket_set_write_timeout(s: @Socket, timeout_ms: u32) -> bool {
+    if not socket_is_valid(s) { return false }
+    mut ms: i32 = timeout_ms as i32
+    return setsockopt(s.fd, SOL_SOCKET, SO_SNDTIMEO, @ms, 4) == 0
+}
+
+// Sets the send and receive timeout on the socket in milliseconds.
+view act socket_set_timeout(s: @Socket, timeout_ms: u32) -> bool {
+    let r1 = socket_set_read_timeout(s, timeout_ms)
+    let r2 = socket_set_write_timeout(s, timeout_ms)
+    return r1 and r2
+}
+
+// Shuts down the write half of the socket (SD_SEND / SHUT_WR).
+view act socket_shutdown_write(s: @Socket) -> bool {
+    if not socket_is_valid(s) { return false }
+    return shutdown(s.fd, 1) == 0
+}
+
+// Returns true if the last Win32 socket error was a timeout (WSAETIMEDOUT = 10060).
+view act socket_last_error_is_timeout() -> bool {
+    return WSAGetLastError() == 10060
 }
 
 // Enables or disables datagram broadcast (SO_BROADCAST).
@@ -133,9 +167,15 @@ view act socket_set_broadcast(s: @Socket, enabled: bool) -> bool {
     return res == 0
 }
 
-// Binds a socket to a local IPv4 address and port.
+// Binds a socket to a local IPv4 or IPv6 address and port.
 view act socket_bind(s: @Socket, ip: string, port: u16) -> bool {
     if not socket_is_valid(s) { return false }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        if not sockaddr_in6_init(@addr6, ip, port) { return false }
+        let res6 = bind(s.fd, (@addr6) as @SockAddrIn, 28)
+        return res6 == 0
+    }
     mut addr: SockAddrIn
     sockaddr_in_init(@addr, ip, port)
     let res = bind(s.fd, @addr, 16)
@@ -151,16 +191,22 @@ view act socket_listen(s: @Socket, backlog: i32) -> bool {
     return res == 0
 }
 
-// Connects a stream socket to a remote server.
+// Connects a stream socket to a remote IPv4 or IPv6 server.
 view act socket_connect(s: @Socket, ip: string, port: u16) -> bool {
     if not socket_is_valid(s) { return false }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        if not sockaddr_in6_init(@addr6, ip, port) { return false }
+        let res6 = connect(s.fd, (@addr6) as @SockAddrIn, 28)
+        return res6 == 0
+    }
     mut addr: SockAddrIn
     sockaddr_in_init(@addr, ip, port)
     let res = connect(s.fd, @addr, 16)
     return res == 0
 }
 
-// Accepts an incoming connection on a listening socket.
+// Accepts an incoming connection on an IPv4 or IPv6 listening socket.
 view act socket_accept(s: @Socket, out_addr: @SocketAddr) -> Socket {
     if not socket_is_valid(s) {
         return Socket {
@@ -168,6 +214,32 @@ view act socket_accept(s: @Socket, out_addr: @SocketAddr) -> Socket {
             family: s.family,
             type_: s.type_,
             is_closed: true,
+            is_nonblocking: false,
+        }
+    }
+    if s.family == AF_INET6 {
+        mut addr6: SockAddrIn6
+        mut len6: i32 = 28
+        let client_fd6 = accept(s.fd, (@addr6) as @SockAddrIn, @len6)
+        if client_fd6 < 0 {
+            return Socket {
+                fd: INVALID_SOCKET,
+                family: s.family,
+                type_: s.type_,
+                is_closed: true,
+                is_nonblocking: false,
+            }
+        }
+        if out_addr != null {
+            out_addr.port = net_ntohs(addr6.port)
+            out_addr.raw_ip = 0 as u32
+            out_addr.ip = net_format_ipv6(@addr6.addr[0])
+        }
+        return Socket {
+            fd: client_fd6,
+            family: s.family,
+            type_: s.type_,
+            is_closed: false,
             is_nonblocking: false,
         }
     }

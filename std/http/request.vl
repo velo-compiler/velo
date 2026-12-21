@@ -1,6 +1,7 @@
 // std.http.request — HTTP/1.1 request representation, parsing, and serialization.
 use "headers.vl"
 use "url.vl"
+use "chunked.vl"
 use "../mem/heap.vl"
 
 view data HttpRequest {
@@ -218,14 +219,25 @@ view act http_parse_request(raw: string) -> HttpRequest {
     }
 
     let te_header = headers_get(@req.headers, "Transfer-Encoding")
-    if str.len(te_header) > 0 {
-        req.method = "INVALID"
-        req.body = ""
-        req.content_length = 0
-        return req
-    }
     let cl_header = headers_get(@req.headers, "Content-Length")
-    if str.len(cl_header) > 0 {
+    if str.len(te_header) > 0 {
+        // RFC 9112 smuggling guard: reject requests carrying both Transfer-Encoding and Content-Length.
+        if str.len(cl_header) > 0 or !http_is_chunked_te(te_header) {
+            req.method = "INVALID"
+            req.body = ""
+            req.content_length = 0
+            return req
+        }
+        mut decoded: string = ""
+        if !http_decode_chunked_body(req.body, @decoded) {
+            req.method = "INVALID"
+            req.body = ""
+            req.content_length = 0
+            return req
+        }
+        req.body = decoded
+        req.content_length = str.len(decoded)
+    } else if str.len(cl_header) > 0 {
         mut parsed_cl: u64 = 0
         if !http_parse_u64_checked(cl_header, @parsed_cl) {
             req.method = "INVALID"

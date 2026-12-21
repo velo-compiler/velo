@@ -1,0 +1,52 @@
+// T2.1 & T2.2 unit test — verifies IPv6 address parsing/formatting, host:port parsing, and TCP socket options.
+use std.io
+use std.net
+use std.error
+
+act main() -> i32 {
+    // 1. IPv6 literal validation
+    if not is_numeric_ipv6("::1") { return 1 }
+    if not is_numeric_ipv6("[::1]") { return 2 }
+    if not is_numeric_ipv6("::") { return 3 }
+    if not is_numeric_ipv6("2001:db8::1") { return 4 }
+    if not is_numeric_ipv6("2001:0db8:0000:0000:0000:0000:0000:0001") { return 5 }
+    if is_numeric_ipv6("127.0.0.1") { return 6 }
+    if is_numeric_ipv6("2001::db8::1") { return 7 }
+    if is_numeric_ipv6("zzzz::1") { return 8 }
+
+    // 2. IPv6 parse & format round-trip
+    mut b_loop: [16]u8
+    if not net_parse_ipv6("::1", @b_loop[0]) { return 9 }
+    if b_loop[15] != (1 as u8) or b_loop[0] != (0 as u8) { return 10 }
+    if net_format_ipv6(@b_loop[0]) != "::1" { return 11 }
+
+    mut b_any: [16]u8
+    if not net_parse_ipv6("::", @b_any[0]) { return 12 }
+    if net_format_ipv6(@b_any[0]) != "::" { return 13 }
+
+    // 3. host:port and [ipv6]:port parsing
+    mut host: string = ""
+    mut port: u16 = 0 as u16
+    if not net_parse_host_port("[::1]:8080", @host, @port) { return 14 }
+    if host != "::1" or port != (8080 as u16) { return 15 }
+
+    if not net_parse_host_port("127.0.0.1:9000", @host, @port) { return 16 }
+    if host != "127.0.0.1" or port != (9000 as u16) { return 17 }
+
+    if net_parse_host_port("no-port-here", @host, @port) { return 18 }
+
+    // 4. Socket options on a real loopback listener
+    let l_res = tcp_try_listen("127.0.0.1", 0 as u16)
+    if not l_res.ok { return 19 }
+    if not tcp_set_reuseaddr(l_res.val, true) { return 20 }
+    tcp_listener_close(l_res.val)
+
+    // 5. Null stream option guards
+    if tcp_set_nodelay(null, true) { return 21 }
+    if tcp_set_read_timeout(null, 100 as u32) { return 22 }
+    if tcp_set_write_timeout(null, 100 as u32) { return 23 }
+    if tcp_shutdown_write(null) { return 24 }
+
+    println_str("OK: std.net opts & ipv6 tests passed")
+    return 0
+}

@@ -65,6 +65,15 @@ view data SockAddrIn {
     zero2: i32
 }
 
+// IPv6 Internet socket address structure matching struct sockaddr_in6 (28 bytes).
+view data SockAddrIn6 {
+    family: i16
+    port: u16
+    flowinfo: u32
+    addr: [16]u8
+    scope_id: u32
+}
+
 // Low-level socket handle container.
 view data Socket {
     fd: i64
