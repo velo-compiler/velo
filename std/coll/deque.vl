@@ -85,7 +85,7 @@ view act deque_set(d: @RawDeque, index: usize, elem_ptr: @u8) -> bool {
 // If n > 0, rotates right (back element wraps to front, matching Python collections.deque.rotate).
 // If n < 0, rotates left (front element wraps to back).
 view act deque_rotate(d: @RawDeque, n: isize) -> bool {
-    if d == null or d.ring_buf.len <= 1 { return true }
+    if d == null or d.ring_buf.data == null or d.ring_buf.len <= 1 { return true }
     let len = d.ring_buf.len as isize
     mut k = n % len
     if k == 0 as isize { return true }
@@ -93,8 +93,9 @@ view act deque_rotate(d: @RawDeque, n: isize) -> bool {
         k += len
     }
 
-    // Allocate stack buffer for one element
+    // Allocate temporary buffer for one element
     let sz = d.ring_buf.elem_size
+    if sz == 0 { return false }
     let tmp = heap_alloc(sz)
     if tmp == null { return false }
 
@@ -122,7 +123,7 @@ view act deque_rotate(d: @RawDeque, n: isize) -> bool {
 view act deque_to_shelf(d: @RawDeque) -> RawShelf {
     if d == null { return shelf_create(8, 0) }
     mut s = shelf_create(d.ring_buf.elem_size, d.ring_buf.len)
-    if d.ring_buf.len > 0 and s.data != null {
+    if d.ring_buf.len > 0 and d.ring_buf.data != null and s.data != null {
         ring_copy_to(@d.ring_buf, s.data)
         s.len = d.ring_buf.len
     }

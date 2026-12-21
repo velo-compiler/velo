@@ -16,8 +16,13 @@ view data RawRing {
     len: usize
 }
 
-// Rounds n up to the next power of 2, minimum 8.
+let RING_MAX_POW2: usize = 0x8000000000000000
+
+// Rounds n up to the next power of 2, minimum 8. Returns 0 on overflow.
 view act ring_round_pow2(n: usize) -> usize {
+    if n > RING_MAX_POW2 {
+        return 0
+    }
     mut cap: usize = 8
     loop cap < n {
         cap = cap * 2
@@ -35,7 +40,26 @@ view act ring_create(elem_size: usize, initial_cap: usize) -> RawRing {
     } else {
         cap = ring_round_pow2(cap)
     }
+    let max_usize: usize = ~ (0 as usize)
+    if cap == 0 or cap > max_usize / sz {
+        return RawRing {
+            data: null,
+            elem_size: sz,
+            cap: 0,
+            head: 0,
+            len: 0,
+        }
+    }
     let mem = heap_alloc(sz * cap)
+    if mem == null {
+        return RawRing {
+            data: null,
+            elem_size: sz,
+            cap: 0,
+            head: 0,
+            len: 0,
+        }
+    }
     return RawRing {
         data: mem,
         elem_size: sz,
@@ -89,31 +113,40 @@ view act ring_is_full(r: @RawRing) -> bool {
 view act ring_ensure_capacity(r: @RawRing, needed_extra: usize) -> bool {
     if r == null { return false }
     if r.elem_size == 0 { r.elem_size = 8 }
+    let max_usize: usize = ~ (0 as usize)
+    if needed_extra > max_usize - r.len { return false }
     let required = r.len + needed_extra
     if required <= r.cap and r.data != null {
         return true
     }
 
-    mut new_cap = r.cap * 2
+    mut new_cap: usize = 0
+    if r.cap <= RING_MAX_POW2 / 2 {
+        new_cap = r.cap * 2
+    }
     if new_cap < required {
         new_cap = ring_round_pow2(required)
     }
+    if new_cap == 0 { return false }
     if new_cap < 8 { new_cap = 8 }
+    if new_cap > max_usize / r.elem_size { return false }
 
     let new_data = heap_alloc(new_cap * r.elem_size)
     if new_data == null { return false }
 
-    if r.data != null and r.len > 0 {
-        let first_chunk = r.cap - r.head
-        if first_chunk >= r.len {
-            let src = (r.data as usize + r.head * r.elem_size) as @u8
-            copy(new_data, src, r.len * r.elem_size)
-        } else {
-            let src1 = (r.data as usize + r.head * r.elem_size) as @u8
-            copy(new_data, src1, first_chunk * r.elem_size)
-            let rem = r.len - first_chunk
-            let dst2 = (new_data as usize + first_chunk * r.elem_size) as @u8
-            copy(dst2, r.data, rem * r.elem_size)
+    if r.data != null {
+        if r.len > 0 {
+            let first_chunk = r.cap - r.head
+            if first_chunk >= r.len {
+                let src = (r.data as usize + r.head * r.elem_size) as @u8
+                copy(new_data, src, r.len * r.elem_size)
+            } else {
+                let src1 = (r.data as usize + r.head * r.elem_size) as @u8
+                copy(new_data, src1, first_chunk * r.elem_size)
+                let rem = r.len - first_chunk
+                let dst2 = (new_data as usize + first_chunk * r.elem_size) as @u8
+                copy(dst2, r.data, rem * r.elem_size)
+            }
         }
         heap_free(r.data)
     }

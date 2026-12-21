@@ -1,0 +1,123 @@
+// Track 20: std/coll ring, binary heap, and deque overflow, leak, and null-safety tests.
+use sys.io
+use "../coll/ring.vl"
+use "../coll/heap.vl"
+use "../coll/deque.vl"
+use "../coll/shelf.vl"
+
+act main() -> i32 {
+    let max_usize: usize = ~ (0 as usize)
+
+    // 1. Ring: pow2 overflow guard (no infinite loop), create overflow, empty-ring growth
+    if ring_round_pow2(max_usize) != 0 {
+        io.println("FAIL: ring_round_pow2 should return 0 on overflow")
+        return 1
+    }
+    mut bad_ring = ring_create(8, max_usize)
+    if bad_ring.data != null or bad_ring.cap != 0 {
+        io.println("FAIL: ring_create accepted overflowing capacity")
+        return 1
+    }
+    mut r = ring_create(8, 8)
+    if r.data == null or r.cap != 8 {
+        io.println("FAIL: ring_create valid")
+        return 1
+    }
+    if ring_ensure_capacity(@r, max_usize) {
+        io.println("FAIL: ring_ensure_capacity accepted overflowing extra")
+        return 1
+    }
+    // Grow an empty ring (exercises old-buffer free path when len == 0)
+    if not ring_ensure_capacity(@r, 32) or r.cap < 32 {
+        io.println("FAIL: ring_ensure_capacity empty grow")
+        return 1
+    }
+    if not ring_put_i64(@r, 42) {
+        io.println("FAIL: ring_put_i64")
+        return 1
+    }
+    mut popped: i64 = 0
+    if not ring_pop_i64(@r, @popped) or popped != 42 {
+        io.println("FAIL: ring_pop_i64")
+        return 1
+    }
+    ring_free(@r)
+
+    // 2. Binary heap: create/ensure overflow and null-data guards
+    mut bad_heap = bheap_create(8, max_usize, true, null)
+    if bad_heap.data != null or bad_heap.cap != 0 {
+        io.println("FAIL: bheap_create accepted overflowing capacity")
+        return 1
+    }
+    mut h = bheap_create_min_i64(8)
+    if h.data == null {
+        io.println("FAIL: bheap_create_min_i64")
+        return 1
+    }
+    if bheap_ensure_capacity(@h, max_usize) {
+        io.println("FAIL: bheap_ensure_capacity accepted overflowing needed")
+        return 1
+    }
+    if not bheap_push_i64(@h, 10) or not bheap_push_i64(@h, 5) {
+        io.println("FAIL: bheap_push_i64")
+        return 1
+    }
+    mut h_out: i64 = 0
+    if not bheap_pop_i64(@h, @h_out) or h_out != 5 {
+        io.println("FAIL: bheap_pop_i64")
+        return 1
+    }
+    bheap_free(@h)
+
+    // Null-data guard when corrupted/uninitialized len > 0
+    mut null_heap = RawBinaryHeap {
+        data: null,
+        elem_size: 8,
+        len: 1,
+        cap: 0,
+        is_min: true,
+        cmp: null,
+    }
+    mut v_in: i64 = 7
+    mut v_out: i64 = 0
+    if bheap_push_pop(@null_heap, (@v_in) as @u8, (@v_out) as @u8) {
+        io.println("FAIL: bheap_push_pop accepted null data")
+        return 1
+    }
+    if bheap_replace(@null_heap, (@v_in) as @u8, (@v_out) as @u8) {
+        io.println("FAIL: bheap_replace accepted null data")
+        return 1
+    }
+    mut null_shelf = bheap_to_shelf(@null_heap)
+    if null_shelf.len != 0 {
+        io.println("FAIL: bheap_to_shelf copied from null data")
+        return 1
+    }
+    shelf_free(@null_shelf)
+
+    // 3. Deque: rotate and to_shelf guards
+    mut d = deque_create_i64(8)
+    if not deque_push_back_i64(@d, 1) or not deque_push_back_i64(@d, 2) or not deque_push_back_i64(@d, 3) {
+        io.println("FAIL: deque_push_back_i64")
+        return 1
+    }
+    if not deque_rotate(@d, 1 as isize) {
+        io.println("FAIL: deque_rotate")
+        return 1
+    }
+    mut d_front: i64 = 0
+    if not deque_peek_front_i64(@d, @d_front) or d_front != 3 {
+        io.println("FAIL: deque_peek_front_i64 after rotate")
+        return 1
+    }
+    mut ds = deque_to_shelf(@d)
+    if ds.len != 3 {
+        io.println("FAIL: deque_to_shelf")
+        return 1
+    }
+    shelf_free(@ds)
+    deque_free(@d)
+
+    io.println("ALL COLL HARDENING TESTS PASSED")
+    return 0
+}

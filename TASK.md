@@ -337,12 +337,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 20: `std/coll` Ring, Binary Heap & Deque Overflow, Leak & OOM Hardening
 
-- [ ] **T20.1 — Ring buffer, binary heap, and deque overflow, leak, and null-data guards**
+- [x] **T20.1 — Ring buffer, binary heap, and deque overflow, leak, and null-data guards**
   - **Files:** `std/coll/ring.vl`, `std/coll/heap.vl`, `std/coll/deque.vl`
   - **Scope:** Fix `ring_round_pow2` infinite loop on `n > (1 << 63)`, fix empty-ring buffer leak in `ring_ensure_capacity`, add checked capacity/byte-size overflow and OOM `cap = 0` guards in `ring.vl` and `heap.vl`, and add missing `data == null` / `elem_size == 0` guards across `heap.vl` and `deque.vl`.
   - **Acceptance:** Overflowing capacities, OOM paths, and empty-ring growth fail cleanly with zero leaks or infinite loops.
 
-- [ ] **T20.2 — `std/coll` hardening regression tests**
+- [x] **T20.2 — `std/coll` hardening regression tests**
   - **Files:** `std/tests/coll_hardening_test.vl` (new)
   - **Scope:** Add regression assertions for ring/heap/deque boundary, overflow, empty-ring growth, and null-safety edge cases.
   - **Acceptance:** All collection hardening tests pass `velo.exe fmt --check`, `velo.exe check`, and `velo.exe emit-c`.

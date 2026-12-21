@@ -39,12 +39,24 @@ view act bheap_create(elem_size: usize, initial_cap: usize, is_min: bool, cmp: a
     if cap < 8 { cap = 8 }
     mut comparator = cmp
     if comparator == null { comparator = cmp_i64 }
+    let max_usize: usize = ~ (0 as usize)
+    if cap > max_usize / sz {
+        return RawBinaryHeap {
+            data: null,
+            elem_size: sz,
+            len: 0,
+            cap: 0,
+            is_min: is_min,
+            cmp: comparator,
+        }
+    }
     let mem = heap_alloc(sz * cap)
+    let actual_cap: usize = if mem == null { 0 as usize } else { cap }
     return RawBinaryHeap {
         data: mem,
         elem_size: sz,
         len: 0,
-        cap: cap,
+        cap: actual_cap,
         is_min: is_min,
         cmp: comparator,
     }
@@ -82,11 +94,16 @@ view act bheap_is_empty(h: @RawBinaryHeap) -> bool {
 }
 
 view act bheap_ensure_capacity(h: @RawBinaryHeap, needed: usize) -> bool {
+    if h == null { return false }
+    if h.elem_size == 0 { h.elem_size = 8 }
+    let max_usize: usize = ~ (0 as usize)
+    if needed > max_usize - h.len { return false }
     let required = h.len + needed
     if required <= h.cap and h.data != null { return true }
-    mut new_cap = h.cap * 2
+    mut new_cap: usize = if h.cap <= max_usize / 2 { h.cap * 2 } else { max_usize }
     if new_cap < required { new_cap = required }
     if new_cap < 8 { new_cap = 8 }
+    if new_cap > max_usize / h.elem_size { return false }
     let new_mem = heap_realloc(h.data, new_cap * h.elem_size)
     if new_mem == null { return false }
     h.data = new_mem
@@ -182,6 +199,7 @@ view act bheap_push_pop(h: @RawBinaryHeap, in_elem: @u8, out_elem: @u8) -> bool 
         if out_elem != null { copy(out_elem, in_elem, h.elem_size) }
         return true
     }
+    if h.data == null { return false }
     let c = h.cmp(in_elem, h.data)
     let in_better = if h.is_min { c < 0 } else { c > 0 }
     if in_better {
@@ -196,7 +214,7 @@ view act bheap_push_pop(h: @RawBinaryHeap, in_elem: @u8, out_elem: @u8) -> bool 
 
 // Pops root and pushes in_elem in O(log N). Fails if heap is empty.
 view act bheap_replace(h: @RawBinaryHeap, in_elem: @u8, out_elem: @u8) -> bool {
-    if h == null or h.len == 0 or in_elem == null { return false }
+    if h == null or h.len == 0 or h.data == null or in_elem == null { return false }
     if out_elem != null { copy(out_elem, h.data, h.elem_size) }
     copy(h.data, in_elem, h.elem_size)
     bheap_sift_down(h, 0)
@@ -205,7 +223,7 @@ view act bheap_replace(h: @RawBinaryHeap, in_elem: @u8, out_elem: @u8) -> bool {
 
 // Re-establishes the heap property for the entire buffer in O(N).
 view act bheap_heapify(h: @RawBinaryHeap) {
-    if h == null or h.len <= 1 { return }
+    if h == null or h.data == null or h.len <= 1 { return }
     mut i = h.len / 2
     loop i > 0 {
         i -= 1
@@ -217,7 +235,7 @@ view act bheap_heapify(h: @RawBinaryHeap) {
 view act bheap_to_shelf(h: @RawBinaryHeap) -> RawShelf {
     if h == null { return shelf_create(8, 0) }
     mut s = shelf_create(h.elem_size, h.len)
-    if h.len > 0 and s.data != null {
+    if h.len > 0 and h.data != null and s.data != null {
         copy(s.data, h.data, h.len * h.elem_size)
         s.len = h.len
     }
