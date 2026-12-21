@@ -352,9 +352,10 @@ def pytest_collection_modifyitems(config, items):
     skip_bench = pytest.mark.skip(reason="Benchmark tier: run with pytest --bench")
 
     for item in items:
-        mod_name = Path(str(item.fspath)).stem
+        item_path = Path(str(item.fspath))
+        mod_name = item_path.stem
         serial_group = _XDIST_SERIAL_GROUPS.get(mod_name)
-        if serial_group is None and mod_name.startswith("test_pkg_"):
+        if serial_group is None and (mod_name.startswith("test_pkg_") or item_path.parent.name == "pkg"):
             serial_group = "serial_pkg"
         if serial_group is not None:
             item.add_marker(pytest.mark.xdist_group(serial_group))

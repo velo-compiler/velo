@@ -14,7 +14,13 @@ class CompilerDriver:
     def __init__(self, cache_dir: Optional[str] = None):
         self.root_dir = Path(__file__).parent.parent.resolve()
         self.runtime_dir = (self.root_dir / "velo" / "runtime").resolve()
-        self.cache_dir = Path(cache_dir) if cache_dir else (self.root_dir / ".velo_cache")
+        env_cache = os.environ.get("VELO_CACHE_DIR")
+        if cache_dir:
+            self.cache_dir = Path(cache_dir)
+        elif env_cache:
+            self.cache_dir = Path(env_cache)
+        else:
+            self.cache_dir = self.root_dir / ".velo_cache"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         # 5.2 slice 11: the --unsafe-shelf-index knob (set once by the CLI)
         self.unsafe_index_flag = False
