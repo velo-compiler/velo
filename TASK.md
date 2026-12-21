@@ -281,12 +281,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 16: Package Manager Security Hardening
 
-- [ ] **T16.1 — Tar-archive temp-path & entry validation hardening**
+- [x] **T16.1 — Tar-archive temp-path & entry validation hardening**
   - **Files:** `src/backend/pkg/pkg_security.vl`
   - **Scope:** Validate `name` (rejecting path separators and shell metacharacters) in `pkg_validate_tar_archive` before building temp file paths passed to `system(...)`, reject DEL (`0x7F`) in `pkg_validate_safe_arg`, and reject control chars and NTFS ADS colons (`:`) in `pkg_tar_entry_is_safe`.
   - **Acceptance:** Package name injection and control-char/ADS tar entries are rejected before shell or archive execution.
 
-- [ ] **T16.2 — Compiler & package security verification**
+- [x] **T16.2 — Compiler & package security verification**
   - **Files:** `tests/tooling/test_pkg_security_hardening.py` (new)
   - **Scope:** Verify full compiler check (`velo.exe check src\main.vl`) and add security regression tests covering the hardened package validation rules.
   - **Acceptance:** Full compiler check and security tests pass cleanly.

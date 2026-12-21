@@ -23,7 +23,7 @@ act pkg_validate_safe_arg(arg: string, label: string) -> bool {
     mut i: usize = 0
     loop i < n {
         let c = arg[i]
-        if (c as u8) < (0x20 as u8) or
+        if (c as u8) < (0x20 as u8) or (c as u8) == (0x7f as u8) or
         c == ';' or c == '|' or c == '&' or c == '$' or c == '`' or
         c == '<' or c == '>' or c == '"' or c == '\'' or c == '%' or
         c == '!' or c == '^' or c == '(' or c == ')' or c == '{' or c == '}' {
@@ -86,14 +86,19 @@ act pkg_is_valid_sha256_hex(s: string) -> bool {
 act pkg_tar_entry_is_safe(entry: string) -> bool {
     if entry == null or str.len(entry) == 0 { return false }
     let n = str.len(entry)
-    // Reject leading slash / backslash or Windows drive prefix (e.g. C:\...)
+    // Reject leading slash / backslash
     if entry[0] == '/' or entry[0] == '\\' { return false }
-    if n >= 2 and entry[1] == ':' { return false }
 
-    // Walk path components split by '/' or '\' and reject any ".." segment
+    // Walk path components split by '/' or '\': reject control chars, colons (drive/NTFS ADS), and ".."
     mut seg_start: usize = 0
     mut i: usize = 0
     loop i <= n {
+        if i < n {
+            let c = entry[i]
+            if (c as u8) < (0x20 as u8) or (c as u8) == (0x7f as u8) or c == ':' {
+                return false
+            }
+        }
         if i == n or entry[i] == '/' or entry[i] == '\\' {
             let seg_len = i - seg_start
             if seg_len == 2 and entry[seg_start] == '.' and entry[seg_start + 1] == '.' {
@@ -111,6 +116,16 @@ act pkg_tar_entry_is_safe(entry: string) -> bool {
 act pkg_validate_tar_archive(archive_path: string, parent_dir: string, name: string) -> bool {
     if !pkg_validate_safe_arg(archive_path, "archive path") { return false }
     if !pkg_validate_safe_arg(parent_dir, "parent directory") { return false }
+    if !pkg_validate_safe_arg(name, "package name") or !pkg_tar_entry_is_safe(name) { return false }
+    let nlen = str.len(name)
+    mut ni: usize = 0
+    loop ni < nlen {
+        if name[ni] == '/' or name[ni] == '\\' {
+            println_str("[Velo Error] Path separator rejected in package name: '" + name + "'")
+            return false
+        }
+        ni += 1
+    }
 
     let list_tmp = path_join_str(parent_dir, name + "_tar_list.tmp")
     let vlist_tmp = path_join_str(parent_dir, name + "_tar_vlist.tmp")
