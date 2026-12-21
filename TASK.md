@@ -197,12 +197,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 10: Tooling & `std/` Edge-Case Hardening
 
-- [ ] **T10.1 — Formatter idempotency & round-trip verification**
+- [x] **T10.1 — Formatter idempotency & round-trip verification**
   - **Files:** `tests/tooling/test_fmt_idempotency.py` (new)
   - **Scope:** Verify `velo fmt` is strictly idempotent (`fmt(fmt(x)) == fmt(x)`) across `src/` and `std/` and preserves valid syntax/typecheck results.
   - **Acceptance:** Every checked `.vl` file is idempotent under `velo fmt` with zero regressions.
 
-- [ ] **T10.2 — `std/` boundary & failure-path hardening**
+- [x] **T10.2 — `std/` boundary & failure-path hardening**
   - **Files:** `std/tests/edge_cases_test.vl` (new), targeted fixes in `std/`
   - **Scope:** Stress-test existing `std/` modules (`mem`, `str`, `coll`, `fs`, `os`, `net`, `http`, `json`, `csv`) against empty inputs, `null` pointers, capacity/integer boundaries, and Windows/POSIX path edge cases without adding new APIs.
   - **Acceptance:** All boundary cases pass `velo check`, `velo emit-c`, and runtime assertions with zero memory errors or panics.

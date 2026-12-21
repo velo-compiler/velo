@@ -1,0 +1,126 @@
+// Track 10 / T10.2: Standard Library Boundary & Failure-Path Hardening Suite.
+// Exercises empty inputs, null/zero bounds, single-element containers, malformed
+// structured inputs, and missing paths across core `std/` modules.
+use std.io
+use std.mem
+use std.str
+use std.coll
+use std.json
+use std.csv
+use std.url
+use std.uuid
+use std.fs
+use std.os
+use std.error
+
+act keep_positive_i64(elem: @u8) -> bool {
+    return (elem as @i64)[0] > 0
+}
+
+act test_str_and_utf8_boundaries() -> bool {
+    mut a = arena_init(8192)
+    defer arena_free(@a)
+
+    // Empty strings & invalid UTF-8 byte sequences
+    if !utf8_str_is_valid("") { return false }
+    if utf8_str_char_count("") != 0 { return false }
+    mut bad_utf8: [2]u8 = [0xFF as u8, 0xFE as u8]
+    if utf8_is_valid(@bad_utf8[0], 2) { return false }
+
+    // Empty prefix, suffix, needle, and haystack edge cases
+    let empty_s = slice_from_str("")
+    let abc = slice_from_str("abc")
+    if !slice_eq_str(str_trim_prefix(empty_s, abc), "") { return false }
+    if !slice_eq_str(str_trim_prefix(abc, empty_s), "abc") { return false }
+    if !slice_eq_str(str_trim_suffix(empty_s, abc), "") { return false }
+    if !slice_eq_str(str_trim_suffix(abc, empty_s), "abc") { return false }
+    if !slice_eq_str(str_replace_all(@a, empty_s, slice_from_str("a"), slice_from_str("b")), "") { return false }
+    if !slice_eq_str(str_replace_all(@a, abc, empty_s, slice_from_str("x")), "abc") { return false }
+
+    // Splitting & joining empty string and zero-count slices
+    mut count: usize = 0
+    let parts = str_split(@a, empty_s, slice_from_str(","), @count)
+    if parts == null or count != 1 or !slice_eq_str(parts[0], "") { return false }
+    let joined = str_join(@a, parts, count, slice_from_str(","))
+    if !slice_eq_str(joined, "") { return false }
+    let zero_joined = str_join(@a, parts, 0, slice_from_str(","))
+    if zero_joined.len != 0 { return false }
+
+    return true
+}
+
+act test_coll_boundaries() -> bool {
+    // Empty shelf operations must be safe no-ops
+    mut empty = shelf_create(8, 0)
+    defer shelf_free(@empty)
+    if shelf_retain(@empty, keep_positive_i64) != 0 { return false }
+    if shelf_dedup_i64(@empty) != 0 { return false }
+    if shelf_binary_search_i64(@empty, 5) != (-1 as isize) { return false }
+
+    // Single-element shelf dedup & binary search
+    mut one = shelf_create(8, 4)
+    defer shelf_free(@one)
+    shelf_push_i64(@one, 42)
+    if shelf_dedup_i64(@one) != 1 { return false }
+    if shelf_binary_search_i64(@one, 42) != (0 as isize) { return false }
+    if shelf_binary_search_i64(@one, 99) != (-1 as isize) { return false }
+
+    // Empty RawMap contains_key / get_or_insert
+    mut m = map_create(8, 8, true, 8)
+    defer map_free(@m)
+    if map_contains_key_str(@m, "edge") { return false }
+    let p = map_get_or_insert_str_i64(@m, "edge", 99)
+    if p == null or p[0] != 99 { return false }
+    if !map_contains_key_str(@m, "edge") { return false }
+
+    return true
+}
+
+act test_parsers_and_os_boundaries() -> bool {
+    mut a = arena_init(16384)
+    defer arena_free(@a)
+
+    // JSON empty & max-depth rejection
+    let j_empty = json_try_parse("")
+    if j_empty.ok or !error_is_kind(j_empty.err, ErrorKind.Parse) { return false }
+    mut j_err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let j_depth = json_parse_with_max_depth(@a, slice_from_str("[[1]]"), 1, @j_err)
+    if j_depth != null { return false }
+
+    // CSV empty input (both reader and try_parse)
+    mut cr = csv_reader_init_str("")
+    if !csv_reader_done(@cr) { return false }
+    let c_empty = csv_try_parse(@a, "")
+    if c_empty.ok or !error_is_kind(c_empty.err, ErrorKind.InvalidInput) { return false }
+
+    // URL & UUID empty / malformed inputs
+    let u_bad = url_try_parse("")
+    if u_bad.ok or !error_is_kind(u_bad.err, ErrorKind.Parse) { return false }
+    let id_bad = uuid_try_parse("not-a-uuid")
+    if id_bad.ok or !error_is_kind(id_bad.err, ErrorKind.Parse) { return false }
+
+    // FS & OS sanity
+    if os_cpu_count() < 1 { return false }
+    let tmp = fs_temp_dir(@a)
+    if tmp == null or slice_from_str(tmp).len == 0 { return false }
+    if !fs_remove_all("nonexistent_t102_dir_987654321") { return false }
+
+    return true
+}
+
+act main() -> i32 {
+    if !test_str_and_utf8_boundaries() {
+        println_str("FAIL: str/utf8 boundaries")
+        return 1
+    }
+    if !test_coll_boundaries() {
+        println_str("FAIL: coll boundaries")
+        return 2
+    }
+    if !test_parsers_and_os_boundaries() {
+        println_str("FAIL: parsers/os boundaries")
+        return 3
+    }
+    println_str("PASS: t102_edge_cases_ok")
+    return 0
+}
