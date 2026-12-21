@@ -177,6 +177,53 @@ def pytest_addoption(parser):
     )
 
 
+_INITIAL_VELO_DEFAULT_OPT = os.environ.get("VELO_DEFAULT_OPT")
+_INITIAL_VELO_CFLAGS = os.environ.get("VELO_CFLAGS")
+_XDIST_WORKER = os.environ.get("PYTEST_XDIST_WORKER")
+
+# Modules that explicitly assert on default -O2 behavior or measure runtime speed.
+_OPT_SENSITIVE_MODULES = frozenset({
+    "test_loop_performance",
+    "test_build_modes",
+    "test_crypto_zero",
+    "test_profiling",
+    "test_volatile_mmio",
+    "test_ub_probes",
+    "test_cc_backend",
+})
+
+# Modules that assert on the default `.velo_cache` path directly.
+_CACHE_PATH_SENSITIVE_MODULES = frozenset({
+    "test_content_hashed_cache",
+    "test_phase94_compiler_cache",
+    "test_freestanding_driver",
+})
+
+# Modules that should not receive the -O0 GCC precompiled runtime header flag
+# (either because they build with -O2, test VELO_CFLAGS cache invalidation, or
+# compile custom C harnesses directly).
+_PCH_SKIP_MODULES = (
+    _OPT_SENSITIVE_MODULES
+    | _CACHE_PATH_SENSITIVE_MODULES
+    | frozenset({"test_runtime_zone"})
+)
+
+# Modules that touch shared state are partitioned into independent xdist groups
+# so unrelated serial suites run concurrently on separate workers without
+# colliding on the same files or caches.
+_XDIST_SERIAL_GROUPS = {
+    "test_content_hashed_cache": "serial_cache",
+    "test_phase94_compiler_cache": "serial_cache",
+    "test_stage2_bootstrap": "serial_bootstrap",
+    "test_bootstrap_snapshot": "serial_bootstrap",
+    "test_clean_tree": "serial_repo",
+    "test_release_script": "serial_repo",
+    "test_intrinsic_allowlist_single_source": "serial_repo",
+    "test_repl": "serial_repl",
+    "test_stage2_codegen": "serial_stage2",
+}
+
+
 def pytest_configure(config):
     config.addinivalue_line(
         "markers", "fast: pure-Python test that never invokes a C compiler"
@@ -187,6 +234,89 @@ def pytest_configure(config):
     config.addinivalue_line(
         "markers", "bench: benchmark or microbenchmark test; skipped unless --bench is passed"
     )
+    config.addinivalue_line(
+        "markers", "xdist_group(name): group tests onto the same xdist worker"
+    )
+    if _XDIST_WORKER and not os.environ.get("VELO_CACHE_DIR"):
+        os.environ["VELO_CACHE_DIR"] = str(REPO_ROOT / ".velo_cache" / _XDIST_WORKER)
+
+
+@pytest.fixture(scope="session")
+def _velo_runtime_pch_flag(tmp_path_factory) -> str:
+    """Precompile runtime/velo_runtime.h once per worker session for GCC -O0 builds.
+
+    GCC searches `-iquote <dir>` before `-I` for `#include "velo_runtime.h"`.
+    When flags match (`-O0 -fwrapv -std=c99`), GCC loads `velo_runtime.h.gch`
+    directly from memory; when a test passes different flags (e.g. `-g`,
+    `-DVELO_DEBUG`, `-O2`), GCC silently falls back to the copied
+    `velo_runtime.h` beside it. Freestanding builds include
+    `velo_freestanding.h` instead and are unaffected.
+    """
+    if os.environ.get("VELO_DISABLE_TEST_PCH") == "1":
+        return ""
+    if _INITIAL_VELO_CFLAGS:
+        return ""
+    if _INITIAL_VELO_DEFAULT_OPT is not None and _INITIAL_VELO_DEFAULT_OPT != "-O0":
+        return ""
+    if sys.platform == "darwin":
+        return ""
+
+    try:
+        cc = cc_path()
+    except FileNotFoundError:
+        return ""
+
+    cc_lower = Path(cc).name.lower()
+    if "gcc" not in cc_lower or "clang" in cc_lower:
+        return ""
+
+    runtime_h = REPO_ROOT / "runtime" / "velo_runtime.h"
+    if not runtime_h.exists():
+        return ""
+
+    import subprocess
+
+    pch_dir = tmp_path_factory.mktemp("velo_pch")
+    pch_header = pch_dir / "velo_runtime.h"
+    pch_gch = pch_dir / "velo_runtime.h.gch"
+    shutil.copyfile(runtime_h, pch_header)
+
+    try:
+        res = subprocess.run(
+            [cc, "-x", "c-header", "-O0", "-fwrapv", "-std=c99", str(pch_header), "-o", str(pch_gch)],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            env=cc_env(),
+            timeout=30,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return ""
+
+    if res.returncode != 0 or not pch_gch.exists():
+        return ""
+
+    pch_dir_str = str(pch_dir)
+    if " " in pch_dir_str:
+        return f'-iquote "{pch_dir_str}"'
+    return f"-iquote {pch_dir_str}"
+
+
+@pytest.fixture(autouse=True)
+def _velo_fast_test_defaults(request, monkeypatch, _velo_runtime_pch_flag):
+    """Default test builds to -O0 + runtime PCH unless the caller or test module requires -O2."""
+    mod_name = Path(str(request.fspath)).stem
+    if _INITIAL_VELO_DEFAULT_OPT is None:
+        if mod_name in _OPT_SENSITIVE_MODULES:
+            monkeypatch.delenv("VELO_DEFAULT_OPT", raising=False)
+        else:
+            monkeypatch.setenv("VELO_DEFAULT_OPT", "-O0")
+    if _velo_runtime_pch_flag and not _INITIAL_VELO_CFLAGS:
+        if mod_name not in _PCH_SKIP_MODULES:
+            monkeypatch.setenv("VELO_CFLAGS", _velo_runtime_pch_flag)
+    if mod_name in _CACHE_PATH_SENSITIVE_MODULES:
+        monkeypatch.delenv("VELO_CACHE_DIR", raising=False)
 
 
 # Presence of any of these in a test function's source means the test probably
@@ -213,6 +343,13 @@ def pytest_collection_modifyitems(config, items):
     skip_bench = pytest.mark.skip(reason="Benchmark tier: run with pytest --bench")
 
     for item in items:
+        mod_name = Path(str(item.fspath)).stem
+        serial_group = _XDIST_SERIAL_GROUPS.get(mod_name)
+        if serial_group is None and mod_name.startswith("test_pkg_"):
+            serial_group = "serial_pkg"
+        if serial_group is not None:
+            item.add_marker(pytest.mark.xdist_group(serial_group))
+
         # Benchmark tier gating
         is_bench = item.get_closest_marker("bench") is not None or "benchmarks" in str(item.fspath)
         if is_bench:

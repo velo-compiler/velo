@@ -1,13 +1,13 @@
 // Milestone 2.2 Live Verification: Native Recursive Descent Parser in Velo
 use std.io
-use "../src/frontend/token.vl"
-use "../src/frontend/lexer.vl"
+use "../src/frontend/lexer/token.vl"
+use "../src/frontend/lexer/lexer.vl"
 use "../src/ast/types.vl"
 use "../src/ast/expr.vl"
 use "../src/ast/stmt.vl"
-use "../src/frontend/parser.vl"
-use "../src/frontend/parser_expr.vl"
-use "../src/frontend/parser_stmt.vl"
+use "../src/frontend/parser/parser.vl"
+use "../src/frontend/parser/parser_expr.vl"
+use "../src/frontend/parser/parser_stmt.vl"
 
 act main() {
     io.println("--- Velo Stage 2 Milestone 2.2: Native Parser Verification ---")

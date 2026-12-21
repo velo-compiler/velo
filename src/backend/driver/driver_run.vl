@@ -93,8 +93,10 @@ act build_executable_target_test_mode(source_path: string, output_exe: string, u
 
     mut out_path = output_exe
     if out_path == null or str.len(out_path) == 0 {
-        mut out_sb = create_sb(128)
-        sb_append_str(@out_sb, ".velo_cache/")
+        let cache_dir = ensure_cache_dir()
+        mut out_sb = create_sb(str.len(cache_dir) + 128)
+        sb_append_str(@out_sb, cache_dir)
+        sb_append_char(@out_sb, '/')
         sb_append_str(@out_sb, stem)
         if compile_only {
             sb_append_str(@out_sb, ".o")

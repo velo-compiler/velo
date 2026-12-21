@@ -1,19 +1,19 @@
 // Milestone 2.4 Live Verification: Native C99 Code Generator in Velo
 use std.io
 use std.fs
-use "../src/frontend/token.vl"
-use "../src/frontend/lexer.vl"
+use "../src/frontend/lexer/token.vl"
+use "../src/frontend/lexer/lexer.vl"
 use "../src/ast/types.vl"
 use "../src/ast/expr.vl"
 use "../src/ast/stmt.vl"
-use "../src/frontend/parser.vl"
-use "../src/frontend/parser_expr.vl"
-use "../src/frontend/parser_stmt.vl"
-use "../src/analysis/symbol_table.vl"
-use "../src/analysis/type_checker.vl"
-use "../src/common/string_builder.vl"
-use "../src/backend/codegen_expr.vl"
-use "../src/backend/codegen_c.vl"
+use "../src/frontend/parser/parser.vl"
+use "../src/frontend/parser/parser_expr.vl"
+use "../src/frontend/parser/parser_stmt.vl"
+use "../src/analysis/core/symbol_table.vl"
+use "../src/analysis/core/type_checker.vl"
+use "../src/common/text/string_builder.vl"
+use "../src/backend/codegen/codegen_expr.vl"
+use "../src/backend/codegen/codegen_c.vl"
 
 act main() {
     io.println("--- Velo Stage 2 Milestone 2.4: Native C99 Code Generator Verification ---")

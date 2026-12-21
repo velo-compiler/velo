@@ -122,7 +122,7 @@ jobs:
       - name: Install Python test runner
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography
+          pip install pytest pytest-xdist pyyaml cryptography
 
       - name: Add MSYS2 UCRT64 to PATH
         shell: bash
@@ -142,7 +142,7 @@ jobs:
 
       - name: Run test suite
         run: |
-          python -m pytest tests -q
+          python -m pytest tests -n auto --dist loadgroup -q
 
   windows-msvc:
     name: Windows Server 2022 (MSVC cl.exe)
@@ -165,7 +165,7 @@ jobs:
       - name: Install Python test runner
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography
+          pip install pytest pytest-xdist pyyaml cryptography
 
       - name: Bootstrap Velo compiler with MSVC
         shell: cmd
@@ -190,7 +190,7 @@ jobs:
         env:
           VELO_BIN: bin\velo_msvc.exe
         run: |
-          python -m pytest tests -q
+          python -m pytest tests -n auto --dist loadgroup -q
 
   linux-gcc:
     name: Linux (Ubuntu GCC)
@@ -210,7 +210,7 @@ jobs:
       - name: Install Python test runner
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography
+          pip install pytest pytest-xdist pyyaml cryptography
 
       - name: Bootstrap self-hosted Velo compiler (3-stage Gen1 -> Gen2 -> Gen3)
         env:
@@ -226,7 +226,7 @@ jobs:
 
       - name: Run test suite
         run: |
-          python -m pytest tests -q
+          python -m pytest tests -n auto --dist loadgroup -q
 
   macos-clang:
     name: macOS (Apple Clang)
@@ -246,7 +246,7 @@ jobs:
       - name: Install Python test runner
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography
+          pip install pytest pytest-xdist pyyaml cryptography
 
       - name: Bootstrap self-hosted Velo compiler (3-stage Gen1 -> Gen2 -> Gen3)
         env:
@@ -262,7 +262,7 @@ jobs:
 
       - name: Run test suite
         run: |
-          python -m pytest tests -q
+          python -m pytest tests -n auto --dist loadgroup -q
 
   clean-checkout:
     name: Clean checkout (no hidden local state)
@@ -290,7 +290,7 @@ jobs:
       - name: Install Python test runner
         run: |
           python -m pip install --upgrade pip
-          pip install pytest pyyaml cryptography
+          pip install pytest pytest-xdist pyyaml cryptography
 
       - name: Add MSYS2 UCRT64 to PATH
         shell: bash
@@ -329,4 +329,4 @@ jobs:
       # fails the job.
       - name: Run test suite under the clean-tree gate
         run: |
-          python scripts/check_clean_tree.py -- python -m pytest tests -q
+          python scripts/check_clean_tree.py -- python -m pytest tests -n auto --dist loadgroup -q

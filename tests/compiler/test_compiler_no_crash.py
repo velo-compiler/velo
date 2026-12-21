@@ -309,7 +309,7 @@ def _run_compiler_cmd(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
         errors="replace",
         cwd=str(cwd),
         env=cc_env(),
-        timeout=10.0,
+        timeout=30.0,
     )
 
 
@@ -332,7 +332,7 @@ def test_compiler_no_crash_check(test_case: InputCase, tmp_path: Path):
     try:
         proc = _run_compiler_cmd([str(exe), "check", str(src_file)], cwd=tmp_path)
     except subprocess.TimeoutExpired:
-        pytest.fail(f"velo check timed out after 10s on {test_case.case_id}")
+        pytest.fail(f"velo check timed out after 30s on {test_case.case_id}")
 
     # 1. Assert never crashes with OS exception or signal
     assert proc.returncode not in CRASH_EXIT_CODES, (

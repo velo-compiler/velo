@@ -15,8 +15,15 @@ use "../../common/core/version.vl"
 use "platform_resolve.vl"
 use "driver.vl"
 
-// Ensures the `.velo_cache` directory exists.
+// Ensures the `.velo_cache` (or VELO_CACHE_DIR) directory exists.
 act ensure_cache_dir() -> string {
+    let env_dir = velo_host_getenv("VELO_CACHE_DIR")
+    if env_dir != null and str.len(env_dir) > 0 {
+        if not fs_exists(env_dir) {
+            fs_create_dir_all(env_dir)
+        }
+        return env_dir
+    }
     if not fs_exists(".velo_cache") {
         fs_create_dir_all(".velo_cache")
     }
@@ -157,9 +164,10 @@ act compute_source_closure_hash(source_path: string, opt_flags: string, linker_f
 
 // Builds the cached C source file path keyed by stem and closure hash.
 act make_cached_c_path(stem: string, hash: string, is_test: bool) -> string {
-    ensure_cache_dir()
-    mut sb = create_sb(160)
-    sb_append_str(@sb, ".velo_cache/")
+    let cache_dir = ensure_cache_dir()
+    mut sb = create_sb(str.len(cache_dir) + 160)
+    sb_append_str(@sb, cache_dir)
+    sb_append_char(@sb, '/')
     sb_append_str(@sb, stem)
     sb_append_char(@sb, '_')
     sb_append_str(@sb, hash)
@@ -173,10 +181,11 @@ act make_cached_c_path(stem: string, hash: string, is_test: bool) -> string {
 
 // Builds the cached executable path keyed by stem and closure hash (omits .exe on POSIX).
 act make_cached_exe_path(stem: string, hash: string, is_test: bool) -> string {
-    ensure_cache_dir()
+    let cache_dir = ensure_cache_dir()
     let is_win = velo_host_platform() == "windows"
-    mut sb = create_sb(160)
-    sb_append_str(@sb, ".velo_cache/")
+    mut sb = create_sb(str.len(cache_dir) + 160)
+    sb_append_str(@sb, cache_dir)
+    sb_append_char(@sb, '/')
     sb_append_str(@sb, stem)
     sb_append_char(@sb, '_')
     sb_append_str(@sb, hash)
@@ -190,9 +199,10 @@ act make_cached_exe_path(stem: string, hash: string, is_test: bool) -> string {
 
 // Builds the cached object file path keyed by stem and closure hash.
 act make_cached_obj_path(stem: string, hash: string) -> string {
-    ensure_cache_dir()
-    mut sb = create_sb(160)
-    sb_append_str(@sb, ".velo_cache/")
+    let cache_dir = ensure_cache_dir()
+    mut sb = create_sb(str.len(cache_dir) + 160)
+    sb_append_str(@sb, cache_dir)
+    sb_append_char(@sb, '/')
     sb_append_str(@sb, stem)
     sb_append_char(@sb, '_')
     sb_append_str(@sb, hash)
@@ -200,9 +210,9 @@ act make_cached_obj_path(stem: string, hash: string) -> string {
     return sb_to_string(@sb)
 }
 
-// Writes cache event to `.velo_cache/last_build.txt` for observability and tests.
+// Writes cache event to `.velo_cache/last_build.txt` (or VELO_CACHE_DIR) for observability and tests.
 act record_cache_action(action: string, stem: string, hash: string) {
-    ensure_cache_dir()
+    let cache_dir = ensure_cache_dir()
     mut sb = create_sb(128)
     sb_append_str(@sb, "action=")
     sb_append_str(@sb, action)
@@ -211,5 +221,8 @@ act record_cache_action(action: string, stem: string, hash: string) {
     sb_append_str(@sb, "\nhash=")
     sb_append_str(@sb, hash)
     sb_append_char(@sb, '\n')
-    fs_write_str(".velo_cache/last_build.txt", sb_to_string(@sb))
+    mut path_sb = create_sb(str.len(cache_dir) + 32)
+    sb_append_str(@path_sb, cache_dir)
+    sb_append_str(@path_sb, "/last_build.txt")
+    fs_write_str(sb_to_string(@path_sb), sb_to_string(@sb))
 }

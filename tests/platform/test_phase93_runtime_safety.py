@@ -4,18 +4,14 @@ import os
 import subprocess
 from pathlib import Path
 
-from conftest import cc_dir, velo_exe
+from conftest import cc_env, cc_path, velo_exe
 
 REPO_ROOT = Path(__file__).parent.parent.parent.resolve()
 VELO_EXE = str(velo_exe())
 
 
 def _env() -> dict:
-    env = os.environ.copy()
-    cdir = cc_dir()
-    if cdir and cdir not in env.get("PATH", ""):
-        env["PATH"] = cdir + os.pathsep + env.get("PATH", "")
-    return env
+    return cc_env()
 
 
 def _run_velo(args: list[str], cwd: Path | None = None, timeout: int = 45):
@@ -69,7 +65,7 @@ def test_phase93_1_zone_16_byte_alignment(tmp_path):
         encoding="utf-8",
     )
     cc = subprocess.run(
-        ["gcc", "-O2", "-std=c99", f"-I{REPO_ROOT / 'runtime'}", str(c_test), "-o", str(c_exe)],
+        [cc_path(), "-O2", "-std=c99", f"-I{REPO_ROOT / 'runtime'}", str(c_test), "-o", str(c_exe)],
         env=_env(),
         capture_output=True,
         text=True,
@@ -230,7 +226,7 @@ def test_phase93_5_and_9_c_runtime_guards(tmp_path):
         encoding="utf-8",
     )
     cc = subprocess.run(
-        ["gcc", "-O2", "-std=c99", f"-I{REPO_ROOT / 'runtime'}", str(c_test), "-o", str(c_exe), "-lm"],
+        [cc_path(), "-O2", "-std=c99", f"-I{REPO_ROOT / 'runtime'}", str(c_test), "-o", str(c_exe), "-lm"],
         env=_env(),
         capture_output=True,
         text=True,

@@ -69394,239 +69394,252 @@ const char* assemble_msvc_compile_cmd_mode(const char* c_file_path, const char* 
         sb_append_str((&(cmd_sb)), "/O2 ");
     } else
 #line 230 "src/backend/driver/driver_cc.vl"
-    if ((velo_str_contains(opt_flags, "-O0") || velo_str_contains(opt_flags, "-g"))) {
+    if (velo_str_contains(opt_flags, "-g")) {
 #line 231 "src/backend/driver/driver_cc.vl"
         is_debug = true;
 #line 232 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Od /Zi /DVELO_DEBUG ");
     } else
 #line 233 "src/backend/driver/driver_cc.vl"
-    if (velo_str_contains(opt_flags, "-O1")) {
+    if (velo_str_contains(opt_flags, "-O0")) {
 #line 234 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), "/Od ");
+    } else
+#line 235 "src/backend/driver/driver_cc.vl"
+    if (velo_str_contains(opt_flags, "-O1")) {
+#line 236 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O1 ");
     } else {
-#line 236 "src/backend/driver/driver_cc.vl"
+#line 238 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O2 ");
     }
-#line 238 "src/backend/driver/driver_cc.vl"
+#line 240 "src/backend/driver/driver_cc.vl"
     if ((is_profile && (!is_debug))) {
-#line 239 "src/backend/driver/driver_cc.vl"
+#line 241 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Zi ");
     }
-#line 241 "src/backend/driver/driver_cc.vl"
+#line 243 "src/backend/driver/driver_cc.vl"
     if (velo_str_contains(opt_flags, "-DVELO_UNSAFE_HEAP")) {
-#line 242 "src/backend/driver/driver_cc.vl"
+#line 244 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/DVELO_UNSAFE_HEAP ");
     }
-#line 244 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 245 "src/backend/driver/driver_cc.vl"
-    if (compile_only) {
 #line 246 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " /c /Fo:");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 247 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+    if (compile_only) {
 #line 248 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " /c /Fo:");
+#line 249 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+#line 250 "src/backend/driver/driver_cc.vl"
         return sb_to_string((&(cmd_sb)));
     }
-#line 250 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " /Fe:");
-#line 251 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 252 "src/backend/driver/driver_cc.vl"
-    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
+    sb_append_str((&(cmd_sb)), " /Fe:");
 #line 253 "src/backend/driver/driver_cc.vl"
-    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 254 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
 #line 255 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " ");
+    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
 #line 256 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 257 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " ");
+#line 258 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), env_ldflags);
     }
-#line 258 "src/backend/driver/driver_cc.vl"
+#line 260 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 261 "src/backend/driver/driver_cc.vl"
+#line 263 "src/backend/driver/driver_cc.vl"
 const char* assemble_msvc_compile_cmd(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 262 "src/backend/driver/driver_cc.vl"
+#line 264 "src/backend/driver/driver_cc.vl"
     return assemble_msvc_compile_cmd_mode(c_file_path, out_exe_path, opt_flags, linker_flags, false);
 }
 
-#line 266 "src/backend/driver/driver_cc.vl"
-const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 267 "src/backend/driver/driver_cc.vl"
-    StringBuilder cmd_sb = create_sb(512);
 #line 268 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
 #line 269 "src/backend/driver/driver_cc.vl"
-    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+    StringBuilder cmd_sb = create_sb(512);
 #line 270 "src/backend/driver/driver_cc.vl"
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 271 "src/backend/driver/driver_cc.vl"
+    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 272 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
     }
-#line 272 "src/backend/driver/driver_cc.vl"
-    const char* actual_cc = cc;
-#line 273 "src/backend/driver/driver_cc.vl"
-    if (velo_str_eq(actual_cc, "gcc")) {
 #line 274 "src/backend/driver/driver_cc.vl"
-        const char* env_cc = velo_os_get_env("CC");
+    const char* actual_cc = cc;
 #line 275 "src/backend/driver/driver_cc.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+    if (velo_str_eq(actual_cc, "gcc")) {
 #line 276 "src/backend/driver/driver_cc.vl"
+        const char* env_cc = velo_os_get_env("CC");
+#line 277 "src/backend/driver/driver_cc.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+#line 278 "src/backend/driver/driver_cc.vl"
             actual_cc = "clang";
         }
     }
-#line 279 "src/backend/driver/driver_cc.vl"
-    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
-#line 280 "src/backend/driver/driver_cc.vl"
-    append_runtime_includes((&(cmd_sb)), false);
 #line 281 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " ");
+    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
 #line 282 "src/backend/driver/driver_cc.vl"
-    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+    append_runtime_includes((&(cmd_sb)), false);
 #line 283 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+    sb_append_str((&(cmd_sb)), " ");
 #line 284 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), env_cflags);
+    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
 #line 285 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+#line 286 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), env_cflags);
+#line 287 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), " ");
     }
-#line 287 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 288 "src/backend/driver/driver_cc.vl"
-    if ((!compile_only)) {
 #line 289 "src/backend/driver/driver_cc.vl"
-        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 290 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
+    if ((!compile_only)) {
 #line 291 "src/backend/driver/driver_cc.vl"
+        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+#line 292 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 293 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), linker_flags);
         }
-#line 293 "src/backend/driver/driver_cc.vl"
-        if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
-#line 294 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " -T ");
 #line 295 "src/backend/driver/driver_cc.vl"
+        if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
+#line 296 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " -T ");
+#line 297 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(linker_script)));
         }
-#line 297 "src/backend/driver/driver_cc.vl"
-        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 298 "src/backend/driver/driver_cc.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
 #line 299 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
+        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
 #line 300 "src/backend/driver/driver_cc.vl"
+        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 301 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 302 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), env_ldflags);
         }
-#line 302 "src/backend/driver/driver_cc.vl"
-        if ((!is_freestanding)) {
-#line 303 "src/backend/driver/driver_cc.vl"
-            if (is_win_host) {
 #line 304 "src/backend/driver/driver_cc.vl"
+        if ((!is_freestanding)) {
+#line 305 "src/backend/driver/driver_cc.vl"
+            if (is_win_host) {
+#line 306 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lws2_32 -ladvapi32");
             } else {
-#line 306 "src/backend/driver/driver_cc.vl"
+#line 308 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lm -lpthread");
             }
         }
     }
-#line 310 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " -o ");
-#line 311 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 312 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), " -o ");
+#line 313 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+#line 314 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 315 "src/backend/driver/driver_cc.vl"
+#line 317 "src/backend/driver/driver_cc.vl"
 const char* assemble_gcc_compile_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 316 "src/backend/driver/driver_cc.vl"
+#line 318 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 320 "src/backend/driver/driver_cc.vl"
-const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 321 "src/backend/driver/driver_cc.vl"
-    if (velo_str_eq(cc, "cl")) {
 #line 322 "src/backend/driver/driver_cc.vl"
+const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
+#line 323 "src/backend/driver/driver_cc.vl"
+    if (velo_str_eq(cc, "cl")) {
+#line 324 "src/backend/driver/driver_cc.vl"
         return assemble_msvc_compile_cmd_mode(c_file_path, out_path, opt_flags, linker_flags, compile_only);
     }
-#line 324 "src/backend/driver/driver_cc.vl"
+#line 326 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_path, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 }
 
-#line 327 "src/backend/driver/driver_cc.vl"
+#line 329 "src/backend/driver/driver_cc.vl"
 const char* assemble_compiler_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 328 "src/backend/driver/driver_cc.vl"
+#line 330 "src/backend/driver/driver_cc.vl"
     return assemble_compiler_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 332 "src/backend/driver/driver_cc.vl"
-const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
-#line 333 "src/backend/driver/driver_cc.vl"
-    StringBuilder run_sb = create_sb(256);
 #line 334 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
 #line 335 "src/backend/driver/driver_cc.vl"
-    if (is_win_host) {
+    StringBuilder run_sb = create_sb(256);
 #line 336 "src/backend/driver/driver_cc.vl"
-        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
 #line 337 "src/backend/driver/driver_cc.vl"
+    if (is_win_host) {
+#line 338 "src/backend/driver/driver_cc.vl"
+        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 339 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
         } else {
-#line 339 "src/backend/driver/driver_cc.vl"
+#line 341 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "call ");
         }
     }
-#line 342 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
-#line 343 "src/backend/driver/driver_cc.vl"
-    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
 #line 344 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(run_sb)), " ");
+    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
 #line 345 "src/backend/driver/driver_cc.vl"
+    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
+#line 346 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(run_sb)), " ");
+#line 347 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(run_sb)), extra_args);
     }
-#line 347 "src/backend/driver/driver_cc.vl"
+#line 349 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(run_sb)));
 }
 
-#line 351 "src/backend/driver/driver_cc.vl"
-const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
-#line 352 "src/backend/driver/driver_cc.vl"
-    StringBuilder sb = create_sb(64);
 #line 353 "src/backend/driver/driver_cc.vl"
-    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
+const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
 #line 354 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(sb)), "-O");
+    StringBuilder sb = create_sb(64);
 #line 355 "src/backend/driver/driver_cc.vl"
+    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
+#line 356 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(sb)), "-O");
+#line 357 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), opt_level);
     } else
-#line 356 "src/backend/driver/driver_cc.vl"
+#line 358 "src/backend/driver/driver_cc.vl"
     if (debug_mode) {
-#line 357 "src/backend/driver/driver_cc.vl"
+#line 359 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O0");
     } else
-#line 358 "src/backend/driver/driver_cc.vl"
+#line 360 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 359 "src/backend/driver/driver_cc.vl"
+#line 361 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O3");
     } else {
-#line 361 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(sb)), "-O2");
-    }
 #line 363 "src/backend/driver/driver_cc.vl"
-    if (debug_mode) {
+        const char* env_opt = velo_host_getenv("VELO_DEFAULT_OPT");
 #line 364 "src/backend/driver/driver_cc.vl"
+        if (((env_opt != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_opt)), 0))) {
+#line 365 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(sb)), env_opt);
+        } else {
+#line 367 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(sb)), "-O2");
+        }
+    }
+#line 370 "src/backend/driver/driver_cc.vl"
+    if (debug_mode) {
+#line 371 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -g -DVELO_DEBUG");
     }
-#line 366 "src/backend/driver/driver_cc.vl"
+#line 373 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 367 "src/backend/driver/driver_cc.vl"
+#line 374 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -flto");
     }
-#line 369 "src/backend/driver/driver_cc.vl"
+#line 376 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -74925,57 +74938,69 @@ bool ed25519_verify_str(const char* public_key_hex, const char* msg, const char*
 #line 19 "src/backend/driver/driver_cache.vl"
 const char* ensure_cache_dir(void) {
 #line 20 "src/backend/driver/driver_cache.vl"
-    if ((!fs_exists(".velo_cache"))) {
+    const char* env_dir = velo_host_getenv("VELO_CACHE_DIR");
 #line 21 "src/backend/driver/driver_cache.vl"
+    if (((env_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_dir)), 0))) {
+#line 22 "src/backend/driver/driver_cache.vl"
+        if ((!fs_exists(env_dir))) {
+#line 23 "src/backend/driver/driver_cache.vl"
+            fs_create_dir_all(env_dir);
+        }
+#line 25 "src/backend/driver/driver_cache.vl"
+        return env_dir;
+    }
+#line 27 "src/backend/driver/driver_cache.vl"
+    if ((!fs_exists(".velo_cache"))) {
+#line 28 "src/backend/driver/driver_cache.vl"
         fs_create_dir_all(".velo_cache");
     }
-#line 23 "src/backend/driver/driver_cache.vl"
+#line 30 "src/backend/driver/driver_cache.vl"
     return ".velo_cache";
 }
 
-#line 27 "src/backend/driver/driver_cache.vl"
-void hash_runtime_header(Sha256State* s, const char* header_name) {
-#line 28 "src/backend/driver/driver_cache.vl"
-    const char* hpath = path_join_str("runtime", header_name);
-#line 29 "src/backend/driver/driver_cache.vl"
-    if ((!fs_exists(hpath))) {
-#line 30 "src/backend/driver/driver_cache.vl"
-        hpath = "";
-#line 31 "src/backend/driver/driver_cache.vl"
-        const char* exe = velo_host_exe_path();
-#line 32 "src/backend/driver/driver_cache.vl"
-        if (((exe != NULL) && velo_cmp_gt_u_s(((usize)strlen(exe)), 0))) {
-#line 33 "src/backend/driver/driver_cache.vl"
-            const char* d0 = path_dirname_to_str(exe);
 #line 34 "src/backend/driver/driver_cache.vl"
-            if (((d0 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d0)), 0))) {
+void hash_runtime_header(Sha256State* s, const char* header_name) {
 #line 35 "src/backend/driver/driver_cache.vl"
+    const char* hpath = path_join_str("runtime", header_name);
+#line 36 "src/backend/driver/driver_cache.vl"
+    if ((!fs_exists(hpath))) {
+#line 37 "src/backend/driver/driver_cache.vl"
+        hpath = "";
+#line 38 "src/backend/driver/driver_cache.vl"
+        const char* exe = velo_host_exe_path();
+#line 39 "src/backend/driver/driver_cache.vl"
+        if (((exe != NULL) && velo_cmp_gt_u_s(((usize)strlen(exe)), 0))) {
+#line 40 "src/backend/driver/driver_cache.vl"
+            const char* d0 = path_dirname_to_str(exe);
+#line 41 "src/backend/driver/driver_cache.vl"
+            if (((d0 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d0)), 0))) {
+#line 42 "src/backend/driver/driver_cache.vl"
                 const char* p0 = path_join_str(path_join_str(d0, "runtime"), header_name);
-#line 36 "src/backend/driver/driver_cache.vl"
+#line 43 "src/backend/driver/driver_cache.vl"
                 if (fs_exists(p0)) {
-#line 36 "src/backend/driver/driver_cache.vl"
+#line 43 "src/backend/driver/driver_cache.vl"
                     hpath = p0;
                 } else {
-#line 38 "src/backend/driver/driver_cache.vl"
+#line 45 "src/backend/driver/driver_cache.vl"
                     const char* d1 = path_dirname_to_str(d0);
-#line 39 "src/backend/driver/driver_cache.vl"
+#line 46 "src/backend/driver/driver_cache.vl"
                     if (((d1 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d1)), 0))) {
-#line 40 "src/backend/driver/driver_cache.vl"
+#line 47 "src/backend/driver/driver_cache.vl"
                         const char* p1 = path_join_str(path_join_str(d1, "runtime"), header_name);
-#line 41 "src/backend/driver/driver_cache.vl"
+#line 48 "src/backend/driver/driver_cache.vl"
                         if (fs_exists(p1)) {
-#line 41 "src/backend/driver/driver_cache.vl"
+#line 48 "src/backend/driver/driver_cache.vl"
                             hpath = p1;
                         } else {
-#line 43 "src/backend/driver/driver_cache.vl"
+#line 50 "src/backend/driver/driver_cache.vl"
                             const char* d2 = path_dirname_to_str(d1);
-#line 44 "src/backend/driver/driver_cache.vl"
+#line 51 "src/backend/driver/driver_cache.vl"
                             if (((d2 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d2)), 0))) {
-#line 45 "src/backend/driver/driver_cache.vl"
+#line 52 "src/backend/driver/driver_cache.vl"
                                 const char* p2 = path_join_str(path_join_str(d2, "runtime"), header_name);
-#line 46 "src/backend/driver/driver_cache.vl"
+#line 53 "src/backend/driver/driver_cache.vl"
                                 if (fs_exists(p2)) {
-#line 46 "src/backend/driver/driver_cache.vl"
+#line 53 "src/backend/driver/driver_cache.vl"
                                     hpath = p2;
                                 }
                             }
@@ -74985,37 +75010,37 @@ void hash_runtime_header(Sha256State* s, const char* header_name) {
             }
         }
     }
-#line 54 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, ";runtime:");
-#line 55 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, header_name);
-#line 56 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, ";content:");
-#line 57 "src/backend/driver/driver_cache.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(hpath)), 0)) {
-#line 58 "src/backend/driver/driver_cache.vl"
-        const char* content = fs_read_to_str(hpath);
-#line 59 "src/backend/driver/driver_cache.vl"
-        if ((content != NULL)) {
-#line 60 "src/backend/driver/driver_cache.vl"
-            sha256_update_str(s, content);
 #line 61 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, ";runtime:");
+#line 62 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, header_name);
+#line 63 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, ";content:");
+#line 64 "src/backend/driver/driver_cache.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(hpath)), 0)) {
+#line 65 "src/backend/driver/driver_cache.vl"
+        const char* content = fs_read_to_str(hpath);
+#line 66 "src/backend/driver/driver_cache.vl"
+        if ((content != NULL)) {
+#line 67 "src/backend/driver/driver_cache.vl"
+            sha256_update_str(s, content);
+#line 68 "src/backend/driver/driver_cache.vl"
             heap_free_str(content);
         }
     }
 }
 
-#line 67 "src/backend/driver/driver_cache.vl"
+#line 74 "src/backend/driver/driver_cache.vl"
 const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const char* linker_flags, const char* cc, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_test, bool is_freestanding, const char* target_triple) {
-#line 68 "src/backend/driver/driver_cache.vl"
+#line 75 "src/backend/driver/driver_cache.vl"
     size_t count = 0;
-#line 69 "src/backend/driver/driver_cache.vl"
+#line 76 "src/backend/driver/driver_cache.vl"
     VisitedFile* cur = d->first_visited;
-#line 70 "src/backend/driver/driver_cache.vl"
+#line 77 "src/backend/driver/driver_cache.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 71 "src/backend/driver/driver_cache.vl"
+#line 78 "src/backend/driver/driver_cache.vl"
         count += 1;
-#line 72 "src/backend/driver/driver_cache.vl"
+#line 79 "src/backend/driver/driver_cache.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_789: __attribute__((unused));
@@ -75028,24 +75053,24 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_789: ;
 #endif
-#line 74 "src/backend/driver/driver_cache.vl"
+#line 81 "src/backend/driver/driver_cache.vl"
     if (velo_cmp_eq_u_s(count, 0)) {
-#line 75 "src/backend/driver/driver_cache.vl"
+#line 82 "src/backend/driver/driver_cache.vl"
         return sha256_hash_str("empty");
     }
-#line 78 "src/backend/driver/driver_cache.vl"
+#line 85 "src/backend/driver/driver_cache.vl"
     const char** paths = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(count)));
-#line 79 "src/backend/driver/driver_cache.vl"
+#line 86 "src/backend/driver/driver_cache.vl"
     size_t idx = 0;
-#line 80 "src/backend/driver/driver_cache.vl"
+#line 87 "src/backend/driver/driver_cache.vl"
     cur = d->first_visited;
-#line 81 "src/backend/driver/driver_cache.vl"
+#line 88 "src/backend/driver/driver_cache.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 82 "src/backend/driver/driver_cache.vl"
+#line 89 "src/backend/driver/driver_cache.vl"
         paths[idx] = cur->path;
-#line 83 "src/backend/driver/driver_cache.vl"
+#line 90 "src/backend/driver/driver_cache.vl"
         idx += 1;
-#line 84 "src/backend/driver/driver_cache.vl"
+#line 91 "src/backend/driver/driver_cache.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_790: __attribute__((unused));
@@ -75058,24 +75083,24 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_790: ;
 #endif
-#line 88 "src/backend/driver/driver_cache.vl"
-    size_t i = 0;
-#line 89 "src/backend/driver/driver_cache.vl"
-    for (int32_t it = 0; ((i < count)); it++) {
-#line 90 "src/backend/driver/driver_cache.vl"
-        size_t j = (i + 1);
-#line 91 "src/backend/driver/driver_cache.vl"
-        for (int32_t it = 0; ((j < count)); it++) {
-#line 92 "src/backend/driver/driver_cache.vl"
-            if ((strcmp(paths[j], paths[i]) < 0)) {
-#line 93 "src/backend/driver/driver_cache.vl"
-                const char* tmp = paths[i];
-#line 94 "src/backend/driver/driver_cache.vl"
-                paths[i] = paths[j];
 #line 95 "src/backend/driver/driver_cache.vl"
+    size_t i = 0;
+#line 96 "src/backend/driver/driver_cache.vl"
+    for (int32_t it = 0; ((i < count)); it++) {
+#line 97 "src/backend/driver/driver_cache.vl"
+        size_t j = (i + 1);
+#line 98 "src/backend/driver/driver_cache.vl"
+        for (int32_t it = 0; ((j < count)); it++) {
+#line 99 "src/backend/driver/driver_cache.vl"
+            if ((strcmp(paths[j], paths[i]) < 0)) {
+#line 100 "src/backend/driver/driver_cache.vl"
+                const char* tmp = paths[i];
+#line 101 "src/backend/driver/driver_cache.vl"
+                paths[i] = paths[j];
+#line 102 "src/backend/driver/driver_cache.vl"
                 paths[j] = tmp;
             }
-#line 97 "src/backend/driver/driver_cache.vl"
+#line 104 "src/backend/driver/driver_cache.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_792: __attribute__((unused));
@@ -75088,7 +75113,7 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
         __loop_break_792: ;
 #endif
-#line 99 "src/backend/driver/driver_cache.vl"
+#line 106 "src/backend/driver/driver_cache.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_791: __attribute__((unused));
@@ -75101,117 +75126,117 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_791: ;
 #endif
-#line 102 "src/backend/driver/driver_cache.vl"
+#line 109 "src/backend/driver/driver_cache.vl"
     Sha256State s;
-#line 103 "src/backend/driver/driver_cache.vl"
+#line 110 "src/backend/driver/driver_cache.vl"
     s.buf = NULL;
-#line 104 "src/backend/driver/driver_cache.vl"
+#line 111 "src/backend/driver/driver_cache.vl"
     sha256_init((&(s)));
-#line 106 "src/backend/driver/driver_cache.vl"
+#line 113 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), "version:");
-#line 107 "src/backend/driver/driver_cache.vl"
+#line 114 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), VELO_VERSION);
-#line 108 "src/backend/driver/driver_cache.vl"
+#line 115 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";cc:");
-#line 109 "src/backend/driver/driver_cache.vl"
+#line 116 "src/backend/driver/driver_cache.vl"
     if ((cc != NULL)) {
-#line 109 "src/backend/driver/driver_cache.vl"
+#line 116 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), cc);
     }
-#line 110 "src/backend/driver/driver_cache.vl"
+#line 117 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";opt:");
-#line 111 "src/backend/driver/driver_cache.vl"
+#line 118 "src/backend/driver/driver_cache.vl"
     if ((opt_flags != NULL)) {
-#line 111 "src/backend/driver/driver_cache.vl"
+#line 118 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), opt_flags);
     }
-#line 112 "src/backend/driver/driver_cache.vl"
+#line 119 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";link:");
-#line 113 "src/backend/driver/driver_cache.vl"
+#line 120 "src/backend/driver/driver_cache.vl"
     if ((linker_flags != NULL)) {
-#line 113 "src/backend/driver/driver_cache.vl"
+#line 120 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), linker_flags);
     }
-#line 114 "src/backend/driver/driver_cache.vl"
+#line 121 "src/backend/driver/driver_cache.vl"
     const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
-#line 115 "src/backend/driver/driver_cache.vl"
+#line 122 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";env_cflags:");
-#line 116 "src/backend/driver/driver_cache.vl"
+#line 123 "src/backend/driver/driver_cache.vl"
     if ((env_cflags != NULL)) {
-#line 116 "src/backend/driver/driver_cache.vl"
+#line 123 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), env_cflags);
     }
-#line 117 "src/backend/driver/driver_cache.vl"
+#line 124 "src/backend/driver/driver_cache.vl"
     const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 118 "src/backend/driver/driver_cache.vl"
+#line 125 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";env_ldflags:");
-#line 119 "src/backend/driver/driver_cache.vl"
+#line 126 "src/backend/driver/driver_cache.vl"
     if ((env_ldflags != NULL)) {
-#line 119 "src/backend/driver/driver_cache.vl"
+#line 126 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), env_ldflags);
     }
-#line 120 "src/backend/driver/driver_cache.vl"
+#line 127 "src/backend/driver/driver_cache.vl"
     if (unsafe_index) {
-#line 120 "src/backend/driver/driver_cache.vl"
+#line 127 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";unsafe_index");
     }
-#line 121 "src/backend/driver/driver_cache.vl"
+#line 128 "src/backend/driver/driver_cache.vl"
     if (no_line_directives) {
-#line 121 "src/backend/driver/driver_cache.vl"
+#line 128 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";no_line_directives");
     }
-#line 122 "src/backend/driver/driver_cache.vl"
+#line 129 "src/backend/driver/driver_cache.vl"
     if (strict_safety) {
-#line 122 "src/backend/driver/driver_cache.vl"
+#line 129 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";strict_safety");
     }
-#line 123 "src/backend/driver/driver_cache.vl"
+#line 130 "src/backend/driver/driver_cache.vl"
     if (is_test) {
-#line 123 "src/backend/driver/driver_cache.vl"
+#line 130 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";is_test");
     }
-#line 124 "src/backend/driver/driver_cache.vl"
+#line 131 "src/backend/driver/driver_cache.vl"
     if (is_freestanding) {
-#line 124 "src/backend/driver/driver_cache.vl"
+#line 131 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";freestanding");
     }
-#line 125 "src/backend/driver/driver_cache.vl"
+#line 132 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";target:");
-#line 126 "src/backend/driver/driver_cache.vl"
+#line 133 "src/backend/driver/driver_cache.vl"
     if ((target_triple != NULL)) {
-#line 126 "src/backend/driver/driver_cache.vl"
+#line 133 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), target_triple);
     }
-#line 127 "src/backend/driver/driver_cache.vl"
+#line 134 "src/backend/driver/driver_cache.vl"
     if (is_freestanding) {
-#line 127 "src/backend/driver/driver_cache.vl"
+#line 134 "src/backend/driver/driver_cache.vl"
         hash_runtime_header((&(s)), "velo_freestanding.h");
     } else {
-#line 128 "src/backend/driver/driver_cache.vl"
+#line 135 "src/backend/driver/driver_cache.vl"
         hash_runtime_header((&(s)), "velo_runtime.h");
     }
-#line 130 "src/backend/driver/driver_cache.vl"
-    idx = 0;
-#line 131 "src/backend/driver/driver_cache.vl"
-    for (int32_t it = 0; ((idx < count)); it++) {
-#line 132 "src/backend/driver/driver_cache.vl"
-        const char* fpath = paths[idx];
-#line 133 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), ";file:");
-#line 134 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), fpath);
-#line 135 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), ";content:");
-#line 136 "src/backend/driver/driver_cache.vl"
-        const char* content = fs_read_to_str(fpath);
 #line 137 "src/backend/driver/driver_cache.vl"
-        if ((content != NULL)) {
+    idx = 0;
 #line 138 "src/backend/driver/driver_cache.vl"
-            sha256_update_str((&(s)), content);
+    for (int32_t it = 0; ((idx < count)); it++) {
 #line 139 "src/backend/driver/driver_cache.vl"
+        const char* fpath = paths[idx];
+#line 140 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), ";file:");
+#line 141 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), fpath);
+#line 142 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), ";content:");
+#line 143 "src/backend/driver/driver_cache.vl"
+        const char* content = fs_read_to_str(fpath);
+#line 144 "src/backend/driver/driver_cache.vl"
+        if ((content != NULL)) {
+#line 145 "src/backend/driver/driver_cache.vl"
+            sha256_update_str((&(s)), content);
+#line 146 "src/backend/driver/driver_cache.vl"
             heap_free_str(content);
         }
-#line 141 "src/backend/driver/driver_cache.vl"
+#line 148 "src/backend/driver/driver_cache.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_793: __attribute__((unused));
@@ -75224,131 +75249,143 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_793: ;
 #endif
-#line 144 "src/backend/driver/driver_cache.vl"
+#line 151 "src/backend/driver/driver_cache.vl"
     return sha256_final_hex((&(s)));
 }
 
-#line 148 "src/backend/driver/driver_cache.vl"
+#line 155 "src/backend/driver/driver_cache.vl"
 const char* compute_source_closure_hash(const char* source_path, const char* opt_flags, const char* linker_flags, const char* cc, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_test, bool is_freestanding, const char* target_triple) {
-#line 149 "src/backend/driver/driver_cache.vl"
+#line 156 "src/backend/driver/driver_cache.vl"
     CompilerDriver d;
-#line 150 "src/backend/driver/driver_cache.vl"
+#line 157 "src/backend/driver/driver_cache.vl"
     init_driver((&(d)));
-#line 151 "src/backend/driver/driver_cache.vl"
+#line 158 "src/backend/driver/driver_cache.vl"
     load_file_and_deps_ex((&(d)), source_path, false);
-#line 152 "src/backend/driver/driver_cache.vl"
+#line 159 "src/backend/driver/driver_cache.vl"
     if (velo_cmp_gt_u_s(d.error_count, 0)) {
-#line 153 "src/backend/driver/driver_cache.vl"
+#line 160 "src/backend/driver/driver_cache.vl"
         return "";
     }
-#line 155 "src/backend/driver/driver_cache.vl"
+#line 162 "src/backend/driver/driver_cache.vl"
     return compute_closure_hash((&(d)), opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test, is_freestanding, target_triple);
 }
 
-#line 159 "src/backend/driver/driver_cache.vl"
-const char* make_cached_c_path(const char* stem, const char* hash, bool is_test) {
-#line 160 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 161 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 162 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 163 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
-#line 164 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 165 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
 #line 166 "src/backend/driver/driver_cache.vl"
-    if (is_test) {
+const char* make_cached_c_path(const char* stem, const char* hash, bool is_test) {
 #line 167 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 168 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
+#line 169 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), cache_dir);
+#line 170 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '/');
+#line 171 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 172 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 173 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 174 "src/backend/driver/driver_cache.vl"
+    if (is_test) {
+#line 175 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), "_test.c");
     } else {
-#line 169 "src/backend/driver/driver_cache.vl"
+#line 177 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), ".c");
     }
-#line 171 "src/backend/driver/driver_cache.vl"
+#line 179 "src/backend/driver/driver_cache.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 175 "src/backend/driver/driver_cache.vl"
-const char* make_cached_exe_path(const char* stem, const char* hash, bool is_test) {
-#line 176 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 177 "src/backend/driver/driver_cache.vl"
-    bool is_win = velo_str_eq(velo_host_platform(), "windows");
-#line 178 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 179 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 180 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
-#line 181 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 182 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
 #line 183 "src/backend/driver/driver_cache.vl"
+const char* make_cached_exe_path(const char* stem, const char* hash, bool is_test) {
+#line 184 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 185 "src/backend/driver/driver_cache.vl"
+    bool is_win = velo_str_eq(velo_host_platform(), "windows");
+#line 186 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
+#line 187 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), cache_dir);
+#line 188 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '/');
+#line 189 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 190 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 191 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 192 "src/backend/driver/driver_cache.vl"
     if (is_test) {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
         if (is_win) {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
             sb_append_str((&(sb)), "_test.exe");
         } else {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
             sb_append_str((&(sb)), "_test");
         }
     } else
-#line 185 "src/backend/driver/driver_cache.vl"
+#line 194 "src/backend/driver/driver_cache.vl"
     if (is_win) {
-#line 186 "src/backend/driver/driver_cache.vl"
+#line 195 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), ".exe");
     }
-#line 188 "src/backend/driver/driver_cache.vl"
-    return sb_to_string((&(sb)));
-}
-
-#line 192 "src/backend/driver/driver_cache.vl"
-const char* make_cached_obj_path(const char* stem, const char* hash) {
-#line 193 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 194 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 195 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 196 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
 #line 197 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 198 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
-#line 199 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".o");
-#line 200 "src/backend/driver/driver_cache.vl"
     return sb_to_string((&(sb)));
 }
 
+#line 201 "src/backend/driver/driver_cache.vl"
+const char* make_cached_obj_path(const char* stem, const char* hash) {
+#line 202 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 203 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
 #line 204 "src/backend/driver/driver_cache.vl"
-void record_cache_action(const char* action, const char* stem, const char* hash) {
+    sb_append_str((&(sb)), cache_dir);
 #line 205 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
+    sb_append_char((&(sb)), '/');
 #line 206 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(128);
-#line 207 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "action=");
-#line 208 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), action);
-#line 209 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "\nstem=");
-#line 210 "src/backend/driver/driver_cache.vl"
     sb_append_str((&(sb)), stem);
-#line 211 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "\nhash=");
-#line 212 "src/backend/driver/driver_cache.vl"
+#line 207 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 208 "src/backend/driver/driver_cache.vl"
     sb_append_str((&(sb)), hash);
-#line 213 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '\n');
+#line 209 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), ".o");
+#line 210 "src/backend/driver/driver_cache.vl"
+    return sb_to_string((&(sb)));
+}
+
 #line 214 "src/backend/driver/driver_cache.vl"
-    fs_write_str(".velo_cache/last_build.txt", sb_to_string((&(sb))));
+void record_cache_action(const char* action, const char* stem, const char* hash) {
+#line 215 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 216 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb(128);
+#line 217 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "action=");
+#line 218 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), action);
+#line 219 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "\nstem=");
+#line 220 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 221 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "\nhash=");
+#line 222 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 223 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '\n');
+#line 224 "src/backend/driver/driver_cache.vl"
+    StringBuilder path_sb = create_sb((((usize)strlen(cache_dir)) + 32));
+#line 225 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(path_sb)), cache_dir);
+#line 226 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(path_sb)), "/last_build.txt");
+#line 227 "src/backend/driver/driver_cache.vl"
+    fs_write_str(sb_to_string((&(path_sb))), sb_to_string((&(sb))));
 }
 
 #line 2 "src/backend/driver/driver_run.vl"
@@ -75514,335 +75551,339 @@ bool build_executable_target_test_mode(const char* source_path, const char* outp
 #line 95 "src/backend/driver/driver_run.vl"
     if (((out_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(out_path)), 0))) {
 #line 96 "src/backend/driver/driver_run.vl"
-        StringBuilder out_sb = create_sb(128);
+        const char* cache_dir = ensure_cache_dir();
 #line 97 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(out_sb)), ".velo_cache/");
+        StringBuilder out_sb = create_sb((((usize)strlen(cache_dir)) + 128));
 #line 98 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(out_sb)), stem);
+        sb_append_str((&(out_sb)), cache_dir);
 #line 99 "src/backend/driver/driver_run.vl"
-        if (compile_only) {
+        sb_append_char((&(out_sb)), '/');
 #line 100 "src/backend/driver/driver_run.vl"
+        sb_append_str((&(out_sb)), stem);
+#line 101 "src/backend/driver/driver_run.vl"
+        if (compile_only) {
+#line 102 "src/backend/driver/driver_run.vl"
             sb_append_str((&(out_sb)), ".o");
         } else
-#line 101 "src/backend/driver/driver_run.vl"
+#line 103 "src/backend/driver/driver_run.vl"
         if (velo_str_eq(velo_host_platform(), "windows")) {
-#line 102 "src/backend/driver/driver_run.vl"
+#line 104 "src/backend/driver/driver_run.vl"
             sb_append_str((&(out_sb)), ".exe");
         }
-#line 104 "src/backend/driver/driver_run.vl"
+#line 106 "src/backend/driver/driver_run.vl"
         out_path = sb_to_string((&(out_sb)));
     }
-#line 108 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
-#line 109 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
 #line 110 "src/backend/driver/driver_run.vl"
-        if (velo_str_neq(out_path, cached_exe)) {
+    if (fs_exists(cached_exe)) {
 #line 111 "src/backend/driver/driver_run.vl"
-            const char* out_dir = path_dirname_to_str(out_path);
+        record_cache_action("cache_hit", stem, hash);
 #line 112 "src/backend/driver/driver_run.vl"
-            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+        if (velo_str_neq(out_path, cached_exe)) {
 #line 113 "src/backend/driver/driver_run.vl"
+            const char* out_dir = path_dirname_to_str(out_path);
+#line 114 "src/backend/driver/driver_run.vl"
+            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 115 "src/backend/driver/driver_run.vl"
                 fs_create_dir_all(out_dir);
             }
-#line 115 "src/backend/driver/driver_run.vl"
+#line 117 "src/backend/driver/driver_run.vl"
             fs_copy_file_str(cached_exe, out_path, true);
         }
-#line 117 "src/backend/driver/driver_run.vl"
+#line 119 "src/backend/driver/driver_run.vl"
         return true;
     }
-#line 121 "src/backend/driver/driver_run.vl"
-    record_cache_action("recompile", stem, hash);
-#line 122 "src/backend/driver/driver_run.vl"
-    const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, strict_safety, is_freestanding);
 #line 123 "src/backend/driver/driver_run.vl"
-    if ((c_code == NULL)) {
+    record_cache_action("recompile", stem, hash);
 #line 124 "src/backend/driver/driver_run.vl"
+    const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, strict_safety, is_freestanding);
+#line 125 "src/backend/driver/driver_run.vl"
+    if ((c_code == NULL)) {
+#line 126 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 126 "src/backend/driver/driver_run.vl"
-    if ((((!is_test) && (!is_freestanding)) && (!compile_only))) {
-#line 127 "src/backend/driver/driver_run.vl"
-        if ((!verify_executable_has_main(source_path, c_code))) {
 #line 128 "src/backend/driver/driver_run.vl"
+    if ((((!is_test) && (!is_freestanding)) && (!compile_only))) {
+#line 129 "src/backend/driver/driver_run.vl"
+        if ((!verify_executable_has_main(source_path, c_code))) {
+#line 130 "src/backend/driver/driver_run.vl"
             return false;
         }
     }
-#line 132 "src/backend/driver/driver_run.vl"
-    fs_write_str(cached_c, c_code);
 #line 134 "src/backend/driver/driver_run.vl"
-    const char* cmd = assemble_compiler_cmd_mode(cc, cached_c, cached_exe, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
-#line 135 "src/backend/driver/driver_run.vl"
-    int32_t res = os_system(cmd);
+    fs_write_str(cached_c, c_code);
 #line 136 "src/backend/driver/driver_run.vl"
-    if ((res != 0)) {
+    const char* cmd = assemble_compiler_cmd_mode(cc, cached_c, cached_exe, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 #line 137 "src/backend/driver/driver_run.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+    int32_t res = os_system(cmd);
 #line 138 "src/backend/driver/driver_run.vl"
+    if ((res != 0)) {
+#line 139 "src/backend/driver/driver_run.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 140 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 141 "src/backend/driver/driver_run.vl"
+#line 143 "src/backend/driver/driver_run.vl"
     if ((!fs_exists(cached_exe))) {
-#line 142 "src/backend/driver/driver_run.vl"
+#line 144 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 145 "src/backend/driver/driver_run.vl"
-    if (velo_str_neq(out_path, cached_exe)) {
-#line 146 "src/backend/driver/driver_run.vl"
-        const char* out_dir = path_dirname_to_str(out_path);
 #line 147 "src/backend/driver/driver_run.vl"
-        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+    if (velo_str_neq(out_path, cached_exe)) {
 #line 148 "src/backend/driver/driver_run.vl"
+        const char* out_dir = path_dirname_to_str(out_path);
+#line 149 "src/backend/driver/driver_run.vl"
+        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 150 "src/backend/driver/driver_run.vl"
             fs_create_dir_all(out_dir);
         }
-#line 150 "src/backend/driver/driver_run.vl"
+#line 152 "src/backend/driver/driver_run.vl"
         fs_copy_file_str(cached_exe, out_path, true);
     }
-#line 153 "src/backend/driver/driver_run.vl"
+#line 155 "src/backend/driver/driver_run.vl"
     return fs_exists(out_path);
 }
 
-#line 156 "src/backend/driver/driver_run.vl"
+#line 158 "src/backend/driver/driver_run.vl"
 bool build_executable_target_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 157 "src/backend/driver/driver_run.vl"
+#line 159 "src/backend/driver/driver_run.vl"
     return build_executable_target_test_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, compile_only, target_triple, linker_script, false);
 }
 
-#line 160 "src/backend/driver/driver_run.vl"
+#line 162 "src/backend/driver/driver_run.vl"
 bool build_executable_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
-#line 161 "src/backend/driver/driver_run.vl"
+#line 163 "src/backend/driver/driver_run.vl"
     return build_executable_target_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, false, "", "");
 }
 
-#line 164 "src/backend/driver/driver_run.vl"
+#line 166 "src/backend/driver/driver_run.vl"
 bool build_executable_all_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
-#line 165 "src/backend/driver/driver_run.vl"
+#line 167 "src/backend/driver/driver_run.vl"
     return build_executable_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
 }
 
-#line 168 "src/backend/driver/driver_run.vl"
+#line 170 "src/backend/driver/driver_run.vl"
 bool build_executable_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 169 "src/backend/driver/driver_run.vl"
+#line 171 "src/backend/driver/driver_run.vl"
     return build_executable_all_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 172 "src/backend/driver/driver_run.vl"
+#line 174 "src/backend/driver/driver_run.vl"
 bool build_executable(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 173 "src/backend/driver/driver_run.vl"
+#line 175 "src/backend/driver/driver_run.vl"
     return build_executable_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 177 "src/backend/driver/driver_run.vl"
-int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
-#line 178 "src/backend/driver/driver_run.vl"
-    const char* stem = path_stem_to_str(source_path);
 #line 179 "src/backend/driver/driver_run.vl"
+int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
+#line 180 "src/backend/driver/driver_run.vl"
+    const char* stem = path_stem_to_str(source_path);
+#line 181 "src/backend/driver/driver_run.vl"
     const char* cache_opt = opt_flags;
-#line 180 "src/backend/driver/driver_run.vl"
+#line 182 "src/backend/driver/driver_run.vl"
     if (is_freestanding) {
-#line 180 "src/backend/driver/driver_run.vl"
+#line 182 "src/backend/driver/driver_run.vl"
         cache_opt = velo_str_format("%s --freestanding", (const char*)(opt_flags));
     }
-#line 181 "src/backend/driver/driver_run.vl"
-    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false, is_freestanding, "");
-#line 182 "src/backend/driver/driver_run.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
 #line 183 "src/backend/driver/driver_run.vl"
+    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false, is_freestanding, "");
+#line 184 "src/backend/driver/driver_run.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+#line 185 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 186 "src/backend/driver/driver_run.vl"
-    const char* cached_exe = make_cached_exe_path(stem, hash, false);
-#line 187 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
 #line 188 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
+    const char* cached_exe = make_cached_exe_path(stem, hash, false);
 #line 189 "src/backend/driver/driver_run.vl"
-        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
+    if (fs_exists(cached_exe)) {
 #line 190 "src/backend/driver/driver_run.vl"
+        record_cache_action("cache_hit", stem, hash);
+#line 191 "src/backend/driver/driver_run.vl"
+        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
+#line 192 "src/backend/driver/driver_run.vl"
         return os_system(run_cmd);
     }
-#line 193 "src/backend/driver/driver_run.vl"
-    bool ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
-#line 194 "src/backend/driver/driver_run.vl"
-    if ((!ok)) {
 #line 195 "src/backend/driver/driver_run.vl"
+    bool ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
+#line 196 "src/backend/driver/driver_run.vl"
+    if ((!ok)) {
+#line 197 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 198 "src/backend/driver/driver_run.vl"
+#line 200 "src/backend/driver/driver_run.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
-#line 199 "src/backend/driver/driver_run.vl"
+#line 201 "src/backend/driver/driver_run.vl"
     return os_system(run_cmd);
 }
 
-#line 202 "src/backend/driver/driver_run.vl"
+#line 204 "src/backend/driver/driver_run.vl"
 int32_t run_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
-#line 203 "src/backend/driver/driver_run.vl"
+#line 205 "src/backend/driver/driver_run.vl"
     return run_source_file_mode(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
 }
 
-#line 206 "src/backend/driver/driver_run.vl"
+#line 208 "src/backend/driver/driver_run.vl"
 int32_t run_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 207 "src/backend/driver/driver_run.vl"
+#line 209 "src/backend/driver/driver_run.vl"
     return run_source_file_all_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 210 "src/backend/driver/driver_run.vl"
+#line 212 "src/backend/driver/driver_run.vl"
 int32_t run_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 211 "src/backend/driver/driver_run.vl"
+#line 213 "src/backend/driver/driver_run.vl"
     return run_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 215 "src/backend/driver/driver_run.vl"
-const char* build_test_filter_flags(const char* filter_arg, bool exact_filter) {
-#line 216 "src/backend/driver/driver_run.vl"
-    StringBuilder extra_sb = create_sb(64);
 #line 217 "src/backend/driver/driver_run.vl"
-    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
+const char* build_test_filter_flags(const char* filter_arg, bool exact_filter) {
 #line 218 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(extra_sb)), "--filter ");
+    StringBuilder extra_sb = create_sb(64);
 #line 219 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(extra_sb)), quote_path(filter_arg));
+    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
 #line 220 "src/backend/driver/driver_run.vl"
-        if (exact_filter) {
+        sb_append_str((&(extra_sb)), "--filter ");
 #line 221 "src/backend/driver/driver_run.vl"
+        sb_append_str((&(extra_sb)), quote_path(filter_arg));
+#line 222 "src/backend/driver/driver_run.vl"
+        if (exact_filter) {
+#line 223 "src/backend/driver/driver_run.vl"
             sb_append_str((&(extra_sb)), " --exact");
         }
     }
-#line 224 "src/backend/driver/driver_run.vl"
+#line 226 "src/backend/driver/driver_run.vl"
     return sb_to_string((&(extra_sb)));
 }
 
-#line 228 "src/backend/driver/driver_run.vl"
-int32_t test_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
-#line 229 "src/backend/driver/driver_run.vl"
-    const char* stem = path_stem_to_str(source_path);
 #line 230 "src/backend/driver/driver_run.vl"
-    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true, false, "");
+int32_t test_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
 #line 231 "src/backend/driver/driver_run.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+    const char* stem = path_stem_to_str(source_path);
 #line 232 "src/backend/driver/driver_run.vl"
+    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true, false, "");
+#line 233 "src/backend/driver/driver_run.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+#line 234 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 235 "src/backend/driver/driver_run.vl"
-    const char* cached_exe = make_cached_exe_path(stem, hash, true);
-#line 236 "src/backend/driver/driver_run.vl"
-    const char* cached_c = make_cached_c_path(stem, hash, true);
 #line 237 "src/backend/driver/driver_run.vl"
-    const char* extra_flags = build_test_filter_flags(filter_arg, exact_filter);
+    const char* cached_exe = make_cached_exe_path(stem, hash, true);
+#line 238 "src/backend/driver/driver_run.vl"
+    const char* cached_c = make_cached_c_path(stem, hash, true);
 #line 239 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
-#line 240 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
+    const char* extra_flags = build_test_filter_flags(filter_arg, exact_filter);
 #line 241 "src/backend/driver/driver_run.vl"
-        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
+    if (fs_exists(cached_exe)) {
 #line 242 "src/backend/driver/driver_run.vl"
+        record_cache_action("cache_hit", stem, hash);
+#line 243 "src/backend/driver/driver_run.vl"
+        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
+#line 244 "src/backend/driver/driver_run.vl"
         return os_system(run_cmd);
     }
-#line 245 "src/backend/driver/driver_run.vl"
+#line 247 "src/backend/driver/driver_run.vl"
     record_cache_action("recompile", stem, hash);
-#line 246 "src/backend/driver/driver_run.vl"
+#line 248 "src/backend/driver/driver_run.vl"
     const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, true, no_line_directives, strict_safety, false);
-#line 247 "src/backend/driver/driver_run.vl"
-    if ((c_code == NULL)) {
-#line 247 "src/backend/driver/driver_run.vl"
-        return 1;
-    }
 #line 249 "src/backend/driver/driver_run.vl"
-    fs_write_str(cached_c, c_code);
-#line 251 "src/backend/driver/driver_run.vl"
-    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
-#line 252 "src/backend/driver/driver_run.vl"
-    int32_t res = os_system(cmd);
-#line 253 "src/backend/driver/driver_run.vl"
-    if ((res != 0)) {
-#line 254 "src/backend/driver/driver_run.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
-#line 255 "src/backend/driver/driver_run.vl"
+    if ((c_code == NULL)) {
+#line 249 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 258 "src/backend/driver/driver_run.vl"
+#line 251 "src/backend/driver/driver_run.vl"
+    fs_write_str(cached_c, c_code);
+#line 253 "src/backend/driver/driver_run.vl"
+    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
+#line 254 "src/backend/driver/driver_run.vl"
+    int32_t res = os_system(cmd);
+#line 255 "src/backend/driver/driver_run.vl"
+    if ((res != 0)) {
+#line 256 "src/backend/driver/driver_run.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 257 "src/backend/driver/driver_run.vl"
+        return 1;
+    }
+#line 260 "src/backend/driver/driver_run.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
-#line 259 "src/backend/driver/driver_run.vl"
+#line 261 "src/backend/driver/driver_run.vl"
     return os_system(run_cmd);
 }
 
-#line 262 "src/backend/driver/driver_run.vl"
+#line 264 "src/backend/driver/driver_run.vl"
 int32_t test_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 263 "src/backend/driver/driver_run.vl"
+#line 265 "src/backend/driver/driver_run.vl"
     return test_source_file_all_opts(source_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, false, false);
 }
 
-#line 266 "src/backend/driver/driver_run.vl"
+#line 268 "src/backend/driver/driver_run.vl"
 int32_t test_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 267 "src/backend/driver/driver_run.vl"
+#line 269 "src/backend/driver/driver_run.vl"
     return test_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 
-#line 271 "src/backend/driver/driver_run.vl"
-int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
-#line 272 "src/backend/driver/driver_run.vl"
-    if (fs_is_file(target_path)) {
 #line 273 "src/backend/driver/driver_run.vl"
+int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
+#line 274 "src/backend/driver/driver_run.vl"
+    if (fs_is_file(target_path)) {
+#line 275 "src/backend/driver/driver_run.vl"
         return test_source_file_all_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, strict_safety, exact_filter);
     }
-#line 275 "src/backend/driver/driver_run.vl"
-    if (fs_is_dir(target_path)) {
-#line 276 "src/backend/driver/driver_run.vl"
-        DirIterator iter = fs_dir_open(target_path);
 #line 277 "src/backend/driver/driver_run.vl"
-        int32_t overall = 0;
+    if (fs_is_dir(target_path)) {
 #line 278 "src/backend/driver/driver_run.vl"
-        bool found = false;
+        DirIterator iter = fs_dir_open(target_path);
 #line 279 "src/backend/driver/driver_run.vl"
-        if (iter.has_current) {
+        int32_t overall = 0;
 #line 280 "src/backend/driver/driver_run.vl"
-            bool has_more = true;
+        bool found = false;
 #line 281 "src/backend/driver/driver_run.vl"
-            for (int32_t it = 0; (has_more); it++) {
+        if (iter.has_current) {
 #line 282 "src/backend/driver/driver_run.vl"
-                DirEntry* e = fs_dir_entry((&(iter)));
+            bool has_more = true;
 #line 283 "src/backend/driver/driver_run.vl"
-                if (entry_is_file(e)) {
+            for (int32_t it = 0; (has_more); it++) {
 #line 284 "src/backend/driver/driver_run.vl"
-                    uint8_t* entry_ptr = entry_name_cstr(e);
+                DirEntry* e = fs_dir_entry((&(iter)));
 #line 285 "src/backend/driver/driver_run.vl"
-                    const char* entry = ((const char*)(entry_ptr));
+                if (entry_is_file(e)) {
 #line 286 "src/backend/driver/driver_run.vl"
-                    size_t elen = ((usize)strlen(entry));
+                    uint8_t* entry_ptr = entry_name_cstr(e);
 #line 287 "src/backend/driver/driver_run.vl"
-                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
+                    const char* entry = ((const char*)(entry_ptr));
 #line 288 "src/backend/driver/driver_run.vl"
-                        StringBuilder path_sb = create_sb(256);
+                    size_t elen = ((usize)strlen(entry));
 #line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_str((&(path_sb)), target_path);
-#line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_char((&(path_sb)), '/');
-#line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_str((&(path_sb)), entry);
+                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
 #line 290 "src/backend/driver/driver_run.vl"
-                        const char* full_path = sb_to_string((&(path_sb)));
+                        StringBuilder path_sb = create_sb(256);
 #line 291 "src/backend/driver/driver_run.vl"
-                        const char* content = fs_read_to_str(full_path);
+                        sb_append_str((&(path_sb)), target_path);
+#line 291 "src/backend/driver/driver_run.vl"
+                        sb_append_char((&(path_sb)), '/');
+#line 291 "src/backend/driver/driver_run.vl"
+                        sb_append_str((&(path_sb)), entry);
 #line 292 "src/backend/driver/driver_run.vl"
-                        if ((content != NULL)) {
+                        const char* full_path = sb_to_string((&(path_sb)));
 #line 293 "src/backend/driver/driver_run.vl"
-                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+                        const char* content = fs_read_to_str(full_path);
 #line 294 "src/backend/driver/driver_run.vl"
-                                found = true;
+                        if ((content != NULL)) {
 #line 295 "src/backend/driver/driver_run.vl"
+                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+#line 296 "src/backend/driver/driver_run.vl"
+                                found = true;
+#line 297 "src/backend/driver/driver_run.vl"
                                 int32_t rc = test_source_file_all_opts(full_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, strict_safety, exact_filter);
-#line 296 "src/backend/driver/driver_run.vl"
+#line 298 "src/backend/driver/driver_run.vl"
                                 if ((rc != 0)) {
-#line 296 "src/backend/driver/driver_run.vl"
+#line 298 "src/backend/driver/driver_run.vl"
                                     overall = rc;
                                 }
                             }
-#line 298 "src/backend/driver/driver_run.vl"
+#line 300 "src/backend/driver/driver_run.vl"
                             heap_free_str(content);
                         }
                     }
                 }
-#line 302 "src/backend/driver/driver_run.vl"
+#line 304 "src/backend/driver/driver_run.vl"
                 has_more = fs_dir_next((&(iter)));
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_795: __attribute__((unused));
@@ -75856,33 +75897,33 @@ int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const c
             __loop_break_795: ;
 #endif
         }
-#line 305 "src/backend/driver/driver_run.vl"
+#line 307 "src/backend/driver/driver_run.vl"
         fs_dir_close((&(iter)));
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
         if ((!found)) {
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
             println_str("No test files found in directory.");
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
             return 0;
         }
-#line 307 "src/backend/driver/driver_run.vl"
+#line 309 "src/backend/driver/driver_run.vl"
         return overall;
     }
-#line 309 "src/backend/driver/driver_run.vl"
+#line 311 "src/backend/driver/driver_run.vl"
     println_str(velo_str_format("[Velo Error] Target path not found: %s", (const char*)(target_path)));
-#line 310 "src/backend/driver/driver_run.vl"
+#line 312 "src/backend/driver/driver_run.vl"
     return 1;
 }
 
-#line 313 "src/backend/driver/driver_run.vl"
+#line 315 "src/backend/driver/driver_run.vl"
 int32_t test_target_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 314 "src/backend/driver/driver_run.vl"
+#line 316 "src/backend/driver/driver_run.vl"
     return test_target_all_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, false, false);
 }
 
-#line 317 "src/backend/driver/driver_run.vl"
+#line 319 "src/backend/driver/driver_run.vl"
 int32_t test_target(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 318 "src/backend/driver/driver_run.vl"
+#line 320 "src/backend/driver/driver_run.vl"
     return test_target_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 

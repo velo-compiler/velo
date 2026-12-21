@@ -56,7 +56,7 @@ class TestStage2Codegen(unittest.TestCase):
             "-O2",
             "-std=c99",
             str(c_file),
-            f"-I{self.root_dir / 'velo' / 'runtime'}",
+            f"-I{self.root_dir / 'runtime'}",
             "-o",
             str(exe_file)
         ]

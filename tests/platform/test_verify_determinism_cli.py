@@ -46,17 +46,18 @@ def test_emit_c_bootstrap_budget_report(tmp_path):
     bin_path = velo_exe()
     if not bin_path.exists():
         pytest.skip("bin/velo.exe not built")
-    # Emit into tmp_path: emitting as cwd-relative "bootstrap.c" in the repo
-    # root would clobber the canonical bootstrap.c (absolute-path #line
-    # spellings) and desync website/public/bootstrap.c.
+    # Emit into tmp_path while keeping cwd=REPO_ROOT so std/ resolves from the
+    # repository rather than any stale ~/.velo/std install, without clobbering
+    # the canonical root bootstrap.c.
+    out_c = tmp_path / "bootstrap.c"
     proc = subprocess.run(
-        [str(bin_path), "emit-c", str(SRC_MAIN), "-o", "bootstrap.c"],
+        [str(bin_path), "emit-c", str(SRC_MAIN), "-o", str(out_c)],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
-        cwd=str(tmp_path),
+        cwd=str(REPO_ROOT),
         timeout=120,
     )
     assert proc.returncode == 0, f"emit-c failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
-    assert "[Velo Budget] bootstrap.c:" in proc.stdout
+    assert f"[Velo Budget] {out_c}:" in proc.stdout

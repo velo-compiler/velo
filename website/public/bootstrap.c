@@ -1197,319 +1197,319 @@ uint8_t PATH_SEP_WIN = ((uint8_t)(92));
 #line 24 "std/fs/dir.vl"
 #undef DIR_INVALID_HANDLE
 size_t DIR_INVALID_HANDLE = ((size_t)((0 - 1)));
-#line 4 "src/frontend/token.vl"
+#line 4 "src/frontend/lexer/token.vl"
 #undef TOK_EOF
 int32_t TOK_EOF = 0;
-#line 5 "src/frontend/token.vl"
+#line 5 "src/frontend/lexer/token.vl"
 #undef TOK_NEWLINE
 int32_t TOK_NEWLINE = 1;
-#line 6 "src/frontend/token.vl"
+#line 6 "src/frontend/lexer/token.vl"
 #undef TOK_SEMICOLON
 int32_t TOK_SEMICOLON = 2;
-#line 9 "src/frontend/token.vl"
+#line 9 "src/frontend/lexer/token.vl"
 #undef TOK_IDENTIFIER
 int32_t TOK_IDENTIFIER = 10;
-#line 10 "src/frontend/token.vl"
+#line 10 "src/frontend/lexer/token.vl"
 #undef TOK_INT_LIT
 int32_t TOK_INT_LIT = 11;
-#line 11 "src/frontend/token.vl"
+#line 11 "src/frontend/lexer/token.vl"
 #undef TOK_FLOAT_LIT
 int32_t TOK_FLOAT_LIT = 12;
-#line 12 "src/frontend/token.vl"
+#line 12 "src/frontend/lexer/token.vl"
 #undef TOK_STRING_LIT
 int32_t TOK_STRING_LIT = 13;
-#line 15 "src/frontend/token.vl"
+#line 15 "src/frontend/lexer/token.vl"
 #undef TOK_ACT
 int32_t TOK_ACT = 20;
-#line 16 "src/frontend/token.vl"
+#line 16 "src/frontend/lexer/token.vl"
 #undef TOK_DATA
 int32_t TOK_DATA = 21;
-#line 17 "src/frontend/token.vl"
+#line 17 "src/frontend/lexer/token.vl"
 #undef TOK_MUT
 int32_t TOK_MUT = 22;
-#line 18 "src/frontend/token.vl"
+#line 18 "src/frontend/lexer/token.vl"
 #undef TOK_LET
 int32_t TOK_LET = 23;
-#line 19 "src/frontend/token.vl"
+#line 19 "src/frontend/lexer/token.vl"
 #undef TOK_IF
 int32_t TOK_IF = 24;
-#line 20 "src/frontend/token.vl"
+#line 20 "src/frontend/lexer/token.vl"
 #undef TOK_ELSE
 int32_t TOK_ELSE = 25;
-#line 21 "src/frontend/token.vl"
+#line 21 "src/frontend/lexer/token.vl"
 #undef TOK_LOOP
 int32_t TOK_LOOP = 27;
-#line 22 "src/frontend/token.vl"
+#line 22 "src/frontend/lexer/token.vl"
 #undef TOK_IN
 int32_t TOK_IN = 28;
-#line 23 "src/frontend/token.vl"
+#line 23 "src/frontend/lexer/token.vl"
 #undef TOK_RETURN
 int32_t TOK_RETURN = 29;
-#line 24 "src/frontend/token.vl"
+#line 24 "src/frontend/lexer/token.vl"
 #undef TOK_ZONE
 int32_t TOK_ZONE = 30;
-#line 25 "src/frontend/token.vl"
+#line 25 "src/frontend/lexer/token.vl"
 #undef TOK_DEFER
 int32_t TOK_DEFER = 31;
-#line 26 "src/frontend/token.vl"
+#line 26 "src/frontend/lexer/token.vl"
 #undef TOK_EXTERN
 int32_t TOK_EXTERN = 32;
-#line 27 "src/frontend/token.vl"
+#line 27 "src/frontend/lexer/token.vl"
 #undef TOK_USE
 int32_t TOK_USE = 33;
-#line 28 "src/frontend/token.vl"
+#line 28 "src/frontend/lexer/token.vl"
 #undef TOK_TRUE
 int32_t TOK_TRUE = 34;
-#line 29 "src/frontend/token.vl"
+#line 29 "src/frontend/lexer/token.vl"
 #undef TOK_FALSE
 int32_t TOK_FALSE = 35;
-#line 30 "src/frontend/token.vl"
+#line 30 "src/frontend/lexer/token.vl"
 #undef TOK_NULL
 int32_t TOK_NULL = 36;
-#line 31 "src/frontend/token.vl"
+#line 31 "src/frontend/lexer/token.vl"
 #undef TOK_AS
 int32_t TOK_AS = 37;
-#line 32 "src/frontend/token.vl"
+#line 32 "src/frontend/lexer/token.vl"
 #undef TOK_AND
 int32_t TOK_AND = 38;
-#line 33 "src/frontend/token.vl"
+#line 33 "src/frontend/lexer/token.vl"
 #undef TOK_OR
 int32_t TOK_OR = 39;
-#line 34 "src/frontend/token.vl"
+#line 34 "src/frontend/lexer/token.vl"
 #undef TOK_NOT
 int32_t TOK_NOT = 40;
-#line 35 "src/frontend/token.vl"
+#line 35 "src/frontend/lexer/token.vl"
 #undef TOK_BREAK
 int32_t TOK_BREAK = 41;
-#line 36 "src/frontend/token.vl"
+#line 36 "src/frontend/lexer/token.vl"
 #undef TOK_CONTINUE
 int32_t TOK_CONTINUE = 42;
-#line 37 "src/frontend/token.vl"
+#line 37 "src/frontend/lexer/token.vl"
 #undef TOK_ON
 int32_t TOK_ON = 43;
-#line 38 "src/frontend/token.vl"
+#line 38 "src/frontend/lexer/token.vl"
 #undef TOK_DOTDOTEQ
 int32_t TOK_DOTDOTEQ = 44;
-#line 39 "src/frontend/token.vl"
+#line 39 "src/frontend/lexer/token.vl"
 #undef TOK_KIND
 int32_t TOK_KIND = 45;
-#line 40 "src/frontend/token.vl"
+#line 40 "src/frontend/lexer/token.vl"
 #undef TOK_OP
 int32_t TOK_OP = 46;
-#line 41 "src/frontend/token.vl"
+#line 41 "src/frontend/lexer/token.vl"
 #undef TOK_SHELF
 int32_t TOK_SHELF = 47;
-#line 42 "src/frontend/token.vl"
+#line 42 "src/frontend/lexer/token.vl"
 #undef TOK_OF
 int32_t TOK_OF = 48;
-#line 43 "src/frontend/token.vl"
+#line 43 "src/frontend/lexer/token.vl"
 #undef TOK_MAP
 int32_t TOK_MAP = 49;
-#line 44 "src/frontend/token.vl"
+#line 44 "src/frontend/lexer/token.vl"
 #undef TOK_RING
 int32_t TOK_RING = 148;
-#line 45 "src/frontend/token.vl"
+#line 45 "src/frontend/lexer/token.vl"
 #undef TOK_BITSET
 int32_t TOK_BITSET = 149;
-#line 46 "src/frontend/token.vl"
+#line 46 "src/frontend/lexer/token.vl"
 #undef TOK_HEAP
 int32_t TOK_HEAP = 152;
-#line 47 "src/frontend/token.vl"
+#line 47 "src/frontend/lexer/token.vl"
 #undef TOK_TEST
 int32_t TOK_TEST = 153;
-#line 48 "src/frontend/token.vl"
+#line 48 "src/frontend/lexer/token.vl"
 #undef TOK_FAIL
 int32_t TOK_FAIL = 155;
-#line 49 "src/frontend/token.vl"
+#line 49 "src/frontend/lexer/token.vl"
 #undef TOK_UNSAFE
 int32_t TOK_UNSAFE = 156;
-#line 50 "src/frontend/token.vl"
+#line 50 "src/frontend/lexer/token.vl"
 #undef TOK_PACT
 int32_t TOK_PACT = 157;
-#line 51 "src/frontend/token.vl"
+#line 51 "src/frontend/lexer/token.vl"
 #undef TOK_VIEW
 int32_t TOK_VIEW = 158;
-#line 52 "src/frontend/token.vl"
+#line 52 "src/frontend/lexer/token.vl"
 #undef TOK_SIZEOF
 int32_t TOK_SIZEOF = 159;
-#line 53 "src/frontend/token.vl"
+#line 53 "src/frontend/lexer/token.vl"
 #undef TOK_ASM
 int32_t TOK_ASM = 160;
-#line 54 "src/frontend/token.vl"
+#line 54 "src/frontend/lexer/token.vl"
 #undef TOK_WHEN
 int32_t TOK_WHEN = 161;
-#line 57 "src/frontend/token.vl"
+#line 57 "src/frontend/lexer/token.vl"
 #undef TOK_AT
 int32_t TOK_AT = 50;
-#line 58 "src/frontend/token.vl"
+#line 58 "src/frontend/lexer/token.vl"
 #undef TOK_PLUS
 int32_t TOK_PLUS = 51;
-#line 59 "src/frontend/token.vl"
+#line 59 "src/frontend/lexer/token.vl"
 #undef TOK_MINUS
 int32_t TOK_MINUS = 52;
-#line 60 "src/frontend/token.vl"
+#line 60 "src/frontend/lexer/token.vl"
 #undef TOK_STAR
 int32_t TOK_STAR = 53;
-#line 61 "src/frontend/token.vl"
+#line 61 "src/frontend/lexer/token.vl"
 #undef TOK_SLASH
 int32_t TOK_SLASH = 54;
-#line 62 "src/frontend/token.vl"
+#line 62 "src/frontend/lexer/token.vl"
 #undef TOK_PERCENT
 int32_t TOK_PERCENT = 55;
-#line 63 "src/frontend/token.vl"
+#line 63 "src/frontend/lexer/token.vl"
 #undef TOK_DOT
 int32_t TOK_DOT = 56;
-#line 64 "src/frontend/token.vl"
+#line 64 "src/frontend/lexer/token.vl"
 #undef TOK_DOTDOT
 int32_t TOK_DOTDOT = 57;
-#line 65 "src/frontend/token.vl"
+#line 65 "src/frontend/lexer/token.vl"
 #undef TOK_ARROW
 int32_t TOK_ARROW = 58;
-#line 66 "src/frontend/token.vl"
+#line 66 "src/frontend/lexer/token.vl"
 #undef TOK_COLON
 int32_t TOK_COLON = 59;
-#line 67 "src/frontend/token.vl"
+#line 67 "src/frontend/lexer/token.vl"
 #undef TOK_COMMA
 int32_t TOK_COMMA = 60;
-#line 68 "src/frontend/token.vl"
+#line 68 "src/frontend/lexer/token.vl"
 #undef TOK_ASSIGN
 int32_t TOK_ASSIGN = 61;
-#line 69 "src/frontend/token.vl"
+#line 69 "src/frontend/lexer/token.vl"
 #undef TOK_EQ
 int32_t TOK_EQ = 62;
-#line 70 "src/frontend/token.vl"
+#line 70 "src/frontend/lexer/token.vl"
 #undef TOK_NEQ
 int32_t TOK_NEQ = 63;
-#line 71 "src/frontend/token.vl"
+#line 71 "src/frontend/lexer/token.vl"
 #undef TOK_LT
 int32_t TOK_LT = 64;
-#line 72 "src/frontend/token.vl"
+#line 72 "src/frontend/lexer/token.vl"
 #undef TOK_LTE
 int32_t TOK_LTE = 65;
-#line 73 "src/frontend/token.vl"
+#line 73 "src/frontend/lexer/token.vl"
 #undef TOK_GT
 int32_t TOK_GT = 66;
-#line 74 "src/frontend/token.vl"
+#line 74 "src/frontend/lexer/token.vl"
 #undef TOK_GTE
 int32_t TOK_GTE = 67;
-#line 75 "src/frontend/token.vl"
+#line 75 "src/frontend/lexer/token.vl"
 #undef TOK_PLUS_ASSIGN
 int32_t TOK_PLUS_ASSIGN = 68;
-#line 76 "src/frontend/token.vl"
+#line 76 "src/frontend/lexer/token.vl"
 #undef TOK_MINUS_ASSIGN
 int32_t TOK_MINUS_ASSIGN = 69;
-#line 77 "src/frontend/token.vl"
+#line 77 "src/frontend/lexer/token.vl"
 #undef TOK_STAR_ASSIGN
 int32_t TOK_STAR_ASSIGN = 70;
-#line 78 "src/frontend/token.vl"
+#line 78 "src/frontend/lexer/token.vl"
 #undef TOK_SLASH_ASSIGN
 int32_t TOK_SLASH_ASSIGN = 71;
-#line 79 "src/frontend/token.vl"
+#line 79 "src/frontend/lexer/token.vl"
 #undef TOK_LPAREN
 int32_t TOK_LPAREN = 72;
-#line 80 "src/frontend/token.vl"
+#line 80 "src/frontend/lexer/token.vl"
 #undef TOK_RPAREN
 int32_t TOK_RPAREN = 73;
-#line 81 "src/frontend/token.vl"
+#line 81 "src/frontend/lexer/token.vl"
 #undef TOK_LBRACE
 int32_t TOK_LBRACE = 74;
-#line 82 "src/frontend/token.vl"
+#line 82 "src/frontend/lexer/token.vl"
 #undef TOK_RBRACE
 int32_t TOK_RBRACE = 75;
-#line 83 "src/frontend/token.vl"
+#line 83 "src/frontend/lexer/token.vl"
 #undef TOK_LBRACKET
 int32_t TOK_LBRACKET = 76;
-#line 84 "src/frontend/token.vl"
+#line 84 "src/frontend/lexer/token.vl"
 #undef TOK_RBRACKET
 int32_t TOK_RBRACKET = 77;
-#line 87 "src/frontend/token.vl"
+#line 87 "src/frontend/lexer/token.vl"
 #undef TOK_AMP
 int32_t TOK_AMP = 80;
-#line 88 "src/frontend/token.vl"
+#line 88 "src/frontend/lexer/token.vl"
 #undef TOK_PIPE
 int32_t TOK_PIPE = 81;
-#line 89 "src/frontend/token.vl"
+#line 89 "src/frontend/lexer/token.vl"
 #undef TOK_CARET
 int32_t TOK_CARET = 82;
-#line 90 "src/frontend/token.vl"
+#line 90 "src/frontend/lexer/token.vl"
 #undef TOK_TILDE
 int32_t TOK_TILDE = 83;
-#line 91 "src/frontend/token.vl"
+#line 91 "src/frontend/lexer/token.vl"
 #undef TOK_SHL
 int32_t TOK_SHL = 84;
-#line 92 "src/frontend/token.vl"
+#line 92 "src/frontend/lexer/token.vl"
 #undef TOK_SHR
 int32_t TOK_SHR = 85;
-#line 93 "src/frontend/token.vl"
+#line 93 "src/frontend/lexer/token.vl"
 #undef TOK_AMP_ASSIGN
 int32_t TOK_AMP_ASSIGN = 86;
-#line 94 "src/frontend/token.vl"
+#line 94 "src/frontend/lexer/token.vl"
 #undef TOK_PIPE_ASSIGN
 int32_t TOK_PIPE_ASSIGN = 87;
-#line 95 "src/frontend/token.vl"
+#line 95 "src/frontend/lexer/token.vl"
 #undef TOK_CARET_ASSIGN
 int32_t TOK_CARET_ASSIGN = 88;
-#line 96 "src/frontend/token.vl"
+#line 96 "src/frontend/lexer/token.vl"
 #undef TOK_SHL_ASSIGN
 int32_t TOK_SHL_ASSIGN = 89;
-#line 97 "src/frontend/token.vl"
+#line 97 "src/frontend/lexer/token.vl"
 #undef TOK_SHR_ASSIGN
 int32_t TOK_SHR_ASSIGN = 90;
-#line 98 "src/frontend/token.vl"
+#line 98 "src/frontend/lexer/token.vl"
 #undef TOK_FAT_ARROW
 int32_t TOK_FAT_ARROW = 91;
-#line 99 "src/frontend/token.vl"
+#line 99 "src/frontend/lexer/token.vl"
 #undef TOK_HASH
 int32_t TOK_HASH = 92;
-#line 100 "src/frontend/token.vl"
+#line 100 "src/frontend/lexer/token.vl"
 #undef TOK_QUESTION
 int32_t TOK_QUESTION = 93;
-#line 101 "src/frontend/token.vl"
+#line 101 "src/frontend/lexer/token.vl"
 #undef TOK_DOUBLE_QUESTION
 int32_t TOK_DOUBLE_QUESTION = 94;
-#line 102 "src/frontend/token.vl"
+#line 102 "src/frontend/lexer/token.vl"
 #undef TOK_BANG
 int32_t TOK_BANG = 95;
-#line 103 "src/frontend/token.vl"
+#line 103 "src/frontend/lexer/token.vl"
 #undef TOK_COLON_GT
 int32_t TOK_COLON_GT = 96;
-#line 18 "src/common/diag_context.vl"
+#line 18 "src/common/diag/diag_context.vl"
 #undef g_diag_sources
 DiagSourceEntry* g_diag_sources = NULL;
-#line 19 "src/common/diag_context.vl"
+#line 19 "src/common/diag/diag_context.vl"
 #undef g_diag_current_file
 const char* g_diag_current_file = "";
-#line 20 "src/common/diag_context.vl"
+#line 20 "src/common/diag/diag_context.vl"
 #undef g_diag_suppress_snippets
 bool g_diag_suppress_snippets = false;
-#line 21 "src/common/diag_context.vl"
+#line 21 "src/common/diag/diag_context.vl"
 #undef g_diag_emitted_head
 DiagRowFileEntry* g_diag_emitted_head = NULL;
-#line 22 "src/common/diag_context.vl"
+#line 22 "src/common/diag/diag_context.vl"
 #undef g_diag_emitted_tail
 DiagRowFileEntry* g_diag_emitted_tail = NULL;
-#line 23 "src/common/diag_context.vl"
+#line 23 "src/common/diag/diag_context.vl"
 #undef g_diag_emitted_count
 int32_t g_diag_emitted_count = 0;
-#line 25 "src/common/diagnostics.vl"
+#line 25 "src/common/diag/diagnostics.vl"
 #undef g_diag_collector_active
 bool g_diag_collector_active = false;
-#line 26 "src/common/diagnostics.vl"
+#line 26 "src/common/diag/diagnostics.vl"
 #undef g_diag_head
 InMemDiag* g_diag_head = NULL;
-#line 27 "src/common/diagnostics.vl"
+#line 27 "src/common/diag/diagnostics.vl"
 #undef g_diag_tail
 InMemDiag* g_diag_tail = NULL;
-#line 28 "src/common/diagnostics.vl"
+#line 28 "src/common/diag/diagnostics.vl"
 #undef g_diag_count
 int32_t g_diag_count = 0;
-#line 29 "src/common/diagnostics.vl"
+#line 29 "src/common/diag/diagnostics.vl"
 #undef g_total_error_count
 int32_t g_total_error_count = 0;
-#line 30 "src/common/diagnostics.vl"
+#line 30 "src/common/diag/diagnostics.vl"
 #undef g_max_errors
 int32_t g_max_errors = 50;
-#line 319 "src/common/diagnostics.vl"
+#line 319 "src/common/diag/diagnostics.vl"
 #undef g_pretty_color
 bool g_pretty_color = false;
 #line 8 "src/ast/types.vl"
@@ -1773,13 +1773,13 @@ int64_t* g_ed_i = NULL;
 #line 19 "std/crypto/ed25519.vl"
 #undef g_ed_l
 int64_t* g_ed_l = NULL;
-#line 14 "src/common/version.vl"
+#line 14 "src/common/core/version.vl"
 #undef VELO_VERSION
 const char* VELO_VERSION = "2.0.0-pre";
-#line 15 "src/common/version.vl"
+#line 15 "src/common/core/version.vl"
 #undef VELO_VERSION_LABEL
 const char* VELO_VERSION_LABEL = "Self-Hosted Native Compiler";
-#line 16 "src/common/version.vl"
+#line 16 "src/common/core/version.vl"
 #undef VELO_TARGET_LABEL
 const char* VELO_TARGET_LABEL = "Standard C99 / Native Machine Code";
 #line 11 "std/json/lexer.vl"
@@ -1842,34 +1842,34 @@ int32_t JSON_ARRAY = 5;
 #line 17 "std/json/value.vl"
 #undef JSON_OBJECT
 int32_t JSON_OBJECT = 6;
-#line 7 "src/common/manifest.vl"
+#line 7 "src/common/pkg/manifest.vl"
 #undef MTOK_IDENT
 int32_t MTOK_IDENT = 1;
-#line 8 "src/common/manifest.vl"
+#line 8 "src/common/pkg/manifest.vl"
 #undef MTOK_STRING
 int32_t MTOK_STRING = 2;
-#line 9 "src/common/manifest.vl"
+#line 9 "src/common/pkg/manifest.vl"
 #undef MTOK_LBRACE
 int32_t MTOK_LBRACE = 3;
-#line 10 "src/common/manifest.vl"
+#line 10 "src/common/pkg/manifest.vl"
 #undef MTOK_RBRACE
 int32_t MTOK_RBRACE = 4;
-#line 11 "src/common/manifest.vl"
+#line 11 "src/common/pkg/manifest.vl"
 #undef MTOK_LBRACKET
 int32_t MTOK_LBRACKET = 5;
-#line 12 "src/common/manifest.vl"
+#line 12 "src/common/pkg/manifest.vl"
 #undef MTOK_RBRACKET
 int32_t MTOK_RBRACKET = 6;
-#line 13 "src/common/manifest.vl"
+#line 13 "src/common/pkg/manifest.vl"
 #undef MTOK_COLON
 int32_t MTOK_COLON = 7;
-#line 14 "src/common/manifest.vl"
+#line 14 "src/common/pkg/manifest.vl"
 #undef MTOK_COMMA
 int32_t MTOK_COMMA = 8;
-#line 15 "src/common/manifest.vl"
+#line 15 "src/common/pkg/manifest.vl"
 #undef MTOK_AT
 int32_t MTOK_AT = 9;
-#line 16 "src/common/manifest.vl"
+#line 16 "src/common/pkg/manifest.vl"
 #undef MTOK_EOF
 int32_t MTOK_EOF = 10;
 #line 47 "src/lsp/core/transport.vl"
@@ -11470,507 +11470,507 @@ void slab_destroy(SlabPool* p) {
     }
 }
 
-#line 116 "src/frontend/token.vl"
+#line 116 "src/frontend/lexer/token.vl"
 const char* token_name(int32_t kind) {
-#line 117 "src/frontend/token.vl"
+#line 117 "src/frontend/lexer/token.vl"
     if ((kind == TOK_EOF)) {
-#line 117 "src/frontend/token.vl"
+#line 117 "src/frontend/lexer/token.vl"
         return "EOF";
     }
-#line 118 "src/frontend/token.vl"
+#line 118 "src/frontend/lexer/token.vl"
     if ((kind == TOK_NEWLINE)) {
-#line 118 "src/frontend/token.vl"
+#line 118 "src/frontend/lexer/token.vl"
         return "NEWLINE";
     }
-#line 119 "src/frontend/token.vl"
+#line 119 "src/frontend/lexer/token.vl"
     if ((kind == TOK_SEMICOLON)) {
-#line 119 "src/frontend/token.vl"
+#line 119 "src/frontend/lexer/token.vl"
         return ";";
     }
-#line 120 "src/frontend/token.vl"
+#line 120 "src/frontend/lexer/token.vl"
     if ((kind == TOK_IDENTIFIER)) {
-#line 120 "src/frontend/token.vl"
+#line 120 "src/frontend/lexer/token.vl"
         return "IDENTIFIER";
     }
-#line 121 "src/frontend/token.vl"
+#line 121 "src/frontend/lexer/token.vl"
     if ((kind == TOK_INT_LIT)) {
-#line 121 "src/frontend/token.vl"
+#line 121 "src/frontend/lexer/token.vl"
         return "INT_LIT";
     }
-#line 122 "src/frontend/token.vl"
+#line 122 "src/frontend/lexer/token.vl"
     if ((kind == TOK_FLOAT_LIT)) {
-#line 122 "src/frontend/token.vl"
+#line 122 "src/frontend/lexer/token.vl"
         return "FLOAT_LIT";
     }
-#line 123 "src/frontend/token.vl"
+#line 123 "src/frontend/lexer/token.vl"
     if ((kind == TOK_STRING_LIT)) {
-#line 123 "src/frontend/token.vl"
+#line 123 "src/frontend/lexer/token.vl"
         return "STRING_LIT";
     }
-#line 124 "src/frontend/token.vl"
+#line 124 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ACT)) {
-#line 124 "src/frontend/token.vl"
+#line 124 "src/frontend/lexer/token.vl"
         return "act";
     }
-#line 125 "src/frontend/token.vl"
+#line 125 "src/frontend/lexer/token.vl"
     if ((kind == TOK_DATA)) {
-#line 125 "src/frontend/token.vl"
+#line 125 "src/frontend/lexer/token.vl"
         return "data";
     }
-#line 126 "src/frontend/token.vl"
+#line 126 "src/frontend/lexer/token.vl"
     if ((kind == TOK_MUT)) {
-#line 126 "src/frontend/token.vl"
+#line 126 "src/frontend/lexer/token.vl"
         return "mut";
     }
-#line 127 "src/frontend/token.vl"
+#line 127 "src/frontend/lexer/token.vl"
     if ((kind == TOK_LET)) {
-#line 127 "src/frontend/token.vl"
+#line 127 "src/frontend/lexer/token.vl"
         return "let";
     }
-#line 128 "src/frontend/token.vl"
+#line 128 "src/frontend/lexer/token.vl"
     if ((kind == TOK_IF)) {
-#line 128 "src/frontend/token.vl"
+#line 128 "src/frontend/lexer/token.vl"
         return "if";
     }
-#line 129 "src/frontend/token.vl"
+#line 129 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ELSE)) {
-#line 129 "src/frontend/token.vl"
+#line 129 "src/frontend/lexer/token.vl"
         return "else";
     }
-#line 130 "src/frontend/token.vl"
+#line 130 "src/frontend/lexer/token.vl"
     if ((kind == TOK_LOOP)) {
-#line 130 "src/frontend/token.vl"
+#line 130 "src/frontend/lexer/token.vl"
         return "loop";
     }
-#line 131 "src/frontend/token.vl"
+#line 131 "src/frontend/lexer/token.vl"
     if ((kind == TOK_IN)) {
-#line 131 "src/frontend/token.vl"
+#line 131 "src/frontend/lexer/token.vl"
         return "in";
     }
-#line 132 "src/frontend/token.vl"
+#line 132 "src/frontend/lexer/token.vl"
     if ((kind == TOK_RETURN)) {
-#line 132 "src/frontend/token.vl"
+#line 132 "src/frontend/lexer/token.vl"
         return "return";
     }
-#line 133 "src/frontend/token.vl"
+#line 133 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ZONE)) {
-#line 133 "src/frontend/token.vl"
+#line 133 "src/frontend/lexer/token.vl"
         return "zone";
     }
-#line 134 "src/frontend/token.vl"
+#line 134 "src/frontend/lexer/token.vl"
     if ((kind == TOK_DEFER)) {
-#line 134 "src/frontend/token.vl"
+#line 134 "src/frontend/lexer/token.vl"
         return "defer";
     }
-#line 135 "src/frontend/token.vl"
+#line 135 "src/frontend/lexer/token.vl"
     if ((kind == TOK_EXTERN)) {
-#line 135 "src/frontend/token.vl"
+#line 135 "src/frontend/lexer/token.vl"
         return "extern";
     }
-#line 136 "src/frontend/token.vl"
+#line 136 "src/frontend/lexer/token.vl"
     if ((kind == TOK_USE)) {
-#line 136 "src/frontend/token.vl"
+#line 136 "src/frontend/lexer/token.vl"
         return "use";
     }
-#line 137 "src/frontend/token.vl"
+#line 137 "src/frontend/lexer/token.vl"
     if ((kind == TOK_TRUE)) {
-#line 137 "src/frontend/token.vl"
+#line 137 "src/frontend/lexer/token.vl"
         return "true";
     }
-#line 138 "src/frontend/token.vl"
+#line 138 "src/frontend/lexer/token.vl"
     if ((kind == TOK_FALSE)) {
-#line 138 "src/frontend/token.vl"
+#line 138 "src/frontend/lexer/token.vl"
         return "false";
     }
-#line 139 "src/frontend/token.vl"
+#line 139 "src/frontend/lexer/token.vl"
     if ((kind == TOK_NULL)) {
-#line 139 "src/frontend/token.vl"
+#line 139 "src/frontend/lexer/token.vl"
         return "null";
     }
-#line 140 "src/frontend/token.vl"
+#line 140 "src/frontend/lexer/token.vl"
     if ((kind == TOK_AS)) {
-#line 140 "src/frontend/token.vl"
+#line 140 "src/frontend/lexer/token.vl"
         return "as";
     }
-#line 141 "src/frontend/token.vl"
+#line 141 "src/frontend/lexer/token.vl"
     if ((kind == TOK_AND)) {
-#line 141 "src/frontend/token.vl"
+#line 141 "src/frontend/lexer/token.vl"
         return "and";
     }
-#line 142 "src/frontend/token.vl"
+#line 142 "src/frontend/lexer/token.vl"
     if ((kind == TOK_OR)) {
-#line 142 "src/frontend/token.vl"
+#line 142 "src/frontend/lexer/token.vl"
         return "or";
     }
-#line 143 "src/frontend/token.vl"
+#line 143 "src/frontend/lexer/token.vl"
     if ((kind == TOK_NOT)) {
-#line 143 "src/frontend/token.vl"
+#line 143 "src/frontend/lexer/token.vl"
         return "not";
     }
-#line 144 "src/frontend/token.vl"
+#line 144 "src/frontend/lexer/token.vl"
     if ((kind == TOK_BREAK)) {
-#line 144 "src/frontend/token.vl"
+#line 144 "src/frontend/lexer/token.vl"
         return "break";
     }
-#line 145 "src/frontend/token.vl"
+#line 145 "src/frontend/lexer/token.vl"
     if ((kind == TOK_CONTINUE)) {
-#line 145 "src/frontend/token.vl"
+#line 145 "src/frontend/lexer/token.vl"
         return "continue";
     }
-#line 146 "src/frontend/token.vl"
+#line 146 "src/frontend/lexer/token.vl"
     if ((kind == TOK_FAIL)) {
-#line 146 "src/frontend/token.vl"
+#line 146 "src/frontend/lexer/token.vl"
         return "fail";
     }
-#line 147 "src/frontend/token.vl"
+#line 147 "src/frontend/lexer/token.vl"
     if ((kind == TOK_AT)) {
-#line 147 "src/frontend/token.vl"
+#line 147 "src/frontend/lexer/token.vl"
         return "@";
     }
-#line 148 "src/frontend/token.vl"
+#line 148 "src/frontend/lexer/token.vl"
     if ((kind == TOK_LBRACE)) {
-#line 148 "src/frontend/token.vl"
+#line 148 "src/frontend/lexer/token.vl"
         return "{";
     }
-#line 149 "src/frontend/token.vl"
+#line 149 "src/frontend/lexer/token.vl"
     if ((kind == TOK_RBRACE)) {
-#line 149 "src/frontend/token.vl"
+#line 149 "src/frontend/lexer/token.vl"
         return "}";
     }
-#line 150 "src/frontend/token.vl"
+#line 150 "src/frontend/lexer/token.vl"
     if ((kind == TOK_LPAREN)) {
-#line 150 "src/frontend/token.vl"
+#line 150 "src/frontend/lexer/token.vl"
         return "(";
     }
-#line 151 "src/frontend/token.vl"
+#line 151 "src/frontend/lexer/token.vl"
     if ((kind == TOK_RPAREN)) {
-#line 151 "src/frontend/token.vl"
+#line 151 "src/frontend/lexer/token.vl"
         return ")";
     }
-#line 152 "src/frontend/token.vl"
+#line 152 "src/frontend/lexer/token.vl"
     if ((kind == TOK_COLON)) {
-#line 152 "src/frontend/token.vl"
+#line 152 "src/frontend/lexer/token.vl"
         return ":";
     }
-#line 153 "src/frontend/token.vl"
+#line 153 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ASSIGN)) {
-#line 153 "src/frontend/token.vl"
+#line 153 "src/frontend/lexer/token.vl"
         return "=";
     }
-#line 154 "src/frontend/token.vl"
+#line 154 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ARROW)) {
-#line 154 "src/frontend/token.vl"
+#line 154 "src/frontend/lexer/token.vl"
         return "->";
     }
-#line 155 "src/frontend/token.vl"
+#line 155 "src/frontend/lexer/token.vl"
     if ((kind == TOK_AMP)) {
-#line 155 "src/frontend/token.vl"
+#line 155 "src/frontend/lexer/token.vl"
         return "&";
     }
-#line 156 "src/frontend/token.vl"
+#line 156 "src/frontend/lexer/token.vl"
     if ((kind == TOK_PIPE)) {
-#line 156 "src/frontend/token.vl"
+#line 156 "src/frontend/lexer/token.vl"
         return "|";
     }
-#line 157 "src/frontend/token.vl"
+#line 157 "src/frontend/lexer/token.vl"
     if ((kind == TOK_CARET)) {
-#line 157 "src/frontend/token.vl"
+#line 157 "src/frontend/lexer/token.vl"
         return "^";
     }
-#line 158 "src/frontend/token.vl"
+#line 158 "src/frontend/lexer/token.vl"
     if ((kind == TOK_TILDE)) {
-#line 158 "src/frontend/token.vl"
+#line 158 "src/frontend/lexer/token.vl"
         return "~";
     }
-#line 159 "src/frontend/token.vl"
+#line 159 "src/frontend/lexer/token.vl"
     if ((kind == TOK_SHL)) {
-#line 159 "src/frontend/token.vl"
+#line 159 "src/frontend/lexer/token.vl"
         return "<<";
     }
-#line 160 "src/frontend/token.vl"
+#line 160 "src/frontend/lexer/token.vl"
     if ((kind == TOK_SHR)) {
-#line 160 "src/frontend/token.vl"
+#line 160 "src/frontend/lexer/token.vl"
         return ">>";
     }
-#line 161 "src/frontend/token.vl"
+#line 161 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ON)) {
-#line 161 "src/frontend/token.vl"
+#line 161 "src/frontend/lexer/token.vl"
         return "on";
     }
-#line 162 "src/frontend/token.vl"
+#line 162 "src/frontend/lexer/token.vl"
     if ((kind == TOK_FAT_ARROW)) {
-#line 162 "src/frontend/token.vl"
+#line 162 "src/frontend/lexer/token.vl"
         return "=>";
     }
-#line 163 "src/frontend/token.vl"
+#line 163 "src/frontend/lexer/token.vl"
     if ((kind == TOK_DOTDOTEQ)) {
-#line 163 "src/frontend/token.vl"
+#line 163 "src/frontend/lexer/token.vl"
         return "..=";
     }
-#line 164 "src/frontend/token.vl"
+#line 164 "src/frontend/lexer/token.vl"
     if ((kind == TOK_KIND)) {
-#line 164 "src/frontend/token.vl"
+#line 164 "src/frontend/lexer/token.vl"
         return "kind";
     }
-#line 165 "src/frontend/token.vl"
+#line 165 "src/frontend/lexer/token.vl"
     if ((kind == TOK_OP)) {
-#line 165 "src/frontend/token.vl"
+#line 165 "src/frontend/lexer/token.vl"
         return "op";
     }
-#line 166 "src/frontend/token.vl"
+#line 166 "src/frontend/lexer/token.vl"
     if ((kind == TOK_HASH)) {
-#line 166 "src/frontend/token.vl"
+#line 166 "src/frontend/lexer/token.vl"
         return "#";
     }
-#line 167 "src/frontend/token.vl"
+#line 167 "src/frontend/lexer/token.vl"
     if ((kind == TOK_QUESTION)) {
-#line 167 "src/frontend/token.vl"
+#line 167 "src/frontend/lexer/token.vl"
         return "?";
     }
-#line 168 "src/frontend/token.vl"
+#line 168 "src/frontend/lexer/token.vl"
     if ((kind == TOK_DOUBLE_QUESTION)) {
-#line 168 "src/frontend/token.vl"
+#line 168 "src/frontend/lexer/token.vl"
         return "??";
     }
-#line 169 "src/frontend/token.vl"
+#line 169 "src/frontend/lexer/token.vl"
     if ((kind == TOK_BANG)) {
-#line 169 "src/frontend/token.vl"
+#line 169 "src/frontend/lexer/token.vl"
         return "!";
     }
-#line 170 "src/frontend/token.vl"
+#line 170 "src/frontend/lexer/token.vl"
     if ((kind == TOK_UNSAFE)) {
-#line 170 "src/frontend/token.vl"
+#line 170 "src/frontend/lexer/token.vl"
         return "unsafe";
     }
-#line 171 "src/frontend/token.vl"
+#line 171 "src/frontend/lexer/token.vl"
     if ((kind == TOK_PACT)) {
-#line 171 "src/frontend/token.vl"
+#line 171 "src/frontend/lexer/token.vl"
         return "pact";
     }
-#line 172 "src/frontend/token.vl"
+#line 172 "src/frontend/lexer/token.vl"
     if ((kind == TOK_VIEW)) {
-#line 172 "src/frontend/token.vl"
+#line 172 "src/frontend/lexer/token.vl"
         return "view";
     }
-#line 173 "src/frontend/token.vl"
+#line 173 "src/frontend/lexer/token.vl"
     if ((kind == TOK_SIZEOF)) {
-#line 173 "src/frontend/token.vl"
+#line 173 "src/frontend/lexer/token.vl"
         return "sizeof";
     }
-#line 174 "src/frontend/token.vl"
+#line 174 "src/frontend/lexer/token.vl"
     if ((kind == TOK_ASM)) {
-#line 174 "src/frontend/token.vl"
+#line 174 "src/frontend/lexer/token.vl"
         return "asm";
     }
-#line 175 "src/frontend/token.vl"
+#line 175 "src/frontend/lexer/token.vl"
     if ((kind == TOK_WHEN)) {
-#line 175 "src/frontend/token.vl"
+#line 175 "src/frontend/lexer/token.vl"
         return "when";
     }
-#line 176 "src/frontend/token.vl"
+#line 176 "src/frontend/lexer/token.vl"
     if ((kind == TOK_COLON_GT)) {
-#line 176 "src/frontend/token.vl"
+#line 176 "src/frontend/lexer/token.vl"
         return ":>";
     }
-#line 177 "src/frontend/token.vl"
+#line 177 "src/frontend/lexer/token.vl"
     return "TOKEN";
 }
 
-#line 5 "src/common/char_utils.vl"
+#line 5 "src/common/text/char_utils.vl"
 int32_t char_hex_digit(uint8_t c) {
-#line 6 "src/common/char_utils.vl"
+#line 6 "src/common/text/char_utils.vl"
     if ((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9'))) {
-#line 6 "src/common/char_utils.vl"
+#line 6 "src/common/text/char_utils.vl"
         return (((int32_t)(c)) - ((int32_t)('0')));
     }
-#line 7 "src/common/char_utils.vl"
+#line 7 "src/common/text/char_utils.vl"
     if ((velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'f'))) {
-#line 7 "src/common/char_utils.vl"
+#line 7 "src/common/text/char_utils.vl"
         return ((((int32_t)(c)) - ((int32_t)('a'))) + 10);
     }
-#line 8 "src/common/char_utils.vl"
+#line 8 "src/common/text/char_utils.vl"
     if ((velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'F'))) {
-#line 8 "src/common/char_utils.vl"
+#line 8 "src/common/text/char_utils.vl"
         return ((((int32_t)(c)) - ((int32_t)('A'))) + 10);
     }
-#line 9 "src/common/char_utils.vl"
+#line 9 "src/common/text/char_utils.vl"
     return 0;
 }
 
-#line 13 "src/common/char_utils.vl"
+#line 13 "src/common/text/char_utils.vl"
 int32_t parse_char_literal(const char* source, size_t start, size_t len) {
-#line 14 "src/common/char_utils.vl"
+#line 14 "src/common/text/char_utils.vl"
     if ((velo_cmp_ge_u_s(len, 3) && velo_cmp_eq_u_s(source[(start + 1)], '\\'))) {
-#line 15 "src/common/char_utils.vl"
+#line 15 "src/common/text/char_utils.vl"
         uint8_t esc = source[(start + 2)];
-#line 16 "src/common/char_utils.vl"
+#line 16 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, 'n')) {
-#line 16 "src/common/char_utils.vl"
+#line 16 "src/common/text/char_utils.vl"
             return 10;
         }
-#line 17 "src/common/char_utils.vl"
+#line 17 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, 't')) {
-#line 17 "src/common/char_utils.vl"
+#line 17 "src/common/text/char_utils.vl"
             return 9;
         }
-#line 18 "src/common/char_utils.vl"
+#line 18 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, 'r')) {
-#line 18 "src/common/char_utils.vl"
+#line 18 "src/common/text/char_utils.vl"
             return 13;
         }
-#line 19 "src/common/char_utils.vl"
+#line 19 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, '0')) {
-#line 19 "src/common/char_utils.vl"
+#line 19 "src/common/text/char_utils.vl"
             return 0;
         }
-#line 20 "src/common/char_utils.vl"
+#line 20 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, '\'')) {
-#line 20 "src/common/char_utils.vl"
+#line 20 "src/common/text/char_utils.vl"
             return 39;
         }
-#line 21 "src/common/char_utils.vl"
+#line 21 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, '"')) {
-#line 21 "src/common/char_utils.vl"
+#line 21 "src/common/text/char_utils.vl"
             return 34;
         }
-#line 22 "src/common/char_utils.vl"
+#line 22 "src/common/text/char_utils.vl"
         if (velo_cmp_eq_u_s(esc, '\\')) {
-#line 22 "src/common/char_utils.vl"
+#line 22 "src/common/text/char_utils.vl"
             return 92;
         }
-#line 23 "src/common/char_utils.vl"
+#line 23 "src/common/text/char_utils.vl"
         if ((velo_cmp_eq_u_s(esc, 'x') && velo_cmp_ge_u_s(len, 5))) {
-#line 24 "src/common/char_utils.vl"
+#line 24 "src/common/text/char_utils.vl"
             size_t p = (start + 3);
-#line 25 "src/common/char_utils.vl"
+#line 25 "src/common/text/char_utils.vl"
             return ((char_hex_digit(source[p]) << 4) | char_hex_digit(source[(p + 1)]));
         }
-#line 27 "src/common/char_utils.vl"
+#line 27 "src/common/text/char_utils.vl"
         if ((velo_cmp_eq_u_s(esc, 'u') && velo_cmp_ge_u_s(len, 7))) {
-#line 28 "src/common/char_utils.vl"
+#line 28 "src/common/text/char_utils.vl"
             size_t p = (start + 3);
-#line 29 "src/common/char_utils.vl"
+#line 29 "src/common/text/char_utils.vl"
             return ((((char_hex_digit(source[p]) << 12) | (char_hex_digit(source[(p + 1)]) << 8)) | (char_hex_digit(source[(p + 2)]) << 4)) | char_hex_digit(source[(p + 3)]));
         }
-#line 31 "src/common/char_utils.vl"
+#line 31 "src/common/text/char_utils.vl"
         return ((int32_t)(esc));
     }
-#line 33 "src/common/char_utils.vl"
+#line 33 "src/common/text/char_utils.vl"
     uint32_t b0 = ((uint32_t)(source[(start + 1)]));
-#line 34 "src/common/char_utils.vl"
+#line 34 "src/common/text/char_utils.vl"
     if ((b0 <= ((uint32_t)(0x7F)))) {
-#line 34 "src/common/char_utils.vl"
+#line 34 "src/common/text/char_utils.vl"
         return ((int32_t)(b0));
     }
-#line 35 "src/common/char_utils.vl"
+#line 35 "src/common/text/char_utils.vl"
     if ((((b0 & ((uint32_t)(0xE0))) == ((uint32_t)(0xC0))) && velo_cmp_ge_u_s(len, 4))) {
-#line 36 "src/common/char_utils.vl"
+#line 36 "src/common/text/char_utils.vl"
         uint32_t b1 = ((uint32_t)(source[(start + 2)]));
-#line 37 "src/common/char_utils.vl"
+#line 37 "src/common/text/char_utils.vl"
         return ((int32_t)((((b0 & ((uint32_t)(0x1F))) << 6) | (b1 & ((uint32_t)(0x3F))))));
     }
-#line 39 "src/common/char_utils.vl"
+#line 39 "src/common/text/char_utils.vl"
     if ((((b0 & ((uint32_t)(0xF0))) == ((uint32_t)(0xE0))) && velo_cmp_ge_u_s(len, 5))) {
-#line 40 "src/common/char_utils.vl"
+#line 40 "src/common/text/char_utils.vl"
         uint32_t b1 = ((uint32_t)(source[(start + 2)]));
-#line 41 "src/common/char_utils.vl"
+#line 41 "src/common/text/char_utils.vl"
         uint32_t b2 = ((uint32_t)(source[(start + 3)]));
-#line 42 "src/common/char_utils.vl"
+#line 42 "src/common/text/char_utils.vl"
         return ((int32_t)(((((b0 & ((uint32_t)(0x0F))) << 12) | ((b1 & ((uint32_t)(0x3F))) << 6)) | (b2 & ((uint32_t)(0x3F))))));
     }
-#line 44 "src/common/char_utils.vl"
+#line 44 "src/common/text/char_utils.vl"
     if ((((b0 & ((uint32_t)(0xF8))) == ((uint32_t)(0xF0))) && velo_cmp_ge_u_s(len, 6))) {
-#line 45 "src/common/char_utils.vl"
+#line 45 "src/common/text/char_utils.vl"
         uint32_t b1 = ((uint32_t)(source[(start + 2)]));
-#line 46 "src/common/char_utils.vl"
+#line 46 "src/common/text/char_utils.vl"
         uint32_t b2 = ((uint32_t)(source[(start + 3)]));
-#line 47 "src/common/char_utils.vl"
+#line 47 "src/common/text/char_utils.vl"
         uint32_t b3 = ((uint32_t)(source[(start + 4)]));
-#line 48 "src/common/char_utils.vl"
+#line 48 "src/common/text/char_utils.vl"
         return ((int32_t)((((((b0 & ((uint32_t)(0x07))) << 18) | ((b1 & ((uint32_t)(0x3F))) << 12)) | ((b2 & ((uint32_t)(0x3F))) << 6)) | (b3 & ((uint32_t)(0x3F))))));
     }
-#line 50 "src/common/char_utils.vl"
+#line 50 "src/common/text/char_utils.vl"
     return ((int32_t)(b0));
 }
 
-#line 5 "src/common/float_utils.vl"
+#line 5 "src/common/text/float_utils.vl"
 float parse_float_from_slice(const char* source, size_t start, size_t len) {
-#line 6 "src/common/float_utils.vl"
+#line 6 "src/common/text/float_utils.vl"
     size_t i = start;
-#line 7 "src/common/float_utils.vl"
+#line 7 "src/common/text/float_utils.vl"
     size_t end = (start + len);
-#line 8 "src/common/float_utils.vl"
+#line 8 "src/common/text/float_utils.vl"
     float int_part = 0.0f;
-#line 9 "src/common/float_utils.vl"
+#line 9 "src/common/text/float_utils.vl"
     float frac_part = 0.0f;
-#line 10 "src/common/float_utils.vl"
+#line 10 "src/common/text/float_utils.vl"
     float divisor = 1.0f;
-#line 11 "src/common/float_utils.vl"
+#line 11 "src/common/text/float_utils.vl"
     bool has_dot = false;
-#line 12 "src/common/float_utils.vl"
+#line 12 "src/common/text/float_utils.vl"
     bool in_exponent = false;
-#line 13 "src/common/float_utils.vl"
+#line 13 "src/common/text/float_utils.vl"
     bool exp_neg = false;
-#line 14 "src/common/float_utils.vl"
+#line 14 "src/common/text/float_utils.vl"
     int32_t exp_val = 0;
-#line 16 "src/common/float_utils.vl"
+#line 16 "src/common/text/float_utils.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 17 "src/common/float_utils.vl"
+#line 17 "src/common/text/float_utils.vl"
         uint8_t c = source[i];
-#line 18 "src/common/float_utils.vl"
+#line 18 "src/common/text/float_utils.vl"
         if (velo_cmp_eq_u_s(c, '_')) {
-#line 19 "src/common/float_utils.vl"
+#line 19 "src/common/text/float_utils.vl"
             i += 1;
         } else
-#line 20 "src/common/float_utils.vl"
+#line 20 "src/common/text/float_utils.vl"
         if (((velo_cmp_eq_u_s(c, '.') && (!in_exponent)) && (!has_dot))) {
-#line 21 "src/common/float_utils.vl"
+#line 21 "src/common/text/float_utils.vl"
             has_dot = true;
-#line 22 "src/common/float_utils.vl"
+#line 22 "src/common/text/float_utils.vl"
             i += 1;
         } else
-#line 23 "src/common/float_utils.vl"
+#line 23 "src/common/text/float_utils.vl"
         if (((velo_cmp_eq_u_s(c, 'e') || velo_cmp_eq_u_s(c, 'E')) && (!in_exponent))) {
-#line 24 "src/common/float_utils.vl"
+#line 24 "src/common/text/float_utils.vl"
             in_exponent = true;
-#line 25 "src/common/float_utils.vl"
+#line 25 "src/common/text/float_utils.vl"
             i += 1;
-#line 26 "src/common/float_utils.vl"
+#line 26 "src/common/text/float_utils.vl"
             if (((i < end) && velo_cmp_eq_u_s(source[i], '-'))) {
-#line 27 "src/common/float_utils.vl"
+#line 27 "src/common/text/float_utils.vl"
                 exp_neg = true;
-#line 28 "src/common/float_utils.vl"
+#line 28 "src/common/text/float_utils.vl"
                 i += 1;
             } else
-#line 29 "src/common/float_utils.vl"
+#line 29 "src/common/text/float_utils.vl"
             if (((i < end) && velo_cmp_eq_u_s(source[i], '+'))) {
-#line 30 "src/common/float_utils.vl"
+#line 30 "src/common/text/float_utils.vl"
                 i += 1;
             }
         } else
-#line 32 "src/common/float_utils.vl"
+#line 32 "src/common/text/float_utils.vl"
         if ((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9'))) {
-#line 33 "src/common/float_utils.vl"
+#line 33 "src/common/text/float_utils.vl"
             float digit = ((float)((((int32_t)(c)) - ((int32_t)('0')))));
-#line 34 "src/common/float_utils.vl"
+#line 34 "src/common/text/float_utils.vl"
             if (in_exponent) {
-#line 35 "src/common/float_utils.vl"
+#line 35 "src/common/text/float_utils.vl"
                 exp_val = ((exp_val * 10) + (((int32_t)(c)) - ((int32_t)('0'))));
             } else
-#line 36 "src/common/float_utils.vl"
+#line 36 "src/common/text/float_utils.vl"
             if ((!has_dot)) {
-#line 37 "src/common/float_utils.vl"
+#line 37 "src/common/text/float_utils.vl"
                 int_part = ((int_part * 10.0f) + digit);
             } else {
-#line 39 "src/common/float_utils.vl"
+#line 39 "src/common/text/float_utils.vl"
                 divisor = (divisor * 10.0f);
-#line 40 "src/common/float_utils.vl"
+#line 40 "src/common/text/float_utils.vl"
                 frac_part = (frac_part + (digit / divisor));
             }
-#line 42 "src/common/float_utils.vl"
+#line 42 "src/common/text/float_utils.vl"
             i += 1;
         } else {
-#line 44 "src/common/float_utils.vl"
+#line 44 "src/common/text/float_utils.vl"
             i = end;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -11984,19 +11984,19 @@ float parse_float_from_slice(const char* source, size_t start, size_t len) {
 #else
     __loop_break_76: ;
 #endif
-#line 48 "src/common/float_utils.vl"
+#line 48 "src/common/text/float_utils.vl"
     float base_val = (int_part + frac_part);
-#line 49 "src/common/float_utils.vl"
+#line 49 "src/common/text/float_utils.vl"
     if ((in_exponent && (exp_val > 0))) {
-#line 50 "src/common/float_utils.vl"
+#line 50 "src/common/text/float_utils.vl"
         float factor = 1.0f;
-#line 51 "src/common/float_utils.vl"
+#line 51 "src/common/text/float_utils.vl"
         int32_t k = 0;
-#line 52 "src/common/float_utils.vl"
+#line 52 "src/common/text/float_utils.vl"
         for (int32_t it = 0; ((k < exp_val)); it++) {
-#line 53 "src/common/float_utils.vl"
+#line 53 "src/common/text/float_utils.vl"
             factor = (factor * 10.0f);
-#line 54 "src/common/float_utils.vl"
+#line 54 "src/common/text/float_utils.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_77: __attribute__((unused));
@@ -12009,144 +12009,144 @@ float parse_float_from_slice(const char* source, size_t start, size_t len) {
 #else
         __loop_break_77: ;
 #endif
-#line 56 "src/common/float_utils.vl"
+#line 56 "src/common/text/float_utils.vl"
         if (exp_neg) {
-#line 57 "src/common/float_utils.vl"
+#line 57 "src/common/text/float_utils.vl"
             base_val = (base_val / factor);
         } else {
-#line 59 "src/common/float_utils.vl"
+#line 59 "src/common/text/float_utils.vl"
             base_val = (base_val * factor);
         }
     }
-#line 62 "src/common/float_utils.vl"
+#line 62 "src/common/text/float_utils.vl"
     return base_val;
 }
 
-#line 6 "src/common/num_format.vl"
+#line 6 "src/common/text/num_format.vl"
 const char* extract_literal_suffix(const char* source, size_t start, size_t len) {
-#line 7 "src/common/num_format.vl"
+#line 7 "src/common/text/num_format.vl"
     if (velo_cmp_ge_u_s(len, 5)) {
-#line 8 "src/common/num_format.vl"
+#line 8 "src/common/text/num_format.vl"
         const char* s5 = copy_slice_to_string(source, ((start + len) - 5), 5);
-#line 9 "src/common/num_format.vl"
+#line 9 "src/common/text/num_format.vl"
         if ((velo_str_eq(s5, "usize") || velo_str_eq(s5, "isize"))) {
-#line 9 "src/common/num_format.vl"
+#line 9 "src/common/text/num_format.vl"
             return s5;
         }
     }
-#line 11 "src/common/num_format.vl"
+#line 11 "src/common/text/num_format.vl"
     if (velo_cmp_ge_u_s(len, 3)) {
-#line 12 "src/common/num_format.vl"
+#line 12 "src/common/text/num_format.vl"
         const char* s3 = copy_slice_to_string(source, ((start + len) - 3), 3);
-#line 13 "src/common/num_format.vl"
+#line 13 "src/common/text/num_format.vl"
         if ((((((((velo_str_eq(s3, "u16") || velo_str_eq(s3, "u32")) || velo_str_eq(s3, "u64")) || velo_str_eq(s3, "i16")) || velo_str_eq(s3, "i32")) || velo_str_eq(s3, "i64")) || velo_str_eq(s3, "f32")) || velo_str_eq(s3, "f64"))) {
-#line 14 "src/common/num_format.vl"
+#line 14 "src/common/text/num_format.vl"
             return s3;
         }
     }
-#line 17 "src/common/num_format.vl"
+#line 17 "src/common/text/num_format.vl"
     if (velo_cmp_ge_u_s(len, 2)) {
-#line 18 "src/common/num_format.vl"
+#line 18 "src/common/text/num_format.vl"
         const char* s2 = copy_slice_to_string(source, ((start + len) - 2), 2);
-#line 19 "src/common/num_format.vl"
+#line 19 "src/common/text/num_format.vl"
         if ((velo_str_eq(s2, "u8") || velo_str_eq(s2, "i8"))) {
-#line 19 "src/common/num_format.vl"
+#line 19 "src/common/text/num_format.vl"
             return s2;
         }
     }
-#line 21 "src/common/num_format.vl"
+#line 21 "src/common/text/num_format.vl"
     if (velo_cmp_ge_u_s(len, 1)) {
-#line 22 "src/common/num_format.vl"
+#line 22 "src/common/text/num_format.vl"
         uint8_t c = source[((start + len) - 1)];
-#line 23 "src/common/num_format.vl"
+#line 23 "src/common/text/num_format.vl"
         if (((velo_cmp_eq_u_s(c, 'f') || velo_cmp_eq_u_s(c, 'F')) && (!(velo_cmp_ge_u_s(len, 2) && (velo_cmp_eq_u_s(source[(start + 1)], 'x') || velo_cmp_eq_u_s(source[(start + 1)], 'X')))))) {
-#line 24 "src/common/num_format.vl"
+#line 24 "src/common/text/num_format.vl"
             return "f32";
         }
     }
-#line 27 "src/common/num_format.vl"
+#line 27 "src/common/text/num_format.vl"
     return "";
 }
 
-#line 31 "src/common/num_format.vl"
+#line 31 "src/common/text/num_format.vl"
 const char* format_c_number_literal(const char* source, size_t start, size_t len, bool is_float) {
-#line 32 "src/common/num_format.vl"
+#line 32 "src/common/text/num_format.vl"
     if ((velo_cmp_ge_u_s(len, 1) && velo_cmp_eq_u_s(source[start], '\''))) {
-#line 33 "src/common/num_format.vl"
+#line 33 "src/common/text/num_format.vl"
         return copy_slice_to_string(source, start, len);
     }
-#line 36 "src/common/num_format.vl"
+#line 36 "src/common/text/num_format.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 37 "src/common/num_format.vl"
+#line 37 "src/common/text/num_format.vl"
     size_t s_len = ((usize)strlen(suffix));
-#line 38 "src/common/num_format.vl"
+#line 38 "src/common/text/num_format.vl"
     size_t digits_len = (len - s_len);
-#line 41 "src/common/num_format.vl"
+#line 41 "src/common/text/num_format.vl"
     if (((velo_cmp_ge_u_s(digits_len, 2) && velo_cmp_eq_u_s(source[start], '0')) && (((velo_cmp_eq_u_s(source[(start + 1)], 'b') || velo_cmp_eq_u_s(source[(start + 1)], 'B')) || velo_cmp_eq_u_s(source[(start + 1)], 'o')) || velo_cmp_eq_u_s(source[(start + 1)], 'O')))) {
-#line 42 "src/common/num_format.vl"
+#line 42 "src/common/text/num_format.vl"
         uint8_t b = source[(start + 1)];
-#line 43 "src/common/num_format.vl"
+#line 43 "src/common/text/num_format.vl"
         uint64_t val = 0ULL;
-#line 44 "src/common/num_format.vl"
+#line 44 "src/common/text/num_format.vl"
         if ((velo_cmp_eq_u_s(b, 'b') || velo_cmp_eq_u_s(b, 'B'))) {
-#line 45 "src/common/num_format.vl"
+#line 45 "src/common/text/num_format.vl"
             IntLiteral lit = parse_bin_int_literal(source, start, len);
-#line 46 "src/common/num_format.vl"
+#line 46 "src/common/text/num_format.vl"
             val = lit.val;
         } else {
-#line 48 "src/common/num_format.vl"
+#line 48 "src/common/text/num_format.vl"
             IntLiteral lit = parse_oct_int_literal(source, start, len);
-#line 49 "src/common/num_format.vl"
+#line 49 "src/common/text/num_format.vl"
             val = lit.val;
         }
-#line 51 "src/common/num_format.vl"
+#line 51 "src/common/text/num_format.vl"
         const char* sfx_c = "";
-#line 52 "src/common/num_format.vl"
+#line 52 "src/common/text/num_format.vl"
         if ((velo_str_eq(suffix, "u64") || velo_str_eq(suffix, "usize"))) {
-#line 52 "src/common/num_format.vl"
+#line 52 "src/common/text/num_format.vl"
             sfx_c = "ULL";
         } else
-#line 53 "src/common/num_format.vl"
+#line 53 "src/common/text/num_format.vl"
         if ((velo_str_eq(suffix, "i64") || velo_str_eq(suffix, "isize"))) {
-#line 53 "src/common/num_format.vl"
+#line 53 "src/common/text/num_format.vl"
             sfx_c = "LL";
         } else
-#line 54 "src/common/num_format.vl"
+#line 54 "src/common/text/num_format.vl"
         if (((velo_str_eq(suffix, "u32") || velo_str_eq(suffix, "u16")) || velo_str_eq(suffix, "u8"))) {
-#line 54 "src/common/num_format.vl"
+#line 54 "src/common/text/num_format.vl"
             sfx_c = "U";
         }
-#line 55 "src/common/num_format.vl"
+#line 55 "src/common/text/num_format.vl"
         return u64_to_decimal_string(val, sfx_c);
     }
-#line 59 "src/common/num_format.vl"
+#line 59 "src/common/text/num_format.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((digits_len + 16))));
-#line 60 "src/common/num_format.vl"
+#line 60 "src/common/text/num_format.vl"
     size_t count = 0;
-#line 61 "src/common/num_format.vl"
+#line 61 "src/common/text/num_format.vl"
     bool has_dot = false;
-#line 62 "src/common/num_format.vl"
+#line 62 "src/common/text/num_format.vl"
     bool has_exp = false;
-#line 64 "src/common/num_format.vl"
+#line 64 "src/common/text/num_format.vl"
     bool is_hex = ((velo_cmp_ge_u_s(digits_len, 2) && velo_cmp_eq_u_s(source[start], '0')) && (velo_cmp_eq_u_s(source[(start + 1)], 'x') || velo_cmp_eq_u_s(source[(start + 1)], 'X')));
-#line 65 "src/common/num_format.vl"
+#line 65 "src/common/text/num_format.vl"
     if (((!is_float) && (!is_hex))) {
-#line 67 "src/common/num_format.vl"
+#line 67 "src/common/text/num_format.vl"
         size_t first_non_zero = (start + digits_len);
-#line 68 "src/common/num_format.vl"
+#line 68 "src/common/text/num_format.vl"
         size_t j = start;
-#line 69 "src/common/num_format.vl"
+#line 69 "src/common/text/num_format.vl"
         for (int32_t it = 0; ((j < (start + digits_len))); it++) {
-#line 70 "src/common/num_format.vl"
+#line 70 "src/common/text/num_format.vl"
             uint8_t c = source[j];
-#line 71 "src/common/num_format.vl"
+#line 71 "src/common/text/num_format.vl"
             if ((velo_cmp_ge_u_s(c, '1') && velo_cmp_le_u_s(c, '9'))) {
-#line 72 "src/common/num_format.vl"
+#line 72 "src/common/text/num_format.vl"
                 first_non_zero = j;
-#line 73 "src/common/num_format.vl"
+#line 73 "src/common/text/num_format.vl"
                 j = (start + digits_len);
             } else {
-#line 75 "src/common/num_format.vl"
+#line 75 "src/common/text/num_format.vl"
                 j += 1;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -12160,27 +12160,27 @@ const char* format_c_number_literal(const char* source, size_t start, size_t len
 #else
         __loop_break_78: ;
 #endif
-#line 78 "src/common/num_format.vl"
+#line 78 "src/common/text/num_format.vl"
         if ((first_non_zero == (start + digits_len))) {
-#line 79 "src/common/num_format.vl"
+#line 79 "src/common/text/num_format.vl"
             buf[count] = '0';
-#line 80 "src/common/num_format.vl"
+#line 80 "src/common/text/num_format.vl"
             count += 1;
         } else {
-#line 82 "src/common/num_format.vl"
+#line 82 "src/common/text/num_format.vl"
             size_t i = first_non_zero;
-#line 83 "src/common/num_format.vl"
+#line 83 "src/common/text/num_format.vl"
             for (int32_t it = 0; ((i < (start + digits_len))); it++) {
-#line 84 "src/common/num_format.vl"
+#line 84 "src/common/text/num_format.vl"
                 uint8_t c = source[i];
-#line 85 "src/common/num_format.vl"
+#line 85 "src/common/text/num_format.vl"
                 if (velo_cmp_ne_u_s(c, '_')) {
-#line 86 "src/common/num_format.vl"
+#line 86 "src/common/text/num_format.vl"
                     buf[count] = c;
-#line 87 "src/common/num_format.vl"
+#line 87 "src/common/text/num_format.vl"
                     count += 1;
                 }
-#line 89 "src/common/num_format.vl"
+#line 89 "src/common/text/num_format.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_79: __attribute__((unused));
@@ -12195,30 +12195,30 @@ const char* format_c_number_literal(const char* source, size_t start, size_t len
 #endif
         }
     } else {
-#line 93 "src/common/num_format.vl"
+#line 93 "src/common/text/num_format.vl"
         size_t i = start;
-#line 94 "src/common/num_format.vl"
+#line 94 "src/common/text/num_format.vl"
         for (int32_t it = 0; ((i < (start + digits_len))); it++) {
-#line 95 "src/common/num_format.vl"
+#line 95 "src/common/text/num_format.vl"
             uint8_t c = source[i];
-#line 96 "src/common/num_format.vl"
+#line 96 "src/common/text/num_format.vl"
             if (velo_cmp_ne_u_s(c, '_')) {
-#line 97 "src/common/num_format.vl"
+#line 97 "src/common/text/num_format.vl"
                 if (velo_cmp_eq_u_s(c, '.')) {
-#line 97 "src/common/num_format.vl"
+#line 97 "src/common/text/num_format.vl"
                     has_dot = true;
                 }
-#line 98 "src/common/num_format.vl"
+#line 98 "src/common/text/num_format.vl"
                 if ((velo_cmp_eq_u_s(c, 'e') || velo_cmp_eq_u_s(c, 'E'))) {
-#line 98 "src/common/num_format.vl"
+#line 98 "src/common/text/num_format.vl"
                     has_exp = true;
                 }
-#line 99 "src/common/num_format.vl"
+#line 99 "src/common/text/num_format.vl"
                 buf[count] = c;
-#line 100 "src/common/num_format.vl"
+#line 100 "src/common/text/num_format.vl"
                 count += 1;
             }
-#line 102 "src/common/num_format.vl"
+#line 102 "src/common/text/num_format.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_80: __attribute__((unused));
@@ -12232,215 +12232,215 @@ const char* format_c_number_literal(const char* source, size_t start, size_t len
         __loop_break_80: ;
 #endif
     }
-#line 107 "src/common/num_format.vl"
+#line 107 "src/common/text/num_format.vl"
     if (is_float) {
-#line 108 "src/common/num_format.vl"
+#line 108 "src/common/text/num_format.vl"
         if (((!has_dot) && (!has_exp))) {
-#line 109 "src/common/num_format.vl"
+#line 109 "src/common/text/num_format.vl"
             buf[count] = '.';
-#line 109 "src/common/num_format.vl"
+#line 109 "src/common/text/num_format.vl"
             buf[(count + 1)] = '0';
-#line 109 "src/common/num_format.vl"
+#line 109 "src/common/text/num_format.vl"
             count += 2;
         }
-#line 111 "src/common/num_format.vl"
+#line 111 "src/common/text/num_format.vl"
         if (velo_str_neq(suffix, "f64")) {
-#line 112 "src/common/num_format.vl"
+#line 112 "src/common/text/num_format.vl"
             buf[count] = 'f';
-#line 112 "src/common/num_format.vl"
+#line 112 "src/common/text/num_format.vl"
             count += 1;
         }
     } else {
-#line 115 "src/common/num_format.vl"
+#line 115 "src/common/text/num_format.vl"
         if ((velo_str_eq(suffix, "u64") || velo_str_eq(suffix, "usize"))) {
-#line 116 "src/common/num_format.vl"
+#line 116 "src/common/text/num_format.vl"
             buf[count] = 'U';
-#line 116 "src/common/num_format.vl"
+#line 116 "src/common/text/num_format.vl"
             buf[(count + 1)] = 'L';
-#line 116 "src/common/num_format.vl"
+#line 116 "src/common/text/num_format.vl"
             buf[(count + 2)] = 'L';
-#line 116 "src/common/num_format.vl"
+#line 116 "src/common/text/num_format.vl"
             count += 3;
         } else
-#line 117 "src/common/num_format.vl"
+#line 117 "src/common/text/num_format.vl"
         if ((velo_str_eq(suffix, "i64") || velo_str_eq(suffix, "isize"))) {
-#line 118 "src/common/num_format.vl"
+#line 118 "src/common/text/num_format.vl"
             buf[count] = 'L';
-#line 118 "src/common/num_format.vl"
+#line 118 "src/common/text/num_format.vl"
             buf[(count + 1)] = 'L';
-#line 118 "src/common/num_format.vl"
+#line 118 "src/common/text/num_format.vl"
             count += 2;
         } else
-#line 119 "src/common/num_format.vl"
+#line 119 "src/common/text/num_format.vl"
         if (((velo_str_eq(suffix, "u32") || velo_str_eq(suffix, "u16")) || velo_str_eq(suffix, "u8"))) {
-#line 120 "src/common/num_format.vl"
+#line 120 "src/common/text/num_format.vl"
             buf[count] = 'U';
-#line 120 "src/common/num_format.vl"
+#line 120 "src/common/text/num_format.vl"
             count += 1;
         }
     }
-#line 124 "src/common/num_format.vl"
+#line 124 "src/common/text/num_format.vl"
     buf[count] = ((uint8_t)(0));
-#line 125 "src/common/num_format.vl"
+#line 125 "src/common/text/num_format.vl"
     return ((const char*)(buf));
 }
 
-#line 17 "src/common/num_utils.vl"
+#line 17 "src/common/text/num_utils.vl"
 IntLiteral make_int_literal(uint64_t val, int32_t base, bool is_neg, bool overflow) {
-#line 18 "src/common/num_utils.vl"
+#line 18 "src/common/text/num_utils.vl"
     return (IntLiteral){ .val = val, .base = base, .is_neg = is_neg, .overflow = overflow };
 }
 
-#line 22 "src/common/num_utils.vl"
+#line 22 "src/common/text/num_utils.vl"
 IntLiteral make_int_literal_val(uint64_t val, int32_t base) {
-#line 23 "src/common/num_utils.vl"
+#line 23 "src/common/text/num_utils.vl"
     return (IntLiteral){ .val = val, .base = base, .is_neg = false, .overflow = false };
 }
 
-#line 27 "src/common/num_utils.vl"
+#line 27 "src/common/text/num_utils.vl"
 IntLiteral make_int_literal_overflow(int32_t base, bool is_neg) {
-#line 28 "src/common/num_utils.vl"
+#line 28 "src/common/text/num_utils.vl"
     return (IntLiteral){ .val = 0ULL, .base = base, .is_neg = is_neg, .overflow = true };
 }
 
-#line 32 "src/common/num_utils.vl"
+#line 32 "src/common/text/num_utils.vl"
 bool int_lit_fits_i32(IntLiteral lit) {
-#line 33 "src/common/num_utils.vl"
+#line 33 "src/common/text/num_utils.vl"
     if (lit.overflow) {
-#line 33 "src/common/num_utils.vl"
+#line 33 "src/common/text/num_utils.vl"
         return false;
     }
-#line 34 "src/common/num_utils.vl"
+#line 34 "src/common/text/num_utils.vl"
     if (lit.is_neg) {
-#line 34 "src/common/num_utils.vl"
+#line 34 "src/common/text/num_utils.vl"
         return (lit.val <= 2147483648ULL);
     }
-#line 35 "src/common/num_utils.vl"
+#line 35 "src/common/text/num_utils.vl"
     return (lit.val <= 2147483647ULL);
 }
 
-#line 39 "src/common/num_utils.vl"
+#line 39 "src/common/text/num_utils.vl"
 bool int_lit_fits_u32(IntLiteral lit) {
-#line 40 "src/common/num_utils.vl"
+#line 40 "src/common/text/num_utils.vl"
     if ((lit.overflow || lit.is_neg)) {
-#line 40 "src/common/num_utils.vl"
+#line 40 "src/common/text/num_utils.vl"
         return false;
     }
-#line 41 "src/common/num_utils.vl"
+#line 41 "src/common/text/num_utils.vl"
     return (lit.val <= 4294967295ULL);
 }
 
-#line 45 "src/common/num_utils.vl"
+#line 45 "src/common/text/num_utils.vl"
 bool int_lit_fits_i64(IntLiteral lit) {
-#line 46 "src/common/num_utils.vl"
+#line 46 "src/common/text/num_utils.vl"
     if (lit.overflow) {
-#line 46 "src/common/num_utils.vl"
+#line 46 "src/common/text/num_utils.vl"
         return false;
     }
-#line 47 "src/common/num_utils.vl"
+#line 47 "src/common/text/num_utils.vl"
     if (lit.is_neg) {
-#line 47 "src/common/num_utils.vl"
+#line 47 "src/common/text/num_utils.vl"
         return (lit.val <= 0x8000000000000000ULL);
     }
-#line 48 "src/common/num_utils.vl"
+#line 48 "src/common/text/num_utils.vl"
     return (lit.val <= 0x7FFFFFFFFFFFFFFFULL);
 }
 
-#line 52 "src/common/num_utils.vl"
+#line 52 "src/common/text/num_utils.vl"
 bool int_lit_fits_u64(IntLiteral lit) {
-#line 53 "src/common/num_utils.vl"
+#line 53 "src/common/text/num_utils.vl"
     return ((!lit.overflow) && (!lit.is_neg));
 }
 
-#line 58 "src/common/num_utils.vl"
+#line 58 "src/common/text/num_utils.vl"
 bool int_lit_to_i32_checked(IntLiteral lit, int32_t* out_val) {
-#line 59 "src/common/num_utils.vl"
+#line 59 "src/common/text/num_utils.vl"
     if (((out_val == NULL) || (!int_lit_fits_i32(lit)))) {
-#line 59 "src/common/num_utils.vl"
+#line 59 "src/common/text/num_utils.vl"
         return false;
     }
-#line 60 "src/common/num_utils.vl"
+#line 60 "src/common/text/num_utils.vl"
     if (lit.is_neg) {
-#line 61 "src/common/num_utils.vl"
+#line 61 "src/common/text/num_utils.vl"
         if ((lit.val == 2147483648ULL)) {
-#line 62 "src/common/num_utils.vl"
+#line 62 "src/common/text/num_utils.vl"
             out_val[0] = ((-2147483647) - 1);
         } else {
-#line 64 "src/common/num_utils.vl"
+#line 64 "src/common/text/num_utils.vl"
             out_val[0] = (-((int32_t)(((uint32_t)(lit.val)))));
         }
     } else {
-#line 67 "src/common/num_utils.vl"
+#line 67 "src/common/text/num_utils.vl"
         out_val[0] = ((int32_t)(((uint32_t)(lit.val))));
     }
-#line 69 "src/common/num_utils.vl"
+#line 69 "src/common/text/num_utils.vl"
     return true;
 }
 
-#line 74 "src/common/num_utils.vl"
+#line 74 "src/common/text/num_utils.vl"
 bool int_lit_to_u64_checked(IntLiteral lit, uint64_t* out_val) {
-#line 75 "src/common/num_utils.vl"
+#line 75 "src/common/text/num_utils.vl"
     if ((((out_val == NULL) || lit.overflow) || lit.is_neg)) {
-#line 75 "src/common/num_utils.vl"
+#line 75 "src/common/text/num_utils.vl"
         return false;
     }
-#line 76 "src/common/num_utils.vl"
+#line 76 "src/common/text/num_utils.vl"
     out_val[0] = lit.val;
-#line 77 "src/common/num_utils.vl"
+#line 77 "src/common/text/num_utils.vl"
     return true;
 }
 
-#line 82 "src/common/num_utils.vl"
+#line 82 "src/common/text/num_utils.vl"
 bool int_lit_to_i64_checked(IntLiteral lit, int64_t* out_val) {
-#line 83 "src/common/num_utils.vl"
+#line 83 "src/common/text/num_utils.vl"
     if (((out_val == NULL) || (!int_lit_fits_i64(lit)))) {
-#line 83 "src/common/num_utils.vl"
+#line 83 "src/common/text/num_utils.vl"
         return false;
     }
-#line 84 "src/common/num_utils.vl"
+#line 84 "src/common/text/num_utils.vl"
     if (lit.is_neg) {
-#line 85 "src/common/num_utils.vl"
+#line 85 "src/common/text/num_utils.vl"
         if ((lit.val == 0x8000000000000000ULL)) {
-#line 86 "src/common/num_utils.vl"
+#line 86 "src/common/text/num_utils.vl"
             out_val[0] = ((-9223372036854775807LL) - 1LL);
         } else {
-#line 88 "src/common/num_utils.vl"
+#line 88 "src/common/text/num_utils.vl"
             out_val[0] = (-((int64_t)(lit.val)));
         }
     } else {
-#line 91 "src/common/num_utils.vl"
+#line 91 "src/common/text/num_utils.vl"
         out_val[0] = ((int64_t)(lit.val));
     }
-#line 93 "src/common/num_utils.vl"
+#line 93 "src/common/text/num_utils.vl"
     return true;
 }
 
-#line 97 "src/common/num_utils.vl"
+#line 97 "src/common/text/num_utils.vl"
 const char* u64_to_decimal_string(uint64_t val, const char* suffix) {
-#line 98 "src/common/num_utils.vl"
+#line 98 "src/common/text/num_utils.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(32)));
-#line 99 "src/common/num_utils.vl"
+#line 99 "src/common/text/num_utils.vl"
     size_t count = 0;
-#line 100 "src/common/num_utils.vl"
+#line 100 "src/common/text/num_utils.vl"
     if ((val == 0ULL)) {
-#line 101 "src/common/num_utils.vl"
+#line 101 "src/common/text/num_utils.vl"
         buf[0] = '0';
-#line 102 "src/common/num_utils.vl"
+#line 102 "src/common/text/num_utils.vl"
         count = 1;
     } else {
-#line 104 "src/common/num_utils.vl"
+#line 104 "src/common/text/num_utils.vl"
         uint8_t* temp = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(24)));
-#line 105 "src/common/num_utils.vl"
+#line 105 "src/common/text/num_utils.vl"
         size_t tc = 0;
-#line 106 "src/common/num_utils.vl"
+#line 106 "src/common/text/num_utils.vl"
         uint64_t n = val;
-#line 107 "src/common/num_utils.vl"
+#line 107 "src/common/text/num_utils.vl"
         for (int32_t it = 0; ((n > 0ULL)); it++) {
-#line 108 "src/common/num_utils.vl"
+#line 108 "src/common/text/num_utils.vl"
             temp[tc] = (((uint8_t)('0')) + ((uint8_t)((n % 10ULL))));
-#line 109 "src/common/num_utils.vl"
+#line 109 "src/common/text/num_utils.vl"
             n = (n / 10ULL);
-#line 110 "src/common/num_utils.vl"
+#line 110 "src/common/text/num_utils.vl"
             tc += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_81: __attribute__((unused));
@@ -12453,13 +12453,13 @@ const char* u64_to_decimal_string(uint64_t val, const char* suffix) {
 #else
         __loop_break_81: ;
 #endif
-#line 112 "src/common/num_utils.vl"
+#line 112 "src/common/text/num_utils.vl"
         for (int32_t it = 0; (velo_cmp_gt_u_s(tc, 0)); it++) {
-#line 113 "src/common/num_utils.vl"
+#line 113 "src/common/text/num_utils.vl"
             tc -= 1;
-#line 114 "src/common/num_utils.vl"
+#line 114 "src/common/text/num_utils.vl"
             buf[count] = temp[tc];
-#line 115 "src/common/num_utils.vl"
+#line 115 "src/common/text/num_utils.vl"
             count += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_82: __attribute__((unused));
@@ -12473,19 +12473,19 @@ const char* u64_to_decimal_string(uint64_t val, const char* suffix) {
         __loop_break_82: ;
 #endif
     }
-#line 118 "src/common/num_utils.vl"
+#line 118 "src/common/text/num_utils.vl"
     if ((suffix != NULL)) {
-#line 119 "src/common/num_utils.vl"
+#line 119 "src/common/text/num_utils.vl"
         size_t s_idx = 0;
-#line 120 "src/common/num_utils.vl"
+#line 120 "src/common/text/num_utils.vl"
         size_t s_len = ((usize)strlen(suffix));
-#line 121 "src/common/num_utils.vl"
+#line 121 "src/common/text/num_utils.vl"
         for (int32_t it = 0; ((s_idx < s_len)); it++) {
-#line 122 "src/common/num_utils.vl"
+#line 122 "src/common/text/num_utils.vl"
             buf[count] = suffix[s_idx];
-#line 123 "src/common/num_utils.vl"
+#line 123 "src/common/text/num_utils.vl"
             count += 1;
-#line 124 "src/common/num_utils.vl"
+#line 124 "src/common/text/num_utils.vl"
             s_idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_83: __attribute__((unused));
@@ -12499,62 +12499,62 @@ const char* u64_to_decimal_string(uint64_t val, const char* suffix) {
         __loop_break_83: ;
 #endif
     }
-#line 127 "src/common/num_utils.vl"
+#line 127 "src/common/text/num_utils.vl"
     buf[count] = ((uint8_t)(0));
-#line 128 "src/common/num_utils.vl"
+#line 128 "src/common/text/num_utils.vl"
     return ((const char*)(buf));
 }
 
-#line 133 "src/common/num_utils.vl"
+#line 133 "src/common/text/num_utils.vl"
 IntLiteral parse_decimal_int_literal(const char* source, size_t start, size_t len) {
-#line 134 "src/common/num_utils.vl"
+#line 134 "src/common/text/num_utils.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 135 "src/common/num_utils.vl"
+#line 135 "src/common/text/num_utils.vl"
     size_t s_len = ((usize)strlen(suffix));
-#line 136 "src/common/num_utils.vl"
+#line 136 "src/common/text/num_utils.vl"
     size_t digits_len = (len - s_len);
-#line 138 "src/common/num_utils.vl"
+#line 138 "src/common/text/num_utils.vl"
     uint64_t val = 0ULL;
-#line 139 "src/common/num_utils.vl"
+#line 139 "src/common/text/num_utils.vl"
     bool overflow = false;
-#line 140 "src/common/num_utils.vl"
+#line 140 "src/common/text/num_utils.vl"
     bool has_digits = false;
-#line 141 "src/common/num_utils.vl"
+#line 141 "src/common/text/num_utils.vl"
     size_t i = start;
-#line 142 "src/common/num_utils.vl"
+#line 142 "src/common/text/num_utils.vl"
     size_t end = (start + digits_len);
-#line 144 "src/common/num_utils.vl"
+#line 144 "src/common/text/num_utils.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 145 "src/common/num_utils.vl"
+#line 145 "src/common/text/num_utils.vl"
         uint8_t c = source[i];
-#line 146 "src/common/num_utils.vl"
+#line 146 "src/common/text/num_utils.vl"
         if (velo_cmp_eq_u_s(c, '_')) {
-#line 147 "src/common/num_utils.vl"
+#line 147 "src/common/text/num_utils.vl"
             i += 1;
         } else
-#line 148 "src/common/num_utils.vl"
+#line 148 "src/common/text/num_utils.vl"
         if ((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9'))) {
-#line 149 "src/common/num_utils.vl"
+#line 149 "src/common/text/num_utils.vl"
             has_digits = true;
-#line 150 "src/common/num_utils.vl"
+#line 150 "src/common/text/num_utils.vl"
             uint64_t digit = (((uint64_t)(c)) - ((uint64_t)('0')));
-#line 151 "src/common/num_utils.vl"
+#line 151 "src/common/text/num_utils.vl"
             if ((!overflow)) {
-#line 152 "src/common/num_utils.vl"
+#line 152 "src/common/text/num_utils.vl"
                 if (((val > 1844674407370955161ULL) || ((val == 1844674407370955161ULL) && (digit > 5ULL)))) {
-#line 153 "src/common/num_utils.vl"
+#line 153 "src/common/text/num_utils.vl"
                     overflow = true;
                 } else {
-#line 155 "src/common/num_utils.vl"
+#line 155 "src/common/text/num_utils.vl"
                     val = ((val * 10ULL) + digit);
                 }
             }
-#line 158 "src/common/num_utils.vl"
+#line 158 "src/common/text/num_utils.vl"
             i += 1;
         } else {
-#line 160 "src/common/num_utils.vl"
+#line 160 "src/common/text/num_utils.vl"
             overflow = true;
-#line 161 "src/common/num_utils.vl"
+#line 161 "src/common/text/num_utils.vl"
             i = end;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -12568,137 +12568,137 @@ IntLiteral parse_decimal_int_literal(const char* source, size_t start, size_t le
 #else
     __loop_break_84: ;
 #endif
-#line 164 "src/common/num_utils.vl"
+#line 164 "src/common/text/num_utils.vl"
     if ((!has_digits)) {
-#line 164 "src/common/num_utils.vl"
+#line 164 "src/common/text/num_utils.vl"
         overflow = true;
     }
-#line 165 "src/common/num_utils.vl"
+#line 165 "src/common/text/num_utils.vl"
     return make_int_literal(val, 10, false, overflow);
 }
 
-#line 169 "src/common/num_utils.vl"
+#line 169 "src/common/text/num_utils.vl"
 int32_t parse_hex_digit(uint8_t c) {
-#line 170 "src/common/num_utils.vl"
+#line 170 "src/common/text/num_utils.vl"
     if ((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9'))) {
-#line 170 "src/common/num_utils.vl"
+#line 170 "src/common/text/num_utils.vl"
         return (((int32_t)(c)) - ((int32_t)('0')));
     }
-#line 171 "src/common/num_utils.vl"
+#line 171 "src/common/text/num_utils.vl"
     if ((velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'f'))) {
-#line 171 "src/common/num_utils.vl"
+#line 171 "src/common/text/num_utils.vl"
         return ((((int32_t)(c)) - ((int32_t)('a'))) + 10);
     }
-#line 172 "src/common/num_utils.vl"
+#line 172 "src/common/text/num_utils.vl"
     if ((velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'F'))) {
-#line 172 "src/common/num_utils.vl"
+#line 172 "src/common/text/num_utils.vl"
         return ((((int32_t)(c)) - ((int32_t)('A'))) + 10);
     }
-#line 173 "src/common/num_utils.vl"
+#line 173 "src/common/text/num_utils.vl"
     return 0;
 }
 
-#line 177 "src/common/num_utils.vl"
+#line 177 "src/common/text/num_utils.vl"
 int32_t parse_int_from_slice(const char* source, size_t start, size_t len) {
-#line 178 "src/common/num_utils.vl"
+#line 178 "src/common/text/num_utils.vl"
     if ((velo_cmp_ge_u_s(len, 2) && velo_cmp_eq_u_s(source[start], '\''))) {
-#line 179 "src/common/num_utils.vl"
+#line 179 "src/common/text/num_utils.vl"
         return parse_char_literal(source, start, len);
     }
-#line 182 "src/common/num_utils.vl"
+#line 182 "src/common/text/num_utils.vl"
     if ((velo_cmp_ge_u_s(len, 2) && velo_cmp_eq_u_s(source[start], '0'))) {
-#line 183 "src/common/num_utils.vl"
+#line 183 "src/common/text/num_utils.vl"
         uint8_t b = source[(start + 1)];
-#line 184 "src/common/num_utils.vl"
+#line 184 "src/common/text/num_utils.vl"
         if ((velo_cmp_eq_u_s(b, 'x') || velo_cmp_eq_u_s(b, 'X'))) {
-#line 185 "src/common/num_utils.vl"
+#line 185 "src/common/text/num_utils.vl"
             IntLiteral hex_lit = parse_hex_int_literal(source, start, len);
-#line 186 "src/common/num_utils.vl"
+#line 186 "src/common/text/num_utils.vl"
             return ((int32_t)(hex_lit.val));
         } else
-#line 187 "src/common/num_utils.vl"
+#line 187 "src/common/text/num_utils.vl"
         if ((velo_cmp_eq_u_s(b, 'b') || velo_cmp_eq_u_s(b, 'B'))) {
-#line 188 "src/common/num_utils.vl"
+#line 188 "src/common/text/num_utils.vl"
             IntLiteral bin_lit = parse_bin_int_literal(source, start, len);
-#line 189 "src/common/num_utils.vl"
+#line 189 "src/common/text/num_utils.vl"
             return ((int32_t)(bin_lit.val));
         } else
-#line 190 "src/common/num_utils.vl"
+#line 190 "src/common/text/num_utils.vl"
         if ((velo_cmp_eq_u_s(b, 'o') || velo_cmp_eq_u_s(b, 'O'))) {
-#line 191 "src/common/num_utils.vl"
+#line 191 "src/common/text/num_utils.vl"
             IntLiteral oct_lit = parse_oct_int_literal(source, start, len);
-#line 192 "src/common/num_utils.vl"
+#line 192 "src/common/text/num_utils.vl"
             return ((int32_t)(oct_lit.val));
         }
     }
-#line 195 "src/common/num_utils.vl"
+#line 195 "src/common/text/num_utils.vl"
     IntLiteral dec_lit = parse_decimal_int_literal(source, start, len);
-#line 196 "src/common/num_utils.vl"
+#line 196 "src/common/text/num_utils.vl"
     return ((int32_t)(dec_lit.val));
 }
 
-#line 201 "src/common/num_utils.vl"
+#line 201 "src/common/text/num_utils.vl"
 IntLiteral parse_hex_int_literal(const char* source, size_t start, size_t len) {
-#line 202 "src/common/num_utils.vl"
+#line 202 "src/common/text/num_utils.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 203 "src/common/num_utils.vl"
+#line 203 "src/common/text/num_utils.vl"
     size_t s_len = ((usize)strlen(suffix));
-#line 204 "src/common/num_utils.vl"
+#line 204 "src/common/text/num_utils.vl"
     size_t digits_len = (len - s_len);
-#line 206 "src/common/num_utils.vl"
+#line 206 "src/common/text/num_utils.vl"
     if ((velo_cmp_lt_u_s(digits_len, 3) || velo_cmp_ne_u_s(source[start], '0'))) {
-#line 207 "src/common/num_utils.vl"
+#line 207 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(16, false);
     }
-#line 209 "src/common/num_utils.vl"
+#line 209 "src/common/text/num_utils.vl"
     uint8_t pfx = source[(start + 1)];
-#line 210 "src/common/num_utils.vl"
+#line 210 "src/common/text/num_utils.vl"
     if ((velo_cmp_ne_u_s(pfx, 'x') && velo_cmp_ne_u_s(pfx, 'X'))) {
-#line 211 "src/common/num_utils.vl"
+#line 211 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(16, false);
     }
-#line 214 "src/common/num_utils.vl"
+#line 214 "src/common/text/num_utils.vl"
     uint64_t val = 0ULL;
-#line 215 "src/common/num_utils.vl"
+#line 215 "src/common/text/num_utils.vl"
     bool overflow = false;
-#line 216 "src/common/num_utils.vl"
+#line 216 "src/common/text/num_utils.vl"
     bool has_digits = false;
-#line 217 "src/common/num_utils.vl"
+#line 217 "src/common/text/num_utils.vl"
     size_t i = (start + 2);
-#line 218 "src/common/num_utils.vl"
+#line 218 "src/common/text/num_utils.vl"
     size_t end = (start + digits_len);
-#line 220 "src/common/num_utils.vl"
+#line 220 "src/common/text/num_utils.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 221 "src/common/num_utils.vl"
+#line 221 "src/common/text/num_utils.vl"
         uint8_t c = source[i];
-#line 222 "src/common/num_utils.vl"
+#line 222 "src/common/text/num_utils.vl"
         if (velo_cmp_eq_u_s(c, '_')) {
-#line 223 "src/common/num_utils.vl"
+#line 223 "src/common/text/num_utils.vl"
             i += 1;
         } else
-#line 224 "src/common/num_utils.vl"
+#line 224 "src/common/text/num_utils.vl"
         if ((((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9')) || (velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'f'))) || (velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'F')))) {
-#line 225 "src/common/num_utils.vl"
+#line 225 "src/common/text/num_utils.vl"
             has_digits = true;
-#line 226 "src/common/num_utils.vl"
+#line 226 "src/common/text/num_utils.vl"
             uint64_t digit = ((uint64_t)(((uint32_t)(char_hex_digit(c)))));
-#line 227 "src/common/num_utils.vl"
+#line 227 "src/common/text/num_utils.vl"
             if ((!overflow)) {
-#line 228 "src/common/num_utils.vl"
+#line 228 "src/common/text/num_utils.vl"
                 if ((val > 0x0FFFFFFFFFFFFFFFULL)) {
-#line 229 "src/common/num_utils.vl"
+#line 229 "src/common/text/num_utils.vl"
                     overflow = true;
                 } else {
-#line 231 "src/common/num_utils.vl"
+#line 231 "src/common/text/num_utils.vl"
                     val = ((val << 4ULL) | digit);
                 }
             }
-#line 234 "src/common/num_utils.vl"
+#line 234 "src/common/text/num_utils.vl"
             i += 1;
         } else {
-#line 236 "src/common/num_utils.vl"
+#line 236 "src/common/text/num_utils.vl"
             overflow = true;
-#line 237 "src/common/num_utils.vl"
+#line 237 "src/common/text/num_utils.vl"
             i = end;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -12712,77 +12712,77 @@ IntLiteral parse_hex_int_literal(const char* source, size_t start, size_t len) {
 #else
     __loop_break_85: ;
 #endif
-#line 240 "src/common/num_utils.vl"
+#line 240 "src/common/text/num_utils.vl"
     if ((!has_digits)) {
-#line 240 "src/common/num_utils.vl"
+#line 240 "src/common/text/num_utils.vl"
         overflow = true;
     }
-#line 241 "src/common/num_utils.vl"
+#line 241 "src/common/text/num_utils.vl"
     return make_int_literal(val, 16, false, overflow);
 }
 
-#line 246 "src/common/num_utils.vl"
+#line 246 "src/common/text/num_utils.vl"
 IntLiteral parse_bin_int_literal(const char* source, size_t start, size_t len) {
-#line 247 "src/common/num_utils.vl"
+#line 247 "src/common/text/num_utils.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 248 "src/common/num_utils.vl"
+#line 248 "src/common/text/num_utils.vl"
     size_t s_len = ((usize)strlen(suffix));
-#line 249 "src/common/num_utils.vl"
+#line 249 "src/common/text/num_utils.vl"
     size_t digits_len = (len - s_len);
-#line 251 "src/common/num_utils.vl"
+#line 251 "src/common/text/num_utils.vl"
     if ((velo_cmp_lt_u_s(digits_len, 3) || velo_cmp_ne_u_s(source[start], '0'))) {
-#line 252 "src/common/num_utils.vl"
+#line 252 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(2, false);
     }
-#line 254 "src/common/num_utils.vl"
+#line 254 "src/common/text/num_utils.vl"
     uint8_t pfx = source[(start + 1)];
-#line 255 "src/common/num_utils.vl"
+#line 255 "src/common/text/num_utils.vl"
     if ((velo_cmp_ne_u_s(pfx, 'b') && velo_cmp_ne_u_s(pfx, 'B'))) {
-#line 256 "src/common/num_utils.vl"
+#line 256 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(2, false);
     }
-#line 259 "src/common/num_utils.vl"
+#line 259 "src/common/text/num_utils.vl"
     uint64_t val = 0ULL;
-#line 260 "src/common/num_utils.vl"
+#line 260 "src/common/text/num_utils.vl"
     bool overflow = false;
-#line 261 "src/common/num_utils.vl"
+#line 261 "src/common/text/num_utils.vl"
     bool has_digits = false;
-#line 262 "src/common/num_utils.vl"
+#line 262 "src/common/text/num_utils.vl"
     size_t i = (start + 2);
-#line 263 "src/common/num_utils.vl"
+#line 263 "src/common/text/num_utils.vl"
     size_t end = (start + digits_len);
-#line 265 "src/common/num_utils.vl"
+#line 265 "src/common/text/num_utils.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 266 "src/common/num_utils.vl"
+#line 266 "src/common/text/num_utils.vl"
         uint8_t c = source[i];
-#line 267 "src/common/num_utils.vl"
+#line 267 "src/common/text/num_utils.vl"
         if (velo_cmp_eq_u_s(c, '_')) {
-#line 268 "src/common/num_utils.vl"
+#line 268 "src/common/text/num_utils.vl"
             i += 1;
         } else
-#line 269 "src/common/num_utils.vl"
+#line 269 "src/common/text/num_utils.vl"
         if ((velo_cmp_eq_u_s(c, '0') || velo_cmp_eq_u_s(c, '1'))) {
-#line 270 "src/common/num_utils.vl"
+#line 270 "src/common/text/num_utils.vl"
             has_digits = true;
-#line 271 "src/common/num_utils.vl"
+#line 271 "src/common/text/num_utils.vl"
             uint64_t digit = ((uint64_t)((((int32_t)(c)) - ((int32_t)('0')))));
-#line 272 "src/common/num_utils.vl"
+#line 272 "src/common/text/num_utils.vl"
             if ((!overflow)) {
-#line 273 "src/common/num_utils.vl"
+#line 273 "src/common/text/num_utils.vl"
                 if ((val > 0x7FFFFFFFFFFFFFFFULL)) {
-#line 274 "src/common/num_utils.vl"
+#line 274 "src/common/text/num_utils.vl"
                     overflow = true;
                 } else {
-#line 276 "src/common/num_utils.vl"
+#line 276 "src/common/text/num_utils.vl"
                     val = ((val << 1ULL) | digit);
                 }
             }
-#line 279 "src/common/num_utils.vl"
+#line 279 "src/common/text/num_utils.vl"
             i += 1;
         } else {
-#line 281 "src/common/num_utils.vl"
+#line 281 "src/common/text/num_utils.vl"
             overflow = true;
-#line 282 "src/common/num_utils.vl"
+#line 282 "src/common/text/num_utils.vl"
             i = end;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -12796,77 +12796,77 @@ IntLiteral parse_bin_int_literal(const char* source, size_t start, size_t len) {
 #else
     __loop_break_86: ;
 #endif
-#line 285 "src/common/num_utils.vl"
+#line 285 "src/common/text/num_utils.vl"
     if ((!has_digits)) {
-#line 285 "src/common/num_utils.vl"
+#line 285 "src/common/text/num_utils.vl"
         overflow = true;
     }
-#line 286 "src/common/num_utils.vl"
+#line 286 "src/common/text/num_utils.vl"
     return make_int_literal(val, 2, false, overflow);
 }
 
-#line 291 "src/common/num_utils.vl"
+#line 291 "src/common/text/num_utils.vl"
 IntLiteral parse_oct_int_literal(const char* source, size_t start, size_t len) {
-#line 292 "src/common/num_utils.vl"
+#line 292 "src/common/text/num_utils.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 293 "src/common/num_utils.vl"
+#line 293 "src/common/text/num_utils.vl"
     size_t s_len = ((usize)strlen(suffix));
-#line 294 "src/common/num_utils.vl"
+#line 294 "src/common/text/num_utils.vl"
     size_t digits_len = (len - s_len);
-#line 296 "src/common/num_utils.vl"
+#line 296 "src/common/text/num_utils.vl"
     if ((velo_cmp_lt_u_s(digits_len, 3) || velo_cmp_ne_u_s(source[start], '0'))) {
-#line 297 "src/common/num_utils.vl"
+#line 297 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(8, false);
     }
-#line 299 "src/common/num_utils.vl"
+#line 299 "src/common/text/num_utils.vl"
     uint8_t pfx = source[(start + 1)];
-#line 300 "src/common/num_utils.vl"
+#line 300 "src/common/text/num_utils.vl"
     if ((velo_cmp_ne_u_s(pfx, 'o') && velo_cmp_ne_u_s(pfx, 'O'))) {
-#line 301 "src/common/num_utils.vl"
+#line 301 "src/common/text/num_utils.vl"
         return make_int_literal_overflow(8, false);
     }
-#line 304 "src/common/num_utils.vl"
+#line 304 "src/common/text/num_utils.vl"
     uint64_t val = 0ULL;
-#line 305 "src/common/num_utils.vl"
+#line 305 "src/common/text/num_utils.vl"
     bool overflow = false;
-#line 306 "src/common/num_utils.vl"
+#line 306 "src/common/text/num_utils.vl"
     bool has_digits = false;
-#line 307 "src/common/num_utils.vl"
+#line 307 "src/common/text/num_utils.vl"
     size_t i = (start + 2);
-#line 308 "src/common/num_utils.vl"
+#line 308 "src/common/text/num_utils.vl"
     size_t end = (start + digits_len);
-#line 310 "src/common/num_utils.vl"
+#line 310 "src/common/text/num_utils.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 311 "src/common/num_utils.vl"
+#line 311 "src/common/text/num_utils.vl"
         uint8_t c = source[i];
-#line 312 "src/common/num_utils.vl"
+#line 312 "src/common/text/num_utils.vl"
         if (velo_cmp_eq_u_s(c, '_')) {
-#line 313 "src/common/num_utils.vl"
+#line 313 "src/common/text/num_utils.vl"
             i += 1;
         } else
-#line 314 "src/common/num_utils.vl"
+#line 314 "src/common/text/num_utils.vl"
         if ((velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '7'))) {
-#line 315 "src/common/num_utils.vl"
+#line 315 "src/common/text/num_utils.vl"
             has_digits = true;
-#line 316 "src/common/num_utils.vl"
+#line 316 "src/common/text/num_utils.vl"
             uint64_t digit = ((uint64_t)((((int32_t)(c)) - ((int32_t)('0')))));
-#line 317 "src/common/num_utils.vl"
+#line 317 "src/common/text/num_utils.vl"
             if ((!overflow)) {
-#line 318 "src/common/num_utils.vl"
+#line 318 "src/common/text/num_utils.vl"
                 if ((val > 0x1FFFFFFFFFFFFFFFULL)) {
-#line 319 "src/common/num_utils.vl"
+#line 319 "src/common/text/num_utils.vl"
                     overflow = true;
                 } else {
-#line 321 "src/common/num_utils.vl"
+#line 321 "src/common/text/num_utils.vl"
                     val = ((val << 3ULL) | digit);
                 }
             }
-#line 324 "src/common/num_utils.vl"
+#line 324 "src/common/text/num_utils.vl"
             i += 1;
         } else {
-#line 326 "src/common/num_utils.vl"
+#line 326 "src/common/text/num_utils.vl"
             overflow = true;
-#line 327 "src/common/num_utils.vl"
+#line 327 "src/common/text/num_utils.vl"
             i = end;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -12880,62 +12880,62 @@ IntLiteral parse_oct_int_literal(const char* source, size_t start, size_t len) {
 #else
     __loop_break_87: ;
 #endif
-#line 330 "src/common/num_utils.vl"
+#line 330 "src/common/text/num_utils.vl"
     if ((!has_digits)) {
-#line 330 "src/common/num_utils.vl"
+#line 330 "src/common/text/num_utils.vl"
         overflow = true;
     }
-#line 331 "src/common/num_utils.vl"
+#line 331 "src/common/text/num_utils.vl"
     return make_int_literal(val, 8, false, overflow);
 }
 
-#line 6 "src/common/utils.vl"
+#line 6 "src/common/text/utils.vl"
 bool is_whitespace(uint8_t c) {
-#line 7 "src/common/utils.vl"
+#line 7 "src/common/text/utils.vl"
     return ((velo_cmp_eq_u_s(c, ' ') || velo_cmp_eq_u_s(c, '\t')) || velo_cmp_eq_u_s(c, '\r'));
 }
 
-#line 11 "src/common/utils.vl"
+#line 11 "src/common/text/utils.vl"
 bool is_newline(uint8_t c) {
-#line 12 "src/common/utils.vl"
+#line 12 "src/common/text/utils.vl"
     return velo_cmp_eq_u_s(c, '\n');
 }
 
-#line 16 "src/common/utils.vl"
+#line 16 "src/common/text/utils.vl"
 bool is_alpha(uint8_t c) {
-#line 17 "src/common/utils.vl"
+#line 17 "src/common/text/utils.vl"
     return ((velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'z')) || (velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'Z')));
 }
 
-#line 21 "src/common/utils.vl"
+#line 21 "src/common/text/utils.vl"
 bool is_digit(uint8_t c) {
-#line 22 "src/common/utils.vl"
+#line 22 "src/common/text/utils.vl"
     return (velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9'));
 }
 
-#line 26 "src/common/utils.vl"
+#line 26 "src/common/text/utils.vl"
 bool is_ident_start(uint8_t c) {
-#line 27 "src/common/utils.vl"
+#line 27 "src/common/text/utils.vl"
     return (is_alpha(c) || velo_cmp_eq_u_s(c, '_'));
 }
 
-#line 31 "src/common/utils.vl"
+#line 31 "src/common/text/utils.vl"
 bool is_ident_part(uint8_t c) {
-#line 32 "src/common/utils.vl"
+#line 32 "src/common/text/utils.vl"
     return ((is_alpha(c) || is_digit(c)) || velo_cmp_eq_u_s(c, '_'));
 }
 
-#line 36 "src/common/utils.vl"
+#line 36 "src/common/text/utils.vl"
 const char* copy_slice_to_string(const char* source, size_t start, size_t len) {
-#line 37 "src/common/utils.vl"
+#line 37 "src/common/text/utils.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((len + 1))));
-#line 38 "src/common/utils.vl"
+#line 38 "src/common/text/utils.vl"
     size_t i = 0;
-#line 39 "src/common/utils.vl"
+#line 39 "src/common/text/utils.vl"
     for (int32_t it = 0; ((i < len)); it++) {
-#line 40 "src/common/utils.vl"
+#line 40 "src/common/text/utils.vl"
         buf[i] = source[(start + i)];
-#line 41 "src/common/utils.vl"
+#line 41 "src/common/text/utils.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_88: __attribute__((unused));
@@ -12948,82 +12948,82 @@ const char* copy_slice_to_string(const char* source, size_t start, size_t len) {
 #else
     __loop_break_88: ;
 #endif
-#line 43 "src/common/utils.vl"
+#line 43 "src/common/text/utils.vl"
     buf[len] = ((uint8_t)(0));
-#line 44 "src/common/utils.vl"
+#line 44 "src/common/text/utils.vl"
     return ((const char*)(buf));
 }
 
-#line 48 "src/common/utils.vl"
+#line 48 "src/common/text/utils.vl"
 const char* process_string_literal(const char* source, size_t start, size_t len) {
-#line 49 "src/common/utils.vl"
+#line 49 "src/common/text/utils.vl"
     if (velo_cmp_lt_u_s(len, 2)) {
-#line 49 "src/common/utils.vl"
+#line 49 "src/common/text/utils.vl"
         return "";
     }
-#line 50 "src/common/utils.vl"
+#line 50 "src/common/text/utils.vl"
     uint8_t quote = source[start];
-#line 51 "src/common/utils.vl"
+#line 51 "src/common/text/utils.vl"
     size_t content_len = (len - 2);
-#line 54 "src/common/utils.vl"
+#line 54 "src/common/text/utils.vl"
     if (velo_cmp_eq_u_s(quote, '`')) {
-#line 55 "src/common/utils.vl"
+#line 55 "src/common/text/utils.vl"
         uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(((content_len * 2) + 1))));
-#line 56 "src/common/utils.vl"
+#line 56 "src/common/text/utils.vl"
         size_t count = 0;
-#line 57 "src/common/utils.vl"
+#line 57 "src/common/text/utils.vl"
         size_t i = 0;
-#line 58 "src/common/utils.vl"
+#line 58 "src/common/text/utils.vl"
         for (int32_t it = 0; ((i < content_len)); it++) {
-#line 59 "src/common/utils.vl"
+#line 59 "src/common/text/utils.vl"
             uint8_t c = source[((start + 1) + i)];
-#line 60 "src/common/utils.vl"
+#line 60 "src/common/text/utils.vl"
             if (velo_cmp_eq_u_s(c, '\r')) {
-#line 61 "src/common/utils.vl"
+#line 61 "src/common/text/utils.vl"
                 if ((((i + 1) < content_len) && velo_cmp_eq_u_s(source[(((start + 1) + i) + 1)], '\n'))) {
-#line 61 "src/common/utils.vl"
+#line 61 "src/common/text/utils.vl"
                     i += 1;
                 }
-#line 62 "src/common/utils.vl"
+#line 62 "src/common/text/utils.vl"
                 buf[count] = '\\';
-#line 62 "src/common/utils.vl"
+#line 62 "src/common/text/utils.vl"
                 buf[(count + 1)] = 'n';
-#line 62 "src/common/utils.vl"
+#line 62 "src/common/text/utils.vl"
                 count += 2;
             } else
-#line 63 "src/common/utils.vl"
+#line 63 "src/common/text/utils.vl"
             if (velo_cmp_eq_u_s(c, '\n')) {
-#line 64 "src/common/utils.vl"
+#line 64 "src/common/text/utils.vl"
                 buf[count] = '\\';
-#line 64 "src/common/utils.vl"
+#line 64 "src/common/text/utils.vl"
                 buf[(count + 1)] = 'n';
-#line 64 "src/common/utils.vl"
+#line 64 "src/common/text/utils.vl"
                 count += 2;
             } else
-#line 65 "src/common/utils.vl"
+#line 65 "src/common/text/utils.vl"
             if (velo_cmp_eq_u_s(c, '\\')) {
-#line 66 "src/common/utils.vl"
+#line 66 "src/common/text/utils.vl"
                 buf[count] = '\\';
-#line 66 "src/common/utils.vl"
+#line 66 "src/common/text/utils.vl"
                 buf[(count + 1)] = '\\';
-#line 66 "src/common/utils.vl"
+#line 66 "src/common/text/utils.vl"
                 count += 2;
             } else
-#line 67 "src/common/utils.vl"
+#line 67 "src/common/text/utils.vl"
             if (velo_cmp_eq_u_s(c, '"')) {
-#line 68 "src/common/utils.vl"
+#line 68 "src/common/text/utils.vl"
                 buf[count] = '\\';
-#line 68 "src/common/utils.vl"
+#line 68 "src/common/text/utils.vl"
                 buf[(count + 1)] = '"';
-#line 68 "src/common/utils.vl"
+#line 68 "src/common/text/utils.vl"
                 count += 2;
             } else {
-#line 70 "src/common/utils.vl"
+#line 70 "src/common/text/utils.vl"
                 buf[count] = c;
-#line 70 "src/common/utils.vl"
+#line 70 "src/common/text/utils.vl"
                 count += 1;
             }
-#line 72 "src/common/utils.vl"
+#line 72 "src/common/text/utils.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_89: __attribute__((unused));
@@ -13036,211 +13036,211 @@ const char* process_string_literal(const char* source, size_t start, size_t len)
 #else
         __loop_break_89: ;
 #endif
-#line 74 "src/common/utils.vl"
+#line 74 "src/common/text/utils.vl"
         buf[count] = ((uint8_t)(0));
-#line 75 "src/common/utils.vl"
+#line 75 "src/common/text/utils.vl"
         return ((const char*)(buf));
     }
-#line 79 "src/common/utils.vl"
+#line 79 "src/common/text/utils.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(((content_len * 2) + 1))));
-#line 80 "src/common/utils.vl"
+#line 80 "src/common/text/utils.vl"
     size_t count = 0;
-#line 81 "src/common/utils.vl"
+#line 81 "src/common/text/utils.vl"
     size_t i = 0;
-#line 82 "src/common/utils.vl"
+#line 82 "src/common/text/utils.vl"
     for (int32_t it = 0; ((i < content_len)); it++) {
-#line 83 "src/common/utils.vl"
+#line 83 "src/common/text/utils.vl"
         uint8_t c = source[((start + 1) + i)];
-#line 84 "src/common/utils.vl"
+#line 84 "src/common/text/utils.vl"
         if ((velo_cmp_eq_u_s(c, '\\') && ((i + 1) < content_len))) {
-#line 85 "src/common/utils.vl"
+#line 85 "src/common/text/utils.vl"
             uint8_t esc = source[(((start + 1) + i) + 1)];
-#line 86 "src/common/utils.vl"
+#line 86 "src/common/text/utils.vl"
             if ((velo_cmp_eq_u_s(esc, 'u') && ((i + 5) < content_len))) {
-#line 87 "src/common/utils.vl"
+#line 87 "src/common/text/utils.vl"
                 size_t p = (((start + 1) + i) + 2);
-#line 88 "src/common/utils.vl"
+#line 88 "src/common/text/utils.vl"
                 int32_t cp = ((((parse_hex_digit(source[p]) << 12) | (parse_hex_digit(source[(p + 1)]) << 8)) | (parse_hex_digit(source[(p + 2)]) << 4)) | parse_hex_digit(source[(p + 3)]));
-#line 89 "src/common/utils.vl"
+#line 89 "src/common/text/utils.vl"
                 i += 6;
-#line 90 "src/common/utils.vl"
+#line 90 "src/common/text/utils.vl"
                 if ((cp < 128)) {
-#line 91 "src/common/utils.vl"
+#line 91 "src/common/text/utils.vl"
                     if ((cp == 10)) {
-#line 91 "src/common/utils.vl"
+#line 91 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 91 "src/common/utils.vl"
+#line 91 "src/common/text/utils.vl"
                         buf[(count + 1)] = 'n';
-#line 91 "src/common/utils.vl"
+#line 91 "src/common/text/utils.vl"
                         count += 2;
                     } else
-#line 92 "src/common/utils.vl"
+#line 92 "src/common/text/utils.vl"
                     if ((cp == 9)) {
-#line 92 "src/common/utils.vl"
+#line 92 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 92 "src/common/utils.vl"
+#line 92 "src/common/text/utils.vl"
                         buf[(count + 1)] = 't';
-#line 92 "src/common/utils.vl"
+#line 92 "src/common/text/utils.vl"
                         count += 2;
                     } else
-#line 93 "src/common/utils.vl"
+#line 93 "src/common/text/utils.vl"
                     if ((cp == 13)) {
-#line 93 "src/common/utils.vl"
+#line 93 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 93 "src/common/utils.vl"
+#line 93 "src/common/text/utils.vl"
                         buf[(count + 1)] = 'r';
-#line 93 "src/common/utils.vl"
+#line 93 "src/common/text/utils.vl"
                         count += 2;
                     } else
-#line 94 "src/common/utils.vl"
+#line 94 "src/common/text/utils.vl"
                     if ((cp == 34)) {
-#line 94 "src/common/utils.vl"
+#line 94 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 94 "src/common/utils.vl"
+#line 94 "src/common/text/utils.vl"
                         buf[(count + 1)] = '"';
-#line 94 "src/common/utils.vl"
+#line 94 "src/common/text/utils.vl"
                         count += 2;
                     } else
-#line 95 "src/common/utils.vl"
+#line 95 "src/common/text/utils.vl"
                     if ((cp == 92)) {
-#line 95 "src/common/utils.vl"
+#line 95 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 95 "src/common/utils.vl"
+#line 95 "src/common/text/utils.vl"
                         buf[(count + 1)] = '\\';
-#line 95 "src/common/utils.vl"
+#line 95 "src/common/text/utils.vl"
                         count += 2;
                     } else
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                     if ((cp == 0)) {
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                         buf[count] = '\\';
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                         buf[(count + 1)] = 'x';
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                         buf[(count + 2)] = '0';
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                         buf[(count + 3)] = '0';
-#line 96 "src/common/utils.vl"
+#line 96 "src/common/text/utils.vl"
                         count += 4;
                     } else {
-#line 97 "src/common/utils.vl"
+#line 97 "src/common/text/utils.vl"
                         buf[count] = ((uint8_t)(cp));
-#line 97 "src/common/utils.vl"
+#line 97 "src/common/text/utils.vl"
                         count += 1;
                     }
                 } else
-#line 98 "src/common/utils.vl"
+#line 98 "src/common/text/utils.vl"
                 if ((cp <= 2047)) {
-#line 99 "src/common/utils.vl"
+#line 99 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)((192 | (cp >> 6))));
-#line 99 "src/common/utils.vl"
+#line 99 "src/common/text/utils.vl"
                     count += 1;
-#line 100 "src/common/utils.vl"
+#line 100 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)((128 | (cp & 63))));
-#line 100 "src/common/utils.vl"
+#line 100 "src/common/text/utils.vl"
                     count += 1;
                 } else {
-#line 102 "src/common/utils.vl"
+#line 102 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)((224 | (cp >> 12))));
-#line 102 "src/common/utils.vl"
+#line 102 "src/common/text/utils.vl"
                     count += 1;
-#line 103 "src/common/utils.vl"
+#line 103 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)((128 | ((cp >> 6) & 63))));
-#line 103 "src/common/utils.vl"
+#line 103 "src/common/text/utils.vl"
                     count += 1;
-#line 104 "src/common/utils.vl"
+#line 104 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)((128 | (cp & 63))));
-#line 104 "src/common/utils.vl"
+#line 104 "src/common/text/utils.vl"
                     count += 1;
                 }
             } else
-#line 106 "src/common/utils.vl"
+#line 106 "src/common/text/utils.vl"
             if ((velo_cmp_eq_u_s(esc, 'x') && ((i + 3) < content_len))) {
-#line 107 "src/common/utils.vl"
+#line 107 "src/common/text/utils.vl"
                 size_t p = (((start + 1) + i) + 2);
-#line 108 "src/common/utils.vl"
+#line 108 "src/common/text/utils.vl"
                 int32_t b = ((parse_hex_digit(source[p]) << 4) | parse_hex_digit(source[(p + 1)]));
-#line 109 "src/common/utils.vl"
+#line 109 "src/common/text/utils.vl"
                 i += 4;
-#line 110 "src/common/utils.vl"
+#line 110 "src/common/text/utils.vl"
                 if ((b == 10)) {
-#line 110 "src/common/utils.vl"
+#line 110 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 110 "src/common/utils.vl"
+#line 110 "src/common/text/utils.vl"
                     buf[(count + 1)] = 'n';
-#line 110 "src/common/utils.vl"
+#line 110 "src/common/text/utils.vl"
                     count += 2;
                 } else
-#line 111 "src/common/utils.vl"
+#line 111 "src/common/text/utils.vl"
                 if ((b == 9)) {
-#line 111 "src/common/utils.vl"
+#line 111 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 111 "src/common/utils.vl"
+#line 111 "src/common/text/utils.vl"
                     buf[(count + 1)] = 't';
-#line 111 "src/common/utils.vl"
+#line 111 "src/common/text/utils.vl"
                     count += 2;
                 } else
-#line 112 "src/common/utils.vl"
+#line 112 "src/common/text/utils.vl"
                 if ((b == 13)) {
-#line 112 "src/common/utils.vl"
+#line 112 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 112 "src/common/utils.vl"
+#line 112 "src/common/text/utils.vl"
                     buf[(count + 1)] = 'r';
-#line 112 "src/common/utils.vl"
+#line 112 "src/common/text/utils.vl"
                     count += 2;
                 } else
-#line 113 "src/common/utils.vl"
+#line 113 "src/common/text/utils.vl"
                 if ((b == 34)) {
-#line 113 "src/common/utils.vl"
+#line 113 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 113 "src/common/utils.vl"
+#line 113 "src/common/text/utils.vl"
                     buf[(count + 1)] = '"';
-#line 113 "src/common/utils.vl"
+#line 113 "src/common/text/utils.vl"
                     count += 2;
                 } else
-#line 114 "src/common/utils.vl"
+#line 114 "src/common/text/utils.vl"
                 if ((b == 92)) {
-#line 114 "src/common/utils.vl"
+#line 114 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 114 "src/common/utils.vl"
+#line 114 "src/common/text/utils.vl"
                     buf[(count + 1)] = '\\';
-#line 114 "src/common/utils.vl"
+#line 114 "src/common/text/utils.vl"
                     count += 2;
                 } else
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                 if ((b == 0)) {
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                     buf[count] = '\\';
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                     buf[(count + 1)] = 'x';
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                     buf[(count + 2)] = '0';
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                     buf[(count + 3)] = '0';
-#line 115 "src/common/utils.vl"
+#line 115 "src/common/text/utils.vl"
                     count += 4;
                 } else {
-#line 116 "src/common/utils.vl"
+#line 116 "src/common/text/utils.vl"
                     buf[count] = ((uint8_t)(b));
-#line 116 "src/common/utils.vl"
+#line 116 "src/common/text/utils.vl"
                     count += 1;
                 }
             } else {
-#line 118 "src/common/utils.vl"
+#line 118 "src/common/text/utils.vl"
                 buf[count] = '\\';
-#line 118 "src/common/utils.vl"
+#line 118 "src/common/text/utils.vl"
                 buf[(count + 1)] = esc;
-#line 118 "src/common/utils.vl"
+#line 118 "src/common/text/utils.vl"
                 count += 2;
-#line 119 "src/common/utils.vl"
+#line 119 "src/common/text/utils.vl"
                 i += 2;
             }
         } else {
-#line 122 "src/common/utils.vl"
+#line 122 "src/common/text/utils.vl"
             buf[count] = c;
-#line 122 "src/common/utils.vl"
+#line 122 "src/common/text/utils.vl"
             count += 1;
-#line 122 "src/common/utils.vl"
+#line 122 "src/common/text/utils.vl"
             i += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -13254,67 +13254,67 @@ const char* process_string_literal(const char* source, size_t start, size_t len)
 #else
     __loop_break_90: ;
 #endif
-#line 125 "src/common/utils.vl"
+#line 125 "src/common/text/utils.vl"
     buf[count] = ((uint8_t)(0));
-#line 126 "src/common/utils.vl"
+#line 126 "src/common/text/utils.vl"
     return ((const char*)(buf));
 }
 
-#line 133 "src/common/utils.vl"
+#line 133 "src/common/text/utils.vl"
 const char* quote_path(const char* path) {
-#line 134 "src/common/utils.vl"
+#line 134 "src/common/text/utils.vl"
     if ((path == NULL)) {
-#line 134 "src/common/utils.vl"
+#line 134 "src/common/text/utils.vl"
         return "\"\"";
     }
-#line 135 "src/common/utils.vl"
+#line 135 "src/common/text/utils.vl"
     size_t raw_len = ((usize)strlen(path));
-#line 136 "src/common/utils.vl"
+#line 136 "src/common/text/utils.vl"
     if (velo_cmp_eq_u_s(raw_len, 0)) {
-#line 136 "src/common/utils.vl"
+#line 136 "src/common/text/utils.vl"
         return "\"\"";
     }
-#line 137 "src/common/utils.vl"
+#line 137 "src/common/text/utils.vl"
     const char* p = path;
-#line 138 "src/common/utils.vl"
+#line 138 "src/common/text/utils.vl"
     size_t plen = raw_len;
-#line 139 "src/common/utils.vl"
+#line 139 "src/common/text/utils.vl"
     if (((velo_cmp_ge_u_s(raw_len, 2) && velo_cmp_eq_u_s(path[0], '"')) && velo_cmp_eq_u_s(path[(raw_len - 1)], '"'))) {
-#line 140 "src/common/utils.vl"
+#line 140 "src/common/text/utils.vl"
         p = copy_slice_to_string(path, 1, (raw_len - 2));
-#line 141 "src/common/utils.vl"
+#line 141 "src/common/text/utils.vl"
         plen = ((usize)strlen(p));
     }
-#line 143 "src/common/utils.vl"
+#line 143 "src/common/text/utils.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(((plen * 2) + 3))));
-#line 144 "src/common/utils.vl"
+#line 144 "src/common/text/utils.vl"
     buf[0] = '"';
-#line 145 "src/common/utils.vl"
+#line 145 "src/common/text/utils.vl"
     size_t out_idx = 1;
-#line 146 "src/common/utils.vl"
+#line 146 "src/common/text/utils.vl"
     size_t num_slashes = 0;
-#line 147 "src/common/utils.vl"
+#line 147 "src/common/text/utils.vl"
     size_t i = 0;
-#line 148 "src/common/utils.vl"
+#line 148 "src/common/text/utils.vl"
     for (int32_t it = 0; ((i < plen)); it++) {
-#line 149 "src/common/utils.vl"
+#line 149 "src/common/text/utils.vl"
         uint8_t c = p[i];
-#line 150 "src/common/utils.vl"
+#line 150 "src/common/text/utils.vl"
         if (velo_cmp_eq_u_s(c, '\\')) {
-#line 151 "src/common/utils.vl"
+#line 151 "src/common/text/utils.vl"
             num_slashes += 1;
         } else
-#line 152 "src/common/utils.vl"
+#line 152 "src/common/text/utils.vl"
         if (velo_cmp_eq_u_s(c, '"')) {
-#line 153 "src/common/utils.vl"
+#line 153 "src/common/text/utils.vl"
             size_t k = 0;
-#line 154 "src/common/utils.vl"
+#line 154 "src/common/text/utils.vl"
             for (int32_t it = 0; ((k < ((num_slashes * 2) + 1))); it++) {
-#line 155 "src/common/utils.vl"
+#line 155 "src/common/text/utils.vl"
                 buf[out_idx] = '\\';
-#line 156 "src/common/utils.vl"
+#line 156 "src/common/text/utils.vl"
                 out_idx += 1;
-#line 157 "src/common/utils.vl"
+#line 157 "src/common/text/utils.vl"
                 k += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_92: __attribute__((unused));
@@ -13327,22 +13327,22 @@ const char* quote_path(const char* path) {
 #else
             __loop_break_92: ;
 #endif
-#line 159 "src/common/utils.vl"
+#line 159 "src/common/text/utils.vl"
             buf[out_idx] = '"';
-#line 160 "src/common/utils.vl"
+#line 160 "src/common/text/utils.vl"
             out_idx += 1;
-#line 161 "src/common/utils.vl"
+#line 161 "src/common/text/utils.vl"
             num_slashes = 0;
         } else {
-#line 163 "src/common/utils.vl"
+#line 163 "src/common/text/utils.vl"
             size_t k = 0;
-#line 164 "src/common/utils.vl"
+#line 164 "src/common/text/utils.vl"
             for (int32_t it = 0; ((k < num_slashes)); it++) {
-#line 165 "src/common/utils.vl"
+#line 165 "src/common/text/utils.vl"
                 buf[out_idx] = '\\';
-#line 166 "src/common/utils.vl"
+#line 166 "src/common/text/utils.vl"
                 out_idx += 1;
-#line 167 "src/common/utils.vl"
+#line 167 "src/common/text/utils.vl"
                 k += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_93: __attribute__((unused));
@@ -13355,14 +13355,14 @@ const char* quote_path(const char* path) {
 #else
             __loop_break_93: ;
 #endif
-#line 169 "src/common/utils.vl"
+#line 169 "src/common/text/utils.vl"
             num_slashes = 0;
-#line 170 "src/common/utils.vl"
+#line 170 "src/common/text/utils.vl"
             buf[out_idx] = c;
-#line 171 "src/common/utils.vl"
+#line 171 "src/common/text/utils.vl"
             out_idx += 1;
         }
-#line 173 "src/common/utils.vl"
+#line 173 "src/common/text/utils.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_91: __attribute__((unused));
@@ -13375,15 +13375,15 @@ const char* quote_path(const char* path) {
 #else
     __loop_break_91: ;
 #endif
-#line 175 "src/common/utils.vl"
+#line 175 "src/common/text/utils.vl"
     size_t k = 0;
-#line 176 "src/common/utils.vl"
+#line 176 "src/common/text/utils.vl"
     for (int32_t it = 0; ((k < (num_slashes * 2))); it++) {
-#line 177 "src/common/utils.vl"
+#line 177 "src/common/text/utils.vl"
         buf[out_idx] = '\\';
-#line 178 "src/common/utils.vl"
+#line 178 "src/common/text/utils.vl"
         out_idx += 1;
-#line 179 "src/common/utils.vl"
+#line 179 "src/common/text/utils.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_94: __attribute__((unused));
@@ -13396,46 +13396,46 @@ const char* quote_path(const char* path) {
 #else
     __loop_break_94: ;
 #endif
-#line 181 "src/common/utils.vl"
+#line 181 "src/common/text/utils.vl"
     buf[out_idx] = '"';
-#line 182 "src/common/utils.vl"
+#line 182 "src/common/text/utils.vl"
     out_idx += 1;
-#line 183 "src/common/utils.vl"
+#line 183 "src/common/text/utils.vl"
     buf[out_idx] = ((uint8_t)(0));
-#line 184 "src/common/utils.vl"
+#line 184 "src/common/text/utils.vl"
     return ((const char*)(buf));
 }
 
-#line 11 "src/common/string_builder.vl"
+#line 11 "src/common/text/string_builder.vl"
 StringBuilder create_sb(size_t initial_cap) {
-#line 12 "src/common/string_builder.vl"
+#line 12 "src/common/text/string_builder.vl"
     size_t cap = initial_cap;
-#line 13 "src/common/string_builder.vl"
+#line 13 "src/common/text/string_builder.vl"
     if (velo_cmp_lt_u_s(cap, 128)) {
-#line 14 "src/common/string_builder.vl"
+#line 14 "src/common/text/string_builder.vl"
         cap = 128;
     }
-#line 16 "src/common/string_builder.vl"
+#line 16 "src/common/text/string_builder.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(cap)));
-#line 17 "src/common/string_builder.vl"
+#line 17 "src/common/text/string_builder.vl"
     return (StringBuilder){ .buffer = buf, .len = 0, .cap = cap };
 }
 
-#line 25 "src/common/string_builder.vl"
+#line 25 "src/common/text/string_builder.vl"
 void sb_ensure_cap(StringBuilder* sb, size_t extra) {
-#line 26 "src/common/string_builder.vl"
+#line 26 "src/common/text/string_builder.vl"
     if ((((sb->len + extra) + 1) >= sb->cap)) {
-#line 27 "src/common/string_builder.vl"
+#line 27 "src/common/text/string_builder.vl"
         size_t new_cap = (((sb->cap + extra) + 1) * 2);
-#line 28 "src/common/string_builder.vl"
+#line 28 "src/common/text/string_builder.vl"
         uint8_t* new_buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(new_cap)));
-#line 29 "src/common/string_builder.vl"
+#line 29 "src/common/text/string_builder.vl"
         size_t i = 0;
-#line 30 "src/common/string_builder.vl"
+#line 30 "src/common/text/string_builder.vl"
         for (int32_t it = 0; ((i < sb->len)); it++) {
-#line 31 "src/common/string_builder.vl"
+#line 31 "src/common/text/string_builder.vl"
             new_buf[i] = sb->buffer[i];
-#line 32 "src/common/string_builder.vl"
+#line 32 "src/common/text/string_builder.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_95: __attribute__((unused));
@@ -13448,46 +13448,46 @@ void sb_ensure_cap(StringBuilder* sb, size_t extra) {
 #else
         __loop_break_95: ;
 #endif
-#line 34 "src/common/string_builder.vl"
+#line 34 "src/common/text/string_builder.vl"
         sb->buffer = new_buf;
-#line 35 "src/common/string_builder.vl"
+#line 35 "src/common/text/string_builder.vl"
         sb->cap = new_cap;
     }
 }
 
-#line 40 "src/common/string_builder.vl"
+#line 40 "src/common/text/string_builder.vl"
 void sb_append_char(StringBuilder* sb, uint8_t c) {
-#line 41 "src/common/string_builder.vl"
+#line 41 "src/common/text/string_builder.vl"
     sb_ensure_cap(sb, 1);
-#line 42 "src/common/string_builder.vl"
+#line 42 "src/common/text/string_builder.vl"
     sb->buffer[sb->len] = c;
-#line 43 "src/common/string_builder.vl"
+#line 43 "src/common/text/string_builder.vl"
     sb->len += 1;
 }
 
-#line 47 "src/common/string_builder.vl"
+#line 47 "src/common/text/string_builder.vl"
 void sb_append_str(StringBuilder* sb, const char* s) {
-#line 48 "src/common/string_builder.vl"
+#line 48 "src/common/text/string_builder.vl"
     if ((s == NULL)) {
-#line 48 "src/common/string_builder.vl"
+#line 48 "src/common/text/string_builder.vl"
         return;
     }
-#line 49 "src/common/string_builder.vl"
+#line 49 "src/common/text/string_builder.vl"
     size_t slen = ((usize)strlen(s));
-#line 50 "src/common/string_builder.vl"
+#line 50 "src/common/text/string_builder.vl"
     if (velo_cmp_eq_u_s(slen, 0)) {
-#line 50 "src/common/string_builder.vl"
+#line 50 "src/common/text/string_builder.vl"
         return;
     }
-#line 52 "src/common/string_builder.vl"
+#line 52 "src/common/text/string_builder.vl"
     sb_ensure_cap(sb, slen);
-#line 53 "src/common/string_builder.vl"
+#line 53 "src/common/text/string_builder.vl"
     size_t i = 0;
-#line 54 "src/common/string_builder.vl"
+#line 54 "src/common/text/string_builder.vl"
     for (int32_t it = 0; ((i < slen)); it++) {
-#line 55 "src/common/string_builder.vl"
+#line 55 "src/common/text/string_builder.vl"
         sb->buffer[(sb->len + i)] = s[i];
-#line 56 "src/common/string_builder.vl"
+#line 56 "src/common/text/string_builder.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_96: __attribute__((unused));
@@ -13500,48 +13500,48 @@ void sb_append_str(StringBuilder* sb, const char* s) {
 #else
     __loop_break_96: ;
 #endif
-#line 58 "src/common/string_builder.vl"
+#line 58 "src/common/text/string_builder.vl"
     sb->len += slen;
 }
 
-#line 63 "src/common/string_builder.vl"
+#line 63 "src/common/text/string_builder.vl"
 void sb_append_int64(StringBuilder* sb, int64_t val) {
-#line 64 "src/common/string_builder.vl"
+#line 64 "src/common/text/string_builder.vl"
     if ((val == ((int64_t)(0)))) {
-#line 65 "src/common/string_builder.vl"
+#line 65 "src/common/text/string_builder.vl"
         sb_append_char(sb, '0');
-#line 66 "src/common/string_builder.vl"
+#line 66 "src/common/text/string_builder.vl"
         return;
     }
-#line 68 "src/common/string_builder.vl"
+#line 68 "src/common/text/string_builder.vl"
     uint64_t u_val = ((uint64_t)(0));
-#line 69 "src/common/string_builder.vl"
+#line 69 "src/common/text/string_builder.vl"
     if ((val < ((int64_t)(0)))) {
-#line 70 "src/common/string_builder.vl"
+#line 70 "src/common/text/string_builder.vl"
         sb_append_char(sb, '-');
-#line 71 "src/common/string_builder.vl"
+#line 71 "src/common/text/string_builder.vl"
         if ((val == ((-((int64_t)(9223372036854775807LL))) - ((int64_t)(1))))) {
-#line 72 "src/common/string_builder.vl"
+#line 72 "src/common/text/string_builder.vl"
             u_val = 9223372036854775808ULL;
         } else {
-#line 74 "src/common/string_builder.vl"
+#line 74 "src/common/text/string_builder.vl"
             u_val = ((uint64_t)((0 - val)));
         }
     } else {
-#line 77 "src/common/string_builder.vl"
+#line 77 "src/common/text/string_builder.vl"
         u_val = ((uint64_t)(val));
     }
-#line 79 "src/common/string_builder.vl"
+#line 79 "src/common/text/string_builder.vl"
     uint8_t* temp = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(24)));
-#line 80 "src/common/string_builder.vl"
+#line 80 "src/common/text/string_builder.vl"
     size_t count = 0;
-#line 81 "src/common/string_builder.vl"
+#line 81 "src/common/text/string_builder.vl"
     for (int32_t it = 0; ((u_val > ((uint64_t)(0)))); it++) {
-#line 82 "src/common/string_builder.vl"
+#line 82 "src/common/text/string_builder.vl"
         temp[count] = (((uint8_t)('0')) + ((uint8_t)((u_val % ((uint64_t)(10))))));
-#line 83 "src/common/string_builder.vl"
+#line 83 "src/common/text/string_builder.vl"
         u_val = (u_val / ((uint64_t)(10)));
-#line 84 "src/common/string_builder.vl"
+#line 84 "src/common/text/string_builder.vl"
         count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_97: __attribute__((unused));
@@ -13554,13 +13554,13 @@ void sb_append_int64(StringBuilder* sb, int64_t val) {
 #else
     __loop_break_97: ;
 #endif
-#line 86 "src/common/string_builder.vl"
+#line 86 "src/common/text/string_builder.vl"
     size_t i = count;
-#line 87 "src/common/string_builder.vl"
+#line 87 "src/common/text/string_builder.vl"
     for (int32_t it = 0; (velo_cmp_gt_u_s(i, 0)); it++) {
-#line 88 "src/common/string_builder.vl"
+#line 88 "src/common/text/string_builder.vl"
         i -= 1;
-#line 89 "src/common/string_builder.vl"
+#line 89 "src/common/text/string_builder.vl"
         sb_append_char(sb, temp[i]);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_98: __attribute__((unused));
@@ -13575,28 +13575,28 @@ void sb_append_int64(StringBuilder* sb, int64_t val) {
 #endif
 }
 
-#line 94 "src/common/string_builder.vl"
+#line 94 "src/common/text/string_builder.vl"
 void sb_append_uint64(StringBuilder* sb, uint64_t val) {
-#line 95 "src/common/string_builder.vl"
+#line 95 "src/common/text/string_builder.vl"
     if ((val == ((uint64_t)(0)))) {
-#line 96 "src/common/string_builder.vl"
+#line 96 "src/common/text/string_builder.vl"
         sb_append_char(sb, '0');
-#line 97 "src/common/string_builder.vl"
+#line 97 "src/common/text/string_builder.vl"
         return;
     }
-#line 99 "src/common/string_builder.vl"
+#line 99 "src/common/text/string_builder.vl"
     uint64_t n = val;
-#line 100 "src/common/string_builder.vl"
+#line 100 "src/common/text/string_builder.vl"
     uint8_t* temp = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)(24)));
-#line 101 "src/common/string_builder.vl"
+#line 101 "src/common/text/string_builder.vl"
     size_t count = 0;
-#line 102 "src/common/string_builder.vl"
+#line 102 "src/common/text/string_builder.vl"
     for (int32_t it = 0; ((n > ((uint64_t)(0)))); it++) {
-#line 103 "src/common/string_builder.vl"
+#line 103 "src/common/text/string_builder.vl"
         temp[count] = (((uint8_t)('0')) + ((uint8_t)((n % ((uint64_t)(10))))));
-#line 104 "src/common/string_builder.vl"
+#line 104 "src/common/text/string_builder.vl"
         n = (n / ((uint64_t)(10)));
-#line 105 "src/common/string_builder.vl"
+#line 105 "src/common/text/string_builder.vl"
         count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_99: __attribute__((unused));
@@ -13609,13 +13609,13 @@ void sb_append_uint64(StringBuilder* sb, uint64_t val) {
 #else
     __loop_break_99: ;
 #endif
-#line 107 "src/common/string_builder.vl"
+#line 107 "src/common/text/string_builder.vl"
     size_t i = count;
-#line 108 "src/common/string_builder.vl"
+#line 108 "src/common/text/string_builder.vl"
     for (int32_t it = 0; (velo_cmp_gt_u_s(i, 0)); it++) {
-#line 109 "src/common/string_builder.vl"
+#line 109 "src/common/text/string_builder.vl"
         i -= 1;
-#line 110 "src/common/string_builder.vl"
+#line 110 "src/common/text/string_builder.vl"
         sb_append_char(sb, temp[i]);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_100: __attribute__((unused));
@@ -13630,49 +13630,49 @@ void sb_append_uint64(StringBuilder* sb, uint64_t val) {
 #endif
 }
 
-#line 115 "src/common/string_builder.vl"
+#line 115 "src/common/text/string_builder.vl"
 void sb_append_int(StringBuilder* sb, int32_t val) {
-#line 116 "src/common/string_builder.vl"
+#line 116 "src/common/text/string_builder.vl"
     sb_append_int64(sb, ((int64_t)(val)));
 }
 
-#line 120 "src/common/string_builder.vl"
+#line 120 "src/common/text/string_builder.vl"
 void sb_append_float(StringBuilder* sb, float val) {
-#line 121 "src/common/string_builder.vl"
+#line 121 "src/common/text/string_builder.vl"
     int32_t int_part = ((int32_t)(val));
-#line 122 "src/common/string_builder.vl"
+#line 122 "src/common/text/string_builder.vl"
     sb_append_int(sb, int_part);
-#line 123 "src/common/string_builder.vl"
+#line 123 "src/common/text/string_builder.vl"
     sb_append_char(sb, '.');
-#line 124 "src/common/string_builder.vl"
+#line 124 "src/common/text/string_builder.vl"
     float frac = (val - ((float)(int_part)));
-#line 125 "src/common/string_builder.vl"
+#line 125 "src/common/text/string_builder.vl"
     if ((frac < 0.0f)) {
-#line 126 "src/common/string_builder.vl"
+#line 126 "src/common/text/string_builder.vl"
         frac = (-frac);
     }
-#line 128 "src/common/string_builder.vl"
+#line 128 "src/common/text/string_builder.vl"
     int32_t frac_int = ((int32_t)(((frac * 100.0f) + 0.5f)));
-#line 129 "src/common/string_builder.vl"
+#line 129 "src/common/text/string_builder.vl"
     if ((frac_int < 10)) {
-#line 130 "src/common/string_builder.vl"
+#line 130 "src/common/text/string_builder.vl"
         sb_append_char(sb, '0');
     }
-#line 132 "src/common/string_builder.vl"
+#line 132 "src/common/text/string_builder.vl"
     sb_append_int(sb, frac_int);
-#line 133 "src/common/string_builder.vl"
+#line 133 "src/common/text/string_builder.vl"
     sb_append_char(sb, 'f');
 }
 
-#line 137 "src/common/string_builder.vl"
+#line 137 "src/common/text/string_builder.vl"
 void sb_append_indent(StringBuilder* sb, int32_t indent) {
-#line 138 "src/common/string_builder.vl"
+#line 138 "src/common/text/string_builder.vl"
     int32_t i = 0;
-#line 139 "src/common/string_builder.vl"
+#line 139 "src/common/text/string_builder.vl"
     for (int32_t it = 0; ((i < indent)); it++) {
-#line 140 "src/common/string_builder.vl"
+#line 140 "src/common/text/string_builder.vl"
         sb_append_str(sb, "    ");
-#line 141 "src/common/string_builder.vl"
+#line 141 "src/common/text/string_builder.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_101: __attribute__((unused));
@@ -13687,44 +13687,44 @@ void sb_append_indent(StringBuilder* sb, int32_t indent) {
 #endif
 }
 
-#line 146 "src/common/string_builder.vl"
+#line 146 "src/common/text/string_builder.vl"
 void sb_append_line(StringBuilder* sb, const char* s, int32_t indent) {
-#line 147 "src/common/string_builder.vl"
+#line 147 "src/common/text/string_builder.vl"
     sb_append_indent(sb, indent);
-#line 148 "src/common/string_builder.vl"
+#line 148 "src/common/text/string_builder.vl"
     sb_append_str(sb, s);
-#line 149 "src/common/string_builder.vl"
+#line 149 "src/common/text/string_builder.vl"
     sb_append_char(sb, '\n');
 }
 
-#line 153 "src/common/string_builder.vl"
+#line 153 "src/common/text/string_builder.vl"
 const char* sb_to_string(StringBuilder* sb) {
-#line 154 "src/common/string_builder.vl"
+#line 154 "src/common/text/string_builder.vl"
     sb_ensure_cap(sb, 1);
-#line 155 "src/common/string_builder.vl"
+#line 155 "src/common/text/string_builder.vl"
     sb->buffer[sb->len] = ((uint8_t)(0));
-#line 156 "src/common/string_builder.vl"
+#line 156 "src/common/text/string_builder.vl"
     return ((const char*)(sb->buffer));
 }
 
-#line 25 "src/common/diag_context.vl"
+#line 25 "src/common/diag/diag_context.vl"
 const char* diag_ctx_heap_copy(const char* s) {
-#line 26 "src/common/diag_context.vl"
+#line 26 "src/common/diag/diag_context.vl"
     if ((s == NULL)) {
-#line 26 "src/common/diag_context.vl"
+#line 26 "src/common/diag/diag_context.vl"
         return NULL;
     }
-#line 27 "src/common/diag_context.vl"
+#line 27 "src/common/diag/diag_context.vl"
     size_t n = ((usize)strlen(s));
-#line 28 "src/common/diag_context.vl"
+#line 28 "src/common/diag/diag_context.vl"
     uint8_t* buf = ((uint8_t*)velo_heap_alloc(sizeof(uint8_t), (size_t)((n + 1))));
-#line 29 "src/common/diag_context.vl"
+#line 29 "src/common/diag/diag_context.vl"
     size_t i = 0;
-#line 30 "src/common/diag_context.vl"
+#line 30 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((i < n)); it++) {
-#line 31 "src/common/diag_context.vl"
+#line 31 "src/common/diag/diag_context.vl"
         buf[i] = s[i];
-#line 32 "src/common/diag_context.vl"
+#line 32 "src/common/diag/diag_context.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_102: __attribute__((unused));
@@ -13737,57 +13737,57 @@ const char* diag_ctx_heap_copy(const char* s) {
 #else
     __loop_break_102: ;
 #endif
-#line 34 "src/common/diag_context.vl"
+#line 34 "src/common/diag/diag_context.vl"
     buf[n] = ((uint8_t)(0));
-#line 35 "src/common/diag_context.vl"
+#line 35 "src/common/diag/diag_context.vl"
     return ((const char*)(buf));
 }
 
-#line 38 "src/common/diag_context.vl"
+#line 38 "src/common/diag/diag_context.vl"
 bool diag_paths_equal(const char* a, const char* b) {
-#line 39 "src/common/diag_context.vl"
+#line 39 "src/common/diag/diag_context.vl"
     if (((a == NULL) || (b == NULL))) {
-#line 39 "src/common/diag_context.vl"
+#line 39 "src/common/diag/diag_context.vl"
         return false;
     }
-#line 40 "src/common/diag_context.vl"
+#line 40 "src/common/diag/diag_context.vl"
     if (velo_str_eq(a, b)) {
-#line 40 "src/common/diag_context.vl"
+#line 40 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 41 "src/common/diag_context.vl"
+#line 41 "src/common/diag/diag_context.vl"
     size_t na = ((usize)strlen(a));
-#line 42 "src/common/diag_context.vl"
+#line 42 "src/common/diag/diag_context.vl"
     size_t nb = ((usize)strlen(b));
-#line 43 "src/common/diag_context.vl"
+#line 43 "src/common/diag/diag_context.vl"
     if ((na != nb)) {
-#line 43 "src/common/diag_context.vl"
+#line 43 "src/common/diag/diag_context.vl"
         return false;
     }
-#line 44 "src/common/diag_context.vl"
+#line 44 "src/common/diag/diag_context.vl"
     size_t i = 0;
-#line 45 "src/common/diag_context.vl"
+#line 45 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((i < na)); it++) {
-#line 46 "src/common/diag_context.vl"
+#line 46 "src/common/diag/diag_context.vl"
         uint8_t ca = a[i];
-#line 47 "src/common/diag_context.vl"
+#line 47 "src/common/diag/diag_context.vl"
         uint8_t cb = b[i];
-#line 48 "src/common/diag_context.vl"
+#line 48 "src/common/diag/diag_context.vl"
         if (velo_cmp_eq_u_s(ca, '\\')) {
-#line 48 "src/common/diag_context.vl"
+#line 48 "src/common/diag/diag_context.vl"
             ca = '/';
         }
-#line 49 "src/common/diag_context.vl"
+#line 49 "src/common/diag/diag_context.vl"
         if (velo_cmp_eq_u_s(cb, '\\')) {
-#line 49 "src/common/diag_context.vl"
+#line 49 "src/common/diag/diag_context.vl"
             cb = '/';
         }
-#line 50 "src/common/diag_context.vl"
+#line 50 "src/common/diag/diag_context.vl"
         if ((ca != cb)) {
-#line 50 "src/common/diag_context.vl"
+#line 50 "src/common/diag/diag_context.vl"
             return false;
         }
-#line 51 "src/common/diag_context.vl"
+#line 51 "src/common/diag/diag_context.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_103: __attribute__((unused));
@@ -13800,31 +13800,31 @@ bool diag_paths_equal(const char* a, const char* b) {
 #else
     __loop_break_103: ;
 #endif
-#line 53 "src/common/diag_context.vl"
+#line 53 "src/common/diag/diag_context.vl"
     return true;
 }
 
-#line 56 "src/common/diag_context.vl"
+#line 56 "src/common/diag/diag_context.vl"
 void diag_ctx_reset(void) {
-#line 57 "src/common/diag_context.vl"
+#line 57 "src/common/diag/diag_context.vl"
     DiagSourceEntry* cur = g_diag_sources;
-#line 58 "src/common/diag_context.vl"
+#line 58 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 59 "src/common/diag_context.vl"
+#line 59 "src/common/diag/diag_context.vl"
         DiagSourceEntry* nxt = cur->next;
-#line 60 "src/common/diag_context.vl"
+#line 60 "src/common/diag/diag_context.vl"
         if ((cur->file_path != NULL)) {
-#line 60 "src/common/diag_context.vl"
+#line 60 "src/common/diag/diag_context.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->file_path))));
         }
-#line 61 "src/common/diag_context.vl"
+#line 61 "src/common/diag/diag_context.vl"
         if ((cur->source != NULL)) {
-#line 61 "src/common/diag_context.vl"
+#line 61 "src/common/diag/diag_context.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->source))));
         }
-#line 62 "src/common/diag_context.vl"
+#line 62 "src/common/diag/diag_context.vl"
         velo_heap_free((void*)(((uint8_t*)(cur))));
-#line 63 "src/common/diag_context.vl"
+#line 63 "src/common/diag/diag_context.vl"
         cur = nxt;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_104: __attribute__((unused));
@@ -13837,24 +13837,24 @@ void diag_ctx_reset(void) {
 #else
     __loop_break_104: ;
 #endif
-#line 65 "src/common/diag_context.vl"
+#line 65 "src/common/diag/diag_context.vl"
     g_diag_sources = NULL;
-#line 66 "src/common/diag_context.vl"
+#line 66 "src/common/diag/diag_context.vl"
     g_diag_current_file = "";
-#line 68 "src/common/diag_context.vl"
+#line 68 "src/common/diag/diag_context.vl"
     DiagRowFileEntry* rcur = g_diag_emitted_head;
-#line 69 "src/common/diag_context.vl"
+#line 69 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((rcur != NULL)); it++) {
-#line 70 "src/common/diag_context.vl"
+#line 70 "src/common/diag/diag_context.vl"
         DiagRowFileEntry* rnxt = rcur->next;
-#line 71 "src/common/diag_context.vl"
+#line 71 "src/common/diag/diag_context.vl"
         if ((rcur->file_path != NULL)) {
-#line 71 "src/common/diag_context.vl"
+#line 71 "src/common/diag/diag_context.vl"
             velo_heap_free((void*)(((uint8_t*)(rcur->file_path))));
         }
-#line 72 "src/common/diag_context.vl"
+#line 72 "src/common/diag/diag_context.vl"
         velo_heap_free((void*)(((uint8_t*)(rcur))));
-#line 73 "src/common/diag_context.vl"
+#line 73 "src/common/diag/diag_context.vl"
         rcur = rnxt;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_105: __attribute__((unused));
@@ -13867,31 +13867,31 @@ void diag_ctx_reset(void) {
 #else
     __loop_break_105: ;
 #endif
-#line 75 "src/common/diag_context.vl"
+#line 75 "src/common/diag/diag_context.vl"
     g_diag_emitted_head = NULL;
-#line 76 "src/common/diag_context.vl"
+#line 76 "src/common/diag/diag_context.vl"
     g_diag_emitted_tail = NULL;
-#line 77 "src/common/diag_context.vl"
+#line 77 "src/common/diag/diag_context.vl"
     g_diag_emitted_count = 0;
 }
 
-#line 80 "src/common/diag_context.vl"
+#line 80 "src/common/diag/diag_context.vl"
 DiagSourceEntry* diag_find_source_entry(const char* file_path) {
-#line 81 "src/common/diag_context.vl"
+#line 81 "src/common/diag/diag_context.vl"
     if (((file_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(file_path)), 0))) {
-#line 81 "src/common/diag_context.vl"
+#line 81 "src/common/diag/diag_context.vl"
         return NULL;
     }
-#line 82 "src/common/diag_context.vl"
+#line 82 "src/common/diag/diag_context.vl"
     DiagSourceEntry* cur = g_diag_sources;
-#line 83 "src/common/diag_context.vl"
+#line 83 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 84 "src/common/diag_context.vl"
+#line 84 "src/common/diag/diag_context.vl"
         if (diag_paths_equal(cur->file_path, file_path)) {
-#line 85 "src/common/diag_context.vl"
+#line 85 "src/common/diag/diag_context.vl"
             return cur;
         }
-#line 87 "src/common/diag_context.vl"
+#line 87 "src/common/diag/diag_context.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_106: __attribute__((unused));
@@ -13904,183 +13904,183 @@ DiagSourceEntry* diag_find_source_entry(const char* file_path) {
 #else
     __loop_break_106: ;
 #endif
-#line 89 "src/common/diag_context.vl"
+#line 89 "src/common/diag/diag_context.vl"
     return NULL;
 }
 
-#line 92 "src/common/diag_context.vl"
+#line 92 "src/common/diag/diag_context.vl"
 void diag_register_source(const char* file_path, const char* source) {
-#line 93 "src/common/diag_context.vl"
+#line 93 "src/common/diag/diag_context.vl"
     if (((file_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(file_path)), 0))) {
-#line 93 "src/common/diag_context.vl"
+#line 93 "src/common/diag/diag_context.vl"
         return;
     }
-#line 94 "src/common/diag_context.vl"
+#line 94 "src/common/diag/diag_context.vl"
     if (velo_str_eq(file_path, "<interpolated>")) {
-#line 94 "src/common/diag_context.vl"
+#line 94 "src/common/diag/diag_context.vl"
         return;
     }
-#line 95 "src/common/diag_context.vl"
+#line 95 "src/common/diag/diag_context.vl"
     DiagSourceEntry* existing = diag_find_source_entry(file_path);
-#line 96 "src/common/diag_context.vl"
+#line 96 "src/common/diag/diag_context.vl"
     if ((existing != NULL)) {
-#line 97 "src/common/diag_context.vl"
+#line 97 "src/common/diag/diag_context.vl"
         if (((existing->source == NULL) && (source != NULL))) {
-#line 98 "src/common/diag_context.vl"
+#line 98 "src/common/diag/diag_context.vl"
             existing->source = diag_ctx_heap_copy(source);
         }
-#line 100 "src/common/diag_context.vl"
+#line 100 "src/common/diag/diag_context.vl"
         g_diag_current_file = existing->file_path;
-#line 101 "src/common/diag_context.vl"
+#line 101 "src/common/diag/diag_context.vl"
         return;
     }
-#line 103 "src/common/diag_context.vl"
+#line 103 "src/common/diag/diag_context.vl"
     DiagSourceEntry* node = ((DiagSourceEntry*)velo_heap_alloc(sizeof(DiagSourceEntry), (size_t)(1)));
-#line 104 "src/common/diag_context.vl"
+#line 104 "src/common/diag/diag_context.vl"
     node->file_path = diag_ctx_heap_copy(file_path);
-#line 105 "src/common/diag_context.vl"
+#line 105 "src/common/diag/diag_context.vl"
     if ((source != NULL)) {
-#line 106 "src/common/diag_context.vl"
+#line 106 "src/common/diag/diag_context.vl"
         node->source = diag_ctx_heap_copy(source);
     } else {
-#line 108 "src/common/diag_context.vl"
+#line 108 "src/common/diag/diag_context.vl"
         node->source = NULL;
     }
-#line 110 "src/common/diag_context.vl"
+#line 110 "src/common/diag/diag_context.vl"
     node->next = g_diag_sources;
-#line 111 "src/common/diag_context.vl"
+#line 111 "src/common/diag/diag_context.vl"
     g_diag_sources = node;
-#line 112 "src/common/diag_context.vl"
+#line 112 "src/common/diag/diag_context.vl"
     g_diag_current_file = node->file_path;
 }
 
-#line 115 "src/common/diag_context.vl"
+#line 115 "src/common/diag/diag_context.vl"
 void diag_set_current_file(const char* file_path) {
-#line 116 "src/common/diag_context.vl"
+#line 116 "src/common/diag/diag_context.vl"
     if (((file_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(file_path)), 0))) {
-#line 116 "src/common/diag_context.vl"
+#line 116 "src/common/diag/diag_context.vl"
         return;
     }
-#line 117 "src/common/diag_context.vl"
+#line 117 "src/common/diag/diag_context.vl"
     DiagSourceEntry* existing = diag_find_source_entry(file_path);
-#line 118 "src/common/diag_context.vl"
+#line 118 "src/common/diag/diag_context.vl"
     if ((existing != NULL)) {
-#line 119 "src/common/diag_context.vl"
+#line 119 "src/common/diag/diag_context.vl"
         g_diag_current_file = existing->file_path;
-#line 120 "src/common/diag_context.vl"
+#line 120 "src/common/diag/diag_context.vl"
         return;
     }
-#line 122 "src/common/diag_context.vl"
+#line 122 "src/common/diag/diag_context.vl"
     diag_register_source(file_path, NULL);
 }
 
-#line 125 "src/common/diag_context.vl"
+#line 125 "src/common/diag/diag_context.vl"
 const char* diag_get_current_file(void) {
-#line 126 "src/common/diag_context.vl"
+#line 126 "src/common/diag/diag_context.vl"
     return g_diag_current_file;
 }
 
-#line 129 "src/common/diag_context.vl"
+#line 129 "src/common/diag/diag_context.vl"
 const char* diag_lookup_source(const char* file_path) {
-#line 130 "src/common/diag_context.vl"
+#line 130 "src/common/diag/diag_context.vl"
     DiagSourceEntry* entry = diag_find_source_entry(file_path);
-#line 131 "src/common/diag_context.vl"
+#line 131 "src/common/diag/diag_context.vl"
     if ((entry != NULL)) {
-#line 132 "src/common/diag_context.vl"
+#line 132 "src/common/diag/diag_context.vl"
         return entry->source;
     }
-#line 134 "src/common/diag_context.vl"
+#line 134 "src/common/diag/diag_context.vl"
     return NULL;
 }
 
-#line 137 "src/common/diag_context.vl"
+#line 137 "src/common/diag/diag_context.vl"
 void diag_set_suppress_snippets(bool suppress) {
-#line 138 "src/common/diag_context.vl"
+#line 138 "src/common/diag/diag_context.vl"
     g_diag_suppress_snippets = suppress;
 }
 
-#line 141 "src/common/diag_context.vl"
+#line 141 "src/common/diag/diag_context.vl"
 bool diag_is_suppress_snippets(void) {
-#line 142 "src/common/diag_context.vl"
+#line 142 "src/common/diag/diag_context.vl"
     return g_diag_suppress_snippets;
 }
 
-#line 145 "src/common/diag_context.vl"
+#line 145 "src/common/diag/diag_context.vl"
 bool diag_is_stage_label(const char* name) {
-#line 146 "src/common/diag_context.vl"
+#line 146 "src/common/diag/diag_context.vl"
     if ((name == NULL)) {
-#line 146 "src/common/diag_context.vl"
+#line 146 "src/common/diag/diag_context.vl"
         return false;
     }
-#line 147 "src/common/diag_context.vl"
+#line 147 "src/common/diag/diag_context.vl"
     return (((velo_str_eq(name, "semantic") || velo_str_eq(name, "parser")) || velo_str_eq(name, "parse")) || velo_str_eq(name, "lexer"));
 }
 
-#line 150 "src/common/diag_context.vl"
+#line 150 "src/common/diag/diag_context.vl"
 const char* diag_resolve_file(const char* filename) {
-#line 151 "src/common/diag_context.vl"
+#line 151 "src/common/diag/diag_context.vl"
     if (diag_is_stage_label(filename)) {
-#line 152 "src/common/diag_context.vl"
+#line 152 "src/common/diag/diag_context.vl"
         if (((g_diag_current_file != NULL) && velo_cmp_gt_u_s(((usize)strlen(g_diag_current_file)), 0))) {
-#line 153 "src/common/diag_context.vl"
+#line 153 "src/common/diag/diag_context.vl"
             return g_diag_current_file;
         }
     }
-#line 156 "src/common/diag_context.vl"
+#line 156 "src/common/diag/diag_context.vl"
     return filename;
 }
 
-#line 159 "src/common/diag_context.vl"
+#line 159 "src/common/diag/diag_context.vl"
 void diag_record_emitted_file(const char* file_path) {
-#line 160 "src/common/diag_context.vl"
+#line 160 "src/common/diag/diag_context.vl"
     DiagRowFileEntry* node = ((DiagRowFileEntry*)velo_heap_alloc(sizeof(DiagRowFileEntry), (size_t)(1)));
-#line 161 "src/common/diag_context.vl"
+#line 161 "src/common/diag/diag_context.vl"
     if ((file_path != NULL)) {
-#line 162 "src/common/diag_context.vl"
+#line 162 "src/common/diag/diag_context.vl"
         node->file_path = diag_ctx_heap_copy(file_path);
     } else {
-#line 164 "src/common/diag_context.vl"
+#line 164 "src/common/diag/diag_context.vl"
         node->file_path = diag_ctx_heap_copy("");
     }
-#line 166 "src/common/diag_context.vl"
+#line 166 "src/common/diag/diag_context.vl"
     node->next = NULL;
-#line 167 "src/common/diag_context.vl"
+#line 167 "src/common/diag/diag_context.vl"
     if ((g_diag_emitted_head == NULL)) {
-#line 168 "src/common/diag_context.vl"
+#line 168 "src/common/diag/diag_context.vl"
         g_diag_emitted_head = node;
-#line 169 "src/common/diag_context.vl"
+#line 169 "src/common/diag/diag_context.vl"
         g_diag_emitted_tail = node;
     } else {
-#line 171 "src/common/diag_context.vl"
+#line 171 "src/common/diag/diag_context.vl"
         g_diag_emitted_tail->next = node;
-#line 172 "src/common/diag_context.vl"
+#line 172 "src/common/diag/diag_context.vl"
         g_diag_emitted_tail = node;
     }
-#line 174 "src/common/diag_context.vl"
+#line 174 "src/common/diag/diag_context.vl"
     g_diag_emitted_count += 1;
 }
 
-#line 177 "src/common/diag_context.vl"
+#line 177 "src/common/diag/diag_context.vl"
 const char* diag_get_emitted_file(int32_t idx) {
-#line 178 "src/common/diag_context.vl"
+#line 178 "src/common/diag/diag_context.vl"
     if (((idx < 0) || (idx >= g_diag_emitted_count))) {
-#line 178 "src/common/diag_context.vl"
+#line 178 "src/common/diag/diag_context.vl"
         return "";
     }
-#line 179 "src/common/diag_context.vl"
+#line 179 "src/common/diag/diag_context.vl"
     DiagRowFileEntry* cur = g_diag_emitted_head;
-#line 180 "src/common/diag_context.vl"
+#line 180 "src/common/diag/diag_context.vl"
     int32_t i = 0;
-#line 181 "src/common/diag_context.vl"
+#line 181 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 182 "src/common/diag_context.vl"
+#line 182 "src/common/diag/diag_context.vl"
         if ((i == idx)) {
-#line 183 "src/common/diag_context.vl"
+#line 183 "src/common/diag/diag_context.vl"
             return cur->file_path;
         }
-#line 185 "src/common/diag_context.vl"
+#line 185 "src/common/diag/diag_context.vl"
         i += 1;
-#line 186 "src/common/diag_context.vl"
+#line 186 "src/common/diag/diag_context.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_107: __attribute__((unused));
@@ -14093,26 +14093,26 @@ const char* diag_get_emitted_file(int32_t idx) {
 #else
     __loop_break_107: ;
 #endif
-#line 188 "src/common/diag_context.vl"
+#line 188 "src/common/diag/diag_context.vl"
     return "";
 }
 
-#line 193 "src/common/diag_context.vl"
+#line 193 "src/common/diag/diag_context.vl"
 const char* pretty_line_text(const char* source, int32_t want_line) {
-#line 194 "src/common/diag_context.vl"
+#line 194 "src/common/diag/diag_context.vl"
     size_t n = ((usize)strlen(source));
-#line 196 "src/common/diag_context.vl"
+#line 196 "src/common/diag/diag_context.vl"
     size_t start = 0;
-#line 197 "src/common/diag_context.vl"
+#line 197 "src/common/diag/diag_context.vl"
     int32_t line_no = 1;
-#line 198 "src/common/diag_context.vl"
+#line 198 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; (((line_no < want_line) && (start < n))); it++) {
-#line 199 "src/common/diag_context.vl"
+#line 199 "src/common/diag/diag_context.vl"
         if (velo_cmp_eq_u_s(source[start], '\n')) {
-#line 200 "src/common/diag_context.vl"
+#line 200 "src/common/diag/diag_context.vl"
             line_no += 1;
         }
-#line 202 "src/common/diag_context.vl"
+#line 202 "src/common/diag/diag_context.vl"
         start += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_108: __attribute__((unused));
@@ -14125,16 +14125,16 @@ const char* pretty_line_text(const char* source, int32_t want_line) {
 #else
     __loop_break_108: ;
 #endif
-#line 205 "src/common/diag_context.vl"
+#line 205 "src/common/diag/diag_context.vl"
     size_t end = start;
-#line 206 "src/common/diag_context.vl"
+#line 206 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((end < n)); it++) {
-#line 207 "src/common/diag_context.vl"
+#line 207 "src/common/diag/diag_context.vl"
         if (velo_cmp_eq_u_s(source[end], '\n')) {
-#line 208 "src/common/diag_context.vl"
+#line 208 "src/common/diag/diag_context.vl"
             goto __loop_break_109;
         }
-#line 210 "src/common/diag_context.vl"
+#line 210 "src/common/diag/diag_context.vl"
         end += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_109: __attribute__((unused));
@@ -14147,32 +14147,32 @@ const char* pretty_line_text(const char* source, int32_t want_line) {
 #else
     __loop_break_109: ;
 #endif
-#line 212 "src/common/diag_context.vl"
+#line 212 "src/common/diag/diag_context.vl"
     if (((end > start) && velo_cmp_eq_u_s(source[(end - 1)], '\r'))) {
-#line 213 "src/common/diag_context.vl"
+#line 213 "src/common/diag/diag_context.vl"
         end -= 1;
     }
-#line 216 "src/common/diag_context.vl"
+#line 216 "src/common/diag/diag_context.vl"
     size_t raw_len = (end - start);
-#line 217 "src/common/diag_context.vl"
+#line 217 "src/common/diag/diag_context.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((raw_len + 1))));
-#line 218 "src/common/diag_context.vl"
+#line 218 "src/common/diag/diag_context.vl"
     size_t w = 0;
-#line 219 "src/common/diag_context.vl"
+#line 219 "src/common/diag/diag_context.vl"
     size_t k = start;
-#line 220 "src/common/diag_context.vl"
+#line 220 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((k < end)); it++) {
-#line 221 "src/common/diag_context.vl"
+#line 221 "src/common/diag/diag_context.vl"
         if (velo_cmp_eq_u_s(source[k], '\t')) {
-#line 222 "src/common/diag_context.vl"
+#line 222 "src/common/diag/diag_context.vl"
             buf[w] = ' ';
         } else {
-#line 224 "src/common/diag_context.vl"
+#line 224 "src/common/diag/diag_context.vl"
             buf[w] = source[k];
         }
-#line 226 "src/common/diag_context.vl"
+#line 226 "src/common/diag/diag_context.vl"
         w += 1;
-#line 227 "src/common/diag_context.vl"
+#line 227 "src/common/diag/diag_context.vl"
         k += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_110: __attribute__((unused));
@@ -14185,28 +14185,28 @@ const char* pretty_line_text(const char* source, int32_t want_line) {
 #else
     __loop_break_110: ;
 #endif
-#line 229 "src/common/diag_context.vl"
+#line 229 "src/common/diag/diag_context.vl"
     buf[w] = ((uint8_t)(0));
-#line 230 "src/common/diag_context.vl"
+#line 230 "src/common/diag/diag_context.vl"
     return ((const char*)(buf));
 }
 
-#line 234 "src/common/diag_context.vl"
+#line 234 "src/common/diag/diag_context.vl"
 size_t pretty_digit_count(int32_t n) {
-#line 235 "src/common/diag_context.vl"
+#line 235 "src/common/diag/diag_context.vl"
     if ((n <= 0)) {
-#line 236 "src/common/diag_context.vl"
+#line 236 "src/common/diag/diag_context.vl"
         return 1;
     }
-#line 238 "src/common/diag_context.vl"
+#line 238 "src/common/diag/diag_context.vl"
     int32_t v = n;
-#line 239 "src/common/diag_context.vl"
+#line 239 "src/common/diag/diag_context.vl"
     size_t c = 1;
-#line 240 "src/common/diag_context.vl"
+#line 240 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((v > 9)); it++) {
-#line 241 "src/common/diag_context.vl"
+#line 241 "src/common/diag/diag_context.vl"
         v /= 10;
-#line 242 "src/common/diag_context.vl"
+#line 242 "src/common/diag/diag_context.vl"
         c += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_111: __attribute__((unused));
@@ -14219,19 +14219,19 @@ size_t pretty_digit_count(int32_t n) {
 #else
     __loop_break_111: ;
 #endif
-#line 244 "src/common/diag_context.vl"
+#line 244 "src/common/diag/diag_context.vl"
     return c;
 }
 
-#line 248 "src/common/diag_context.vl"
+#line 248 "src/common/diag/diag_context.vl"
 void pretty_pad_spaces(StringBuilder* sb, size_t count) {
-#line 249 "src/common/diag_context.vl"
+#line 249 "src/common/diag/diag_context.vl"
     size_t i = 0;
-#line 250 "src/common/diag_context.vl"
+#line 250 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((i < count)); it++) {
-#line 251 "src/common/diag_context.vl"
+#line 251 "src/common/diag/diag_context.vl"
         sb_append_char(sb, ' ');
-#line 252 "src/common/diag_context.vl"
+#line 252 "src/common/diag/diag_context.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_112: __attribute__((unused));
@@ -14246,91 +14246,91 @@ void pretty_pad_spaces(StringBuilder* sb, size_t count) {
 #endif
 }
 
-#line 256 "src/common/diag_context.vl"
+#line 256 "src/common/diag/diag_context.vl"
 bool diag_is_ident_start(uint8_t c) {
-#line 257 "src/common/diag_context.vl"
+#line 257 "src/common/diag/diag_context.vl"
     return (((velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'z')) || (velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'Z'))) || velo_cmp_eq_u_s(c, '_'));
 }
 
-#line 260 "src/common/diag_context.vl"
+#line 260 "src/common/diag/diag_context.vl"
 bool diag_is_ident_part(uint8_t c) {
-#line 261 "src/common/diag_context.vl"
+#line 261 "src/common/diag/diag_context.vl"
     return (diag_is_ident_start(c) || (velo_cmp_ge_u_s(c, '0') && velo_cmp_le_u_s(c, '9')));
 }
 
-#line 264 "src/common/diag_context.vl"
+#line 264 "src/common/diag/diag_context.vl"
 bool diag_is_two_char_op(uint8_t a, uint8_t b) {
-#line 265 "src/common/diag_context.vl"
+#line 265 "src/common/diag/diag_context.vl"
     if (((((velo_cmp_eq_u_s(a, '=') || velo_cmp_eq_u_s(a, '!')) || velo_cmp_eq_u_s(a, '<')) || velo_cmp_eq_u_s(a, '>')) && velo_cmp_eq_u_s(b, '='))) {
-#line 265 "src/common/diag_context.vl"
+#line 265 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 266 "src/common/diag_context.vl"
+#line 266 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '=') && velo_cmp_eq_u_s(b, '>'))) {
-#line 266 "src/common/diag_context.vl"
+#line 266 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 267 "src/common/diag_context.vl"
+#line 267 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '-') && velo_cmp_eq_u_s(b, '>'))) {
-#line 267 "src/common/diag_context.vl"
+#line 267 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 268 "src/common/diag_context.vl"
+#line 268 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '<') && velo_cmp_eq_u_s(b, '<'))) {
-#line 268 "src/common/diag_context.vl"
+#line 268 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 269 "src/common/diag_context.vl"
+#line 269 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '>') && velo_cmp_eq_u_s(b, '>'))) {
-#line 269 "src/common/diag_context.vl"
+#line 269 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 270 "src/common/diag_context.vl"
+#line 270 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '?') && velo_cmp_eq_u_s(b, '?'))) {
-#line 270 "src/common/diag_context.vl"
+#line 270 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 271 "src/common/diag_context.vl"
+#line 271 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, ':') && velo_cmp_eq_u_s(b, '>'))) {
-#line 271 "src/common/diag_context.vl"
+#line 271 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 272 "src/common/diag_context.vl"
+#line 272 "src/common/diag/diag_context.vl"
     if ((velo_cmp_eq_u_s(a, '.') && velo_cmp_eq_u_s(b, '.'))) {
-#line 272 "src/common/diag_context.vl"
+#line 272 "src/common/diag/diag_context.vl"
         return true;
     }
-#line 273 "src/common/diag_context.vl"
+#line 273 "src/common/diag/diag_context.vl"
     return false;
 }
 
-#line 277 "src/common/diag_context.vl"
+#line 277 "src/common/diag/diag_context.vl"
 size_t diag_span_len_at(const char* source, int32_t want_line, int32_t col) {
-#line 278 "src/common/diag_context.vl"
+#line 278 "src/common/diag/diag_context.vl"
     if ((((source == NULL) || (want_line <= 0)) || (col <= 0))) {
-#line 278 "src/common/diag_context.vl"
+#line 278 "src/common/diag/diag_context.vl"
         return 1;
     }
-#line 279 "src/common/diag_context.vl"
+#line 279 "src/common/diag/diag_context.vl"
     const char* line_str = pretty_line_text(source, want_line);
-#line 280 "src/common/diag_context.vl"
+#line 280 "src/common/diag/diag_context.vl"
     size_t len = ((usize)strlen(line_str));
-#line 281 "src/common/diag_context.vl"
+#line 281 "src/common/diag/diag_context.vl"
     size_t idx = ((size_t)((col - 1)));
-#line 282 "src/common/diag_context.vl"
+#line 282 "src/common/diag/diag_context.vl"
     if ((idx >= len)) {
-#line 282 "src/common/diag_context.vl"
+#line 282 "src/common/diag/diag_context.vl"
         return 1;
     }
-#line 284 "src/common/diag_context.vl"
+#line 284 "src/common/diag/diag_context.vl"
     uint8_t ch = line_str[idx];
-#line 285 "src/common/diag_context.vl"
+#line 285 "src/common/diag/diag_context.vl"
     if (diag_is_ident_start(ch)) {
-#line 286 "src/common/diag_context.vl"
+#line 286 "src/common/diag/diag_context.vl"
         size_t end = (idx + 1);
-#line 287 "src/common/diag_context.vl"
+#line 287 "src/common/diag/diag_context.vl"
         for (int32_t it = 0; (((end < len) && diag_is_ident_part(line_str[end]))); it++) {
-#line 288 "src/common/diag_context.vl"
+#line 288 "src/common/diag/diag_context.vl"
             end += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_113: __attribute__((unused));
@@ -14343,16 +14343,16 @@ size_t diag_span_len_at(const char* source, int32_t want_line, int32_t col) {
 #else
         __loop_break_113: ;
 #endif
-#line 290 "src/common/diag_context.vl"
+#line 290 "src/common/diag/diag_context.vl"
         return (end - idx);
     }
-#line 292 "src/common/diag_context.vl"
+#line 292 "src/common/diag/diag_context.vl"
     if ((velo_cmp_ge_u_s(ch, '0') && velo_cmp_le_u_s(ch, '9'))) {
-#line 293 "src/common/diag_context.vl"
+#line 293 "src/common/diag/diag_context.vl"
         size_t end = (idx + 1);
-#line 294 "src/common/diag_context.vl"
+#line 294 "src/common/diag/diag_context.vl"
         for (int32_t it = 0; (((end < len) && (diag_is_ident_part(line_str[end]) || (((velo_cmp_eq_u_s(line_str[end], '.') && ((end + 1) < len)) && velo_cmp_ge_u_s(line_str[(end + 1)], '0')) && velo_cmp_le_u_s(line_str[(end + 1)], '9'))))); it++) {
-#line 295 "src/common/diag_context.vl"
+#line 295 "src/common/diag/diag_context.vl"
             end += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_114: __attribute__((unused));
@@ -14365,28 +14365,28 @@ size_t diag_span_len_at(const char* source, int32_t want_line, int32_t col) {
 #else
         __loop_break_114: ;
 #endif
-#line 297 "src/common/diag_context.vl"
+#line 297 "src/common/diag/diag_context.vl"
         return (end - idx);
     }
-#line 299 "src/common/diag_context.vl"
+#line 299 "src/common/diag/diag_context.vl"
     if (velo_cmp_eq_u_s(ch, '"')) {
-#line 300 "src/common/diag_context.vl"
+#line 300 "src/common/diag/diag_context.vl"
         size_t end = (idx + 1);
-#line 301 "src/common/diag_context.vl"
+#line 301 "src/common/diag/diag_context.vl"
         for (int32_t it = 0; ((end < len)); it++) {
-#line 302 "src/common/diag_context.vl"
+#line 302 "src/common/diag/diag_context.vl"
             if ((velo_cmp_eq_u_s(line_str[end], '\\') && ((end + 1) < len))) {
-#line 303 "src/common/diag_context.vl"
+#line 303 "src/common/diag/diag_context.vl"
                 end += 2;
             } else
-#line 304 "src/common/diag_context.vl"
+#line 304 "src/common/diag/diag_context.vl"
             if (velo_cmp_eq_u_s(line_str[end], '"')) {
-#line 305 "src/common/diag_context.vl"
+#line 305 "src/common/diag/diag_context.vl"
                 end += 1;
-#line 306 "src/common/diag_context.vl"
+#line 306 "src/common/diag/diag_context.vl"
                 goto __loop_break_115;
             } else {
-#line 308 "src/common/diag_context.vl"
+#line 308 "src/common/diag/diag_context.vl"
                 end += 1;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -14400,44 +14400,44 @@ size_t diag_span_len_at(const char* source, int32_t want_line, int32_t col) {
 #else
         __loop_break_115: ;
 #endif
-#line 311 "src/common/diag_context.vl"
+#line 311 "src/common/diag/diag_context.vl"
         return (end - idx);
     }
-#line 313 "src/common/diag_context.vl"
+#line 313 "src/common/diag/diag_context.vl"
     if ((((idx + 1) < len) && diag_is_two_char_op(ch, line_str[(idx + 1)]))) {
-#line 314 "src/common/diag_context.vl"
+#line 314 "src/common/diag/diag_context.vl"
         return 2;
     }
-#line 316 "src/common/diag_context.vl"
+#line 316 "src/common/diag/diag_context.vl"
     return 1;
 }
 
-#line 319 "src/common/diag_context.vl"
+#line 319 "src/common/diag/diag_context.vl"
 bool diag_starts_with(const char* s, const char* pfx) {
-#line 320 "src/common/diag_context.vl"
+#line 320 "src/common/diag/diag_context.vl"
     if (((s == NULL) || (pfx == NULL))) {
-#line 320 "src/common/diag_context.vl"
+#line 320 "src/common/diag/diag_context.vl"
         return false;
     }
-#line 321 "src/common/diag_context.vl"
+#line 321 "src/common/diag/diag_context.vl"
     size_t ns = ((usize)strlen(s));
-#line 322 "src/common/diag_context.vl"
+#line 322 "src/common/diag/diag_context.vl"
     size_t np = ((usize)strlen(pfx));
-#line 323 "src/common/diag_context.vl"
+#line 323 "src/common/diag/diag_context.vl"
     if ((np > ns)) {
-#line 323 "src/common/diag_context.vl"
+#line 323 "src/common/diag/diag_context.vl"
         return false;
     }
-#line 324 "src/common/diag_context.vl"
+#line 324 "src/common/diag/diag_context.vl"
     size_t i = 0;
-#line 325 "src/common/diag_context.vl"
+#line 325 "src/common/diag/diag_context.vl"
     for (int32_t it = 0; ((i < np)); it++) {
-#line 326 "src/common/diag_context.vl"
+#line 326 "src/common/diag/diag_context.vl"
         if ((s[i] != pfx[i])) {
-#line 326 "src/common/diag_context.vl"
+#line 326 "src/common/diag/diag_context.vl"
             return false;
         }
-#line 327 "src/common/diag_context.vl"
+#line 327 "src/common/diag/diag_context.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_116: __attribute__((unused));
@@ -14450,364 +14450,364 @@ bool diag_starts_with(const char* s, const char* pfx) {
 #else
     __loop_break_116: ;
 #endif
-#line 329 "src/common/diag_context.vl"
+#line 329 "src/common/diag/diag_context.vl"
     return true;
 }
 
-#line 333 "src/common/diag_context.vl"
+#line 333 "src/common/diag/diag_context.vl"
 const char* diag_help_for_message(const char* msg) {
-#line 334 "src/common/diag_context.vl"
+#line 334 "src/common/diag/diag_context.vl"
     if ((msg == NULL)) {
-#line 334 "src/common/diag_context.vl"
+#line 334 "src/common/diag/diag_context.vl"
         return "";
     }
-#line 335 "src/common/diag_context.vl"
+#line 335 "src/common/diag/diag_context.vl"
     if ((diag_starts_with(msg, "[VELO-E0020]") || diag_starts_with(msg, "[VELO-E0042]"))) {
-#line 336 "src/common/diag_context.vl"
+#line 336 "src/common/diag/diag_context.vl"
         return "enclose raw pointer operations in an 'unsafe { ... }' block";
     }
-#line 338 "src/common/diag_context.vl"
+#line 338 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0024]")) {
-#line 339 "src/common/diag_context.vl"
+#line 339 "src/common/diag/diag_context.vl"
         return "adjust the type annotation or convert explicitly with 'as <Type>'";
     }
-#line 341 "src/common/diag_context.vl"
+#line 341 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0026]")) {
-#line 342 "src/common/diag_context.vl"
+#line 342 "src/common/diag/diag_context.vl"
         return "declare the binding with 'mut' to allow reassignment";
     }
-#line 344 "src/common/diag_context.vl"
+#line 344 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0027]")) {
-#line 345 "src/common/diag_context.vl"
+#line 345 "src/common/diag/diag_context.vl"
         return "ensure every control path ends with 'return <value>' or 'fail <error>'";
     }
-#line 347 "src/common/diag_context.vl"
+#line 347 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0033]")) {
-#line 348 "src/common/diag_context.vl"
+#line 348 "src/common/diag/diag_context.vl"
         return "use 'fail <err>' only inside a function returning 'T or E'";
     }
-#line 350 "src/common/diag_context.vl"
+#line 350 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0034]")) {
-#line 351 "src/common/diag_context.vl"
+#line 351 "src/common/diag/diag_context.vl"
         return "use an explicit boolean condition such as 'x != 0' or 'opt.has'";
     }
-#line 353 "src/common/diag_context.vl"
+#line 353 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0035]")) {
-#line 354 "src/common/diag_context.vl"
+#line 354 "src/common/diag/diag_context.vl"
         return "dereference ('.@') requires a pointer '@T'; indexing requires '@T', '[N]T', 'shelf', 'map', or 'string'";
     }
-#line 356 "src/common/diag_context.vl"
+#line 356 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0036]")) {
-#line 357 "src/common/diag_context.vl"
+#line 357 "src/common/diag/diag_context.vl"
         return "unwrap the optional first using '?? <default>', '!', or check '.has'";
     }
-#line 359 "src/common/diag_context.vl"
+#line 359 "src/common/diag/diag_context.vl"
     if (diag_starts_with(msg, "[VELO-E0037]")) {
-#line 360 "src/common/diag_context.vl"
+#line 360 "src/common/diag/diag_context.vl"
         return "use 'or |err| fail ...' to convert custom error types, or return 'T or Error'";
     }
-#line 362 "src/common/diag_context.vl"
+#line 362 "src/common/diag/diag_context.vl"
     return "";
 }
 
-#line 4 "src/common/error_codes_ext.vl"
+#line 4 "src/common/diag/error_codes_ext.vl"
 const char* error_code_message_ext(const char* code) {
-#line 5 "src/common/error_codes_ext.vl"
+#line 5 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0024")) {
-#line 5 "src/common/error_codes_ext.vl"
+#line 5 "src/common/diag/error_codes_ext.vl"
         return "Type mismatch in variable declaration";
     }
-#line 6 "src/common/error_codes_ext.vl"
+#line 6 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0025")) {
-#line 6 "src/common/error_codes_ext.vl"
+#line 6 "src/common/diag/error_codes_ext.vl"
         return "Type mismatch in assignment";
     }
-#line 7 "src/common/error_codes_ext.vl"
+#line 7 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0026")) {
-#line 7 "src/common/error_codes_ext.vl"
+#line 7 "src/common/diag/error_codes_ext.vl"
         return "Cannot assign to immutable binding";
     }
-#line 8 "src/common/error_codes_ext.vl"
+#line 8 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0027")) {
-#line 8 "src/common/error_codes_ext.vl"
+#line 8 "src/common/diag/error_codes_ext.vl"
         return "Missing return statement on control path";
     }
-#line 9 "src/common/error_codes_ext.vl"
+#line 9 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0028")) {
-#line 9 "src/common/error_codes_ext.vl"
+#line 9 "src/common/diag/error_codes_ext.vl"
         return "Type mismatch in call argument";
     }
-#line 10 "src/common/error_codes_ext.vl"
+#line 10 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0029")) {
-#line 10 "src/common/error_codes_ext.vl"
+#line 10 "src/common/diag/error_codes_ext.vl"
         return "Type mismatch in field initializer";
     }
-#line 11 "src/common/error_codes_ext.vl"
+#line 11 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0030")) {
-#line 11 "src/common/error_codes_ext.vl"
+#line 11 "src/common/diag/error_codes_ext.vl"
         return "Call to undefined function";
     }
-#line 12 "src/common/error_codes_ext.vl"
+#line 12 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0031")) {
-#line 12 "src/common/error_codes_ext.vl"
+#line 12 "src/common/diag/error_codes_ext.vl"
         return "Struct does not have member field";
     }
-#line 13 "src/common/error_codes_ext.vl"
+#line 13 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0032")) {
-#line 13 "src/common/error_codes_ext.vl"
+#line 13 "src/common/diag/error_codes_ext.vl"
         return "Member access on non-struct type";
     }
-#line 14 "src/common/error_codes_ext.vl"
+#line 14 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0033")) {
-#line 14 "src/common/error_codes_ext.vl"
+#line 14 "src/common/diag/error_codes_ext.vl"
         return "Invalid 'fail' statement or payload type mismatch";
     }
-#line 15 "src/common/error_codes_ext.vl"
+#line 15 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0034")) {
-#line 15 "src/common/error_codes_ext.vl"
+#line 15 "src/common/diag/error_codes_ext.vl"
         return "Condition must be of type 'bool'";
     }
-#line 16 "src/common/error_codes_ext.vl"
+#line 16 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0035")) {
-#line 16 "src/common/error_codes_ext.vl"
+#line 16 "src/common/diag/error_codes_ext.vl"
         return "Invalid dereference or index on non-pointer value";
     }
-#line 17 "src/common/error_codes_ext.vl"
+#line 17 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0036")) {
-#line 17 "src/common/error_codes_ext.vl"
+#line 17 "src/common/diag/error_codes_ext.vl"
         return "Optional value requires unwrapping before member access";
     }
-#line 18 "src/common/error_codes_ext.vl"
+#line 18 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0037")) {
-#line 18 "src/common/error_codes_ext.vl"
+#line 18 "src/common/diag/error_codes_ext.vl"
         return "Invalid or incompatible 'or return' / 'or wrap' propagation";
     }
-#line 19 "src/common/error_codes_ext.vl"
+#line 19 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0038")) {
-#line 19 "src/common/error_codes_ext.vl"
+#line 19 "src/common/diag/error_codes_ext.vl"
         return "Invalid outcome unwrap or combinator method call";
     }
-#line 20 "src/common/error_codes_ext.vl"
+#line 20 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0039")) {
-#line 20 "src/common/error_codes_ext.vl"
+#line 20 "src/common/diag/error_codes_ext.vl"
         return "Incompatible branch types in 'if' expression";
     }
-#line 21 "src/common/error_codes_ext.vl"
+#line 21 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0040")) {
-#line 21 "src/common/error_codes_ext.vl"
+#line 21 "src/common/diag/error_codes_ext.vl"
         return "Private or unimported module symbol access";
     }
-#line 22 "src/common/error_codes_ext.vl"
+#line 22 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0041")) {
-#line 22 "src/common/error_codes_ext.vl"
+#line 22 "src/common/diag/error_codes_ext.vl"
         return "Incompatible fallback or coalesce ('or' / '??') operand";
     }
-#line 23 "src/common/error_codes_ext.vl"
+#line 23 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0042")) {
-#line 23 "src/common/error_codes_ext.vl"
+#line 23 "src/common/diag/error_codes_ext.vl"
         return "Pointer arithmetic requires 'unsafe { ... }' under --strict-safety";
     }
-#line 24 "src/common/error_codes_ext.vl"
+#line 24 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0043")) {
-#line 24 "src/common/error_codes_ext.vl"
+#line 24 "src/common/diag/error_codes_ext.vl"
         return "Pattern type mismatch in 'on' statement";
     }
-#line 25 "src/common/error_codes_ext.vl"
+#line 25 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0044")) {
-#line 25 "src/common/error_codes_ext.vl"
+#line 25 "src/common/diag/error_codes_ext.vl"
         return "Invalid 'defer' transfer or cleanup expression";
     }
-#line 26 "src/common/error_codes_ext.vl"
+#line 26 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(code, "VELO-E0045")) {
-#line 26 "src/common/error_codes_ext.vl"
+#line 26 "src/common/diag/error_codes_ext.vl"
         return "Invalid 'or |err|' catch handler";
     }
-#line 27 "src/common/error_codes_ext.vl"
+#line 27 "src/common/diag/error_codes_ext.vl"
     return "";
 }
 
-#line 30 "src/common/error_codes_ext.vl"
+#line 30 "src/common/diag/error_codes_ext.vl"
 const char* error_code_explain_ext(const char* norm) {
-#line 31 "src/common/error_codes_ext.vl"
+#line 31 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0024")) {
-#line 32 "src/common/error_codes_ext.vl"
+#line 32 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0024: Type mismatch in variable declaration\nThe initializer expression type is not compatible with the variable's declared type annotation.";
     }
-#line 34 "src/common/error_codes_ext.vl"
+#line 34 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0025")) {
-#line 35 "src/common/error_codes_ext.vl"
+#line 35 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0025: Type mismatch in assignment\nThe right-hand value type is not compatible with the target variable, field, or element type.";
     }
-#line 37 "src/common/error_codes_ext.vl"
+#line 37 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0026")) {
-#line 38 "src/common/error_codes_ext.vl"
+#line 38 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0026: Cannot assign to immutable binding\nVariables declared with 'let' are immutable; declare the binding with 'mut' to allow reassignment or mutation.";
     }
-#line 40 "src/common/error_codes_ext.vl"
+#line 40 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0027")) {
-#line 41 "src/common/error_codes_ext.vl"
+#line 41 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0027: Missing return statement on control path\nA non-void function can reach the end of its body without returning a value or propagating 'fail'.";
     }
-#line 43 "src/common/error_codes_ext.vl"
+#line 43 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0028")) {
-#line 44 "src/common/error_codes_ext.vl"
+#line 44 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0028: Type mismatch in call argument\nAn argument passed to a function, method, or variant constructor does not match the declared parameter type.";
     }
-#line 46 "src/common/error_codes_ext.vl"
+#line 46 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0029")) {
-#line 47 "src/common/error_codes_ext.vl"
+#line 47 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0029: Type mismatch in field initializer\nA struct literal field initializer value does not match the field's declared type.";
     }
-#line 49 "src/common/error_codes_ext.vl"
+#line 49 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0030")) {
-#line 50 "src/common/error_codes_ext.vl"
+#line 50 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0030: Call to undefined function\nThe callee identifier could not be resolved to any function or callable binding in scope.";
     }
-#line 52 "src/common/error_codes_ext.vl"
+#line 52 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0031")) {
-#line 53 "src/common/error_codes_ext.vl"
+#line 53 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0031: Struct does not have member field\nThe accessed member name is not declared on the target struct type.";
     }
-#line 55 "src/common/error_codes_ext.vl"
+#line 55 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0032")) {
-#line 56 "src/common/error_codes_ext.vl"
+#line 56 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0032: Member access on non-struct type\nDot member syntax was used on a value whose type does not define fields or built-in members.";
     }
-#line 58 "src/common/error_codes_ext.vl"
+#line 58 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0033")) {
-#line 59 "src/common/error_codes_ext.vl"
+#line 59 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0033: Invalid 'fail' statement or payload type mismatch\n'fail <err>' can only be used inside a function returning 'T or E' and its payload must match 'E'.";
     }
-#line 61 "src/common/error_codes_ext.vl"
+#line 61 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0034")) {
-#line 62 "src/common/error_codes_ext.vl"
+#line 62 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0034: Condition must be of type 'bool'\nConditions in 'if' statements and expressions must evaluate to 'bool'.";
     }
-#line 64 "src/common/error_codes_ext.vl"
+#line 64 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0035")) {
-#line 65 "src/common/error_codes_ext.vl"
+#line 65 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0035: Invalid dereference or index on non-pointer value\nPointer dereference (.@) requires a pointer type '@T', and indexing ([i]) requires a pointer, array, slice/collection, or string.";
     }
-#line 67 "src/common/error_codes_ext.vl"
+#line 67 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0036")) {
-#line 68 "src/common/error_codes_ext.vl"
+#line 68 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0036: Optional value requires unwrapping before member access\nOptional types ('?T') must be unwrapped using '??', '!', or '.val' before accessing inner struct fields.";
     }
-#line 70 "src/common/error_codes_ext.vl"
+#line 70 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0037")) {
-#line 71 "src/common/error_codes_ext.vl"
+#line 71 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0037: Invalid or incompatible 'or return' / 'or wrap' propagation\n'or return' and 'or wrap' require an outcome operand, an enclosing 'T or E' return type, and compatible or auto-promotable error types.";
     }
-#line 73 "src/common/error_codes_ext.vl"
+#line 73 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0038")) {
-#line 74 "src/common/error_codes_ext.vl"
+#line 74 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0038: Invalid outcome unwrap or combinator method call\nOutcome combinators (.is_ok, .is_err, .unwrap, .expect, .unwrap_or) and '!' unwrap must match valid arity and operand types.";
     }
-#line 76 "src/common/error_codes_ext.vl"
+#line 76 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0039")) {
-#line 77 "src/common/error_codes_ext.vl"
+#line 77 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0039: Incompatible branch types in 'if' expression\nValue-producing 'if c { a } else { b }' expressions require compatible result types across both branches.";
     }
-#line 79 "src/common/error_codes_ext.vl"
+#line 79 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0040")) {
-#line 80 "src/common/error_codes_ext.vl"
+#line 80 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0040: Private or unimported module symbol access\nSymbols without 'view' are module-private; aliased or selective imports must qualify or list accessed symbols explicitly.";
     }
-#line 82 "src/common/error_codes_ext.vl"
+#line 82 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0041")) {
-#line 83 "src/common/error_codes_ext.vl"
+#line 83 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0041: Incompatible fallback or coalesce ('or' / '??') operand\nFallback expressions on 'or' and '??' must match the inner/success type of the left operand.";
     }
-#line 85 "src/common/error_codes_ext.vl"
+#line 85 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0042")) {
-#line 86 "src/common/error_codes_ext.vl"
+#line 86 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0042: Pointer arithmetic requires 'unsafe { ... }' under --strict-safety\nAdding or subtracting pointer offsets under '--strict-safety' must occur inside an 'unsafe' block.";
     }
-#line 88 "src/common/error_codes_ext.vl"
+#line 88 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0043")) {
-#line 89 "src/common/error_codes_ext.vl"
+#line 89 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0043: Pattern type mismatch in 'on' statement\nCase arm pattern types in an 'on' statement must match the scrutinee expression type.";
     }
-#line 91 "src/common/error_codes_ext.vl"
+#line 91 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0044")) {
-#line 92 "src/common/error_codes_ext.vl"
+#line 92 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0044: Invalid 'defer' transfer or cleanup expression\nControl transfers ('return', 'fail', 'break', 'continue') cannot be deferred inside cleanup handlers.";
     }
-#line 94 "src/common/error_codes_ext.vl"
+#line 94 "src/common/diag/error_codes_ext.vl"
     if (velo_str_eq(norm, "VELO-E0045")) {
-#line 95 "src/common/error_codes_ext.vl"
+#line 95 "src/common/diag/error_codes_ext.vl"
         return "VELO-E0045: Invalid 'or |err|' catch handler\nCatch handlers require a 'T or E' operand and must diverge or yield a value compatible with 'T'.";
     }
-#line 97 "src/common/error_codes_ext.vl"
+#line 97 "src/common/diag/error_codes_ext.vl"
     return "";
 }
 
-#line 100 "src/common/error_codes_ext.vl"
+#line 100 "src/common/diag/error_codes_ext.vl"
 bool diag_is_did_you_mean_at(const char* msg, size_t s, size_t n) {
-#line 101 "src/common/error_codes_ext.vl"
+#line 101 "src/common/diag/error_codes_ext.vl"
     if (((s + 13) > n)) {
-#line 101 "src/common/error_codes_ext.vl"
+#line 101 "src/common/diag/error_codes_ext.vl"
         return false;
     }
-#line 102 "src/common/error_codes_ext.vl"
+#line 102 "src/common/diag/error_codes_ext.vl"
     if ((velo_cmp_ne_u_s(msg[s], ':') && velo_cmp_ne_u_s(msg[s], ';'))) {
-#line 102 "src/common/error_codes_ext.vl"
+#line 102 "src/common/diag/error_codes_ext.vl"
         return false;
     }
-#line 103 "src/common/error_codes_ext.vl"
+#line 103 "src/common/diag/error_codes_ext.vl"
     if (velo_cmp_ne_u_s(msg[(s + 1)], ' ')) {
-#line 103 "src/common/error_codes_ext.vl"
+#line 103 "src/common/diag/error_codes_ext.vl"
         return false;
     }
-#line 104 "src/common/error_codes_ext.vl"
+#line 104 "src/common/diag/error_codes_ext.vl"
     if (((velo_cmp_ne_u_s(msg[(s + 2)], 'd') || velo_cmp_ne_u_s(msg[(s + 3)], 'i')) || velo_cmp_ne_u_s(msg[(s + 4)], 'd'))) {
-#line 104 "src/common/error_codes_ext.vl"
+#line 104 "src/common/diag/error_codes_ext.vl"
         return false;
     }
-#line 105 "src/common/error_codes_ext.vl"
+#line 105 "src/common/diag/error_codes_ext.vl"
     if ((((velo_cmp_ne_u_s(msg[(s + 5)], ' ') || velo_cmp_ne_u_s(msg[(s + 6)], 'y')) || velo_cmp_ne_u_s(msg[(s + 7)], 'o')) || velo_cmp_ne_u_s(msg[(s + 8)], 'u'))) {
-#line 105 "src/common/error_codes_ext.vl"
+#line 105 "src/common/diag/error_codes_ext.vl"
         return false;
     }
-#line 106 "src/common/error_codes_ext.vl"
+#line 106 "src/common/diag/error_codes_ext.vl"
     return true;
 }
 
-#line 110 "src/common/error_codes_ext.vl"
+#line 110 "src/common/diag/error_codes_ext.vl"
 const char* diag_colorize_message(const char* msg, const char* sev) {
-#line 111 "src/common/error_codes_ext.vl"
+#line 111 "src/common/diag/error_codes_ext.vl"
     if ((msg == NULL)) {
-#line 111 "src/common/error_codes_ext.vl"
+#line 111 "src/common/diag/error_codes_ext.vl"
         return "";
     }
-#line 112 "src/common/error_codes_ext.vl"
+#line 112 "src/common/diag/error_codes_ext.vl"
     size_t n = ((usize)strlen(msg));
-#line 113 "src/common/error_codes_ext.vl"
+#line 113 "src/common/diag/error_codes_ext.vl"
     if (velo_cmp_eq_u_s(n, 0)) {
-#line 113 "src/common/error_codes_ext.vl"
+#line 113 "src/common/diag/error_codes_ext.vl"
         return "";
     }
-#line 114 "src/common/error_codes_ext.vl"
+#line 114 "src/common/diag/error_codes_ext.vl"
     StringBuilder sb = create_sb((n + 48));
-#line 115 "src/common/error_codes_ext.vl"
+#line 115 "src/common/diag/error_codes_ext.vl"
     size_t idx = 0;
-#line 117 "src/common/error_codes_ext.vl"
+#line 117 "src/common/diag/error_codes_ext.vl"
     if ((((((((velo_cmp_ge_u_s(n, 12) && velo_cmp_eq_u_s(msg[0], '[')) && velo_cmp_eq_u_s(msg[1], 'V')) && velo_cmp_eq_u_s(msg[2], 'E')) && velo_cmp_eq_u_s(msg[3], 'L')) && velo_cmp_eq_u_s(msg[4], 'O')) && velo_cmp_eq_u_s(msg[5], '-')) && velo_cmp_eq_u_s(msg[11], ']'))) {
-#line 118 "src/common/error_codes_ext.vl"
+#line 118 "src/common/diag/error_codes_ext.vl"
         if (velo_str_eq(sev, "warning")) {
-#line 118 "src/common/error_codes_ext.vl"
+#line 118 "src/common/diag/error_codes_ext.vl"
             sb_append_str((&(sb)), "[1;33m");
         } else {
-#line 119 "src/common/error_codes_ext.vl"
+#line 119 "src/common/diag/error_codes_ext.vl"
             sb_append_str((&(sb)), "[1;31m");
         }
-#line 120 "src/common/error_codes_ext.vl"
+#line 120 "src/common/diag/error_codes_ext.vl"
         size_t k = 0;
-#line 121 "src/common/error_codes_ext.vl"
+#line 121 "src/common/diag/error_codes_ext.vl"
         for (int32_t it = 0; (velo_cmp_lt_u_s(k, 12)); it++) {
-#line 122 "src/common/error_codes_ext.vl"
+#line 122 "src/common/diag/error_codes_ext.vl"
             sb_append_char((&(sb)), msg[k]);
-#line 123 "src/common/error_codes_ext.vl"
+#line 123 "src/common/diag/error_codes_ext.vl"
             k += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_117: __attribute__((unused));
@@ -14820,25 +14820,25 @@ const char* diag_colorize_message(const char* msg, const char* sev) {
 #else
         __loop_break_117: ;
 #endif
-#line 125 "src/common/error_codes_ext.vl"
+#line 125 "src/common/diag/error_codes_ext.vl"
         sb_append_str((&(sb)), "[0m");
-#line 126 "src/common/error_codes_ext.vl"
+#line 126 "src/common/diag/error_codes_ext.vl"
         idx = 12;
     }
-#line 129 "src/common/error_codes_ext.vl"
+#line 129 "src/common/diag/error_codes_ext.vl"
     size_t hint_pos = n;
-#line 130 "src/common/error_codes_ext.vl"
+#line 130 "src/common/diag/error_codes_ext.vl"
     size_t s = idx;
-#line 131 "src/common/error_codes_ext.vl"
+#line 131 "src/common/diag/error_codes_ext.vl"
     for (int32_t it = 0; (((s + 13) <= n)); it++) {
-#line 132 "src/common/error_codes_ext.vl"
+#line 132 "src/common/diag/error_codes_ext.vl"
         if (diag_is_did_you_mean_at(msg, s, n)) {
-#line 133 "src/common/error_codes_ext.vl"
+#line 133 "src/common/diag/error_codes_ext.vl"
             hint_pos = s;
-#line 134 "src/common/error_codes_ext.vl"
+#line 134 "src/common/diag/error_codes_ext.vl"
             goto __loop_break_118;
         }
-#line 136 "src/common/error_codes_ext.vl"
+#line 136 "src/common/diag/error_codes_ext.vl"
         s += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_118: __attribute__((unused));
@@ -14851,15 +14851,15 @@ const char* diag_colorize_message(const char* msg, const char* sev) {
 #else
     __loop_break_118: ;
 #endif
-#line 139 "src/common/error_codes_ext.vl"
+#line 139 "src/common/diag/error_codes_ext.vl"
     sb_append_str((&(sb)), "[1m");
-#line 140 "src/common/error_codes_ext.vl"
+#line 140 "src/common/diag/error_codes_ext.vl"
     size_t p = idx;
-#line 141 "src/common/error_codes_ext.vl"
+#line 141 "src/common/diag/error_codes_ext.vl"
     for (int32_t it = 0; ((p < hint_pos)); it++) {
-#line 142 "src/common/error_codes_ext.vl"
+#line 142 "src/common/diag/error_codes_ext.vl"
         sb_append_char((&(sb)), msg[p]);
-#line 143 "src/common/error_codes_ext.vl"
+#line 143 "src/common/diag/error_codes_ext.vl"
         p += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_119: __attribute__((unused));
@@ -14872,19 +14872,19 @@ const char* diag_colorize_message(const char* msg, const char* sev) {
 #else
     __loop_break_119: ;
 #endif
-#line 145 "src/common/error_codes_ext.vl"
+#line 145 "src/common/diag/error_codes_ext.vl"
     sb_append_str((&(sb)), "[0m");
-#line 147 "src/common/error_codes_ext.vl"
+#line 147 "src/common/diag/error_codes_ext.vl"
     if ((hint_pos < n)) {
-#line 148 "src/common/error_codes_ext.vl"
+#line 148 "src/common/diag/error_codes_ext.vl"
         sb_append_str((&(sb)), "[36m");
-#line 149 "src/common/error_codes_ext.vl"
+#line 149 "src/common/diag/error_codes_ext.vl"
         size_t hp = hint_pos;
-#line 150 "src/common/error_codes_ext.vl"
+#line 150 "src/common/diag/error_codes_ext.vl"
         for (int32_t it = 0; ((hp < n)); it++) {
-#line 151 "src/common/error_codes_ext.vl"
+#line 151 "src/common/diag/error_codes_ext.vl"
             sb_append_char((&(sb)), msg[hp]);
-#line 152 "src/common/error_codes_ext.vl"
+#line 152 "src/common/diag/error_codes_ext.vl"
             hp += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_120: __attribute__((unused));
@@ -14897,66 +14897,66 @@ const char* diag_colorize_message(const char* msg, const char* sev) {
 #else
         __loop_break_120: ;
 #endif
-#line 154 "src/common/error_codes_ext.vl"
+#line 154 "src/common/diag/error_codes_ext.vl"
         sb_append_str((&(sb)), "[0m");
     }
-#line 156 "src/common/error_codes_ext.vl"
+#line 156 "src/common/diag/error_codes_ext.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 32 "src/common/diagnostics.vl"
+#line 32 "src/common/diag/diagnostics.vl"
 void reset_diagnostic_counts(void) {
-#line 33 "src/common/diagnostics.vl"
+#line 33 "src/common/diag/diagnostics.vl"
     g_total_error_count = 0;
-#line 34 "src/common/diagnostics.vl"
+#line 34 "src/common/diag/diagnostics.vl"
     diag_ctx_reset();
 }
 
-#line 38 "src/common/diagnostics.vl"
+#line 38 "src/common/diag/diagnostics.vl"
 void diag_collector_start(void) {
-#line 39 "src/common/diagnostics.vl"
+#line 39 "src/common/diag/diagnostics.vl"
     diag_collector_clear();
-#line 40 "src/common/diagnostics.vl"
+#line 40 "src/common/diag/diagnostics.vl"
     g_diag_collector_active = true;
 }
 
-#line 44 "src/common/diagnostics.vl"
+#line 44 "src/common/diag/diagnostics.vl"
 void diag_collector_stop(void) {
-#line 45 "src/common/diagnostics.vl"
+#line 45 "src/common/diag/diagnostics.vl"
     g_diag_collector_active = false;
 }
 
-#line 49 "src/common/diagnostics.vl"
+#line 49 "src/common/diag/diagnostics.vl"
 void diag_collector_clear(void) {
-#line 50 "src/common/diagnostics.vl"
+#line 50 "src/common/diag/diagnostics.vl"
     InMemDiag* cur = g_diag_head;
-#line 51 "src/common/diagnostics.vl"
+#line 51 "src/common/diag/diagnostics.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 52 "src/common/diagnostics.vl"
+#line 52 "src/common/diag/diagnostics.vl"
         InMemDiag* nxt = cur->next;
-#line 53 "src/common/diagnostics.vl"
+#line 53 "src/common/diag/diagnostics.vl"
         if ((cur->filename != NULL)) {
-#line 53 "src/common/diagnostics.vl"
+#line 53 "src/common/diag/diagnostics.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->filename))));
         }
-#line 54 "src/common/diagnostics.vl"
+#line 54 "src/common/diag/diagnostics.vl"
         if ((cur->message != NULL)) {
-#line 54 "src/common/diagnostics.vl"
+#line 54 "src/common/diag/diagnostics.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->message))));
         }
-#line 55 "src/common/diagnostics.vl"
+#line 55 "src/common/diag/diagnostics.vl"
         if ((cur->note_file != NULL)) {
-#line 55 "src/common/diagnostics.vl"
+#line 55 "src/common/diag/diagnostics.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->note_file))));
         }
-#line 56 "src/common/diagnostics.vl"
+#line 56 "src/common/diag/diagnostics.vl"
         if ((cur->note_message != NULL)) {
-#line 56 "src/common/diagnostics.vl"
+#line 56 "src/common/diag/diagnostics.vl"
             velo_heap_free((void*)(((uint8_t*)(cur->note_message))));
         }
-#line 57 "src/common/diagnostics.vl"
+#line 57 "src/common/diag/diagnostics.vl"
         velo_heap_free((void*)(((uint8_t*)(cur))));
-#line 58 "src/common/diagnostics.vl"
+#line 58 "src/common/diag/diagnostics.vl"
         cur = nxt;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_121: __attribute__((unused));
@@ -14969,117 +14969,117 @@ void diag_collector_clear(void) {
 #else
     __loop_break_121: ;
 #endif
-#line 60 "src/common/diagnostics.vl"
+#line 60 "src/common/diag/diagnostics.vl"
     g_diag_head = NULL;
-#line 61 "src/common/diagnostics.vl"
+#line 61 "src/common/diag/diagnostics.vl"
     g_diag_tail = NULL;
-#line 62 "src/common/diagnostics.vl"
+#line 62 "src/common/diag/diagnostics.vl"
     g_diag_count = 0;
-#line 63 "src/common/diagnostics.vl"
+#line 63 "src/common/diag/diagnostics.vl"
     g_total_error_count = 0;
 }
 
-#line 67 "src/common/diagnostics.vl"
+#line 67 "src/common/diag/diagnostics.vl"
 const char* diag_heap_copy(const char* s) {
-#line 68 "src/common/diagnostics.vl"
+#line 68 "src/common/diag/diagnostics.vl"
     return diag_ctx_heap_copy(s);
 }
 
-#line 72 "src/common/diagnostics.vl"
+#line 72 "src/common/diag/diagnostics.vl"
 void diag_collector_add(const char* filename, int32_t line, int32_t col, int32_t severity, const char* message) {
-#line 73 "src/common/diagnostics.vl"
+#line 73 "src/common/diag/diagnostics.vl"
     InMemDiag* node = ((InMemDiag*)velo_heap_alloc(sizeof(InMemDiag), (size_t)(1)));
-#line 74 "src/common/diagnostics.vl"
+#line 74 "src/common/diag/diagnostics.vl"
     node->filename = diag_heap_copy(filename);
-#line 75 "src/common/diagnostics.vl"
+#line 75 "src/common/diag/diagnostics.vl"
     node->line = line;
-#line 76 "src/common/diagnostics.vl"
+#line 76 "src/common/diag/diagnostics.vl"
     node->col = col;
-#line 77 "src/common/diagnostics.vl"
+#line 77 "src/common/diag/diagnostics.vl"
     node->severity = severity;
-#line 78 "src/common/diagnostics.vl"
+#line 78 "src/common/diag/diagnostics.vl"
     node->message = diag_heap_copy(message);
-#line 79 "src/common/diagnostics.vl"
+#line 79 "src/common/diag/diagnostics.vl"
     node->note_file = NULL;
-#line 80 "src/common/diagnostics.vl"
+#line 80 "src/common/diag/diagnostics.vl"
     node->note_line = 0;
-#line 81 "src/common/diagnostics.vl"
+#line 81 "src/common/diag/diagnostics.vl"
     node->note_col = 0;
-#line 82 "src/common/diagnostics.vl"
+#line 82 "src/common/diag/diagnostics.vl"
     node->note_message = NULL;
-#line 83 "src/common/diagnostics.vl"
+#line 83 "src/common/diag/diagnostics.vl"
     node->next = NULL;
-#line 85 "src/common/diagnostics.vl"
+#line 85 "src/common/diag/diagnostics.vl"
     if ((g_diag_head == NULL)) {
-#line 86 "src/common/diagnostics.vl"
+#line 86 "src/common/diag/diagnostics.vl"
         g_diag_head = node;
-#line 87 "src/common/diagnostics.vl"
+#line 87 "src/common/diag/diagnostics.vl"
         g_diag_tail = node;
     } else {
-#line 89 "src/common/diagnostics.vl"
+#line 89 "src/common/diag/diagnostics.vl"
         g_diag_tail->next = node;
-#line 90 "src/common/diagnostics.vl"
+#line 90 "src/common/diag/diagnostics.vl"
         g_diag_tail = node;
     }
-#line 92 "src/common/diagnostics.vl"
+#line 92 "src/common/diag/diagnostics.vl"
     g_diag_count += 1;
 }
 
-#line 102 "src/common/diagnostics.vl"
+#line 102 "src/common/diag/diagnostics.vl"
 void report_error(const char* filename, int32_t line, int32_t col, const char* message) {
-#line 103 "src/common/diagnostics.vl"
+#line 103 "src/common/diag/diagnostics.vl"
     if ((g_total_error_count >= g_max_errors)) {
-#line 104 "src/common/diagnostics.vl"
+#line 104 "src/common/diag/diagnostics.vl"
         if ((g_total_error_count == g_max_errors)) {
-#line 105 "src/common/diagnostics.vl"
+#line 105 "src/common/diag/diagnostics.vl"
             g_total_error_count += 1;
-#line 106 "src/common/diagnostics.vl"
+#line 106 "src/common/diag/diagnostics.vl"
             if (g_diag_collector_active) {
-#line 107 "src/common/diagnostics.vl"
+#line 107 "src/common/diag/diagnostics.vl"
                 diag_collector_add(filename, line, col, 1, "too many errors emitted; stopping now");
             } else {
-#line 109 "src/common/diagnostics.vl"
+#line 109 "src/common/diag/diagnostics.vl"
                 println_str("[Velo Error] too many errors emitted; stopping now");
             }
         }
-#line 112 "src/common/diagnostics.vl"
+#line 112 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 114 "src/common/diagnostics.vl"
+#line 114 "src/common/diag/diagnostics.vl"
     g_total_error_count += 1;
-#line 115 "src/common/diagnostics.vl"
+#line 115 "src/common/diag/diagnostics.vl"
     if (g_diag_collector_active) {
-#line 116 "src/common/diagnostics.vl"
+#line 116 "src/common/diag/diagnostics.vl"
         diag_collector_add(filename, line, col, 1, message);
-#line 117 "src/common/diagnostics.vl"
+#line 117 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 119 "src/common/diagnostics.vl"
+#line 119 "src/common/diag/diagnostics.vl"
     println_str(velo_str_format("[Velo Error] %s:%lld:%lld - %s", (const char*)(filename), (long long)(line), (long long)(col), (const char*)(message)));
-#line 120 "src/common/diagnostics.vl"
+#line 120 "src/common/diag/diagnostics.vl"
     const char* actual_file = diag_resolve_file(filename);
-#line 121 "src/common/diagnostics.vl"
+#line 121 "src/common/diag/diagnostics.vl"
     diag_record_emitted_file(actual_file);
-#line 122 "src/common/diagnostics.vl"
+#line 122 "src/common/diag/diagnostics.vl"
     if ((((!diag_is_suppress_snippets()) && (line > 0)) && velo_str_eq(filename, "semantic"))) {
-#line 123 "src/common/diagnostics.vl"
+#line 123 "src/common/diag/diagnostics.vl"
         const char* src = diag_lookup_source(actual_file);
-#line 124 "src/common/diagnostics.vl"
+#line 124 "src/common/diag/diagnostics.vl"
         if ((src != NULL)) {
-#line 125 "src/common/diagnostics.vl"
+#line 125 "src/common/diag/diagnostics.vl"
             size_t span_len = diag_span_len_at(src, line, col);
-#line 126 "src/common/diagnostics.vl"
+#line 126 "src/common/diag/diagnostics.vl"
             pretty_render_block(actual_file, line, col, span_len, message, "error", src);
-#line 127 "src/common/diagnostics.vl"
+#line 127 "src/common/diag/diagnostics.vl"
             const char* help_msg = diag_help_for_message(message);
-#line 128 "src/common/diagnostics.vl"
+#line 128 "src/common/diag/diagnostics.vl"
             if (velo_cmp_gt_u_s(((usize)strlen(help_msg)), 0)) {
-#line 129 "src/common/diagnostics.vl"
+#line 129 "src/common/diag/diagnostics.vl"
                 if (g_pretty_color) {
-#line 130 "src/common/diagnostics.vl"
+#line 130 "src/common/diag/diagnostics.vl"
                     println_str(velo_str_format("  [1;34m=[0m [32mhelp[0m: [32m%s[0m", (const char*)(help_msg)));
                 } else {
-#line 132 "src/common/diagnostics.vl"
+#line 132 "src/common/diag/diagnostics.vl"
                     println_str(velo_str_format("  = help: %s", (const char*)(help_msg)));
                 }
             }
@@ -15087,256 +15087,256 @@ void report_error(const char* filename, int32_t line, int32_t col, const char* m
     }
 }
 
-#line 140 "src/common/diagnostics.vl"
+#line 140 "src/common/diag/diagnostics.vl"
 void report_note(const char* file_path, int32_t line, int32_t col, const char* message) {
-#line 141 "src/common/diagnostics.vl"
+#line 141 "src/common/diag/diagnostics.vl"
     if (g_diag_collector_active) {
-#line 142 "src/common/diagnostics.vl"
+#line 142 "src/common/diag/diagnostics.vl"
         if ((((((g_diag_tail != NULL) && (g_diag_tail->note_message == NULL)) && (line > 0)) && (file_path != NULL)) && velo_cmp_gt_u_s(((usize)strlen(file_path)), 0))) {
-#line 143 "src/common/diagnostics.vl"
+#line 143 "src/common/diag/diagnostics.vl"
             g_diag_tail->note_file = diag_heap_copy(file_path);
-#line 144 "src/common/diagnostics.vl"
+#line 144 "src/common/diag/diagnostics.vl"
             g_diag_tail->note_line = line;
-#line 145 "src/common/diagnostics.vl"
+#line 145 "src/common/diag/diagnostics.vl"
             g_diag_tail->note_col = col;
-#line 146 "src/common/diagnostics.vl"
+#line 146 "src/common/diag/diagnostics.vl"
             g_diag_tail->note_message = diag_heap_copy(message);
         }
-#line 148 "src/common/diagnostics.vl"
+#line 148 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 150 "src/common/diagnostics.vl"
+#line 150 "src/common/diag/diagnostics.vl"
     if (diag_is_suppress_snippets()) {
-#line 150 "src/common/diagnostics.vl"
+#line 150 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 151 "src/common/diagnostics.vl"
+#line 151 "src/common/diag/diagnostics.vl"
     if ((g_total_error_count > g_max_errors)) {
-#line 151 "src/common/diagnostics.vl"
+#line 151 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 152 "src/common/diagnostics.vl"
+#line 152 "src/common/diag/diagnostics.vl"
     if ((((line <= 0) || (file_path == NULL)) || velo_cmp_eq_u_s(((usize)strlen(file_path)), 0))) {
-#line 152 "src/common/diagnostics.vl"
+#line 152 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 153 "src/common/diagnostics.vl"
+#line 153 "src/common/diag/diagnostics.vl"
     const char* src = diag_lookup_source(file_path);
-#line 154 "src/common/diagnostics.vl"
+#line 154 "src/common/diag/diagnostics.vl"
     if ((src != NULL)) {
-#line 155 "src/common/diagnostics.vl"
+#line 155 "src/common/diag/diagnostics.vl"
         pretty_render_block(file_path, line, col, 1, message, "note", src);
     } else {
-#line 157 "src/common/diagnostics.vl"
+#line 157 "src/common/diag/diagnostics.vl"
         println_str(velo_str_format("%s:%lld:%lld: note: %s", (const char*)(file_path), (long long)(line), (long long)(col), (const char*)(message)));
     }
 }
 
-#line 162 "src/common/diagnostics.vl"
+#line 162 "src/common/diag/diagnostics.vl"
 void report_warning(const char* filename, int32_t line, int32_t col, const char* message) {
-#line 163 "src/common/diagnostics.vl"
+#line 163 "src/common/diag/diagnostics.vl"
     if (g_diag_collector_active) {
-#line 164 "src/common/diagnostics.vl"
+#line 164 "src/common/diag/diagnostics.vl"
         diag_collector_add(filename, line, col, 2, message);
-#line 165 "src/common/diagnostics.vl"
+#line 165 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 167 "src/common/diagnostics.vl"
+#line 167 "src/common/diag/diagnostics.vl"
     println_str(velo_str_format("[Velo Warning] %s:%lld:%lld - %s", (const char*)(filename), (long long)(line), (long long)(col), (const char*)(message)));
-#line 168 "src/common/diagnostics.vl"
+#line 168 "src/common/diag/diagnostics.vl"
     diag_record_emitted_file(diag_resolve_file(filename));
 }
 
-#line 172 "src/common/diagnostics.vl"
+#line 172 "src/common/diag/diagnostics.vl"
 void report_simple_error(const char* message) {
-#line 173 "src/common/diagnostics.vl"
+#line 173 "src/common/diag/diagnostics.vl"
     if ((g_total_error_count >= g_max_errors)) {
-#line 174 "src/common/diagnostics.vl"
+#line 174 "src/common/diag/diagnostics.vl"
         if ((g_total_error_count == g_max_errors)) {
-#line 175 "src/common/diagnostics.vl"
+#line 175 "src/common/diag/diagnostics.vl"
             g_total_error_count += 1;
-#line 176 "src/common/diagnostics.vl"
+#line 176 "src/common/diag/diagnostics.vl"
             if (g_diag_collector_active) {
-#line 177 "src/common/diagnostics.vl"
+#line 177 "src/common/diag/diagnostics.vl"
                 diag_collector_add("", 0, 0, 1, "too many errors emitted; stopping now");
             } else {
-#line 179 "src/common/diagnostics.vl"
+#line 179 "src/common/diag/diagnostics.vl"
                 println_str("[Velo Error] too many errors emitted; stopping now");
             }
         }
-#line 182 "src/common/diagnostics.vl"
+#line 182 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 184 "src/common/diagnostics.vl"
+#line 184 "src/common/diag/diagnostics.vl"
     g_total_error_count += 1;
-#line 185 "src/common/diagnostics.vl"
+#line 185 "src/common/diag/diagnostics.vl"
     if (g_diag_collector_active) {
-#line 186 "src/common/diagnostics.vl"
+#line 186 "src/common/diag/diagnostics.vl"
         diag_collector_add("", 0, 0, 1, message);
-#line 187 "src/common/diagnostics.vl"
+#line 187 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 189 "src/common/diagnostics.vl"
+#line 189 "src/common/diag/diagnostics.vl"
     println_str(velo_str_format("[Velo Error] %s", (const char*)(message)));
 }
 
-#line 197 "src/common/diagnostics.vl"
+#line 197 "src/common/diag/diagnostics.vl"
 const char* error_code_message(const char* code) {
-#line 198 "src/common/diagnostics.vl"
+#line 198 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0001")) {
-#line 198 "src/common/diagnostics.vl"
+#line 198 "src/common/diag/diagnostics.vl"
         return "Undeclared identifier";
     }
-#line 199 "src/common/diagnostics.vl"
+#line 199 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0002")) {
-#line 199 "src/common/diagnostics.vl"
+#line 199 "src/common/diag/diagnostics.vl"
         return "Mismatched argument count in function call";
     }
-#line 200 "src/common/diagnostics.vl"
+#line 200 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0003")) {
-#line 200 "src/common/diagnostics.vl"
+#line 200 "src/common/diag/diagnostics.vl"
         return "Array index out of bounds";
     }
-#line 201 "src/common/diagnostics.vl"
+#line 201 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0004")) {
-#line 201 "src/common/diagnostics.vl"
+#line 201 "src/common/diag/diagnostics.vl"
         return "Array index must be an integer";
     }
-#line 202 "src/common/diagnostics.vl"
+#line 202 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0005")) {
-#line 202 "src/common/diagnostics.vl"
+#line 202 "src/common/diag/diagnostics.vl"
         return "Division by zero";
     }
-#line 203 "src/common/diagnostics.vl"
+#line 203 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0006")) {
-#line 203 "src/common/diagnostics.vl"
+#line 203 "src/common/diag/diagnostics.vl"
         return "Modulo by zero";
     }
-#line 204 "src/common/diagnostics.vl"
+#line 204 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0007")) {
-#line 204 "src/common/diagnostics.vl"
+#line 204 "src/common/diag/diagnostics.vl"
         return "Instantiating unknown struct type";
     }
-#line 205 "src/common/diagnostics.vl"
+#line 205 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0008")) {
-#line 205 "src/common/diagnostics.vl"
+#line 205 "src/common/diag/diagnostics.vl"
         return "Unknown field in struct literal";
     }
-#line 206 "src/common/diagnostics.vl"
+#line 206 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0009")) {
-#line 206 "src/common/diagnostics.vl"
+#line 206 "src/common/diag/diagnostics.vl"
         return "Struct literal is missing field with no default";
     }
-#line 207 "src/common/diagnostics.vl"
+#line 207 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0010")) {
-#line 207 "src/common/diagnostics.vl"
+#line 207 "src/common/diag/diagnostics.vl"
         return "Mismatched element type in array literal";
     }
-#line 208 "src/common/diagnostics.vl"
+#line 208 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0011")) {
-#line 208 "src/common/diagnostics.vl"
+#line 208 "src/common/diag/diagnostics.vl"
         return "Cannot infer kind type for variant";
     }
-#line 209 "src/common/diagnostics.vl"
+#line 209 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0012")) {
-#line 209 "src/common/diagnostics.vl"
+#line 209 "src/common/diag/diagnostics.vl"
         return "Mismatched argument count in variant constructor";
     }
-#line 210 "src/common/diagnostics.vl"
+#line 210 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0013")) {
-#line 210 "src/common/diagnostics.vl"
+#line 210 "src/common/diag/diagnostics.vl"
         return "Tuple index out of bounds";
     }
-#line 211 "src/common/diagnostics.vl"
+#line 211 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0014")) {
-#line 211 "src/common/diagnostics.vl"
+#line 211 "src/common/diag/diagnostics.vl"
         return "Range loop step must be greater than zero";
     }
-#line 212 "src/common/diagnostics.vl"
+#line 212 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0015")) {
-#line 212 "src/common/diagnostics.vl"
+#line 212 "src/common/diag/diagnostics.vl"
         return "shelf elements cannot be null (use a @T pointer element)";
     }
-#line 213 "src/common/diagnostics.vl"
+#line 213 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0016")) {
-#line 213 "src/common/diagnostics.vl"
+#line 213 "src/common/diag/diagnostics.vl"
         return "shelf[dyn] put: cannot box a void value";
     }
-#line 214 "src/common/diagnostics.vl"
+#line 214 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0017")) {
-#line 214 "src/common/diagnostics.vl"
+#line 214 "src/common/diag/diagnostics.vl"
         return "map values cannot be null (use a @T pointer value)";
     }
-#line 215 "src/common/diagnostics.vl"
+#line 215 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0018")) {
-#line 215 "src/common/diagnostics.vl"
+#line 215 "src/common/diag/diagnostics.vl"
         return "cannot infer element type of empty shelf literal — annotate it (e.g. let e: shelf[i32] = shelf[])";
     }
-#line 216 "src/common/diagnostics.vl"
+#line 216 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0019")) {
-#line 216 "src/common/diagnostics.vl"
+#line 216 "src/common/diag/diagnostics.vl"
         return "cannot infer element type of empty ring literal — annotate it (e.g. let r: ring[i32] = ring[])";
     }
-#line 217 "src/common/diagnostics.vl"
+#line 217 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0020")) {
-#line 217 "src/common/diagnostics.vl"
+#line 217 "src/common/diag/diagnostics.vl"
         return "Raw pointer dereference requires an 'unsafe { ... }' block when compiling with --strict-safety.";
     }
-#line 218 "src/common/diagnostics.vl"
+#line 218 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0021")) {
-#line 218 "src/common/diagnostics.vl"
+#line 218 "src/common/diag/diagnostics.vl"
         return "Recursion depth limit exceeded";
     }
-#line 219 "src/common/diagnostics.vl"
+#line 219 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0022")) {
-#line 219 "src/common/diagnostics.vl"
+#line 219 "src/common/diag/diagnostics.vl"
         return "Resource limit exceeded";
     }
-#line 220 "src/common/diagnostics.vl"
+#line 220 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(code, "VELO-E0023")) {
-#line 220 "src/common/diagnostics.vl"
+#line 220 "src/common/diag/diagnostics.vl"
         return "Unused outcome value of type 'T or E'";
     }
-#line 221 "src/common/diagnostics.vl"
+#line 221 "src/common/diag/diagnostics.vl"
     const char* ext = error_code_message_ext(code);
-#line 222 "src/common/diagnostics.vl"
+#line 222 "src/common/diag/diagnostics.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(ext)), 0)) {
-#line 222 "src/common/diagnostics.vl"
+#line 222 "src/common/diag/diagnostics.vl"
         return ext;
     }
-#line 223 "src/common/diagnostics.vl"
+#line 223 "src/common/diag/diagnostics.vl"
     return "Unknown compiler diagnostic";
 }
 
-#line 227 "src/common/diagnostics.vl"
+#line 227 "src/common/diag/diagnostics.vl"
 const char* normalize_error_code(const char* raw) {
-#line 228 "src/common/diagnostics.vl"
+#line 228 "src/common/diag/diagnostics.vl"
     if ((raw == NULL)) {
-#line 228 "src/common/diagnostics.vl"
+#line 228 "src/common/diag/diagnostics.vl"
         return "";
     }
-#line 229 "src/common/diagnostics.vl"
+#line 229 "src/common/diag/diagnostics.vl"
     size_t n = ((usize)strlen(raw));
-#line 230 "src/common/diagnostics.vl"
+#line 230 "src/common/diag/diagnostics.vl"
     if (((((velo_cmp_eq_u_s(n, 10) && velo_cmp_eq_u_s(raw[0], 'V')) && velo_cmp_eq_u_s(raw[1], 'E')) && velo_cmp_eq_u_s(raw[2], 'L')) && velo_cmp_eq_u_s(raw[3], 'O'))) {
-#line 231 "src/common/diagnostics.vl"
+#line 231 "src/common/diag/diagnostics.vl"
         return raw;
     }
-#line 233 "src/common/diagnostics.vl"
+#line 233 "src/common/diag/diagnostics.vl"
     if ((velo_cmp_eq_u_s(n, 5) && (velo_cmp_eq_u_s(raw[0], 'E') || velo_cmp_eq_u_s(raw[0], 'e')))) {
-#line 234 "src/common/diagnostics.vl"
+#line 234 "src/common/diag/diagnostics.vl"
         StringBuilder sb = create_sb(16);
-#line 235 "src/common/diagnostics.vl"
+#line 235 "src/common/diag/diagnostics.vl"
         sb_append_str((&(sb)), "VELO-");
-#line 236 "src/common/diagnostics.vl"
+#line 236 "src/common/diag/diagnostics.vl"
         sb_append_char((&(sb)), 'E');
-#line 237 "src/common/diagnostics.vl"
+#line 237 "src/common/diag/diagnostics.vl"
         size_t i = 1;
-#line 238 "src/common/diagnostics.vl"
+#line 238 "src/common/diag/diagnostics.vl"
         for (int32_t it = 0; ((i < n)); it++) {
-#line 239 "src/common/diagnostics.vl"
+#line 239 "src/common/diag/diagnostics.vl"
             sb_append_char((&(sb)), raw[i]);
-#line 240 "src/common/diagnostics.vl"
+#line 240 "src/common/diag/diagnostics.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_122: __attribute__((unused));
@@ -15349,321 +15349,321 @@ const char* normalize_error_code(const char* raw) {
 #else
         __loop_break_122: ;
 #endif
-#line 242 "src/common/diagnostics.vl"
+#line 242 "src/common/diag/diagnostics.vl"
         return sb_to_string((&(sb)));
     }
-#line 244 "src/common/diagnostics.vl"
+#line 244 "src/common/diag/diagnostics.vl"
     if (velo_cmp_eq_u_s(n, 4)) {
-#line 245 "src/common/diagnostics.vl"
+#line 245 "src/common/diag/diagnostics.vl"
         StringBuilder sb = create_sb(16);
-#line 246 "src/common/diagnostics.vl"
+#line 246 "src/common/diag/diagnostics.vl"
         sb_append_str((&(sb)), "VELO-E");
-#line 247 "src/common/diagnostics.vl"
+#line 247 "src/common/diag/diagnostics.vl"
         sb_append_str((&(sb)), raw);
-#line 248 "src/common/diagnostics.vl"
+#line 248 "src/common/diag/diagnostics.vl"
         return sb_to_string((&(sb)));
     }
-#line 250 "src/common/diagnostics.vl"
+#line 250 "src/common/diag/diagnostics.vl"
     return raw;
 }
 
-#line 254 "src/common/diagnostics.vl"
+#line 254 "src/common/diag/diagnostics.vl"
 const char* error_code_explain(const char* code) {
-#line 255 "src/common/diagnostics.vl"
+#line 255 "src/common/diag/diagnostics.vl"
     const char* norm = normalize_error_code(code);
-#line 256 "src/common/diagnostics.vl"
+#line 256 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0001")) {
-#line 256 "src/common/diagnostics.vl"
+#line 256 "src/common/diag/diagnostics.vl"
         return "VELO-E0001: Undeclared identifier\nAn identifier was referenced in an expression, but no symbol with that name exists in the current scope.";
     }
-#line 257 "src/common/diagnostics.vl"
+#line 257 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0002")) {
-#line 257 "src/common/diagnostics.vl"
+#line 257 "src/common/diag/diagnostics.vl"
         return "VELO-E0002: Mismatched argument count in function call\nA function or method call passed a different number of arguments than expected by its signature.";
     }
-#line 258 "src/common/diagnostics.vl"
+#line 258 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0003")) {
-#line 258 "src/common/diagnostics.vl"
+#line 258 "src/common/diag/diagnostics.vl"
         return "VELO-E0003: Array index out of bounds\nA fixed-size array was accessed with a constant index >= array length, or negative.";
     }
-#line 259 "src/common/diagnostics.vl"
+#line 259 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0004")) {
-#line 259 "src/common/diagnostics.vl"
+#line 259 "src/common/diag/diagnostics.vl"
         return "VELO-E0004: Array index must be an integer\nAn array subscript expression was provided with a non-integer index type.";
     }
-#line 260 "src/common/diagnostics.vl"
+#line 260 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0005")) {
-#line 260 "src/common/diagnostics.vl"
+#line 260 "src/common/diag/diagnostics.vl"
         return "VELO-E0005: Division by zero\nA division expression has a constant zero divisor.";
     }
-#line 261 "src/common/diagnostics.vl"
+#line 261 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0006")) {
-#line 261 "src/common/diagnostics.vl"
+#line 261 "src/common/diag/diagnostics.vl"
         return "VELO-E0006: Modulo by zero\nA modulo expression has a constant zero divisor.";
     }
-#line 262 "src/common/diagnostics.vl"
+#line 262 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0007")) {
-#line 262 "src/common/diagnostics.vl"
+#line 262 "src/common/diag/diagnostics.vl"
         return "VELO-E0007: Instantiating unknown struct type\nA struct literal refers to a struct type that has not been defined.";
     }
-#line 263 "src/common/diagnostics.vl"
+#line 263 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0008")) {
-#line 263 "src/common/diagnostics.vl"
+#line 263 "src/common/diag/diagnostics.vl"
         return "VELO-E0008: Unknown field in struct literal\nA struct literal specifies a field name not present in the struct definition.";
     }
-#line 264 "src/common/diagnostics.vl"
+#line 264 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0009")) {
-#line 264 "src/common/diagnostics.vl"
+#line 264 "src/common/diag/diagnostics.vl"
         return "VELO-E0009: Struct literal is missing field with no default\nA struct literal omitted a required field without a default value.";
     }
-#line 265 "src/common/diagnostics.vl"
+#line 265 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0010")) {
-#line 265 "src/common/diagnostics.vl"
+#line 265 "src/common/diag/diagnostics.vl"
         return "VELO-E0010: Mismatched element type in array literal\nElements of an array literal evaluate to incompatible types without an explicit annotation.";
     }
-#line 266 "src/common/diagnostics.vl"
+#line 266 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0011")) {
-#line 266 "src/common/diagnostics.vl"
+#line 266 "src/common/diag/diagnostics.vl"
         return "VELO-E0011: Cannot infer kind type for variant\nA bare variant literal cannot be resolved to an unambiguous kind type.";
     }
-#line 267 "src/common/diagnostics.vl"
+#line 267 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0012")) {
-#line 267 "src/common/diagnostics.vl"
+#line 267 "src/common/diag/diagnostics.vl"
         return "VELO-E0012: Mismatched argument count in variant constructor\nA variant constructor was called with an incorrect number of arguments.";
     }
-#line 268 "src/common/diagnostics.vl"
+#line 268 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0013")) {
-#line 268 "src/common/diagnostics.vl"
+#line 268 "src/common/diag/diagnostics.vl"
         return "VELO-E0013: Tuple index out of bounds\nA tuple index exceeds the number of elements in the tuple.";
     }
-#line 269 "src/common/diagnostics.vl"
+#line 269 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0014")) {
-#line 269 "src/common/diagnostics.vl"
+#line 269 "src/common/diag/diagnostics.vl"
         return "VELO-E0014: Range loop step must be greater than zero\nA range loop step was zero or negative.";
     }
-#line 270 "src/common/diagnostics.vl"
+#line 270 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0015")) {
-#line 270 "src/common/diagnostics.vl"
+#line 270 "src/common/diag/diagnostics.vl"
         return "VELO-E0015: shelf elements cannot be null (use a @T pointer element)\nA shelf literal cannot store bare untyped null.";
     }
-#line 271 "src/common/diagnostics.vl"
+#line 271 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0016")) {
-#line 271 "src/common/diagnostics.vl"
+#line 271 "src/common/diag/diagnostics.vl"
         return "VELO-E0016: shelf[dyn] put: cannot box a void value\nCannot box an expression that evaluates to void.";
     }
-#line 272 "src/common/diagnostics.vl"
+#line 272 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0017")) {
-#line 272 "src/common/diagnostics.vl"
+#line 272 "src/common/diag/diagnostics.vl"
         return "VELO-E0017: map values cannot be null (use a @T pointer value)\nA map literal cannot store bare untyped null values.";
     }
-#line 273 "src/common/diagnostics.vl"
+#line 273 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0018")) {
-#line 273 "src/common/diagnostics.vl"
+#line 273 "src/common/diag/diagnostics.vl"
         return "VELO-E0018: cannot infer element type of empty shelf literal — annotate it\nAn empty shelf literal requires a type annotation.";
     }
-#line 274 "src/common/diagnostics.vl"
+#line 274 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0019")) {
-#line 274 "src/common/diagnostics.vl"
+#line 274 "src/common/diag/diagnostics.vl"
         return "VELO-E0019: cannot infer element type of empty ring literal — annotate it\nAn empty ring literal requires a type annotation.";
     }
-#line 275 "src/common/diagnostics.vl"
+#line 275 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0020")) {
-#line 275 "src/common/diagnostics.vl"
+#line 275 "src/common/diag/diagnostics.vl"
         return "VELO-E0020: Raw pointer dereference requires an 'unsafe { ... }' block\nWith --strict-safety, raw pointer dereferences must be enclosed in unsafe blocks.";
     }
-#line 276 "src/common/diagnostics.vl"
+#line 276 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0021")) {
-#line 276 "src/common/diagnostics.vl"
+#line 276 "src/common/diag/diagnostics.vl"
         return "VELO-E0021: Recursion depth limit exceeded\nThe compiler encountered nesting (in lexer tokens, parser AST, or type checker analysis) that exceeded the maximum recursion depth limit.";
     }
-#line 277 "src/common/diagnostics.vl"
+#line 277 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0022")) {
-#line 277 "src/common/diagnostics.vl"
+#line 277 "src/common/diag/diagnostics.vl"
         return "VELO-E0022: Resource limit exceeded\nThe input exceeded resource ceilings (source file size > 16 MB, token count > 500,000, AST depth > 256, or error count > 50).";
     }
-#line 278 "src/common/diagnostics.vl"
+#line 278 "src/common/diag/diagnostics.vl"
     if (velo_str_eq(norm, "VELO-E0023")) {
-#line 278 "src/common/diagnostics.vl"
+#line 278 "src/common/diag/diagnostics.vl"
         return "VELO-E0023: Unused outcome value\nAn expression returning 'T or E' was evaluated as a statement without handling or propagating the error (handle with 'or return', 'or <fallback>', 'or |err| { ... }', or 'let _ = ...').";
     }
-#line 279 "src/common/diagnostics.vl"
+#line 279 "src/common/diag/diagnostics.vl"
     const char* ext = error_code_explain_ext(norm);
-#line 280 "src/common/diagnostics.vl"
+#line 280 "src/common/diag/diagnostics.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(ext)), 0)) {
-#line 280 "src/common/diagnostics.vl"
+#line 280 "src/common/diag/diagnostics.vl"
         return ext;
     }
-#line 281 "src/common/diagnostics.vl"
+#line 281 "src/common/diag/diagnostics.vl"
     return "Unknown error code. See docs/ERRORS.md for the full error registry.";
 }
 
-#line 285 "src/common/diagnostics.vl"
+#line 285 "src/common/diag/diagnostics.vl"
 void diag(const char* code, int32_t line, int32_t col) {
-#line 286 "src/common/diagnostics.vl"
+#line 286 "src/common/diag/diagnostics.vl"
     diag_stage("semantic", code, line, col);
 }
 
-#line 290 "src/common/diagnostics.vl"
+#line 290 "src/common/diag/diagnostics.vl"
 void diag_stage(const char* stage, const char* code, int32_t line, int32_t col) {
-#line 291 "src/common/diagnostics.vl"
+#line 291 "src/common/diag/diagnostics.vl"
     const char* msg = error_code_message(code);
-#line 292 "src/common/diagnostics.vl"
+#line 292 "src/common/diag/diagnostics.vl"
     report_error(stage, line, col, velo_str_format("[%s] %s", (const char*)(code), (const char*)(msg)));
 }
 
-#line 296 "src/common/diagnostics.vl"
+#line 296 "src/common/diag/diagnostics.vl"
 void diag_arg(const char* code, int32_t line, int32_t col, const char* arg) {
-#line 297 "src/common/diagnostics.vl"
+#line 297 "src/common/diag/diagnostics.vl"
     diag_stage_arg("semantic", code, line, col, arg);
 }
 
-#line 300 "src/common/diagnostics.vl"
+#line 300 "src/common/diag/diagnostics.vl"
 void diag_stage_arg(const char* stage, const char* code, int32_t line, int32_t col, const char* arg) {
-#line 301 "src/common/diagnostics.vl"
+#line 301 "src/common/diag/diagnostics.vl"
     const char* msg = error_code_message(code);
-#line 302 "src/common/diagnostics.vl"
+#line 302 "src/common/diag/diagnostics.vl"
     report_error(stage, line, col, velo_str_format("[%s] %s: %s", (const char*)(code), (const char*)(msg), (const char*)(arg)));
 }
 
-#line 321 "src/common/diagnostics.vl"
+#line 321 "src/common/diag/diagnostics.vl"
 void pretty_set_color(bool enabled) {
-#line 322 "src/common/diagnostics.vl"
+#line 322 "src/common/diag/diagnostics.vl"
     if (enabled) {
-#line 322 "src/common/diagnostics.vl"
+#line 322 "src/common/diag/diagnostics.vl"
         velo_enable_vt_color();
     }
-#line 323 "src/common/diagnostics.vl"
+#line 323 "src/common/diag/diagnostics.vl"
     g_pretty_color = enabled;
 }
 
-#line 326 "src/common/diagnostics.vl"
+#line 326 "src/common/diag/diagnostics.vl"
 void pretty_init_color(int32_t mode) {
-#line 327 "src/common/diagnostics.vl"
+#line 327 "src/common/diag/diagnostics.vl"
     if ((mode == 1)) {
-#line 328 "src/common/diagnostics.vl"
+#line 328 "src/common/diag/diagnostics.vl"
         pretty_set_color(true);
     } else
-#line 329 "src/common/diagnostics.vl"
+#line 329 "src/common/diag/diagnostics.vl"
     if ((mode == 2)) {
-#line 330 "src/common/diagnostics.vl"
+#line 330 "src/common/diag/diagnostics.vl"
         g_pretty_color = false;
     } else {
-#line 332 "src/common/diagnostics.vl"
+#line 332 "src/common/diag/diagnostics.vl"
         g_pretty_color = (velo_diag_should_color() != 0);
     }
 }
 
-#line 336 "src/common/diagnostics.vl"
+#line 336 "src/common/diag/diagnostics.vl"
 bool pretty_get_color(void) {
-#line 337 "src/common/diagnostics.vl"
+#line 337 "src/common/diag/diagnostics.vl"
     return g_pretty_color;
 }
 
-#line 343 "src/common/diagnostics.vl"
+#line 343 "src/common/diag/diagnostics.vl"
 void pretty_render_block(const char* file, int32_t line, int32_t col, size_t length, const char* message, const char* sev, const char* source) {
-#line 344 "src/common/diagnostics.vl"
+#line 344 "src/common/diag/diagnostics.vl"
     if ((g_diag_collector_active || diag_is_suppress_snippets())) {
-#line 345 "src/common/diagnostics.vl"
+#line 345 "src/common/diag/diagnostics.vl"
         return;
     }
-#line 347 "src/common/diagnostics.vl"
+#line 347 "src/common/diag/diagnostics.vl"
     if (g_pretty_color) {
-#line 348 "src/common/diagnostics.vl"
+#line 348 "src/common/diag/diagnostics.vl"
         const char* cmsg = diag_colorize_message(message, sev);
-#line 349 "src/common/diagnostics.vl"
+#line 349 "src/common/diag/diagnostics.vl"
         if (velo_str_eq(sev, "error")) {
-#line 350 "src/common/diagnostics.vl"
+#line 350 "src/common/diag/diagnostics.vl"
             println_str(velo_str_format("[1m%s:%lld:%lld[0m: [31merror[0m: %s", (const char*)(file), (long long)(line), (long long)(col), (const char*)(cmsg)));
         } else
-#line 351 "src/common/diagnostics.vl"
+#line 351 "src/common/diag/diagnostics.vl"
         if (velo_str_eq(sev, "warning")) {
-#line 352 "src/common/diagnostics.vl"
+#line 352 "src/common/diag/diagnostics.vl"
             println_str(velo_str_format("[1m%s:%lld:%lld[0m: [33mwarning[0m: %s", (const char*)(file), (long long)(line), (long long)(col), (const char*)(cmsg)));
         } else
-#line 353 "src/common/diagnostics.vl"
+#line 353 "src/common/diag/diagnostics.vl"
         if (velo_str_eq(sev, "note")) {
-#line 354 "src/common/diagnostics.vl"
+#line 354 "src/common/diag/diagnostics.vl"
             println_str(velo_str_format("[1m%s:%lld:%lld[0m: [36mnote[0m: %s", (const char*)(file), (long long)(line), (long long)(col), (const char*)(cmsg)));
         } else {
-#line 356 "src/common/diagnostics.vl"
+#line 356 "src/common/diag/diagnostics.vl"
             println_str(velo_str_format("[1m%s:%lld:%lld[0m: %s: %s", (const char*)(file), (long long)(line), (long long)(col), (const char*)(sev), (const char*)(cmsg)));
         }
     } else {
-#line 359 "src/common/diagnostics.vl"
+#line 359 "src/common/diag/diagnostics.vl"
         println_str(velo_str_format("%s:%lld:%lld: %s: %s", (const char*)(file), (long long)(line), (long long)(col), (const char*)(sev), (const char*)(message)));
     }
-#line 361 "src/common/diagnostics.vl"
+#line 361 "src/common/diag/diagnostics.vl"
     const char* src_line = pretty_line_text(source, line);
-#line 362 "src/common/diagnostics.vl"
+#line 362 "src/common/diag/diagnostics.vl"
     if (g_pretty_color) {
-#line 363 "src/common/diagnostics.vl"
+#line 363 "src/common/diag/diagnostics.vl"
         println_str(velo_str_format("[1;34m%lld |[0m %s", (long long)(line), (const char*)(src_line)));
     } else {
-#line 365 "src/common/diagnostics.vl"
+#line 365 "src/common/diag/diagnostics.vl"
         println_str(velo_str_format("%lld | %s", (long long)(line), (const char*)(src_line)));
     }
-#line 367 "src/common/diagnostics.vl"
+#line 367 "src/common/diag/diagnostics.vl"
     size_t w = pretty_digit_count(line);
-#line 368 "src/common/diagnostics.vl"
+#line 368 "src/common/diag/diagnostics.vl"
     size_t span_len = 1;
-#line 369 "src/common/diagnostics.vl"
+#line 369 "src/common/diag/diagnostics.vl"
     if (velo_cmp_gt_u_s(length, 1)) {
-#line 370 "src/common/diagnostics.vl"
+#line 370 "src/common/diag/diagnostics.vl"
         span_len = length;
     }
-#line 372 "src/common/diagnostics.vl"
+#line 372 "src/common/diag/diagnostics.vl"
     size_t safe_col = 0;
-#line 373 "src/common/diagnostics.vl"
+#line 373 "src/common/diag/diagnostics.vl"
     if ((col > 0)) {
-#line 373 "src/common/diagnostics.vl"
+#line 373 "src/common/diag/diagnostics.vl"
         safe_col = ((size_t)(col));
     }
-#line 374 "src/common/diagnostics.vl"
+#line 374 "src/common/diag/diagnostics.vl"
     StringBuilder pad = create_sb((((w + safe_col) + span_len) + 32));
-#line 375 "src/common/diagnostics.vl"
+#line 375 "src/common/diag/diagnostics.vl"
     pretty_pad_spaces((&(pad)), (w + 1));
-#line 376 "src/common/diagnostics.vl"
+#line 376 "src/common/diag/diagnostics.vl"
     if (g_pretty_color) {
-#line 376 "src/common/diagnostics.vl"
+#line 376 "src/common/diag/diagnostics.vl"
         sb_append_str((&(pad)), "[1;34m| [0m");
     } else {
-#line 376 "src/common/diagnostics.vl"
+#line 376 "src/common/diag/diagnostics.vl"
         sb_append_str((&(pad)), "| ");
     }
-#line 377 "src/common/diagnostics.vl"
+#line 377 "src/common/diag/diagnostics.vl"
     size_t caret_pad = 0;
-#line 378 "src/common/diagnostics.vl"
+#line 378 "src/common/diag/diagnostics.vl"
     if ((col > 1)) {
-#line 379 "src/common/diagnostics.vl"
+#line 379 "src/common/diag/diagnostics.vl"
         caret_pad = ((size_t)((col - 1)));
     }
-#line 381 "src/common/diagnostics.vl"
+#line 381 "src/common/diag/diagnostics.vl"
     pretty_pad_spaces((&(pad)), caret_pad);
-#line 382 "src/common/diagnostics.vl"
+#line 382 "src/common/diag/diagnostics.vl"
     if (g_pretty_color) {
-#line 383 "src/common/diagnostics.vl"
+#line 383 "src/common/diag/diagnostics.vl"
         if (velo_str_eq(sev, "warning")) {
-#line 383 "src/common/diagnostics.vl"
+#line 383 "src/common/diag/diagnostics.vl"
             sb_append_str((&(pad)), "[33m");
         } else
-#line 384 "src/common/diagnostics.vl"
+#line 384 "src/common/diag/diagnostics.vl"
         if (velo_str_eq(sev, "note")) {
-#line 384 "src/common/diagnostics.vl"
+#line 384 "src/common/diag/diagnostics.vl"
             sb_append_str((&(pad)), "[36m");
         } else {
-#line 385 "src/common/diagnostics.vl"
+#line 385 "src/common/diag/diagnostics.vl"
             sb_append_str((&(pad)), "[31m");
         }
-#line 386 "src/common/diagnostics.vl"
+#line 386 "src/common/diag/diagnostics.vl"
         sb_append_str((&(pad)), "[1m");
     }
-#line 388 "src/common/diagnostics.vl"
+#line 388 "src/common/diag/diagnostics.vl"
     size_t s = 0;
-#line 389 "src/common/diagnostics.vl"
+#line 389 "src/common/diag/diagnostics.vl"
     for (int32_t it = 0; ((s < span_len)); it++) {
-#line 390 "src/common/diagnostics.vl"
+#line 390 "src/common/diag/diagnostics.vl"
         sb_append_char((&(pad)), '^');
-#line 391 "src/common/diagnostics.vl"
+#line 391 "src/common/diag/diagnostics.vl"
         s += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_123: __attribute__((unused));
@@ -15676,85 +15676,85 @@ void pretty_render_block(const char* file, int32_t line, int32_t col, size_t len
 #else
     __loop_break_123: ;
 #endif
-#line 393 "src/common/diagnostics.vl"
+#line 393 "src/common/diag/diagnostics.vl"
     if (g_pretty_color) {
-#line 394 "src/common/diagnostics.vl"
+#line 394 "src/common/diag/diagnostics.vl"
         sb_append_str((&(pad)), "[0m");
     }
-#line 396 "src/common/diagnostics.vl"
+#line 396 "src/common/diag/diagnostics.vl"
     println_str(sb_to_string((&(pad))));
 }
 
-#line 22 "src/frontend/lexer_core.vl"
+#line 22 "src/frontend/lexer/lexer_core.vl"
 bool can_terminate_stmt(int32_t kind) {
-#line 23 "src/frontend/lexer_core.vl"
+#line 23 "src/frontend/lexer/lexer_core.vl"
     if (((((kind == TOK_IDENTIFIER) || (kind == TOK_INT_LIT)) || (kind == TOK_FLOAT_LIT)) || (kind == TOK_STRING_LIT))) {
-#line 23 "src/frontend/lexer_core.vl"
+#line 23 "src/frontend/lexer/lexer_core.vl"
         return true;
     }
-#line 24 "src/frontend/lexer_core.vl"
+#line 24 "src/frontend/lexer/lexer_core.vl"
     if ((((((kind == TOK_TRUE) || (kind == TOK_FALSE)) || (kind == TOK_NULL)) || (kind == TOK_RETURN)) || (kind == TOK_FAIL))) {
-#line 24 "src/frontend/lexer_core.vl"
+#line 24 "src/frontend/lexer/lexer_core.vl"
         return true;
     }
-#line 25 "src/frontend/lexer_core.vl"
+#line 25 "src/frontend/lexer/lexer_core.vl"
     if ((((((kind == TOK_BREAK) || (kind == TOK_CONTINUE)) || (kind == TOK_RPAREN)) || (kind == TOK_RBRACKET)) || (kind == TOK_RBRACE))) {
-#line 25 "src/frontend/lexer_core.vl"
+#line 25 "src/frontend/lexer/lexer_core.vl"
         return true;
     }
-#line 26 "src/frontend/lexer_core.vl"
+#line 26 "src/frontend/lexer/lexer_core.vl"
     return false;
 }
 
-#line 30 "src/frontend/lexer_core.vl"
+#line 30 "src/frontend/lexer/lexer_core.vl"
 void add_token(Lexer* lex, int32_t kind, size_t start, size_t len, int32_t line, int32_t col) {
-#line 31 "src/frontend/lexer_core.vl"
+#line 31 "src/frontend/lexer/lexer_core.vl"
     if ((lex->token_count < lex->token_cap)) {
-#line 32 "src/frontend/lexer_core.vl"
+#line 32 "src/frontend/lexer/lexer_core.vl"
         lex->tokens[lex->token_count] = (Token){ .kind = kind, .start = start, .length = len, .line = line, .col = col };
-#line 33 "src/frontend/lexer_core.vl"
+#line 33 "src/frontend/lexer/lexer_core.vl"
         lex->token_count += 1;
-#line 34 "src/frontend/lexer_core.vl"
+#line 34 "src/frontend/lexer/lexer_core.vl"
         lex->last_kind = kind;
     } else {
-#line 36 "src/frontend/lexer_core.vl"
+#line 36 "src/frontend/lexer/lexer_core.vl"
         lex->dropped_count += 1;
     }
 }
 
-#line 41 "src/frontend/lexer_core.vl"
+#line 41 "src/frontend/lexer/lexer_core.vl"
 Lexer create_lexer(const char* source, size_t source_len, size_t capacity) {
-#line 42 "src/frontend/lexer_core.vl"
+#line 42 "src/frontend/lexer/lexer_core.vl"
     Token* buf = ((Token*)velo_mem_alloc(sizeof(Token), (size_t)(capacity)));
-#line 43 "src/frontend/lexer_core.vl"
+#line 43 "src/frontend/lexer/lexer_core.vl"
     return (Lexer){ .file_path = "", .source = source, .source_len = source_len, .pos = 0, .line = 1, .col = 1, .tokens = buf, .token_count = 0, .token_cap = capacity, .dropped_count = 0, .last_kind = 0, .had_error = false };
 }
 
-#line 7 "src/frontend/lexer_lit.vl"
+#line 7 "src/frontend/lexer/lexer_lit.vl"
 void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_col) {
-#line 8 "src/frontend/lexer_lit.vl"
+#line 8 "src/frontend/lexer/lexer_lit.vl"
     const char* src = lex->source;
-#line 9 "src/frontend/lexer_lit.vl"
+#line 9 "src/frontend/lexer/lexer_lit.vl"
     size_t len = lex->source_len;
-#line 10 "src/frontend/lexer_lit.vl"
+#line 10 "src/frontend/lexer/lexer_lit.vl"
     uint8_t c = src[start_pos];
-#line 11 "src/frontend/lexer_lit.vl"
+#line 11 "src/frontend/lexer/lexer_lit.vl"
     bool is_float = false;
-#line 14 "src/frontend/lexer_lit.vl"
+#line 14 "src/frontend/lexer/lexer_lit.vl"
     if (((velo_cmp_eq_u_s(c, '0') && ((lex->pos + 1) < len)) && (((((velo_cmp_eq_u_s(src[(lex->pos + 1)], 'x') || velo_cmp_eq_u_s(src[(lex->pos + 1)], 'X')) || velo_cmp_eq_u_s(src[(lex->pos + 1)], 'b')) || velo_cmp_eq_u_s(src[(lex->pos + 1)], 'B')) || velo_cmp_eq_u_s(src[(lex->pos + 1)], 'o')) || velo_cmp_eq_u_s(src[(lex->pos + 1)], 'O')))) {
-#line 15 "src/frontend/lexer_lit.vl"
+#line 15 "src/frontend/lexer/lexer_lit.vl"
         uint8_t base_char = src[(lex->pos + 1)];
-#line 16 "src/frontend/lexer_lit.vl"
+#line 16 "src/frontend/lexer/lexer_lit.vl"
         lex->pos += 2;
-#line 17 "src/frontend/lexer_lit.vl"
+#line 17 "src/frontend/lexer/lexer_lit.vl"
         lex->col += 2;
-#line 18 "src/frontend/lexer_lit.vl"
+#line 18 "src/frontend/lexer/lexer_lit.vl"
         if ((velo_cmp_eq_u_s(base_char, 'x') || velo_cmp_eq_u_s(base_char, 'X'))) {
-#line 19 "src/frontend/lexer_lit.vl"
+#line 19 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && (((is_digit(src[lex->pos]) || (velo_cmp_ge_u_s(src[lex->pos], 'a') && velo_cmp_le_u_s(src[lex->pos], 'f'))) || (velo_cmp_ge_u_s(src[lex->pos], 'A') && velo_cmp_le_u_s(src[lex->pos], 'F'))) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 20 "src/frontend/lexer_lit.vl"
+#line 20 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 21 "src/frontend/lexer_lit.vl"
+#line 21 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_124: __attribute__((unused));
@@ -15768,13 +15768,13 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
             __loop_break_124: ;
 #endif
         } else
-#line 23 "src/frontend/lexer_lit.vl"
+#line 23 "src/frontend/lexer/lexer_lit.vl"
         if ((velo_cmp_eq_u_s(base_char, 'b') || velo_cmp_eq_u_s(base_char, 'B'))) {
-#line 24 "src/frontend/lexer_lit.vl"
+#line 24 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && ((velo_cmp_eq_u_s(src[lex->pos], '0') || velo_cmp_eq_u_s(src[lex->pos], '1')) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 25 "src/frontend/lexer_lit.vl"
+#line 25 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 26 "src/frontend/lexer_lit.vl"
+#line 26 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_125: __attribute__((unused));
@@ -15788,11 +15788,11 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
             __loop_break_125: ;
 #endif
         } else {
-#line 29 "src/frontend/lexer_lit.vl"
+#line 29 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && ((velo_cmp_ge_u_s(src[lex->pos], '0') && velo_cmp_le_u_s(src[lex->pos], '7')) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 30 "src/frontend/lexer_lit.vl"
+#line 30 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 31 "src/frontend/lexer_lit.vl"
+#line 31 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_126: __attribute__((unused));
@@ -15806,13 +15806,13 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
             __loop_break_126: ;
 #endif
         }
-#line 35 "src/frontend/lexer_lit.vl"
+#line 35 "src/frontend/lexer/lexer_lit.vl"
         if (((lex->pos < len) && is_ident_part(src[lex->pos]))) {
-#line 36 "src/frontend/lexer_lit.vl"
+#line 36 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && is_ident_part(src[lex->pos]))); it++) {
-#line 37 "src/frontend/lexer_lit.vl"
+#line 37 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 38 "src/frontend/lexer_lit.vl"
+#line 38 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_127: __attribute__((unused));
@@ -15826,16 +15826,16 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
             __loop_break_127: ;
 #endif
         }
-#line 41 "src/frontend/lexer_lit.vl"
+#line 41 "src/frontend/lexer/lexer_lit.vl"
         size_t num_len = (lex->pos - start_pos);
-#line 42 "src/frontend/lexer_lit.vl"
+#line 42 "src/frontend/lexer/lexer_lit.vl"
         add_token(lex, TOK_INT_LIT, start_pos, num_len, start_line, start_col);
     } else {
-#line 45 "src/frontend/lexer_lit.vl"
+#line 45 "src/frontend/lexer/lexer_lit.vl"
         for (int32_t it = 0; (((lex->pos < len) && (is_digit(src[lex->pos]) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 46 "src/frontend/lexer_lit.vl"
+#line 46 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 1;
-#line 47 "src/frontend/lexer_lit.vl"
+#line 47 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_128: __attribute__((unused));
@@ -15848,19 +15848,19 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
 #else
         __loop_break_128: ;
 #endif
-#line 50 "src/frontend/lexer_lit.vl"
+#line 50 "src/frontend/lexer/lexer_lit.vl"
         if (((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[lex->pos], '.')) && is_digit(src[(lex->pos + 1)]))) {
-#line 51 "src/frontend/lexer_lit.vl"
+#line 51 "src/frontend/lexer/lexer_lit.vl"
             is_float = true;
-#line 52 "src/frontend/lexer_lit.vl"
+#line 52 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 2;
-#line 53 "src/frontend/lexer_lit.vl"
+#line 53 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 2;
-#line 54 "src/frontend/lexer_lit.vl"
+#line 54 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && (is_digit(src[lex->pos]) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 55 "src/frontend/lexer_lit.vl"
+#line 55 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 56 "src/frontend/lexer_lit.vl"
+#line 56 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_129: __attribute__((unused));
@@ -15874,40 +15874,40 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
             __loop_break_129: ;
 #endif
         }
-#line 60 "src/frontend/lexer_lit.vl"
+#line 60 "src/frontend/lexer/lexer_lit.vl"
         if (((lex->pos < len) && (velo_cmp_eq_u_s(src[lex->pos], 'e') || velo_cmp_eq_u_s(src[lex->pos], 'E')))) {
-#line 61 "src/frontend/lexer_lit.vl"
+#line 61 "src/frontend/lexer/lexer_lit.vl"
             bool has_exp_digit = false;
-#line 62 "src/frontend/lexer_lit.vl"
+#line 62 "src/frontend/lexer/lexer_lit.vl"
             if ((((lex->pos + 1) < len) && is_digit(src[(lex->pos + 1)]))) {
-#line 63 "src/frontend/lexer_lit.vl"
+#line 63 "src/frontend/lexer/lexer_lit.vl"
                 has_exp_digit = true;
             } else
-#line 64 "src/frontend/lexer_lit.vl"
+#line 64 "src/frontend/lexer/lexer_lit.vl"
             if (((((lex->pos + 2) < len) && (velo_cmp_eq_u_s(src[(lex->pos + 1)], '+') || velo_cmp_eq_u_s(src[(lex->pos + 1)], '-'))) && is_digit(src[(lex->pos + 2)]))) {
-#line 65 "src/frontend/lexer_lit.vl"
+#line 65 "src/frontend/lexer/lexer_lit.vl"
                 has_exp_digit = true;
             }
-#line 67 "src/frontend/lexer_lit.vl"
+#line 67 "src/frontend/lexer/lexer_lit.vl"
             if (has_exp_digit) {
-#line 68 "src/frontend/lexer_lit.vl"
+#line 68 "src/frontend/lexer/lexer_lit.vl"
                 is_float = true;
-#line 69 "src/frontend/lexer_lit.vl"
+#line 69 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 70 "src/frontend/lexer_lit.vl"
+#line 70 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
-#line 71 "src/frontend/lexer_lit.vl"
+#line 71 "src/frontend/lexer/lexer_lit.vl"
                 if (((lex->pos < len) && (velo_cmp_eq_u_s(src[lex->pos], '+') || velo_cmp_eq_u_s(src[lex->pos], '-')))) {
-#line 72 "src/frontend/lexer_lit.vl"
+#line 72 "src/frontend/lexer/lexer_lit.vl"
                     lex->pos += 1;
-#line 73 "src/frontend/lexer_lit.vl"
+#line 73 "src/frontend/lexer/lexer_lit.vl"
                     lex->col += 1;
                 }
-#line 75 "src/frontend/lexer_lit.vl"
+#line 75 "src/frontend/lexer/lexer_lit.vl"
                 for (int32_t it = 0; (((lex->pos < len) && (is_digit(src[lex->pos]) || velo_cmp_eq_u_s(src[lex->pos], '_')))); it++) {
-#line 76 "src/frontend/lexer_lit.vl"
+#line 76 "src/frontend/lexer/lexer_lit.vl"
                     lex->pos += 1;
-#line 77 "src/frontend/lexer_lit.vl"
+#line 77 "src/frontend/lexer/lexer_lit.vl"
                     lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                     __loop_cont_130: __attribute__((unused));
@@ -15922,15 +15922,15 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
 #endif
             }
         }
-#line 82 "src/frontend/lexer_lit.vl"
+#line 82 "src/frontend/lexer/lexer_lit.vl"
         if (((lex->pos < len) && is_alpha(src[lex->pos]))) {
-#line 83 "src/frontend/lexer_lit.vl"
+#line 83 "src/frontend/lexer/lexer_lit.vl"
             size_t s_start = lex->pos;
-#line 84 "src/frontend/lexer_lit.vl"
+#line 84 "src/frontend/lexer/lexer_lit.vl"
             for (int32_t it = 0; (((lex->pos < len) && is_ident_part(src[lex->pos]))); it++) {
-#line 85 "src/frontend/lexer_lit.vl"
+#line 85 "src/frontend/lexer/lexer_lit.vl"
                 lex->pos += 1;
-#line 86 "src/frontend/lexer_lit.vl"
+#line 86 "src/frontend/lexer/lexer_lit.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_131: __attribute__((unused));
@@ -15943,52 +15943,52 @@ void lex_number(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
 #else
             __loop_break_131: ;
 #endif
-#line 88 "src/frontend/lexer_lit.vl"
+#line 88 "src/frontend/lexer/lexer_lit.vl"
             size_t s_len = (lex->pos - s_start);
-#line 89 "src/frontend/lexer_lit.vl"
+#line 89 "src/frontend/lexer/lexer_lit.vl"
             if ((velo_cmp_ge_u_s(s_len, 1) && (velo_cmp_eq_u_s(src[s_start], 'f') || velo_cmp_eq_u_s(src[s_start], 'F')))) {
-#line 90 "src/frontend/lexer_lit.vl"
+#line 90 "src/frontend/lexer/lexer_lit.vl"
                 is_float = true;
             }
         }
-#line 93 "src/frontend/lexer_lit.vl"
+#line 93 "src/frontend/lexer/lexer_lit.vl"
         size_t num_len = (lex->pos - start_pos);
-#line 94 "src/frontend/lexer_lit.vl"
+#line 94 "src/frontend/lexer/lexer_lit.vl"
         int32_t kind = TOK_INT_LIT;
-#line 95 "src/frontend/lexer_lit.vl"
+#line 95 "src/frontend/lexer/lexer_lit.vl"
         if (is_float) {
-#line 96 "src/frontend/lexer_lit.vl"
+#line 96 "src/frontend/lexer/lexer_lit.vl"
             kind = TOK_FLOAT_LIT;
         }
-#line 98 "src/frontend/lexer_lit.vl"
+#line 98 "src/frontend/lexer/lexer_lit.vl"
         add_token(lex, kind, start_pos, num_len, start_line, start_col);
     }
 }
 
-#line 103 "src/frontend/lexer_lit.vl"
+#line 103 "src/frontend/lexer/lexer_lit.vl"
 void lex_raw_string(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_col) {
-#line 104 "src/frontend/lexer_lit.vl"
+#line 104 "src/frontend/lexer/lexer_lit.vl"
     const char* src = lex->source;
-#line 105 "src/frontend/lexer_lit.vl"
+#line 105 "src/frontend/lexer/lexer_lit.vl"
     size_t len = lex->source_len;
-#line 106 "src/frontend/lexer_lit.vl"
+#line 106 "src/frontend/lexer/lexer_lit.vl"
     lex->pos += 1;
-#line 107 "src/frontend/lexer_lit.vl"
+#line 107 "src/frontend/lexer/lexer_lit.vl"
     lex->col += 1;
-#line 108 "src/frontend/lexer_lit.vl"
+#line 108 "src/frontend/lexer/lexer_lit.vl"
     for (int32_t it = 0; (((lex->pos < len) && velo_cmp_ne_u_s(src[lex->pos], '`'))); it++) {
-#line 109 "src/frontend/lexer_lit.vl"
+#line 109 "src/frontend/lexer/lexer_lit.vl"
         if (velo_cmp_eq_u_s(src[lex->pos], '\n')) {
-#line 110 "src/frontend/lexer_lit.vl"
+#line 110 "src/frontend/lexer/lexer_lit.vl"
             lex->line += 1;
-#line 111 "src/frontend/lexer_lit.vl"
+#line 111 "src/frontend/lexer/lexer_lit.vl"
             lex->col = 1;
-#line 112 "src/frontend/lexer_lit.vl"
+#line 112 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 1;
         } else {
-#line 114 "src/frontend/lexer_lit.vl"
+#line 114 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 1;
-#line 115 "src/frontend/lexer_lit.vl"
+#line 115 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -16002,50 +16002,50 @@ void lex_raw_string(Lexer* lex, size_t start_pos, int32_t start_line, int32_t st
 #else
     __loop_break_132: ;
 #endif
-#line 118 "src/frontend/lexer_lit.vl"
+#line 118 "src/frontend/lexer/lexer_lit.vl"
     if (((lex->pos < len) && velo_cmp_eq_u_s(src[lex->pos], '`'))) {
-#line 119 "src/frontend/lexer_lit.vl"
+#line 119 "src/frontend/lexer/lexer_lit.vl"
         lex->pos += 1;
-#line 120 "src/frontend/lexer_lit.vl"
+#line 120 "src/frontend/lexer/lexer_lit.vl"
         lex->col += 1;
     }
-#line 122 "src/frontend/lexer_lit.vl"
+#line 122 "src/frontend/lexer/lexer_lit.vl"
     size_t str_len = (lex->pos - start_pos);
-#line 123 "src/frontend/lexer_lit.vl"
+#line 123 "src/frontend/lexer/lexer_lit.vl"
     add_token(lex, TOK_STRING_LIT, start_pos, str_len, start_line, start_col);
 }
 
-#line 127 "src/frontend/lexer_lit.vl"
+#line 127 "src/frontend/lexer/lexer_lit.vl"
 void lex_string(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_col) {
-#line 128 "src/frontend/lexer_lit.vl"
+#line 128 "src/frontend/lexer/lexer_lit.vl"
     const char* src = lex->source;
-#line 129 "src/frontend/lexer_lit.vl"
+#line 129 "src/frontend/lexer/lexer_lit.vl"
     size_t len = lex->source_len;
-#line 130 "src/frontend/lexer_lit.vl"
+#line 130 "src/frontend/lexer/lexer_lit.vl"
     lex->pos += 1;
-#line 131 "src/frontend/lexer_lit.vl"
+#line 131 "src/frontend/lexer/lexer_lit.vl"
     lex->col += 1;
-#line 132 "src/frontend/lexer_lit.vl"
+#line 132 "src/frontend/lexer/lexer_lit.vl"
     for (int32_t it = 0; (((lex->pos < len) && velo_cmp_ne_u_s(src[lex->pos], '"'))); it++) {
-#line 133 "src/frontend/lexer_lit.vl"
+#line 133 "src/frontend/lexer/lexer_lit.vl"
         if ((velo_cmp_eq_u_s(src[lex->pos], '\\') && ((lex->pos + 1) < len))) {
-#line 134 "src/frontend/lexer_lit.vl"
+#line 134 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 2;
-#line 135 "src/frontend/lexer_lit.vl"
+#line 135 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 2;
         } else
-#line 136 "src/frontend/lexer_lit.vl"
+#line 136 "src/frontend/lexer/lexer_lit.vl"
         if (velo_cmp_eq_u_s(src[lex->pos], '\n')) {
-#line 137 "src/frontend/lexer_lit.vl"
+#line 137 "src/frontend/lexer/lexer_lit.vl"
             lex->line += 1;
-#line 138 "src/frontend/lexer_lit.vl"
+#line 138 "src/frontend/lexer/lexer_lit.vl"
             lex->col = 1;
-#line 139 "src/frontend/lexer_lit.vl"
+#line 139 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 1;
         } else {
-#line 141 "src/frontend/lexer_lit.vl"
+#line 141 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 1;
-#line 142 "src/frontend/lexer_lit.vl"
+#line 142 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 1;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -16059,356 +16059,356 @@ void lex_string(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_
 #else
     __loop_break_133: ;
 #endif
-#line 145 "src/frontend/lexer_lit.vl"
+#line 145 "src/frontend/lexer/lexer_lit.vl"
     if (((lex->pos < len) && velo_cmp_eq_u_s(src[lex->pos], '"'))) {
-#line 146 "src/frontend/lexer_lit.vl"
+#line 146 "src/frontend/lexer/lexer_lit.vl"
         lex->pos += 1;
-#line 147 "src/frontend/lexer_lit.vl"
+#line 147 "src/frontend/lexer/lexer_lit.vl"
         lex->col += 1;
     }
-#line 149 "src/frontend/lexer_lit.vl"
+#line 149 "src/frontend/lexer/lexer_lit.vl"
     size_t str_len = (lex->pos - start_pos);
-#line 150 "src/frontend/lexer_lit.vl"
+#line 150 "src/frontend/lexer/lexer_lit.vl"
     add_token(lex, TOK_STRING_LIT, start_pos, str_len, start_line, start_col);
 }
 
-#line 154 "src/frontend/lexer_lit.vl"
+#line 154 "src/frontend/lexer/lexer_lit.vl"
 void lex_char(Lexer* lex, size_t start_pos, int32_t start_line, int32_t start_col) {
-#line 155 "src/frontend/lexer_lit.vl"
+#line 155 "src/frontend/lexer/lexer_lit.vl"
     const char* src = lex->source;
-#line 156 "src/frontend/lexer_lit.vl"
+#line 156 "src/frontend/lexer/lexer_lit.vl"
     size_t len = lex->source_len;
-#line 157 "src/frontend/lexer_lit.vl"
+#line 157 "src/frontend/lexer/lexer_lit.vl"
     lex->pos += 1;
-#line 158 "src/frontend/lexer_lit.vl"
+#line 158 "src/frontend/lexer/lexer_lit.vl"
     lex->col += 1;
-#line 159 "src/frontend/lexer_lit.vl"
+#line 159 "src/frontend/lexer/lexer_lit.vl"
     if (((lex->pos < len) && velo_cmp_eq_u_s(src[lex->pos], '\\'))) {
-#line 160 "src/frontend/lexer_lit.vl"
+#line 160 "src/frontend/lexer/lexer_lit.vl"
         if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], 'u'))) {
-#line 161 "src/frontend/lexer_lit.vl"
+#line 161 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 6;
-#line 162 "src/frontend/lexer_lit.vl"
+#line 162 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 6;
         } else
-#line 163 "src/frontend/lexer_lit.vl"
+#line 163 "src/frontend/lexer/lexer_lit.vl"
         if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], 'x'))) {
-#line 164 "src/frontend/lexer_lit.vl"
+#line 164 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 4;
-#line 165 "src/frontend/lexer_lit.vl"
+#line 165 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 4;
         } else {
-#line 167 "src/frontend/lexer_lit.vl"
+#line 167 "src/frontend/lexer/lexer_lit.vl"
             lex->pos += 2;
-#line 168 "src/frontend/lexer_lit.vl"
+#line 168 "src/frontend/lexer/lexer_lit.vl"
             lex->col += 2;
         }
     } else
-#line 170 "src/frontend/lexer_lit.vl"
+#line 170 "src/frontend/lexer/lexer_lit.vl"
     if (((lex->pos < len) && velo_cmp_ne_u_s(src[lex->pos], '\''))) {
-#line 171 "src/frontend/lexer_lit.vl"
+#line 171 "src/frontend/lexer/lexer_lit.vl"
         uint32_t b = ((uint32_t)(src[lex->pos]));
-#line 172 "src/frontend/lexer_lit.vl"
+#line 172 "src/frontend/lexer/lexer_lit.vl"
         size_t step = 1;
-#line 173 "src/frontend/lexer_lit.vl"
+#line 173 "src/frontend/lexer/lexer_lit.vl"
         if ((((b & ((uint32_t)(0xE0))) == ((uint32_t)(0xC0))) && ((lex->pos + 2) <= len))) {
-#line 174 "src/frontend/lexer_lit.vl"
+#line 174 "src/frontend/lexer/lexer_lit.vl"
             step = 2;
         } else
-#line 175 "src/frontend/lexer_lit.vl"
+#line 175 "src/frontend/lexer/lexer_lit.vl"
         if ((((b & ((uint32_t)(0xF0))) == ((uint32_t)(0xE0))) && ((lex->pos + 3) <= len))) {
-#line 176 "src/frontend/lexer_lit.vl"
+#line 176 "src/frontend/lexer/lexer_lit.vl"
             step = 3;
         } else
-#line 177 "src/frontend/lexer_lit.vl"
+#line 177 "src/frontend/lexer/lexer_lit.vl"
         if ((((b & ((uint32_t)(0xF8))) == ((uint32_t)(0xF0))) && ((lex->pos + 4) <= len))) {
-#line 178 "src/frontend/lexer_lit.vl"
+#line 178 "src/frontend/lexer/lexer_lit.vl"
             step = 4;
         }
-#line 180 "src/frontend/lexer_lit.vl"
+#line 180 "src/frontend/lexer/lexer_lit.vl"
         lex->pos += step;
-#line 181 "src/frontend/lexer_lit.vl"
+#line 181 "src/frontend/lexer/lexer_lit.vl"
         lex->col += 1;
     }
-#line 183 "src/frontend/lexer_lit.vl"
+#line 183 "src/frontend/lexer/lexer_lit.vl"
     if (((lex->pos < len) && velo_cmp_eq_u_s(src[lex->pos], '\''))) {
-#line 184 "src/frontend/lexer_lit.vl"
+#line 184 "src/frontend/lexer/lexer_lit.vl"
         lex->pos += 1;
-#line 185 "src/frontend/lexer_lit.vl"
+#line 185 "src/frontend/lexer/lexer_lit.vl"
         lex->col += 1;
     }
-#line 187 "src/frontend/lexer_lit.vl"
+#line 187 "src/frontend/lexer/lexer_lit.vl"
     size_t char_len = (lex->pos - start_pos);
-#line 188 "src/frontend/lexer_lit.vl"
+#line 188 "src/frontend/lexer/lexer_lit.vl"
     add_token(lex, TOK_INT_LIT, start_pos, char_len, start_line, start_col);
 }
 
-#line 9 "src/frontend/lexer.vl"
+#line 9 "src/frontend/lexer/lexer.vl"
 int32_t check_keyword(const char* source, size_t start, size_t len) {
-#line 10 "src/frontend/lexer.vl"
+#line 10 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 2)) {
-#line 11 "src/frontend/lexer.vl"
+#line 11 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'i') && velo_cmp_eq_u_s(source[(start + 1)], 'f'))) {
-#line 11 "src/frontend/lexer.vl"
+#line 11 "src/frontend/lexer/lexer.vl"
             return TOK_IF;
         }
-#line 12 "src/frontend/lexer.vl"
+#line 12 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'i') && velo_cmp_eq_u_s(source[(start + 1)], 'n'))) {
-#line 12 "src/frontend/lexer.vl"
+#line 12 "src/frontend/lexer/lexer.vl"
             return TOK_IN;
         }
-#line 13 "src/frontend/lexer.vl"
+#line 13 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'a') && velo_cmp_eq_u_s(source[(start + 1)], 's'))) {
-#line 13 "src/frontend/lexer.vl"
+#line 13 "src/frontend/lexer/lexer.vl"
             return TOK_AS;
         }
-#line 14 "src/frontend/lexer.vl"
+#line 14 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'o') && velo_cmp_eq_u_s(source[(start + 1)], 'r'))) {
-#line 14 "src/frontend/lexer.vl"
+#line 14 "src/frontend/lexer/lexer.vl"
             return TOK_OR;
         }
-#line 15 "src/frontend/lexer.vl"
+#line 15 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'o') && velo_cmp_eq_u_s(source[(start + 1)], 'n'))) {
-#line 15 "src/frontend/lexer.vl"
+#line 15 "src/frontend/lexer/lexer.vl"
             return TOK_ON;
         }
-#line 16 "src/frontend/lexer.vl"
+#line 16 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'o') && velo_cmp_eq_u_s(source[(start + 1)], 'p'))) {
-#line 16 "src/frontend/lexer.vl"
+#line 16 "src/frontend/lexer/lexer.vl"
             return TOK_OP;
         }
-#line 17 "src/frontend/lexer.vl"
+#line 17 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(source[start], 'o') && velo_cmp_eq_u_s(source[(start + 1)], 'f'))) {
-#line 17 "src/frontend/lexer.vl"
+#line 17 "src/frontend/lexer/lexer.vl"
             return TOK_OF;
         }
     } else
-#line 18 "src/frontend/lexer.vl"
+#line 18 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 3)) {
-#line 19 "src/frontend/lexer.vl"
+#line 19 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'a') && velo_cmp_eq_u_s(source[(start + 1)], 'c')) && velo_cmp_eq_u_s(source[(start + 2)], 't'))) {
-#line 19 "src/frontend/lexer.vl"
+#line 19 "src/frontend/lexer/lexer.vl"
             return TOK_ACT;
         }
-#line 20 "src/frontend/lexer.vl"
+#line 20 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'm') && velo_cmp_eq_u_s(source[(start + 1)], 'u')) && velo_cmp_eq_u_s(source[(start + 2)], 't'))) {
-#line 20 "src/frontend/lexer.vl"
+#line 20 "src/frontend/lexer/lexer.vl"
             return TOK_MUT;
         }
-#line 21 "src/frontend/lexer.vl"
+#line 21 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'l') && velo_cmp_eq_u_s(source[(start + 1)], 'e')) && velo_cmp_eq_u_s(source[(start + 2)], 't'))) {
-#line 21 "src/frontend/lexer.vl"
+#line 21 "src/frontend/lexer/lexer.vl"
             return TOK_LET;
         }
-#line 22 "src/frontend/lexer.vl"
+#line 22 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'u') && velo_cmp_eq_u_s(source[(start + 1)], 's')) && velo_cmp_eq_u_s(source[(start + 2)], 'e'))) {
-#line 22 "src/frontend/lexer.vl"
+#line 22 "src/frontend/lexer/lexer.vl"
             return TOK_USE;
         }
-#line 23 "src/frontend/lexer.vl"
+#line 23 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'a') && velo_cmp_eq_u_s(source[(start + 1)], 'n')) && velo_cmp_eq_u_s(source[(start + 2)], 'd'))) {
-#line 23 "src/frontend/lexer.vl"
+#line 23 "src/frontend/lexer/lexer.vl"
             return TOK_AND;
         }
-#line 24 "src/frontend/lexer.vl"
+#line 24 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'n') && velo_cmp_eq_u_s(source[(start + 1)], 'o')) && velo_cmp_eq_u_s(source[(start + 2)], 't'))) {
-#line 24 "src/frontend/lexer.vl"
+#line 24 "src/frontend/lexer/lexer.vl"
             return TOK_NOT;
         }
-#line 25 "src/frontend/lexer.vl"
+#line 25 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'm') && velo_cmp_eq_u_s(source[(start + 1)], 'a')) && velo_cmp_eq_u_s(source[(start + 2)], 'p'))) {
-#line 25 "src/frontend/lexer.vl"
+#line 25 "src/frontend/lexer/lexer.vl"
             return TOK_MAP;
         }
-#line 26 "src/frontend/lexer.vl"
+#line 26 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(source[start], 'a') && velo_cmp_eq_u_s(source[(start + 1)], 's')) && velo_cmp_eq_u_s(source[(start + 2)], 'm'))) {
-#line 26 "src/frontend/lexer.vl"
+#line 26 "src/frontend/lexer/lexer.vl"
             return TOK_ASM;
         }
     } else
-#line 27 "src/frontend/lexer.vl"
+#line 27 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 4)) {
-#line 28 "src/frontend/lexer.vl"
+#line 28 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'd') && velo_cmp_eq_u_s(source[(start + 1)], 'a')) && velo_cmp_eq_u_s(source[(start + 2)], 't')) && velo_cmp_eq_u_s(source[(start + 3)], 'a'))) {
-#line 28 "src/frontend/lexer.vl"
+#line 28 "src/frontend/lexer/lexer.vl"
             return TOK_DATA;
         }
-#line 29 "src/frontend/lexer.vl"
+#line 29 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'e') && velo_cmp_eq_u_s(source[(start + 1)], 'l')) && velo_cmp_eq_u_s(source[(start + 2)], 's')) && velo_cmp_eq_u_s(source[(start + 3)], 'e'))) {
-#line 29 "src/frontend/lexer.vl"
+#line 29 "src/frontend/lexer/lexer.vl"
             return TOK_ELSE;
         }
-#line 30 "src/frontend/lexer.vl"
+#line 30 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'l') && velo_cmp_eq_u_s(source[(start + 1)], 'o')) && velo_cmp_eq_u_s(source[(start + 2)], 'o')) && velo_cmp_eq_u_s(source[(start + 3)], 'p'))) {
-#line 30 "src/frontend/lexer.vl"
+#line 30 "src/frontend/lexer/lexer.vl"
             return TOK_LOOP;
         }
-#line 31 "src/frontend/lexer.vl"
+#line 31 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'z') && velo_cmp_eq_u_s(source[(start + 1)], 'o')) && velo_cmp_eq_u_s(source[(start + 2)], 'n')) && velo_cmp_eq_u_s(source[(start + 3)], 'e'))) {
-#line 31 "src/frontend/lexer.vl"
+#line 31 "src/frontend/lexer/lexer.vl"
             return TOK_ZONE;
         }
-#line 32 "src/frontend/lexer.vl"
+#line 32 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 't') && velo_cmp_eq_u_s(source[(start + 1)], 'r')) && velo_cmp_eq_u_s(source[(start + 2)], 'u')) && velo_cmp_eq_u_s(source[(start + 3)], 'e'))) {
-#line 32 "src/frontend/lexer.vl"
+#line 32 "src/frontend/lexer/lexer.vl"
             return TOK_TRUE;
         }
-#line 33 "src/frontend/lexer.vl"
+#line 33 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'n') && velo_cmp_eq_u_s(source[(start + 1)], 'u')) && velo_cmp_eq_u_s(source[(start + 2)], 'l')) && velo_cmp_eq_u_s(source[(start + 3)], 'l'))) {
-#line 33 "src/frontend/lexer.vl"
+#line 33 "src/frontend/lexer/lexer.vl"
             return TOK_NULL;
         }
-#line 34 "src/frontend/lexer.vl"
+#line 34 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'k') && velo_cmp_eq_u_s(source[(start + 1)], 'i')) && velo_cmp_eq_u_s(source[(start + 2)], 'n')) && velo_cmp_eq_u_s(source[(start + 3)], 'd'))) {
-#line 34 "src/frontend/lexer.vl"
+#line 34 "src/frontend/lexer/lexer.vl"
             return TOK_KIND;
         }
-#line 35 "src/frontend/lexer.vl"
+#line 35 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'r') && velo_cmp_eq_u_s(source[(start + 1)], 'i')) && velo_cmp_eq_u_s(source[(start + 2)], 'n')) && velo_cmp_eq_u_s(source[(start + 3)], 'g'))) {
-#line 35 "src/frontend/lexer.vl"
+#line 35 "src/frontend/lexer/lexer.vl"
             return TOK_RING;
         }
-#line 36 "src/frontend/lexer.vl"
+#line 36 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'h') && velo_cmp_eq_u_s(source[(start + 1)], 'e')) && velo_cmp_eq_u_s(source[(start + 2)], 'a')) && velo_cmp_eq_u_s(source[(start + 3)], 'p'))) {
-#line 36 "src/frontend/lexer.vl"
+#line 36 "src/frontend/lexer/lexer.vl"
             return TOK_HEAP;
         }
-#line 37 "src/frontend/lexer.vl"
+#line 37 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 't') && velo_cmp_eq_u_s(source[(start + 1)], 'e')) && velo_cmp_eq_u_s(source[(start + 2)], 's')) && velo_cmp_eq_u_s(source[(start + 3)], 't'))) {
-#line 37 "src/frontend/lexer.vl"
+#line 37 "src/frontend/lexer/lexer.vl"
             return TOK_TEST;
         }
-#line 38 "src/frontend/lexer.vl"
+#line 38 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'f') && velo_cmp_eq_u_s(source[(start + 1)], 'a')) && velo_cmp_eq_u_s(source[(start + 2)], 'i')) && velo_cmp_eq_u_s(source[(start + 3)], 'l'))) {
-#line 38 "src/frontend/lexer.vl"
+#line 38 "src/frontend/lexer/lexer.vl"
             return TOK_FAIL;
         }
-#line 39 "src/frontend/lexer.vl"
+#line 39 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'p') && velo_cmp_eq_u_s(source[(start + 1)], 'a')) && velo_cmp_eq_u_s(source[(start + 2)], 'c')) && velo_cmp_eq_u_s(source[(start + 3)], 't'))) {
-#line 39 "src/frontend/lexer.vl"
+#line 39 "src/frontend/lexer/lexer.vl"
             return TOK_PACT;
         }
-#line 40 "src/frontend/lexer.vl"
+#line 40 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'v') && velo_cmp_eq_u_s(source[(start + 1)], 'i')) && velo_cmp_eq_u_s(source[(start + 2)], 'e')) && velo_cmp_eq_u_s(source[(start + 3)], 'w'))) {
-#line 40 "src/frontend/lexer.vl"
+#line 40 "src/frontend/lexer/lexer.vl"
             return TOK_VIEW;
         }
-#line 41 "src/frontend/lexer.vl"
+#line 41 "src/frontend/lexer/lexer.vl"
         if ((((velo_cmp_eq_u_s(source[start], 'w') && velo_cmp_eq_u_s(source[(start + 1)], 'h')) && velo_cmp_eq_u_s(source[(start + 2)], 'e')) && velo_cmp_eq_u_s(source[(start + 3)], 'n'))) {
-#line 41 "src/frontend/lexer.vl"
+#line 41 "src/frontend/lexer/lexer.vl"
             return TOK_WHEN;
         }
     } else
-#line 42 "src/frontend/lexer.vl"
+#line 42 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 5)) {
-#line 43 "src/frontend/lexer.vl"
+#line 43 "src/frontend/lexer/lexer.vl"
         if (((((velo_cmp_eq_u_s(source[start], 'd') && velo_cmp_eq_u_s(source[(start + 1)], 'e')) && velo_cmp_eq_u_s(source[(start + 2)], 'f')) && velo_cmp_eq_u_s(source[(start + 3)], 'e')) && velo_cmp_eq_u_s(source[(start + 4)], 'r'))) {
-#line 43 "src/frontend/lexer.vl"
+#line 43 "src/frontend/lexer/lexer.vl"
             return TOK_DEFER;
         }
-#line 44 "src/frontend/lexer.vl"
+#line 44 "src/frontend/lexer/lexer.vl"
         if (((((velo_cmp_eq_u_s(source[start], 'f') && velo_cmp_eq_u_s(source[(start + 1)], 'a')) && velo_cmp_eq_u_s(source[(start + 2)], 'l')) && velo_cmp_eq_u_s(source[(start + 3)], 's')) && velo_cmp_eq_u_s(source[(start + 4)], 'e'))) {
-#line 44 "src/frontend/lexer.vl"
+#line 44 "src/frontend/lexer/lexer.vl"
             return TOK_FALSE;
         }
-#line 45 "src/frontend/lexer.vl"
+#line 45 "src/frontend/lexer/lexer.vl"
         if (((((velo_cmp_eq_u_s(source[start], 'b') && velo_cmp_eq_u_s(source[(start + 1)], 'r')) && velo_cmp_eq_u_s(source[(start + 2)], 'e')) && velo_cmp_eq_u_s(source[(start + 3)], 'a')) && velo_cmp_eq_u_s(source[(start + 4)], 'k'))) {
-#line 45 "src/frontend/lexer.vl"
+#line 45 "src/frontend/lexer/lexer.vl"
             return TOK_BREAK;
         }
-#line 46 "src/frontend/lexer.vl"
+#line 46 "src/frontend/lexer/lexer.vl"
         if (((((velo_cmp_eq_u_s(source[start], 's') && velo_cmp_eq_u_s(source[(start + 1)], 'h')) && velo_cmp_eq_u_s(source[(start + 2)], 'e')) && velo_cmp_eq_u_s(source[(start + 3)], 'l')) && velo_cmp_eq_u_s(source[(start + 4)], 'f'))) {
-#line 46 "src/frontend/lexer.vl"
+#line 46 "src/frontend/lexer/lexer.vl"
             return TOK_SHELF;
         }
     } else
-#line 47 "src/frontend/lexer.vl"
+#line 47 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 6)) {
-#line 48 "src/frontend/lexer.vl"
+#line 48 "src/frontend/lexer/lexer.vl"
         if ((((((velo_cmp_eq_u_s(source[start], 's') && velo_cmp_eq_u_s(source[(start + 1)], 'i')) && velo_cmp_eq_u_s(source[(start + 2)], 'z')) && velo_cmp_eq_u_s(source[(start + 3)], 'e')) && velo_cmp_eq_u_s(source[(start + 4)], 'o')) && velo_cmp_eq_u_s(source[(start + 5)], 'f'))) {
-#line 48 "src/frontend/lexer.vl"
+#line 48 "src/frontend/lexer/lexer.vl"
             return TOK_SIZEOF;
         }
-#line 49 "src/frontend/lexer.vl"
+#line 49 "src/frontend/lexer/lexer.vl"
         if ((((((velo_cmp_eq_u_s(source[start], 'r') && velo_cmp_eq_u_s(source[(start + 1)], 'e')) && velo_cmp_eq_u_s(source[(start + 2)], 't')) && velo_cmp_eq_u_s(source[(start + 3)], 'u')) && velo_cmp_eq_u_s(source[(start + 4)], 'r')) && velo_cmp_eq_u_s(source[(start + 5)], 'n'))) {
-#line 49 "src/frontend/lexer.vl"
+#line 49 "src/frontend/lexer/lexer.vl"
             return TOK_RETURN;
         }
-#line 50 "src/frontend/lexer.vl"
+#line 50 "src/frontend/lexer/lexer.vl"
         if ((((((velo_cmp_eq_u_s(source[start], 'e') && velo_cmp_eq_u_s(source[(start + 1)], 'x')) && velo_cmp_eq_u_s(source[(start + 2)], 't')) && velo_cmp_eq_u_s(source[(start + 3)], 'e')) && velo_cmp_eq_u_s(source[(start + 4)], 'r')) && velo_cmp_eq_u_s(source[(start + 5)], 'n'))) {
-#line 50 "src/frontend/lexer.vl"
+#line 50 "src/frontend/lexer/lexer.vl"
             return TOK_EXTERN;
         }
-#line 51 "src/frontend/lexer.vl"
+#line 51 "src/frontend/lexer/lexer.vl"
         if ((((((velo_cmp_eq_u_s(source[start], 'b') && velo_cmp_eq_u_s(source[(start + 1)], 'i')) && velo_cmp_eq_u_s(source[(start + 2)], 't')) && velo_cmp_eq_u_s(source[(start + 3)], 's')) && velo_cmp_eq_u_s(source[(start + 4)], 'e')) && velo_cmp_eq_u_s(source[(start + 5)], 't'))) {
-#line 51 "src/frontend/lexer.vl"
+#line 51 "src/frontend/lexer/lexer.vl"
             return TOK_BITSET;
         }
-#line 52 "src/frontend/lexer.vl"
+#line 52 "src/frontend/lexer/lexer.vl"
         if ((((((velo_cmp_eq_u_s(source[start], 'u') && velo_cmp_eq_u_s(source[(start + 1)], 'n')) && velo_cmp_eq_u_s(source[(start + 2)], 's')) && velo_cmp_eq_u_s(source[(start + 3)], 'a')) && velo_cmp_eq_u_s(source[(start + 4)], 'f')) && velo_cmp_eq_u_s(source[(start + 5)], 'e'))) {
-#line 52 "src/frontend/lexer.vl"
+#line 52 "src/frontend/lexer/lexer.vl"
             return TOK_UNSAFE;
         }
     } else
-#line 53 "src/frontend/lexer.vl"
+#line 53 "src/frontend/lexer/lexer.vl"
     if (velo_cmp_eq_u_s(len, 8)) {
-#line 54 "src/frontend/lexer.vl"
+#line 54 "src/frontend/lexer/lexer.vl"
         if ((((((((velo_cmp_eq_u_s(source[start], 'c') && velo_cmp_eq_u_s(source[(start + 1)], 'o')) && velo_cmp_eq_u_s(source[(start + 2)], 'n')) && velo_cmp_eq_u_s(source[(start + 3)], 't')) && velo_cmp_eq_u_s(source[(start + 4)], 'i')) && velo_cmp_eq_u_s(source[(start + 5)], 'n')) && velo_cmp_eq_u_s(source[(start + 6)], 'u')) && velo_cmp_eq_u_s(source[(start + 7)], 'e'))) {
-#line 54 "src/frontend/lexer.vl"
+#line 54 "src/frontend/lexer/lexer.vl"
             return TOK_CONTINUE;
         }
     }
-#line 56 "src/frontend/lexer.vl"
+#line 56 "src/frontend/lexer/lexer.vl"
     return TOK_IDENTIFIER;
 }
 
-#line 60 "src/frontend/lexer.vl"
+#line 60 "src/frontend/lexer/lexer.vl"
 void tokenize(Lexer* lex) {
-#line 61 "src/frontend/lexer.vl"
+#line 61 "src/frontend/lexer/lexer.vl"
     const char* src = lex->source;
-#line 62 "src/frontend/lexer.vl"
+#line 62 "src/frontend/lexer/lexer.vl"
     size_t len = lex->source_len;
-#line 64 "src/frontend/lexer.vl"
+#line 64 "src/frontend/lexer/lexer.vl"
     for (int32_t it = 0; ((lex->pos < len)); it++) {
-#line 65 "src/frontend/lexer.vl"
+#line 65 "src/frontend/lexer/lexer.vl"
         size_t start_pos = lex->pos;
-#line 66 "src/frontend/lexer.vl"
+#line 66 "src/frontend/lexer/lexer.vl"
         int32_t start_line = lex->line;
-#line 67 "src/frontend/lexer.vl"
+#line 67 "src/frontend/lexer/lexer.vl"
         int32_t start_col = lex->col;
-#line 68 "src/frontend/lexer.vl"
+#line 68 "src/frontend/lexer/lexer.vl"
         uint8_t c = src[lex->pos];
-#line 70 "src/frontend/lexer.vl"
+#line 70 "src/frontend/lexer/lexer.vl"
         if ((velo_cmp_eq_u_s(c, 0) || velo_cmp_eq_u_s(c, '\0'))) {
-#line 71 "src/frontend/lexer.vl"
+#line 71 "src/frontend/lexer/lexer.vl"
             lex->pos = len;
         } else
-#line 73 "src/frontend/lexer.vl"
+#line 73 "src/frontend/lexer/lexer.vl"
         if (is_whitespace(c)) {
-#line 74 "src/frontend/lexer.vl"
+#line 74 "src/frontend/lexer/lexer.vl"
             lex->pos += 1;
-#line 75 "src/frontend/lexer.vl"
+#line 75 "src/frontend/lexer/lexer.vl"
             lex->col += 1;
         } else
-#line 77 "src/frontend/lexer.vl"
+#line 77 "src/frontend/lexer/lexer.vl"
         if (is_newline(c)) {
-#line 78 "src/frontend/lexer.vl"
+#line 78 "src/frontend/lexer/lexer.vl"
             lex->pos += 1;
-#line 79 "src/frontend/lexer.vl"
+#line 79 "src/frontend/lexer/lexer.vl"
             lex->line += 1;
-#line 80 "src/frontend/lexer.vl"
+#line 80 "src/frontend/lexer/lexer.vl"
             lex->col = 1;
-#line 81 "src/frontend/lexer.vl"
+#line 81 "src/frontend/lexer/lexer.vl"
             if (can_terminate_stmt(lex->last_kind)) {
-#line 82 "src/frontend/lexer.vl"
+#line 82 "src/frontend/lexer/lexer.vl"
                 add_token(lex, TOK_NEWLINE, start_pos, 1, start_line, start_col);
             }
         } else
-#line 84 "src/frontend/lexer.vl"
+#line 84 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(c, '/') && ((lex->pos + 1) < len)) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '/'))) {
-#line 85 "src/frontend/lexer.vl"
+#line 85 "src/frontend/lexer/lexer.vl"
             for (int32_t it = 0; (((lex->pos < len) && velo_cmp_ne_u_s(src[lex->pos], '\n'))); it++) {
-#line 86 "src/frontend/lexer.vl"
+#line 86 "src/frontend/lexer/lexer.vl"
                 lex->pos += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_135: __attribute__((unused));
@@ -16422,56 +16422,56 @@ void tokenize(Lexer* lex) {
             __loop_break_135: ;
 #endif
         } else
-#line 88 "src/frontend/lexer.vl"
+#line 88 "src/frontend/lexer/lexer.vl"
         if (((velo_cmp_eq_u_s(c, '/') && ((lex->pos + 1) < len)) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '*'))) {
-#line 89 "src/frontend/lexer.vl"
+#line 89 "src/frontend/lexer/lexer.vl"
             lex->pos += 2;
-#line 90 "src/frontend/lexer.vl"
+#line 90 "src/frontend/lexer/lexer.vl"
             lex->col += 2;
-#line 91 "src/frontend/lexer.vl"
+#line 91 "src/frontend/lexer/lexer.vl"
             size_t depth = 1;
-#line 92 "src/frontend/lexer.vl"
+#line 92 "src/frontend/lexer/lexer.vl"
             bool exceeded = false;
-#line 93 "src/frontend/lexer.vl"
+#line 93 "src/frontend/lexer/lexer.vl"
             for (int32_t it = 0; ((((lex->pos + 1) < len) && velo_cmp_gt_u_s(depth, 0))); it++) {
-#line 94 "src/frontend/lexer.vl"
+#line 94 "src/frontend/lexer/lexer.vl"
                 if ((velo_cmp_eq_u_s(src[lex->pos], '/') && velo_cmp_eq_u_s(src[(lex->pos + 1)], '*'))) {
-#line 95 "src/frontend/lexer.vl"
+#line 95 "src/frontend/lexer/lexer.vl"
                     lex->pos += 2;
-#line 96 "src/frontend/lexer.vl"
+#line 96 "src/frontend/lexer/lexer.vl"
                     lex->col += 2;
-#line 97 "src/frontend/lexer.vl"
+#line 97 "src/frontend/lexer/lexer.vl"
                     depth += 1;
-#line 98 "src/frontend/lexer.vl"
+#line 98 "src/frontend/lexer/lexer.vl"
                     if ((velo_cmp_gt_u_s(depth, 128) && (!exceeded))) {
-#line 99 "src/frontend/lexer.vl"
+#line 99 "src/frontend/lexer/lexer.vl"
                         exceeded = true;
-#line 100 "src/frontend/lexer.vl"
+#line 100 "src/frontend/lexer/lexer.vl"
                         lex->had_error = true;
-#line 101 "src/frontend/lexer.vl"
+#line 101 "src/frontend/lexer/lexer.vl"
                         diag_stage_arg("lexer", "VELO-E0021", lex->line, lex->col, "block comment nesting depth exceeds limit of 128");
                     }
                 } else
-#line 103 "src/frontend/lexer.vl"
+#line 103 "src/frontend/lexer/lexer.vl"
                 if ((velo_cmp_eq_u_s(src[lex->pos], '*') && velo_cmp_eq_u_s(src[(lex->pos + 1)], '/'))) {
-#line 104 "src/frontend/lexer.vl"
+#line 104 "src/frontend/lexer/lexer.vl"
                     lex->pos += 2;
-#line 105 "src/frontend/lexer.vl"
+#line 105 "src/frontend/lexer/lexer.vl"
                     lex->col += 2;
-#line 106 "src/frontend/lexer.vl"
+#line 106 "src/frontend/lexer/lexer.vl"
                     depth -= 1;
                 } else {
-#line 108 "src/frontend/lexer.vl"
+#line 108 "src/frontend/lexer/lexer.vl"
                     if (velo_cmp_eq_u_s(src[lex->pos], '\n')) {
-#line 109 "src/frontend/lexer.vl"
+#line 109 "src/frontend/lexer/lexer.vl"
                         lex->line += 1;
-#line 110 "src/frontend/lexer.vl"
+#line 110 "src/frontend/lexer/lexer.vl"
                         lex->col = 1;
                     } else {
-#line 112 "src/frontend/lexer.vl"
+#line 112 "src/frontend/lexer/lexer.vl"
                         lex->col += 1;
                     }
-#line 114 "src/frontend/lexer.vl"
+#line 114 "src/frontend/lexer/lexer.vl"
                     lex->pos += 1;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -16485,23 +16485,23 @@ void tokenize(Lexer* lex) {
 #else
             __loop_break_136: ;
 #endif
-#line 117 "src/frontend/lexer.vl"
+#line 117 "src/frontend/lexer/lexer.vl"
             if ((velo_cmp_gt_u_s(depth, 0) && (!exceeded))) {
-#line 118 "src/frontend/lexer.vl"
+#line 118 "src/frontend/lexer/lexer.vl"
                 lex->had_error = true;
-#line 119 "src/frontend/lexer.vl"
+#line 119 "src/frontend/lexer/lexer.vl"
                 diag_stage_arg("lexer", "VELO-E0022", start_line, start_col, "Unclosed block comment");
-#line 120 "src/frontend/lexer.vl"
+#line 120 "src/frontend/lexer/lexer.vl"
                 pretty_render_block(lex->file_path, start_line, start_col, 2, "Unclosed block comment", "error", lex->source);
             }
         } else
-#line 122 "src/frontend/lexer.vl"
+#line 122 "src/frontend/lexer/lexer.vl"
         if (is_ident_start(c)) {
-#line 123 "src/frontend/lexer.vl"
+#line 123 "src/frontend/lexer/lexer.vl"
             for (int32_t it = 0; (((lex->pos < len) && is_ident_part(src[lex->pos]))); it++) {
-#line 124 "src/frontend/lexer.vl"
+#line 124 "src/frontend/lexer/lexer.vl"
                 lex->pos += 1;
-#line 125 "src/frontend/lexer.vl"
+#line 125 "src/frontend/lexer/lexer.vl"
                 lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_137: __attribute__((unused));
@@ -16514,365 +16514,365 @@ void tokenize(Lexer* lex) {
 #else
             __loop_break_137: ;
 #endif
-#line 127 "src/frontend/lexer.vl"
+#line 127 "src/frontend/lexer/lexer.vl"
             size_t tok_len = (lex->pos - start_pos);
-#line 128 "src/frontend/lexer.vl"
+#line 128 "src/frontend/lexer/lexer.vl"
             int32_t kind = check_keyword(src, start_pos, tok_len);
-#line 130 "src/frontend/lexer.vl"
+#line 130 "src/frontend/lexer/lexer.vl"
             if (((((kind == TOK_SHELF) || (kind == TOK_MAP)) && (lex->last_kind != TOK_HEAP)) && ((lex->pos >= len) || velo_cmp_ne_u_s(src[lex->pos], '[')))) {
-#line 131 "src/frontend/lexer.vl"
+#line 131 "src/frontend/lexer/lexer.vl"
                 kind = TOK_IDENTIFIER;
             }
-#line 133 "src/frontend/lexer.vl"
+#line 133 "src/frontend/lexer/lexer.vl"
             add_token(lex, kind, start_pos, tok_len, start_line, start_col);
         } else
-#line 134 "src/frontend/lexer.vl"
+#line 134 "src/frontend/lexer/lexer.vl"
         if (is_digit(c)) {
-#line 135 "src/frontend/lexer.vl"
+#line 135 "src/frontend/lexer/lexer.vl"
             lex_number(lex, start_pos, start_line, start_col);
         } else
-#line 137 "src/frontend/lexer.vl"
+#line 137 "src/frontend/lexer/lexer.vl"
         if (velo_cmp_eq_u_s(c, '`')) {
-#line 138 "src/frontend/lexer.vl"
+#line 138 "src/frontend/lexer/lexer.vl"
             lex_raw_string(lex, start_pos, start_line, start_col);
         } else
-#line 140 "src/frontend/lexer.vl"
+#line 140 "src/frontend/lexer/lexer.vl"
         if (velo_cmp_eq_u_s(c, '"')) {
-#line 141 "src/frontend/lexer.vl"
+#line 141 "src/frontend/lexer/lexer.vl"
             lex_string(lex, start_pos, start_line, start_col);
         } else
-#line 143 "src/frontend/lexer.vl"
+#line 143 "src/frontend/lexer/lexer.vl"
         if (velo_cmp_eq_u_s(c, '\'')) {
-#line 144 "src/frontend/lexer.vl"
+#line 144 "src/frontend/lexer/lexer.vl"
             lex_char(lex, start_pos, start_line, start_col);
         } else {
-#line 148 "src/frontend/lexer.vl"
+#line 148 "src/frontend/lexer/lexer.vl"
             size_t op_len = 1;
-#line 149 "src/frontend/lexer.vl"
+#line 149 "src/frontend/lexer/lexer.vl"
             int32_t op_kind = TOK_EOF;
-#line 151 "src/frontend/lexer.vl"
+#line 151 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '@')) {
-#line 151 "src/frontend/lexer.vl"
+#line 151 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_AT;
             } else
-#line 152 "src/frontend/lexer.vl"
+#line 152 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '+')) {
-#line 153 "src/frontend/lexer.vl"
+#line 153 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 153 "src/frontend/lexer.vl"
+#line 153 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 153 "src/frontend/lexer.vl"
+#line 153 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_PLUS_ASSIGN;
                 } else {
-#line 154 "src/frontend/lexer.vl"
+#line 154 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_PLUS;
                 }
             } else
-#line 155 "src/frontend/lexer.vl"
+#line 155 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '-')) {
-#line 156 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 156 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 156 "src/frontend/lexer.vl"
+#line 156 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_ARROW;
                 } else
-#line 157 "src/frontend/lexer.vl"
+#line 157 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 157 "src/frontend/lexer.vl"
+#line 157 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 157 "src/frontend/lexer.vl"
+#line 157 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_MINUS_ASSIGN;
                 } else {
-#line 158 "src/frontend/lexer.vl"
+#line 158 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_MINUS;
                 }
             } else
-#line 159 "src/frontend/lexer.vl"
+#line 159 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '*')) {
-#line 160 "src/frontend/lexer.vl"
+#line 160 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 160 "src/frontend/lexer.vl"
+#line 160 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 160 "src/frontend/lexer.vl"
+#line 160 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_STAR_ASSIGN;
                 } else {
-#line 161 "src/frontend/lexer.vl"
+#line 161 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_STAR;
                 }
             } else
-#line 162 "src/frontend/lexer.vl"
+#line 162 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '/')) {
-#line 163 "src/frontend/lexer.vl"
+#line 163 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 163 "src/frontend/lexer.vl"
+#line 163 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 163 "src/frontend/lexer.vl"
+#line 163 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_SLASH_ASSIGN;
                 } else {
-#line 164 "src/frontend/lexer.vl"
+#line 164 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_SLASH;
                 }
             } else
-#line 165 "src/frontend/lexer.vl"
+#line 165 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '%')) {
-#line 165 "src/frontend/lexer.vl"
+#line 165 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_PERCENT;
             } else
-#line 166 "src/frontend/lexer.vl"
+#line 166 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '.')) {
-#line 167 "src/frontend/lexer.vl"
+#line 167 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '.'))) {
-#line 168 "src/frontend/lexer.vl"
+#line 168 "src/frontend/lexer/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 168 "src/frontend/lexer.vl"
+#line 168 "src/frontend/lexer/lexer.vl"
                         op_len = 3;
-#line 168 "src/frontend/lexer.vl"
+#line 168 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_DOTDOTEQ;
                     } else {
-#line 169 "src/frontend/lexer.vl"
+#line 169 "src/frontend/lexer/lexer.vl"
                         op_len = 2;
-#line 169 "src/frontend/lexer.vl"
+#line 169 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_DOTDOT;
                     }
                 } else {
-#line 170 "src/frontend/lexer.vl"
+#line 170 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_DOT;
                 }
             } else
-#line 171 "src/frontend/lexer.vl"
+#line 171 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, ':')) {
-#line 172 "src/frontend/lexer.vl"
+#line 172 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 172 "src/frontend/lexer.vl"
+#line 172 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 172 "src/frontend/lexer.vl"
+#line 172 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_COLON_GT;
                 } else {
-#line 173 "src/frontend/lexer.vl"
+#line 173 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_COLON;
                 }
             } else
-#line 175 "src/frontend/lexer.vl"
+#line 175 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, ';')) {
-#line 175 "src/frontend/lexer.vl"
+#line 175 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_SEMICOLON;
             } else
-#line 176 "src/frontend/lexer.vl"
+#line 176 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, ',')) {
-#line 176 "src/frontend/lexer.vl"
+#line 176 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_COMMA;
             } else
-#line 177 "src/frontend/lexer.vl"
+#line 177 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '=')) {
-#line 178 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 178 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 178 "src/frontend/lexer.vl"
+#line 178 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_EQ;
                 } else
-#line 179 "src/frontend/lexer.vl"
+#line 179 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 179 "src/frontend/lexer.vl"
+#line 179 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 179 "src/frontend/lexer.vl"
+#line 179 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_FAT_ARROW;
                 } else {
-#line 180 "src/frontend/lexer.vl"
+#line 180 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_ASSIGN;
                 }
             } else
-#line 181 "src/frontend/lexer.vl"
+#line 181 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '?')) {
-#line 182 "src/frontend/lexer.vl"
+#line 182 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '?'))) {
-#line 182 "src/frontend/lexer.vl"
+#line 182 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 182 "src/frontend/lexer.vl"
+#line 182 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_DOUBLE_QUESTION;
                 } else {
-#line 183 "src/frontend/lexer.vl"
+#line 183 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_QUESTION;
                 }
             } else
-#line 184 "src/frontend/lexer.vl"
+#line 184 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '!')) {
-#line 185 "src/frontend/lexer.vl"
+#line 185 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 185 "src/frontend/lexer.vl"
+#line 185 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 185 "src/frontend/lexer.vl"
+#line 185 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_NEQ;
                 } else {
-#line 186 "src/frontend/lexer.vl"
+#line 186 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_BANG;
                 }
             } else
-#line 187 "src/frontend/lexer.vl"
+#line 187 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '<')) {
-#line 188 "src/frontend/lexer.vl"
+#line 188 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '<'))) {
-#line 189 "src/frontend/lexer.vl"
+#line 189 "src/frontend/lexer/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 189 "src/frontend/lexer.vl"
+#line 189 "src/frontend/lexer/lexer.vl"
                         op_len = 3;
-#line 189 "src/frontend/lexer.vl"
+#line 189 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_SHL_ASSIGN;
                     } else {
-#line 190 "src/frontend/lexer.vl"
+#line 190 "src/frontend/lexer/lexer.vl"
                         op_len = 2;
-#line 190 "src/frontend/lexer.vl"
+#line 190 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_SHL;
                     }
                 } else
-#line 191 "src/frontend/lexer.vl"
+#line 191 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 191 "src/frontend/lexer.vl"
+#line 191 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 191 "src/frontend/lexer.vl"
+#line 191 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_LTE;
                 } else {
-#line 192 "src/frontend/lexer.vl"
+#line 192 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_LT;
                 }
             } else
-#line 193 "src/frontend/lexer.vl"
+#line 193 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '>')) {
-#line 194 "src/frontend/lexer.vl"
+#line 194 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '>'))) {
-#line 195 "src/frontend/lexer.vl"
+#line 195 "src/frontend/lexer/lexer.vl"
                     if ((((lex->pos + 2) < len) && velo_cmp_eq_u_s(src[(lex->pos + 2)], '='))) {
-#line 195 "src/frontend/lexer.vl"
+#line 195 "src/frontend/lexer/lexer.vl"
                         op_len = 3;
-#line 195 "src/frontend/lexer.vl"
+#line 195 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_SHR_ASSIGN;
                     } else {
-#line 196 "src/frontend/lexer.vl"
+#line 196 "src/frontend/lexer/lexer.vl"
                         op_len = 2;
-#line 196 "src/frontend/lexer.vl"
+#line 196 "src/frontend/lexer/lexer.vl"
                         op_kind = TOK_SHR;
                     }
                 } else
-#line 197 "src/frontend/lexer.vl"
+#line 197 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 197 "src/frontend/lexer.vl"
+#line 197 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 197 "src/frontend/lexer.vl"
+#line 197 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_GTE;
                 } else {
-#line 198 "src/frontend/lexer.vl"
+#line 198 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_GT;
                 }
             } else
-#line 199 "src/frontend/lexer.vl"
+#line 199 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '&')) {
-#line 200 "src/frontend/lexer.vl"
+#line 200 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 200 "src/frontend/lexer.vl"
+#line 200 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 200 "src/frontend/lexer.vl"
+#line 200 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_AMP_ASSIGN;
                 } else {
-#line 201 "src/frontend/lexer.vl"
+#line 201 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_AMP;
                 }
             } else
-#line 202 "src/frontend/lexer.vl"
+#line 202 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '|')) {
-#line 203 "src/frontend/lexer.vl"
+#line 203 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 203 "src/frontend/lexer.vl"
+#line 203 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 203 "src/frontend/lexer.vl"
+#line 203 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_PIPE_ASSIGN;
                 } else {
-#line 204 "src/frontend/lexer.vl"
+#line 204 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_PIPE;
                 }
             } else
-#line 205 "src/frontend/lexer.vl"
+#line 205 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '^')) {
-#line 206 "src/frontend/lexer.vl"
+#line 206 "src/frontend/lexer/lexer.vl"
                 if ((((lex->pos + 1) < len) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '='))) {
-#line 206 "src/frontend/lexer.vl"
+#line 206 "src/frontend/lexer/lexer.vl"
                     op_len = 2;
-#line 206 "src/frontend/lexer.vl"
+#line 206 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_CARET_ASSIGN;
                 } else {
-#line 207 "src/frontend/lexer.vl"
+#line 207 "src/frontend/lexer/lexer.vl"
                     op_kind = TOK_CARET;
                 }
             } else
-#line 208 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '~')) {
-#line 208 "src/frontend/lexer.vl"
+#line 208 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_TILDE;
             } else
-#line 209 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '(')) {
-#line 209 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_LPAREN;
             } else
-#line 209 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, ')')) {
-#line 209 "src/frontend/lexer.vl"
+#line 209 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_RPAREN;
             } else
-#line 210 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '{')) {
-#line 210 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_LBRACE;
             } else
-#line 210 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '}')) {
-#line 210 "src/frontend/lexer.vl"
+#line 210 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_RBRACE;
             } else
-#line 211 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '[')) {
-#line 211 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_LBRACKET;
             } else
-#line 211 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, ']')) {
-#line 211 "src/frontend/lexer.vl"
+#line 211 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_RBRACKET;
             } else
-#line 212 "src/frontend/lexer.vl"
+#line 212 "src/frontend/lexer/lexer.vl"
             if (velo_cmp_eq_u_s(c, '#')) {
-#line 212 "src/frontend/lexer.vl"
+#line 212 "src/frontend/lexer/lexer.vl"
                 op_kind = TOK_HASH;
             }
-#line 214 "src/frontend/lexer.vl"
+#line 214 "src/frontend/lexer/lexer.vl"
             if ((op_kind != TOK_EOF)) {
-#line 215 "src/frontend/lexer.vl"
+#line 215 "src/frontend/lexer/lexer.vl"
                 add_token(lex, op_kind, start_pos, op_len, start_line, start_col);
-#line 216 "src/frontend/lexer.vl"
+#line 216 "src/frontend/lexer/lexer.vl"
                 lex->pos += op_len;
-#line 217 "src/frontend/lexer.vl"
+#line 217 "src/frontend/lexer/lexer.vl"
                 lex->col += ((int32_t)(op_len));
             } else {
-#line 219 "src/frontend/lexer.vl"
+#line 219 "src/frontend/lexer/lexer.vl"
                 lex->had_error = true;
-#line 220 "src/frontend/lexer.vl"
+#line 220 "src/frontend/lexer/lexer.vl"
                 if (((((velo_cmp_eq_u_s(start_pos, 0) && velo_cmp_eq_u_s(((uint8_t)(c)), 239)) && ((lex->pos + 2) < len)) && velo_cmp_eq_u_s(((uint8_t)(src[(lex->pos + 1)])), 187)) && velo_cmp_eq_u_s(((uint8_t)(src[(lex->pos + 2)])), 191))) {
-#line 221 "src/frontend/lexer.vl"
+#line 221 "src/frontend/lexer/lexer.vl"
                     diag_stage_arg("lexer", "VELO-E0023", start_line, start_col, "UTF-8 BOM is not supported; save source files without BOM");
-#line 222 "src/frontend/lexer.vl"
+#line 222 "src/frontend/lexer/lexer.vl"
                     pretty_render_block(lex->file_path, start_line, start_col, 3, "UTF-8 BOM is not supported", "error", lex->source);
-#line 223 "src/frontend/lexer.vl"
+#line 223 "src/frontend/lexer/lexer.vl"
                     lex->pos += 3;
-#line 224 "src/frontend/lexer.vl"
+#line 224 "src/frontend/lexer/lexer.vl"
                     lex->col += 3;
                 } else {
-#line 226 "src/frontend/lexer.vl"
+#line 226 "src/frontend/lexer/lexer.vl"
                     diag_stage_arg("lexer", "VELO-E0024", start_line, start_col, "Unknown character encountered");
-#line 227 "src/frontend/lexer.vl"
+#line 227 "src/frontend/lexer/lexer.vl"
                     pretty_render_block(lex->file_path, start_line, start_col, 1, "Unknown character encountered", "error", lex->source);
-#line 228 "src/frontend/lexer.vl"
+#line 228 "src/frontend/lexer/lexer.vl"
                     lex->pos += 1;
-#line 229 "src/frontend/lexer.vl"
+#line 229 "src/frontend/lexer/lexer.vl"
                     lex->col += 1;
                 }
             }
@@ -16888,7 +16888,7 @@ void tokenize(Lexer* lex) {
 #else
     __loop_break_134: ;
 #endif
-#line 235 "src/frontend/lexer.vl"
+#line 235 "src/frontend/lexer/lexer.vl"
     add_token(lex, TOK_EOF, lex->pos, 0, lex->line, lex->col);
 }
 
@@ -19428,213 +19428,213 @@ ProgramNode* make_program_node(StmtNode* first_decl, size_t count) {
     return prog;
 }
 
-#line 28 "src/frontend/parser_core.vl"
+#line 28 "src/frontend/parser/parser_core.vl"
 void init_parser(Parser* p, const char* filename, const char* source, Token* tokens, size_t count) {
-#line 29 "src/frontend/parser_core.vl"
+#line 29 "src/frontend/parser/parser_core.vl"
     diag_register_source(filename, source);
-#line 30 "src/frontend/parser_core.vl"
+#line 30 "src/frontend/parser/parser_core.vl"
     p->filename = filename;
-#line 31 "src/frontend/parser_core.vl"
+#line 31 "src/frontend/parser/parser_core.vl"
     p->source = source;
-#line 32 "src/frontend/parser_core.vl"
+#line 32 "src/frontend/parser/parser_core.vl"
     p->tokens = tokens;
-#line 33 "src/frontend/parser_core.vl"
+#line 33 "src/frontend/parser/parser_core.vl"
     p->token_count = count;
-#line 34 "src/frontend/parser_core.vl"
+#line 34 "src/frontend/parser/parser_core.vl"
     p->pos = 0;
-#line 35 "src/frontend/parser_core.vl"
+#line 35 "src/frontend/parser/parser_core.vl"
     p->had_error = false;
-#line 36 "src/frontend/parser_core.vl"
+#line 36 "src/frontend/parser/parser_core.vl"
     p->anon_counter = 0;
-#line 37 "src/frontend/parser_core.vl"
+#line 37 "src/frontend/parser/parser_core.vl"
     p->first_anon = NULL;
-#line 38 "src/frontend/parser_core.vl"
+#line 38 "src/frontend/parser/parser_core.vl"
     p->last_anon = NULL;
-#line 39 "src/frontend/parser_core.vl"
+#line 39 "src/frontend/parser/parser_core.vl"
     p->anon_count = 0;
-#line 40 "src/frontend/parser_core.vl"
+#line 40 "src/frontend/parser/parser_core.vl"
     p->expr_depth = 0;
-#line 41 "src/frontend/parser_core.vl"
+#line 41 "src/frontend/parser/parser_core.vl"
     p->stmt_depth = 0;
-#line 42 "src/frontend/parser_core.vl"
+#line 42 "src/frontend/parser/parser_core.vl"
     p->type_depth = 0;
 }
 
-#line 46 "src/frontend/parser_core.vl"
+#line 46 "src/frontend/parser/parser_core.vl"
 void parser_add_anon_decl(Parser* p, StmtNode* decl) {
-#line 47 "src/frontend/parser_core.vl"
+#line 47 "src/frontend/parser/parser_core.vl"
     if ((decl == NULL)) {
-#line 47 "src/frontend/parser_core.vl"
+#line 47 "src/frontend/parser/parser_core.vl"
         return;
     }
-#line 48 "src/frontend/parser_core.vl"
+#line 48 "src/frontend/parser/parser_core.vl"
     if ((p->first_anon == NULL)) {
-#line 49 "src/frontend/parser_core.vl"
+#line 49 "src/frontend/parser/parser_core.vl"
         p->first_anon = decl;
-#line 50 "src/frontend/parser_core.vl"
+#line 50 "src/frontend/parser/parser_core.vl"
         p->last_anon = decl;
     } else {
-#line 52 "src/frontend/parser_core.vl"
+#line 52 "src/frontend/parser/parser_core.vl"
         p->last_anon->next = decl;
-#line 53 "src/frontend/parser_core.vl"
+#line 53 "src/frontend/parser/parser_core.vl"
         p->last_anon = decl;
     }
-#line 55 "src/frontend/parser_core.vl"
+#line 55 "src/frontend/parser/parser_core.vl"
     p->anon_count += 1;
 }
 
-#line 59 "src/frontend/parser_core.vl"
+#line 59 "src/frontend/parser/parser_core.vl"
 const char* parser_next_anon_name(Parser* p) {
-#line 60 "src/frontend/parser_core.vl"
+#line 60 "src/frontend/parser/parser_core.vl"
     int32_t id = p->anon_counter;
-#line 61 "src/frontend/parser_core.vl"
+#line 61 "src/frontend/parser/parser_core.vl"
     p->anon_counter += 1;
-#line 62 "src/frontend/parser_core.vl"
+#line 62 "src/frontend/parser/parser_core.vl"
     StringBuilder sb = create_sb(32);
-#line 63 "src/frontend/parser_core.vl"
+#line 63 "src/frontend/parser/parser_core.vl"
     sb_append_str((&(sb)), "_velo_anon_act_");
-#line 64 "src/frontend/parser_core.vl"
+#line 64 "src/frontend/parser/parser_core.vl"
     sb_append_int((&(sb)), id);
-#line 65 "src/frontend/parser_core.vl"
+#line 65 "src/frontend/parser/parser_core.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 68 "src/frontend/parser_core.vl"
+#line 68 "src/frontend/parser/parser_core.vl"
 Token parser_peek(Parser* p, size_t offset) {
-#line 69 "src/frontend/parser_core.vl"
+#line 69 "src/frontend/parser/parser_core.vl"
     size_t idx = (p->pos + offset);
-#line 70 "src/frontend/parser_core.vl"
+#line 70 "src/frontend/parser/parser_core.vl"
     if ((idx < p->token_count)) {
-#line 70 "src/frontend/parser_core.vl"
+#line 70 "src/frontend/parser/parser_core.vl"
         return p->tokens[idx];
     }
-#line 71 "src/frontend/parser_core.vl"
+#line 71 "src/frontend/parser/parser_core.vl"
     if (velo_cmp_gt_u_s(p->token_count, 0)) {
-#line 71 "src/frontend/parser_core.vl"
+#line 71 "src/frontend/parser/parser_core.vl"
         return p->tokens[(p->token_count - 1)];
     }
-#line 72 "src/frontend/parser_core.vl"
+#line 72 "src/frontend/parser/parser_core.vl"
     return (Token){ .kind = TOK_EOF, .start = 0, .length = 0, .line = 1, .col = 1 };
 }
 
-#line 75 "src/frontend/parser_core.vl"
+#line 75 "src/frontend/parser/parser_core.vl"
 bool parser_is_at_end(Parser* p) {
-#line 76 "src/frontend/parser_core.vl"
+#line 76 "src/frontend/parser/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 77 "src/frontend/parser_core.vl"
+#line 77 "src/frontend/parser/parser_core.vl"
     return (tok.kind == TOK_EOF);
 }
 
-#line 80 "src/frontend/parser_core.vl"
+#line 80 "src/frontend/parser/parser_core.vl"
 Token parser_advance(Parser* p) {
-#line 81 "src/frontend/parser_core.vl"
+#line 81 "src/frontend/parser/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 82 "src/frontend/parser_core.vl"
+#line 82 "src/frontend/parser/parser_core.vl"
     if ((tok.kind != TOK_EOF)) {
-#line 82 "src/frontend/parser_core.vl"
+#line 82 "src/frontend/parser/parser_core.vl"
         p->pos += 1;
     }
-#line 83 "src/frontend/parser_core.vl"
+#line 83 "src/frontend/parser/parser_core.vl"
     return tok;
 }
 
-#line 86 "src/frontend/parser_core.vl"
+#line 86 "src/frontend/parser/parser_core.vl"
 Token parser_previous(Parser* p) {
-#line 87 "src/frontend/parser_core.vl"
+#line 87 "src/frontend/parser/parser_core.vl"
     if (velo_cmp_gt_u_s(p->pos, 0)) {
-#line 87 "src/frontend/parser_core.vl"
+#line 87 "src/frontend/parser/parser_core.vl"
         return p->tokens[(p->pos - 1)];
     }
-#line 88 "src/frontend/parser_core.vl"
+#line 88 "src/frontend/parser/parser_core.vl"
     return parser_peek(p, 0);
 }
 
-#line 92 "src/frontend/parser_core.vl"
+#line 92 "src/frontend/parser/parser_core.vl"
 bool is_contextual_ident_tok(int32_t k) {
-#line 93 "src/frontend/parser_core.vl"
+#line 93 "src/frontend/parser/parser_core.vl"
     if ((((((k == TOK_IDENTIFIER) || (k == TOK_KIND)) || (k == TOK_OP)) || (k == TOK_DATA)) || (k == TOK_TEST))) {
-#line 93 "src/frontend/parser_core.vl"
+#line 93 "src/frontend/parser/parser_core.vl"
         return true;
     }
-#line 94 "src/frontend/parser_core.vl"
+#line 94 "src/frontend/parser/parser_core.vl"
     if ((((((k == TOK_USE) || (k == TOK_ACT)) || (k == TOK_LOOP)) || (k == TOK_ZONE)) || (k == TOK_DEFER))) {
-#line 94 "src/frontend/parser_core.vl"
+#line 94 "src/frontend/parser/parser_core.vl"
         return true;
     }
-#line 95 "src/frontend/parser_core.vl"
+#line 95 "src/frontend/parser/parser_core.vl"
     if (((((((((k == TOK_RETURN) || (k == TOK_BREAK)) || (k == TOK_CONTINUE)) || (k == TOK_ON)) || (k == TOK_EXTERN)) || (k == TOK_FAIL)) || (k == TOK_UNSAFE)) || (k == TOK_ASM))) {
-#line 95 "src/frontend/parser_core.vl"
+#line 95 "src/frontend/parser/parser_core.vl"
         return true;
     }
-#line 96 "src/frontend/parser_core.vl"
+#line 96 "src/frontend/parser/parser_core.vl"
     return false;
 }
 
-#line 100 "src/frontend/parser_core.vl"
+#line 100 "src/frontend/parser/parser_core.vl"
 bool parser_check(Parser* p, int32_t kind) {
-#line 101 "src/frontend/parser_core.vl"
+#line 101 "src/frontend/parser/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 102 "src/frontend/parser_core.vl"
+#line 102 "src/frontend/parser/parser_core.vl"
     if (((kind == TOK_IDENTIFIER) && ((((tok.kind == TOK_KIND) || (tok.kind == TOK_OP)) || (tok.kind == TOK_DATA)) || (tok.kind == TOK_TEST)))) {
-#line 102 "src/frontend/parser_core.vl"
+#line 102 "src/frontend/parser/parser_core.vl"
         return true;
     }
-#line 103 "src/frontend/parser_core.vl"
+#line 103 "src/frontend/parser/parser_core.vl"
     return (tok.kind == kind);
 }
 
-#line 107 "src/frontend/parser_core.vl"
+#line 107 "src/frontend/parser/parser_core.vl"
 Token parser_consume_ident(Parser* p, const char* err_msg) {
-#line 108 "src/frontend/parser_core.vl"
+#line 108 "src/frontend/parser/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 109 "src/frontend/parser_core.vl"
+#line 109 "src/frontend/parser/parser_core.vl"
     if (is_contextual_ident_tok(tok.kind)) {
-#line 109 "src/frontend/parser_core.vl"
+#line 109 "src/frontend/parser/parser_core.vl"
         return parser_advance(p);
     }
-#line 110 "src/frontend/parser_core.vl"
+#line 110 "src/frontend/parser/parser_core.vl"
     report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
-#line 111 "src/frontend/parser_core.vl"
+#line 111 "src/frontend/parser/parser_core.vl"
     p->had_error = true;
-#line 112 "src/frontend/parser_core.vl"
+#line 112 "src/frontend/parser/parser_core.vl"
     return tok;
 }
 
-#line 115 "src/frontend/parser_core.vl"
+#line 115 "src/frontend/parser/parser_core.vl"
 bool parser_match(Parser* p, int32_t kind) {
-#line 116 "src/frontend/parser_core.vl"
+#line 116 "src/frontend/parser/parser_core.vl"
     if (parser_check(p, kind)) {
-#line 117 "src/frontend/parser_core.vl"
+#line 117 "src/frontend/parser/parser_core.vl"
         parser_advance(p);
-#line 118 "src/frontend/parser_core.vl"
+#line 118 "src/frontend/parser/parser_core.vl"
         return true;
     }
-#line 120 "src/frontend/parser_core.vl"
+#line 120 "src/frontend/parser/parser_core.vl"
     return false;
 }
 
-#line 123 "src/frontend/parser_core.vl"
+#line 123 "src/frontend/parser/parser_core.vl"
 Token parser_consume(Parser* p, int32_t kind, const char* err_msg) {
-#line 124 "src/frontend/parser_core.vl"
+#line 124 "src/frontend/parser/parser_core.vl"
     Token tok = parser_peek(p, 0);
-#line 125 "src/frontend/parser_core.vl"
+#line 125 "src/frontend/parser/parser_core.vl"
     if (parser_check(p, kind)) {
-#line 125 "src/frontend/parser_core.vl"
+#line 125 "src/frontend/parser/parser_core.vl"
         return parser_advance(p);
     }
-#line 126 "src/frontend/parser_core.vl"
+#line 126 "src/frontend/parser/parser_core.vl"
     report_parse(p, p->filename, tok.line, tok.col, tok.length, err_msg);
-#line 127 "src/frontend/parser_core.vl"
+#line 127 "src/frontend/parser/parser_core.vl"
     p->had_error = true;
-#line 128 "src/frontend/parser_core.vl"
+#line 128 "src/frontend/parser/parser_core.vl"
     return tok;
 }
 
-#line 132 "src/frontend/parser_core.vl"
+#line 132 "src/frontend/parser/parser_core.vl"
 void parser_skip_newlines(Parser* p) {
-#line 133 "src/frontend/parser_core.vl"
+#line 133 "src/frontend/parser/parser_core.vl"
     for (int32_t it = 0; ((parser_check(p, TOK_NEWLINE) || parser_check(p, TOK_SEMICOLON))); it++) {
-#line 134 "src/frontend/parser_core.vl"
+#line 134 "src/frontend/parser/parser_core.vl"
         parser_advance(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_159: __attribute__((unused));
@@ -19649,53 +19649,53 @@ void parser_skip_newlines(Parser* p) {
 #endif
 }
 
-#line 139 "src/frontend/parser_core.vl"
+#line 139 "src/frontend/parser/parser_core.vl"
 const char* get_string_literal_text(const char* source, Token tok) {
-#line 140 "src/frontend/parser_core.vl"
+#line 140 "src/frontend/parser/parser_core.vl"
     return process_string_literal(source, tok.start, tok.length);
 }
 
-#line 144 "src/frontend/parser_core.vl"
+#line 144 "src/frontend/parser/parser_core.vl"
 bool is_struct_literal(Parser* p) {
-#line 145 "src/frontend/parser_core.vl"
+#line 145 "src/frontend/parser/parser_core.vl"
     Token tok0 = parser_peek(p, 0);
-#line 146 "src/frontend/parser_core.vl"
+#line 146 "src/frontend/parser/parser_core.vl"
     Token tok1 = parser_peek(p, 1);
-#line 147 "src/frontend/parser_core.vl"
+#line 147 "src/frontend/parser/parser_core.vl"
     if ((tok0.kind != TOK_IDENTIFIER)) {
-#line 147 "src/frontend/parser_core.vl"
+#line 147 "src/frontend/parser/parser_core.vl"
         return false;
     }
-#line 148 "src/frontend/parser_core.vl"
+#line 148 "src/frontend/parser/parser_core.vl"
     uint8_t first_char = p->source[tok0.start];
-#line 149 "src/frontend/parser_core.vl"
+#line 149 "src/frontend/parser/parser_core.vl"
     if ((velo_cmp_lt_u_s(first_char, 'A') || velo_cmp_gt_u_s(first_char, 'Z'))) {
-#line 149 "src/frontend/parser_core.vl"
+#line 149 "src/frontend/parser/parser_core.vl"
         return false;
     }
-#line 151 "src/frontend/parser_core.vl"
+#line 151 "src/frontend/parser/parser_core.vl"
     size_t idx = 1;
-#line 152 "src/frontend/parser_core.vl"
+#line 152 "src/frontend/parser/parser_core.vl"
     if ((tok1.kind == TOK_LBRACKET)) {
-#line 153 "src/frontend/parser_core.vl"
+#line 153 "src/frontend/parser/parser_core.vl"
         size_t depth = 1;
-#line 154 "src/frontend/parser_core.vl"
+#line 154 "src/frontend/parser/parser_core.vl"
         idx = 2;
-#line 155 "src/frontend/parser_core.vl"
+#line 155 "src/frontend/parser/parser_core.vl"
         for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
-#line 156 "src/frontend/parser_core.vl"
+#line 156 "src/frontend/parser/parser_core.vl"
             Token t = parser_peek(p, idx);
-#line 157 "src/frontend/parser_core.vl"
+#line 157 "src/frontend/parser/parser_core.vl"
             if ((t.kind == TOK_LBRACKET)) {
-#line 157 "src/frontend/parser_core.vl"
+#line 157 "src/frontend/parser/parser_core.vl"
                 depth += 1;
             } else
-#line 158 "src/frontend/parser_core.vl"
+#line 158 "src/frontend/parser/parser_core.vl"
             if ((t.kind == TOK_RBRACKET)) {
-#line 158 "src/frontend/parser_core.vl"
+#line 158 "src/frontend/parser/parser_core.vl"
                 depth -= 1;
             }
-#line 159 "src/frontend/parser_core.vl"
+#line 159 "src/frontend/parser/parser_core.vl"
             idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_160: __attribute__((unused));
@@ -19708,46 +19708,46 @@ bool is_struct_literal(Parser* p) {
 #else
         __loop_break_160: ;
 #endif
-#line 161 "src/frontend/parser_core.vl"
+#line 161 "src/frontend/parser/parser_core.vl"
         if (velo_cmp_gt_u_s(depth, 0)) {
-#line 161 "src/frontend/parser_core.vl"
+#line 161 "src/frontend/parser/parser_core.vl"
             return false;
         }
     }
-#line 164 "src/frontend/parser_core.vl"
+#line 164 "src/frontend/parser/parser_core.vl"
     Token brace_tok = parser_peek(p, idx);
-#line 165 "src/frontend/parser_core.vl"
+#line 165 "src/frontend/parser/parser_core.vl"
     if ((brace_tok.kind != TOK_LBRACE)) {
-#line 165 "src/frontend/parser_core.vl"
+#line 165 "src/frontend/parser/parser_core.vl"
         return false;
     }
-#line 166 "src/frontend/parser_core.vl"
+#line 166 "src/frontend/parser/parser_core.vl"
     idx += 1;
-#line 168 "src/frontend/parser_core.vl"
+#line 168 "src/frontend/parser/parser_core.vl"
     for (int32_t it = 0; (((p->pos + idx) < p->token_count)); it++) {
-#line 169 "src/frontend/parser_core.vl"
+#line 169 "src/frontend/parser/parser_core.vl"
         Token t = parser_peek(p, idx);
-#line 170 "src/frontend/parser_core.vl"
+#line 170 "src/frontend/parser/parser_core.vl"
         if (((t.kind != TOK_NEWLINE) && (t.kind != TOK_SEMICOLON))) {
-#line 171 "src/frontend/parser_core.vl"
+#line 171 "src/frontend/parser/parser_core.vl"
             if ((t.kind == TOK_RBRACE)) {
-#line 171 "src/frontend/parser_core.vl"
+#line 171 "src/frontend/parser/parser_core.vl"
                 return true;
             }
-#line 172 "src/frontend/parser_core.vl"
+#line 172 "src/frontend/parser/parser_core.vl"
             if (is_contextual_ident_tok(t.kind)) {
-#line 173 "src/frontend/parser_core.vl"
+#line 173 "src/frontend/parser/parser_core.vl"
                 Token next_t = parser_peek(p, (idx + 1));
-#line 174 "src/frontend/parser_core.vl"
+#line 174 "src/frontend/parser/parser_core.vl"
                 if ((next_t.kind == TOK_COLON)) {
-#line 174 "src/frontend/parser_core.vl"
+#line 174 "src/frontend/parser/parser_core.vl"
                     return true;
                 }
             }
-#line 176 "src/frontend/parser_core.vl"
+#line 176 "src/frontend/parser/parser_core.vl"
             return false;
         }
-#line 178 "src/frontend/parser_core.vl"
+#line 178 "src/frontend/parser/parser_core.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_161: __attribute__((unused));
@@ -19760,36 +19760,36 @@ bool is_struct_literal(Parser* p) {
 #else
     __loop_break_161: ;
 #endif
-#line 180 "src/frontend/parser_core.vl"
+#line 180 "src/frontend/parser/parser_core.vl"
     return false;
 }
 
-#line 184 "src/frontend/parser_core.vl"
+#line 184 "src/frontend/parser/parser_core.vl"
 bool is_generic_call(Parser* p) {
-#line 185 "src/frontend/parser_core.vl"
+#line 185 "src/frontend/parser/parser_core.vl"
     if ((!parser_check(p, TOK_LBRACKET))) {
-#line 185 "src/frontend/parser_core.vl"
+#line 185 "src/frontend/parser/parser_core.vl"
         return false;
     }
-#line 186 "src/frontend/parser_core.vl"
+#line 186 "src/frontend/parser/parser_core.vl"
     size_t depth = 1;
-#line 187 "src/frontend/parser_core.vl"
+#line 187 "src/frontend/parser/parser_core.vl"
     size_t idx = 1;
-#line 188 "src/frontend/parser_core.vl"
+#line 188 "src/frontend/parser/parser_core.vl"
     for (int32_t it = 0; ((((p->pos + idx) < p->token_count) && velo_cmp_gt_u_s(depth, 0))); it++) {
-#line 189 "src/frontend/parser_core.vl"
+#line 189 "src/frontend/parser/parser_core.vl"
         Token t = parser_peek(p, idx);
-#line 190 "src/frontend/parser_core.vl"
+#line 190 "src/frontend/parser/parser_core.vl"
         if ((t.kind == TOK_LBRACKET)) {
-#line 190 "src/frontend/parser_core.vl"
+#line 190 "src/frontend/parser/parser_core.vl"
             depth += 1;
         } else
-#line 191 "src/frontend/parser_core.vl"
+#line 191 "src/frontend/parser/parser_core.vl"
         if ((t.kind == TOK_RBRACKET)) {
-#line 191 "src/frontend/parser_core.vl"
+#line 191 "src/frontend/parser/parser_core.vl"
             depth -= 1;
         }
-#line 192 "src/frontend/parser_core.vl"
+#line 192 "src/frontend/parser/parser_core.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_162: __attribute__((unused));
@@ -19802,28 +19802,28 @@ bool is_generic_call(Parser* p) {
 #else
     __loop_break_162: ;
 #endif
-#line 194 "src/frontend/parser_core.vl"
+#line 194 "src/frontend/parser/parser_core.vl"
     if (velo_cmp_gt_u_s(depth, 0)) {
-#line 194 "src/frontend/parser_core.vl"
+#line 194 "src/frontend/parser/parser_core.vl"
         return false;
     }
-#line 195 "src/frontend/parser_core.vl"
+#line 195 "src/frontend/parser/parser_core.vl"
     Token next_tok = parser_peek(p, idx);
-#line 196 "src/frontend/parser_core.vl"
+#line 196 "src/frontend/parser/parser_core.vl"
     return (next_tok.kind == TOK_LPAREN);
 }
 
-#line 10 "src/frontend/parser_binary.vl"
+#line 10 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_factor(Parser* p) {
-#line 11 "src/frontend/parser_binary.vl"
+#line 11 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_unary(p);
-#line 12 "src/frontend/parser_binary.vl"
+#line 12 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (((parser_check(p, TOK_STAR) || parser_check(p, TOK_SLASH)) || parser_check(p, TOK_PERCENT))); it++) {
-#line 13 "src/frontend/parser_binary.vl"
+#line 13 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 14 "src/frontend/parser_binary.vl"
+#line 14 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_unary(p);
-#line 15 "src/frontend/parser_binary.vl"
+#line 15 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_163: __attribute__((unused));
@@ -19836,21 +19836,21 @@ ExprNode* parse_factor(Parser* p) {
 #else
     __loop_break_163: ;
 #endif
-#line 17 "src/frontend/parser_binary.vl"
+#line 17 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 21 "src/frontend/parser_binary.vl"
+#line 21 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_term(Parser* p) {
-#line 22 "src/frontend/parser_binary.vl"
+#line 22 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_factor(p);
-#line 23 "src/frontend/parser_binary.vl"
+#line 23 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; ((parser_check(p, TOK_PLUS) || parser_check(p, TOK_MINUS))); it++) {
-#line 24 "src/frontend/parser_binary.vl"
+#line 24 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 25 "src/frontend/parser_binary.vl"
+#line 25 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_factor(p);
-#line 26 "src/frontend/parser_binary.vl"
+#line 26 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_164: __attribute__((unused));
@@ -19863,21 +19863,21 @@ ExprNode* parse_term(Parser* p) {
 #else
     __loop_break_164: ;
 #endif
-#line 28 "src/frontend/parser_binary.vl"
+#line 28 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 32 "src/frontend/parser_binary.vl"
+#line 32 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_shift(Parser* p) {
-#line 33 "src/frontend/parser_binary.vl"
+#line 33 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_term(p);
-#line 34 "src/frontend/parser_binary.vl"
+#line 34 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; ((parser_check(p, TOK_SHL) || parser_check(p, TOK_SHR))); it++) {
-#line 35 "src/frontend/parser_binary.vl"
+#line 35 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 36 "src/frontend/parser_binary.vl"
+#line 36 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_term(p);
-#line 37 "src/frontend/parser_binary.vl"
+#line 37 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_165: __attribute__((unused));
@@ -19890,21 +19890,21 @@ ExprNode* parse_shift(Parser* p) {
 #else
     __loop_break_165: ;
 #endif
-#line 39 "src/frontend/parser_binary.vl"
+#line 39 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 43 "src/frontend/parser_binary.vl"
+#line 43 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_comparison(Parser* p) {
-#line 44 "src/frontend/parser_binary.vl"
+#line 44 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_shift(p);
-#line 45 "src/frontend/parser_binary.vl"
+#line 45 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; ((((parser_check(p, TOK_LT) || parser_check(p, TOK_LTE)) || parser_check(p, TOK_GT)) || parser_check(p, TOK_GTE))); it++) {
-#line 46 "src/frontend/parser_binary.vl"
+#line 46 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 47 "src/frontend/parser_binary.vl"
+#line 47 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_shift(p);
-#line 48 "src/frontend/parser_binary.vl"
+#line 48 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_166: __attribute__((unused));
@@ -19917,21 +19917,21 @@ ExprNode* parse_comparison(Parser* p) {
 #else
     __loop_break_166: ;
 #endif
-#line 50 "src/frontend/parser_binary.vl"
+#line 50 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 54 "src/frontend/parser_binary.vl"
+#line 54 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_equality(Parser* p) {
-#line 55 "src/frontend/parser_binary.vl"
+#line 55 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_comparison(p);
-#line 56 "src/frontend/parser_binary.vl"
+#line 56 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; ((parser_check(p, TOK_EQ) || parser_check(p, TOK_NEQ))); it++) {
-#line 57 "src/frontend/parser_binary.vl"
+#line 57 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 58 "src/frontend/parser_binary.vl"
+#line 58 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_comparison(p);
-#line 59 "src/frontend/parser_binary.vl"
+#line 59 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_167: __attribute__((unused));
@@ -19944,21 +19944,21 @@ ExprNode* parse_equality(Parser* p) {
 #else
     __loop_break_167: ;
 #endif
-#line 61 "src/frontend/parser_binary.vl"
+#line 61 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 65 "src/frontend/parser_binary.vl"
+#line 65 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_bitwise_and(Parser* p) {
-#line 66 "src/frontend/parser_binary.vl"
+#line 66 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_equality(p);
-#line 67 "src/frontend/parser_binary.vl"
+#line 67 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_AMP)); it++) {
-#line 68 "src/frontend/parser_binary.vl"
+#line 68 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 69 "src/frontend/parser_binary.vl"
+#line 69 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_equality(p);
-#line 70 "src/frontend/parser_binary.vl"
+#line 70 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_168: __attribute__((unused));
@@ -19971,21 +19971,21 @@ ExprNode* parse_bitwise_and(Parser* p) {
 #else
     __loop_break_168: ;
 #endif
-#line 72 "src/frontend/parser_binary.vl"
+#line 72 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 76 "src/frontend/parser_binary.vl"
+#line 76 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_bitwise_xor(Parser* p) {
-#line 77 "src/frontend/parser_binary.vl"
+#line 77 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_bitwise_and(p);
-#line 78 "src/frontend/parser_binary.vl"
+#line 78 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_CARET)); it++) {
-#line 79 "src/frontend/parser_binary.vl"
+#line 79 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 80 "src/frontend/parser_binary.vl"
+#line 80 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_bitwise_and(p);
-#line 81 "src/frontend/parser_binary.vl"
+#line 81 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_169: __attribute__((unused));
@@ -19998,21 +19998,21 @@ ExprNode* parse_bitwise_xor(Parser* p) {
 #else
     __loop_break_169: ;
 #endif
-#line 83 "src/frontend/parser_binary.vl"
+#line 83 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 87 "src/frontend/parser_binary.vl"
+#line 87 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_bitwise_or(Parser* p) {
-#line 88 "src/frontend/parser_binary.vl"
+#line 88 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_bitwise_xor(p);
-#line 89 "src/frontend/parser_binary.vl"
+#line 89 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_PIPE)); it++) {
-#line 90 "src/frontend/parser_binary.vl"
+#line 90 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 91 "src/frontend/parser_binary.vl"
+#line 91 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_bitwise_xor(p);
-#line 92 "src/frontend/parser_binary.vl"
+#line 92 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_170: __attribute__((unused));
@@ -20025,21 +20025,21 @@ ExprNode* parse_bitwise_or(Parser* p) {
 #else
     __loop_break_170: ;
 #endif
-#line 94 "src/frontend/parser_binary.vl"
+#line 94 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 98 "src/frontend/parser_binary.vl"
+#line 98 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_logical_and(Parser* p) {
-#line 99 "src/frontend/parser_binary.vl"
+#line 99 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_bitwise_or(p);
-#line 100 "src/frontend/parser_binary.vl"
+#line 100 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_AND)); it++) {
-#line 101 "src/frontend/parser_binary.vl"
+#line 101 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 102 "src/frontend/parser_binary.vl"
+#line 102 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_bitwise_or(p);
-#line 103 "src/frontend/parser_binary.vl"
+#line 103 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_171: __attribute__((unused));
@@ -20052,62 +20052,62 @@ ExprNode* parse_logical_and(Parser* p) {
 #else
     __loop_break_171: ;
 #endif
-#line 105 "src/frontend/parser_binary.vl"
+#line 105 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 109 "src/frontend/parser_binary.vl"
+#line 109 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_logical_or(Parser* p) {
-#line 110 "src/frontend/parser_binary.vl"
+#line 110 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_logical_and(p);
-#line 111 "src/frontend/parser_binary.vl"
+#line 111 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_OR)); it++) {
-#line 112 "src/frontend/parser_binary.vl"
+#line 112 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 113 "src/frontend/parser_binary.vl"
+#line 113 "src/frontend/parser/parser_binary.vl"
         if (parser_match(p, TOK_RETURN)) {
-#line 114 "src/frontend/parser_binary.vl"
+#line 114 "src/frontend/parser/parser_binary.vl"
             expr = make_or_return_expr(expr, op_tok.line, op_tok.col);
         } else
-#line 115 "src/frontend/parser_binary.vl"
+#line 115 "src/frontend/parser/parser_binary.vl"
         if ((parser_check(p, TOK_IDENTIFIER) && velo_str_eq(copy_slice_to_string(p->source, parser_peek(p, 0).start, parser_peek(p, 0).length), "wrap"))) {
-#line 116 "src/frontend/parser_binary.vl"
+#line 116 "src/frontend/parser/parser_binary.vl"
             parser_advance(p);
-#line 117 "src/frontend/parser_binary.vl"
+#line 117 "src/frontend/parser/parser_binary.vl"
             ExprNode* ctx_expr = parse_logical_and(p);
-#line 118 "src/frontend/parser_binary.vl"
+#line 118 "src/frontend/parser/parser_binary.vl"
             ExprNode* wrap_node = make_or_return_expr(expr, op_tok.line, op_tok.col);
-#line 119 "src/frontend/parser_binary.vl"
+#line 119 "src/frontend/parser/parser_binary.vl"
             wrap_node->right = ctx_expr;
-#line 120 "src/frontend/parser_binary.vl"
+#line 120 "src/frontend/parser/parser_binary.vl"
             expr = wrap_node;
         } else
-#line 121 "src/frontend/parser_binary.vl"
+#line 121 "src/frontend/parser/parser_binary.vl"
         if (parser_match(p, TOK_PIPE)) {
-#line 122 "src/frontend/parser_binary.vl"
+#line 122 "src/frontend/parser/parser_binary.vl"
             Token err_tok = parser_consume(p, TOK_IDENTIFIER, "Expected error binding identifier after '|'");
-#line 123 "src/frontend/parser_binary.vl"
+#line 123 "src/frontend/parser/parser_binary.vl"
             const char* err_name = copy_slice_to_string(p->source, err_tok.start, err_tok.length);
-#line 124 "src/frontend/parser_binary.vl"
+#line 124 "src/frontend/parser/parser_binary.vl"
             parser_consume(p, TOK_PIPE, "Expected closing '|' after error binding");
-#line 125 "src/frontend/parser_binary.vl"
+#line 125 "src/frontend/parser/parser_binary.vl"
             parser_skip_newlines(p);
-#line 126 "src/frontend/parser_binary.vl"
+#line 126 "src/frontend/parser/parser_binary.vl"
             if (parser_check(p, TOK_LBRACE)) {
-#line 127 "src/frontend/parser_binary.vl"
+#line 127 "src/frontend/parser/parser_binary.vl"
                 StmtNode* blk = parse_block(p);
-#line 128 "src/frontend/parser_binary.vl"
+#line 128 "src/frontend/parser/parser_binary.vl"
                 expr = make_or_catch_expr(expr, err_name, NULL, ((void*)(blk)), op_tok.line, op_tok.col);
             } else {
-#line 130 "src/frontend/parser_binary.vl"
+#line 130 "src/frontend/parser/parser_binary.vl"
                 ExprNode* fallback_expr = parse_logical_or(p);
-#line 131 "src/frontend/parser_binary.vl"
+#line 131 "src/frontend/parser/parser_binary.vl"
                 expr = make_or_catch_expr(expr, err_name, fallback_expr, NULL, op_tok.line, op_tok.col);
             }
         } else {
-#line 134 "src/frontend/parser_binary.vl"
+#line 134 "src/frontend/parser/parser_binary.vl"
             ExprNode* right = parse_logical_and(p);
-#line 135 "src/frontend/parser_binary.vl"
+#line 135 "src/frontend/parser/parser_binary.vl"
             expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -20121,21 +20121,21 @@ ExprNode* parse_logical_or(Parser* p) {
 #else
     __loop_break_172: ;
 #endif
-#line 138 "src/frontend/parser_binary.vl"
+#line 138 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 142 "src/frontend/parser_binary.vl"
+#line 142 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_coalesce(Parser* p) {
-#line 143 "src/frontend/parser_binary.vl"
+#line 143 "src/frontend/parser/parser_binary.vl"
     ExprNode* expr = parse_logical_or(p);
-#line 144 "src/frontend/parser_binary.vl"
+#line 144 "src/frontend/parser/parser_binary.vl"
     for (int32_t it = 0; (parser_check(p, TOK_DOUBLE_QUESTION)); it++) {
-#line 145 "src/frontend/parser_binary.vl"
+#line 145 "src/frontend/parser/parser_binary.vl"
         Token op_tok = parser_advance(p);
-#line 146 "src/frontend/parser_binary.vl"
+#line 146 "src/frontend/parser/parser_binary.vl"
         ExprNode* right = parse_logical_or(p);
-#line 147 "src/frontend/parser_binary.vl"
+#line 147 "src/frontend/parser/parser_binary.vl"
         expr = make_binary_expr(expr, op_tok.kind, right, op_tok.line, op_tok.col);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_173: __attribute__((unused));
@@ -20148,115 +20148,115 @@ ExprNode* parse_coalesce(Parser* p) {
 #else
     __loop_break_173: ;
 #endif
-#line 149 "src/frontend/parser_binary.vl"
+#line 149 "src/frontend/parser/parser_binary.vl"
     return expr;
 }
 
-#line 153 "src/frontend/parser_binary.vl"
+#line 153 "src/frontend/parser/parser_binary.vl"
 ExprNode* parse_expression(Parser* p) {
-#line 154 "src/frontend/parser_binary.vl"
+#line 154 "src/frontend/parser/parser_binary.vl"
     p->expr_depth += 1;
-#line 155 "src/frontend/parser_binary.vl"
+#line 155 "src/frontend/parser/parser_binary.vl"
     if ((p->expr_depth > 256)) {
-#line 156 "src/frontend/parser_binary.vl"
+#line 156 "src/frontend/parser/parser_binary.vl"
         Token tok = parser_peek(p, 0);
-#line 157 "src/frontend/parser_binary.vl"
+#line 157 "src/frontend/parser/parser_binary.vl"
         diag_stage_arg("parser", "VELO-E0021", tok.line, tok.col, "expression nesting depth exceeds limit of 256");
-#line 158 "src/frontend/parser_binary.vl"
+#line 158 "src/frontend/parser/parser_binary.vl"
         p->had_error = true;
-#line 159 "src/frontend/parser_binary.vl"
+#line 159 "src/frontend/parser/parser_binary.vl"
         p->expr_depth -= 1;
-#line 160 "src/frontend/parser_binary.vl"
+#line 160 "src/frontend/parser/parser_binary.vl"
         return NULL;
     }
-#line 162 "src/frontend/parser_binary.vl"
+#line 162 "src/frontend/parser/parser_binary.vl"
     ExprNode* res = parse_coalesce(p);
-#line 163 "src/frontend/parser_binary.vl"
+#line 163 "src/frontend/parser/parser_binary.vl"
     p->expr_depth -= 1;
-#line 164 "src/frontend/parser_binary.vl"
+#line 164 "src/frontend/parser/parser_binary.vl"
     return res;
 }
 
-#line 172 "src/frontend/parser_binary.vl"
+#line 172 "src/frontend/parser/parser_binary.vl"
 void report_parse(Parser* p, const char* label, int32_t line, int32_t col, size_t length, const char* msg) {
-#line 173 "src/frontend/parser_binary.vl"
+#line 173 "src/frontend/parser/parser_binary.vl"
     if (velo_str_eq(p->filename, "<interpolated>")) {
-#line 173 "src/frontend/parser_binary.vl"
+#line 173 "src/frontend/parser/parser_binary.vl"
         return;
     }
-#line 174 "src/frontend/parser_binary.vl"
+#line 174 "src/frontend/parser/parser_binary.vl"
     report_error(label, line, col, msg);
-#line 175 "src/frontend/parser_binary.vl"
+#line 175 "src/frontend/parser/parser_binary.vl"
     pretty_render_block(p->filename, line, col, length, msg, "error", p->source);
 }
 
-#line 13 "src/frontend/parser_stmt_match.vl"
+#line 13 "src/frontend/parser/parser_stmt_match.vl"
 StmtNode* parse_on_stmt(Parser* p) {
-#line 14 "src/frontend/parser_stmt_match.vl"
+#line 14 "src/frontend/parser/parser_stmt_match.vl"
     Token on_tok = parser_consume(p, TOK_ON, "Expected 'on'");
-#line 15 "src/frontend/parser_stmt_match.vl"
+#line 15 "src/frontend/parser/parser_stmt_match.vl"
     ExprNode* expr = parse_expression(p);
-#line 16 "src/frontend/parser_stmt_match.vl"
+#line 16 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 17 "src/frontend/parser_stmt_match.vl"
+#line 17 "src/frontend/parser/parser_stmt_match.vl"
     parser_consume(p, TOK_LBRACE, "Expected '{' after on expression");
-#line 18 "src/frontend/parser_stmt_match.vl"
+#line 18 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 20 "src/frontend/parser_stmt_match.vl"
+#line 20 "src/frontend/parser/parser_stmt_match.vl"
     CaseNode* first_case = NULL;
-#line 21 "src/frontend/parser_stmt_match.vl"
+#line 21 "src/frontend/parser/parser_stmt_match.vl"
     CaseNode* last_case = NULL;
-#line 22 "src/frontend/parser_stmt_match.vl"
+#line 22 "src/frontend/parser/parser_stmt_match.vl"
     size_t case_count = 0;
-#line 24 "src/frontend/parser_stmt_match.vl"
+#line 24 "src/frontend/parser/parser_stmt_match.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 25 "src/frontend/parser_stmt_match.vl"
+#line 25 "src/frontend/parser/parser_stmt_match.vl"
         Token cur = parser_peek(p, 0);
-#line 26 "src/frontend/parser_stmt_match.vl"
+#line 26 "src/frontend/parser/parser_stmt_match.vl"
         bool is_default = false;
-#line 27 "src/frontend/parser_stmt_match.vl"
+#line 27 "src/frontend/parser/parser_stmt_match.vl"
         ExprNode* first_val = NULL;
-#line 28 "src/frontend/parser_stmt_match.vl"
+#line 28 "src/frontend/parser/parser_stmt_match.vl"
         size_t val_count = 0;
-#line 30 "src/frontend/parser_stmt_match.vl"
+#line 30 "src/frontend/parser/parser_stmt_match.vl"
         if ((cur.kind == TOK_ELSE)) {
-#line 31 "src/frontend/parser_stmt_match.vl"
+#line 31 "src/frontend/parser/parser_stmt_match.vl"
             parser_advance(p);
-#line 32 "src/frontend/parser_stmt_match.vl"
+#line 32 "src/frontend/parser/parser_stmt_match.vl"
             is_default = true;
-#line 33 "src/frontend/parser_stmt_match.vl"
+#line 33 "src/frontend/parser/parser_stmt_match.vl"
             if ((parser_check(p, TOK_FAT_ARROW) || parser_check(p, TOK_COLON))) {
-#line 34 "src/frontend/parser_stmt_match.vl"
+#line 34 "src/frontend/parser/parser_stmt_match.vl"
                 parser_advance(p);
             }
         } else
-#line 36 "src/frontend/parser_stmt_match.vl"
+#line 36 "src/frontend/parser/parser_stmt_match.vl"
         if ((((cur.kind == TOK_IDENTIFIER) && velo_cmp_eq_u_s(cur.length, 1)) && velo_cmp_eq_u_s(p->source[cur.start], '_'))) {
-#line 37 "src/frontend/parser_stmt_match.vl"
+#line 37 "src/frontend/parser/parser_stmt_match.vl"
             parser_advance(p);
-#line 38 "src/frontend/parser_stmt_match.vl"
+#line 38 "src/frontend/parser/parser_stmt_match.vl"
             is_default = true;
-#line 39 "src/frontend/parser_stmt_match.vl"
+#line 39 "src/frontend/parser/parser_stmt_match.vl"
             if ((parser_check(p, TOK_FAT_ARROW) || parser_check(p, TOK_COLON))) {
-#line 40 "src/frontend/parser_stmt_match.vl"
+#line 40 "src/frontend/parser/parser_stmt_match.vl"
                 parser_advance(p);
             }
         } else {
-#line 43 "src/frontend/parser_stmt_match.vl"
+#line 43 "src/frontend/parser/parser_stmt_match.vl"
             first_val = parse_expression(p);
-#line 44 "src/frontend/parser_stmt_match.vl"
+#line 44 "src/frontend/parser/parser_stmt_match.vl"
             ExprNode* cur_val = first_val;
-#line 45 "src/frontend/parser_stmt_match.vl"
+#line 45 "src/frontend/parser/parser_stmt_match.vl"
             val_count = 1;
-#line 46 "src/frontend/parser_stmt_match.vl"
+#line 46 "src/frontend/parser/parser_stmt_match.vl"
             for (int32_t it = 0; (parser_match(p, TOK_COMMA)); it++) {
-#line 47 "src/frontend/parser_stmt_match.vl"
+#line 47 "src/frontend/parser/parser_stmt_match.vl"
                 ExprNode* next_val = parse_expression(p);
-#line 48 "src/frontend/parser_stmt_match.vl"
+#line 48 "src/frontend/parser/parser_stmt_match.vl"
                 cur_val->next = next_val;
-#line 49 "src/frontend/parser_stmt_match.vl"
+#line 49 "src/frontend/parser/parser_stmt_match.vl"
                 cur_val = next_val;
-#line 50 "src/frontend/parser_stmt_match.vl"
+#line 50 "src/frontend/parser/parser_stmt_match.vl"
                 val_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_175: __attribute__((unused));
@@ -20269,51 +20269,51 @@ StmtNode* parse_on_stmt(Parser* p) {
 #else
             __loop_break_175: ;
 #endif
-#line 52 "src/frontend/parser_stmt_match.vl"
+#line 52 "src/frontend/parser/parser_stmt_match.vl"
             if ((parser_check(p, TOK_FAT_ARROW) || parser_check(p, TOK_COLON))) {
-#line 53 "src/frontend/parser_stmt_match.vl"
+#line 53 "src/frontend/parser/parser_stmt_match.vl"
                 parser_advance(p);
             } else {
-#line 55 "src/frontend/parser_stmt_match.vl"
+#line 55 "src/frontend/parser/parser_stmt_match.vl"
                 report_parse(p, "parser", cur.line, cur.col, cur.length, "Expected '=>' or ':' after pattern");
-#line 56 "src/frontend/parser_stmt_match.vl"
+#line 56 "src/frontend/parser/parser_stmt_match.vl"
                 p->had_error = true;
             }
         }
-#line 60 "src/frontend/parser_stmt_match.vl"
+#line 60 "src/frontend/parser/parser_stmt_match.vl"
         parser_skip_newlines(p);
-#line 61 "src/frontend/parser_stmt_match.vl"
+#line 61 "src/frontend/parser/parser_stmt_match.vl"
         StmtNode* body = NULL;
-#line 62 "src/frontend/parser_stmt_match.vl"
+#line 62 "src/frontend/parser/parser_stmt_match.vl"
         if (parser_check(p, TOK_LBRACE)) {
-#line 63 "src/frontend/parser_stmt_match.vl"
+#line 63 "src/frontend/parser/parser_stmt_match.vl"
             body = parse_block(p);
         } else {
-#line 65 "src/frontend/parser_stmt_match.vl"
+#line 65 "src/frontend/parser/parser_stmt_match.vl"
             StmtNode* stmt = parse_statement(p);
-#line 66 "src/frontend/parser_stmt_match.vl"
+#line 66 "src/frontend/parser/parser_stmt_match.vl"
             if ((stmt != NULL)) {
-#line 67 "src/frontend/parser_stmt_match.vl"
+#line 67 "src/frontend/parser/parser_stmt_match.vl"
                 body = make_block_stmt(stmt, 1, stmt->line, stmt->col);
             }
         }
-#line 71 "src/frontend/parser_stmt_match.vl"
+#line 71 "src/frontend/parser/parser_stmt_match.vl"
         CaseNode* case_node = make_case_node(first_val, val_count, is_default, body, cur.line, cur.col);
-#line 72 "src/frontend/parser_stmt_match.vl"
+#line 72 "src/frontend/parser/parser_stmt_match.vl"
         if ((first_case == NULL)) {
-#line 73 "src/frontend/parser_stmt_match.vl"
+#line 73 "src/frontend/parser/parser_stmt_match.vl"
             first_case = case_node;
-#line 74 "src/frontend/parser_stmt_match.vl"
+#line 74 "src/frontend/parser/parser_stmt_match.vl"
             last_case = case_node;
         } else {
-#line 76 "src/frontend/parser_stmt_match.vl"
+#line 76 "src/frontend/parser/parser_stmt_match.vl"
             last_case->next = case_node;
-#line 77 "src/frontend/parser_stmt_match.vl"
+#line 77 "src/frontend/parser/parser_stmt_match.vl"
             last_case = case_node;
         }
-#line 79 "src/frontend/parser_stmt_match.vl"
+#line 79 "src/frontend/parser/parser_stmt_match.vl"
         case_count += 1;
-#line 80 "src/frontend/parser_stmt_match.vl"
+#line 80 "src/frontend/parser/parser_stmt_match.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_174: __attribute__((unused));
@@ -20326,38 +20326,38 @@ StmtNode* parse_on_stmt(Parser* p) {
 #else
     __loop_break_174: ;
 #endif
-#line 83 "src/frontend/parser_stmt_match.vl"
+#line 83 "src/frontend/parser/parser_stmt_match.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of on block");
-#line 84 "src/frontend/parser_stmt_match.vl"
+#line 84 "src/frontend/parser/parser_stmt_match.vl"
     return make_match_stmt(expr, first_case, case_count, on_tok.line, on_tok.col);
 }
 
-#line 89 "src/frontend/parser_stmt_match.vl"
+#line 89 "src/frontend/parser/parser_stmt_match.vl"
 StmtNode* parse_asm_stmt(Parser* p) {
-#line 90 "src/frontend/parser_stmt_match.vl"
+#line 90 "src/frontend/parser/parser_stmt_match.vl"
     Token asm_tok = parser_consume(p, TOK_ASM, "Expected 'asm'");
-#line 91 "src/frontend/parser_stmt_match.vl"
+#line 91 "src/frontend/parser/parser_stmt_match.vl"
     parser_consume(p, TOK_LPAREN, "Expected '(' after 'asm'");
-#line 92 "src/frontend/parser_stmt_match.vl"
+#line 92 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 94 "src/frontend/parser_stmt_match.vl"
+#line 94 "src/frontend/parser/parser_stmt_match.vl"
     const char* tpl = "";
-#line 95 "src/frontend/parser_stmt_match.vl"
+#line 95 "src/frontend/parser/parser_stmt_match.vl"
     if (parser_check(p, TOK_STRING_LIT)) {
-#line 96 "src/frontend/parser_stmt_match.vl"
+#line 96 "src/frontend/parser/parser_stmt_match.vl"
         Token tpl_tok = parser_advance(p);
-#line 97 "src/frontend/parser_stmt_match.vl"
+#line 97 "src/frontend/parser/parser_stmt_match.vl"
         tpl = process_string_literal(p->source, tpl_tok.start, tpl_tok.length);
     } else {
-#line 99 "src/frontend/parser_stmt_match.vl"
+#line 99 "src/frontend/parser/parser_stmt_match.vl"
         Token cur = parser_peek(p, 0);
-#line 100 "src/frontend/parser_stmt_match.vl"
+#line 100 "src/frontend/parser/parser_stmt_match.vl"
         report_parse(p, "parser", cur.line, cur.col, cur.length, "Expected assembly template string literal in asm(...)");
-#line 101 "src/frontend/parser_stmt_match.vl"
+#line 101 "src/frontend/parser/parser_stmt_match.vl"
         p->had_error = true;
-#line 102 "src/frontend/parser_stmt_match.vl"
+#line 102 "src/frontend/parser/parser_stmt_match.vl"
         for (int32_t it = 0; ((((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_RBRACE))) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 103 "src/frontend/parser_stmt_match.vl"
+#line 103 "src/frontend/parser/parser_stmt_match.vl"
             parser_advance(p);
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_176: __attribute__((unused));
@@ -20370,39 +20370,39 @@ StmtNode* parse_asm_stmt(Parser* p) {
 #else
         __loop_break_176: ;
 #endif
-#line 105 "src/frontend/parser_stmt_match.vl"
+#line 105 "src/frontend/parser/parser_stmt_match.vl"
         if (parser_check(p, TOK_RPAREN)) {
-#line 105 "src/frontend/parser_stmt_match.vl"
+#line 105 "src/frontend/parser/parser_stmt_match.vl"
             parser_advance(p);
         }
-#line 106 "src/frontend/parser_stmt_match.vl"
+#line 106 "src/frontend/parser/parser_stmt_match.vl"
         parser_skip_newlines(p);
-#line 107 "src/frontend/parser_stmt_match.vl"
+#line 107 "src/frontend/parser/parser_stmt_match.vl"
         return make_asm_stmt("", NULL, asm_tok.line, asm_tok.col);
     }
-#line 109 "src/frontend/parser_stmt_match.vl"
+#line 109 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 111 "src/frontend/parser_stmt_match.vl"
+#line 111 "src/frontend/parser/parser_stmt_match.vl"
     AsmOperandNode* first_op = NULL;
-#line 112 "src/frontend/parser_stmt_match.vl"
+#line 112 "src/frontend/parser/parser_stmt_match.vl"
     AsmOperandNode* last_op = NULL;
-#line 113 "src/frontend/parser_stmt_match.vl"
+#line 113 "src/frontend/parser/parser_stmt_match.vl"
     int32_t section = 0;
-#line 114 "src/frontend/parser_stmt_match.vl"
+#line 114 "src/frontend/parser/parser_stmt_match.vl"
     for (int32_t it = 0; (parser_match(p, TOK_COLON)); it++) {
-#line 115 "src/frontend/parser_stmt_match.vl"
+#line 115 "src/frontend/parser/parser_stmt_match.vl"
         parser_skip_newlines(p);
-#line 116 "src/frontend/parser_stmt_match.vl"
+#line 116 "src/frontend/parser/parser_stmt_match.vl"
         if ((section >= 3)) {
-#line 117 "src/frontend/parser_stmt_match.vl"
+#line 117 "src/frontend/parser/parser_stmt_match.vl"
             Token cur = parser_peek(p, 0);
-#line 118 "src/frontend/parser_stmt_match.vl"
+#line 118 "src/frontend/parser/parser_stmt_match.vl"
             report_parse(p, "parser", cur.line, cur.col, cur.length, "asm(...) supports at most 3 colon sections (outputs : inputs : clobbers)");
-#line 119 "src/frontend/parser_stmt_match.vl"
+#line 119 "src/frontend/parser/parser_stmt_match.vl"
             p->had_error = true;
-#line 120 "src/frontend/parser_stmt_match.vl"
+#line 120 "src/frontend/parser/parser_stmt_match.vl"
             for (int32_t it = 0; ((((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_RBRACE))) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 121 "src/frontend/parser_stmt_match.vl"
+#line 121 "src/frontend/parser/parser_stmt_match.vl"
                 parser_advance(p);
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_178: __attribute__((unused));
@@ -20415,22 +20415,22 @@ StmtNode* parse_asm_stmt(Parser* p) {
 #else
             __loop_break_178: ;
 #endif
-#line 123 "src/frontend/parser_stmt_match.vl"
+#line 123 "src/frontend/parser/parser_stmt_match.vl"
             goto __loop_break_177;
         }
-#line 125 "src/frontend/parser_stmt_match.vl"
+#line 125 "src/frontend/parser/parser_stmt_match.vl"
         for (int32_t it = 0; ((((!parser_check(p, TOK_COLON)) && (!parser_check(p, TOK_RPAREN))) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 126 "src/frontend/parser_stmt_match.vl"
+#line 126 "src/frontend/parser/parser_stmt_match.vl"
             if ((!parser_check(p, TOK_STRING_LIT))) {
-#line 127 "src/frontend/parser_stmt_match.vl"
+#line 127 "src/frontend/parser/parser_stmt_match.vl"
                 Token bad = parser_peek(p, 0);
-#line 128 "src/frontend/parser_stmt_match.vl"
+#line 128 "src/frontend/parser/parser_stmt_match.vl"
                 report_parse(p, "parser", bad.line, bad.col, bad.length, "Expected constraint/clobber string literal in asm(...)");
-#line 129 "src/frontend/parser_stmt_match.vl"
+#line 129 "src/frontend/parser/parser_stmt_match.vl"
                 p->had_error = true;
-#line 130 "src/frontend/parser_stmt_match.vl"
+#line 130 "src/frontend/parser/parser_stmt_match.vl"
                 for (int32_t it = 0; (((((!parser_check(p, TOK_COMMA)) && (!parser_check(p, TOK_COLON))) && (!parser_check(p, TOK_RPAREN))) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 131 "src/frontend/parser_stmt_match.vl"
+#line 131 "src/frontend/parser/parser_stmt_match.vl"
                     parser_advance(p);
 #if defined(__GNUC__) || defined(__clang__)
                     __loop_cont_180: __attribute__((unused));
@@ -20443,59 +20443,59 @@ StmtNode* parse_asm_stmt(Parser* p) {
 #else
                 __loop_break_180: ;
 #endif
-#line 133 "src/frontend/parser_stmt_match.vl"
+#line 133 "src/frontend/parser/parser_stmt_match.vl"
                 if (parser_match(p, TOK_COMMA)) {
-#line 133 "src/frontend/parser_stmt_match.vl"
+#line 133 "src/frontend/parser/parser_stmt_match.vl"
                     parser_skip_newlines(p);
-#line 133 "src/frontend/parser_stmt_match.vl"
+#line 133 "src/frontend/parser/parser_stmt_match.vl"
                     goto __loop_cont_179;
                 }
-#line 134 "src/frontend/parser_stmt_match.vl"
+#line 134 "src/frontend/parser/parser_stmt_match.vl"
                 goto __loop_break_179;
             }
-#line 136 "src/frontend/parser_stmt_match.vl"
+#line 136 "src/frontend/parser/parser_stmt_match.vl"
             Token str_tok = parser_advance(p);
-#line 137 "src/frontend/parser_stmt_match.vl"
+#line 137 "src/frontend/parser/parser_stmt_match.vl"
             const char* cstr = process_string_literal(p->source, str_tok.start, str_tok.length);
-#line 138 "src/frontend/parser_stmt_match.vl"
+#line 138 "src/frontend/parser/parser_stmt_match.vl"
             parser_skip_newlines(p);
-#line 139 "src/frontend/parser_stmt_match.vl"
+#line 139 "src/frontend/parser/parser_stmt_match.vl"
             ExprNode* op_expr = NULL;
-#line 140 "src/frontend/parser_stmt_match.vl"
+#line 140 "src/frontend/parser/parser_stmt_match.vl"
             if ((section < 2)) {
-#line 141 "src/frontend/parser_stmt_match.vl"
+#line 141 "src/frontend/parser/parser_stmt_match.vl"
                 parser_consume(p, TOK_LPAREN, "Expected '(' for asm operand expression");
-#line 142 "src/frontend/parser_stmt_match.vl"
+#line 142 "src/frontend/parser/parser_stmt_match.vl"
                 parser_skip_newlines(p);
-#line 143 "src/frontend/parser_stmt_match.vl"
+#line 143 "src/frontend/parser/parser_stmt_match.vl"
                 op_expr = parse_expression(p);
-#line 144 "src/frontend/parser_stmt_match.vl"
+#line 144 "src/frontend/parser/parser_stmt_match.vl"
                 parser_skip_newlines(p);
-#line 145 "src/frontend/parser_stmt_match.vl"
+#line 145 "src/frontend/parser/parser_stmt_match.vl"
                 parser_consume(p, TOK_RPAREN, "Expected ')' after asm operand expression");
             }
-#line 147 "src/frontend/parser_stmt_match.vl"
+#line 147 "src/frontend/parser/parser_stmt_match.vl"
             AsmOperandNode* node = make_asm_operand(cstr, op_expr, section, str_tok.line, str_tok.col);
-#line 148 "src/frontend/parser_stmt_match.vl"
+#line 148 "src/frontend/parser/parser_stmt_match.vl"
             if ((first_op == NULL)) {
-#line 148 "src/frontend/parser_stmt_match.vl"
+#line 148 "src/frontend/parser/parser_stmt_match.vl"
                 first_op = node;
-#line 148 "src/frontend/parser_stmt_match.vl"
+#line 148 "src/frontend/parser/parser_stmt_match.vl"
                 last_op = node;
             } else {
-#line 148 "src/frontend/parser_stmt_match.vl"
+#line 148 "src/frontend/parser/parser_stmt_match.vl"
                 last_op->next = node;
-#line 148 "src/frontend/parser_stmt_match.vl"
+#line 148 "src/frontend/parser/parser_stmt_match.vl"
                 last_op = node;
             }
-#line 149 "src/frontend/parser_stmt_match.vl"
+#line 149 "src/frontend/parser/parser_stmt_match.vl"
             parser_skip_newlines(p);
-#line 150 "src/frontend/parser_stmt_match.vl"
+#line 150 "src/frontend/parser/parser_stmt_match.vl"
             if (parser_match(p, TOK_COMMA)) {
-#line 151 "src/frontend/parser_stmt_match.vl"
+#line 151 "src/frontend/parser/parser_stmt_match.vl"
                 parser_skip_newlines(p);
             } else {
-#line 153 "src/frontend/parser_stmt_match.vl"
+#line 153 "src/frontend/parser/parser_stmt_match.vl"
                 goto __loop_break_179;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -20509,7 +20509,7 @@ StmtNode* parse_asm_stmt(Parser* p) {
 #else
         __loop_break_179: ;
 #endif
-#line 156 "src/frontend/parser_stmt_match.vl"
+#line 156 "src/frontend/parser/parser_stmt_match.vl"
         section += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_177: __attribute__((unused));
@@ -20522,63 +20522,63 @@ StmtNode* parse_asm_stmt(Parser* p) {
 #else
     __loop_break_177: ;
 #endif
-#line 159 "src/frontend/parser_stmt_match.vl"
+#line 159 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 160 "src/frontend/parser_stmt_match.vl"
+#line 160 "src/frontend/parser/parser_stmt_match.vl"
     parser_consume(p, TOK_RPAREN, "Expected ')' at end of asm statement");
-#line 161 "src/frontend/parser_stmt_match.vl"
+#line 161 "src/frontend/parser/parser_stmt_match.vl"
     parser_skip_newlines(p);
-#line 162 "src/frontend/parser_stmt_match.vl"
+#line 162 "src/frontend/parser/parser_stmt_match.vl"
     return make_asm_stmt(tpl, first_op, asm_tok.line, asm_tok.col);
 }
 
-#line 13 "src/frontend/parser_stmt.vl"
+#line 13 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_block(Parser* p) {
-#line 14 "src/frontend/parser_stmt.vl"
+#line 14 "src/frontend/parser/parser_stmt.vl"
     Token lbrace = parser_consume(p, TOK_LBRACE, "Expected '{'");
-#line 15 "src/frontend/parser_stmt.vl"
+#line 15 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 16 "src/frontend/parser_stmt.vl"
+#line 16 "src/frontend/parser/parser_stmt.vl"
     p->stmt_depth += 1;
-#line 17 "src/frontend/parser_stmt.vl"
+#line 17 "src/frontend/parser/parser_stmt.vl"
     if ((p->stmt_depth > 256)) {
-#line 18 "src/frontend/parser_stmt.vl"
+#line 18 "src/frontend/parser/parser_stmt.vl"
         diag_stage_arg("parser", "VELO-E0021", lbrace.line, lbrace.col, "block nesting depth exceeds limit of 256");
-#line 19 "src/frontend/parser_stmt.vl"
+#line 19 "src/frontend/parser/parser_stmt.vl"
         p->had_error = true;
-#line 20 "src/frontend/parser_stmt.vl"
+#line 20 "src/frontend/parser/parser_stmt.vl"
         p->stmt_depth -= 1;
-#line 21 "src/frontend/parser_stmt.vl"
+#line 21 "src/frontend/parser/parser_stmt.vl"
         return NULL;
     }
-#line 24 "src/frontend/parser_stmt.vl"
+#line 24 "src/frontend/parser/parser_stmt.vl"
     StmtNode* first_stmt = NULL;
-#line 25 "src/frontend/parser_stmt.vl"
+#line 25 "src/frontend/parser/parser_stmt.vl"
     StmtNode* last_stmt = NULL;
-#line 26 "src/frontend/parser_stmt.vl"
+#line 26 "src/frontend/parser/parser_stmt.vl"
     size_t count = 0;
-#line 28 "src/frontend/parser_stmt.vl"
+#line 28 "src/frontend/parser/parser_stmt.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 29 "src/frontend/parser_stmt.vl"
+#line 29 "src/frontend/parser/parser_stmt.vl"
         StmtNode* stmt = parse_statement(p);
-#line 30 "src/frontend/parser_stmt.vl"
+#line 30 "src/frontend/parser/parser_stmt.vl"
         if ((stmt != NULL)) {
-#line 31 "src/frontend/parser_stmt.vl"
+#line 31 "src/frontend/parser/parser_stmt.vl"
             if ((first_stmt == NULL)) {
-#line 32 "src/frontend/parser_stmt.vl"
+#line 32 "src/frontend/parser/parser_stmt.vl"
                 first_stmt = stmt;
-#line 33 "src/frontend/parser_stmt.vl"
+#line 33 "src/frontend/parser/parser_stmt.vl"
                 last_stmt = stmt;
             } else {
-#line 35 "src/frontend/parser_stmt.vl"
+#line 35 "src/frontend/parser/parser_stmt.vl"
                 last_stmt->next = stmt;
-#line 36 "src/frontend/parser_stmt.vl"
+#line 36 "src/frontend/parser/parser_stmt.vl"
                 last_stmt = stmt;
             }
-#line 38 "src/frontend/parser_stmt.vl"
+#line 38 "src/frontend/parser/parser_stmt.vl"
             count += 1;
         }
-#line 40 "src/frontend/parser_stmt.vl"
+#line 40 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_181: __attribute__((unused));
@@ -20591,122 +20591,122 @@ StmtNode* parse_block(Parser* p) {
 #else
     __loop_break_181: ;
 #endif
-#line 43 "src/frontend/parser_stmt.vl"
+#line 43 "src/frontend/parser/parser_stmt.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of block");
-#line 44 "src/frontend/parser_stmt.vl"
+#line 44 "src/frontend/parser/parser_stmt.vl"
     p->stmt_depth -= 1;
-#line 45 "src/frontend/parser_stmt.vl"
+#line 45 "src/frontend/parser/parser_stmt.vl"
     return make_block_stmt(first_stmt, count, lbrace.line, lbrace.col);
 }
 
-#line 49 "src/frontend/parser_stmt.vl"
+#line 49 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_if_stmt(Parser* p) {
-#line 50 "src/frontend/parser_stmt.vl"
+#line 50 "src/frontend/parser/parser_stmt.vl"
     Token if_tok = parser_consume(p, TOK_IF, "Expected 'if'");
-#line 51 "src/frontend/parser_stmt.vl"
+#line 51 "src/frontend/parser/parser_stmt.vl"
     ExprNode* condition = parse_expression(p);
-#line 52 "src/frontend/parser_stmt.vl"
+#line 52 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 53 "src/frontend/parser_stmt.vl"
+#line 53 "src/frontend/parser/parser_stmt.vl"
     StmtNode* then_branch = parse_block(p);
-#line 55 "src/frontend/parser_stmt.vl"
+#line 55 "src/frontend/parser/parser_stmt.vl"
     StmtNode* else_branch = NULL;
-#line 56 "src/frontend/parser_stmt.vl"
+#line 56 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 57 "src/frontend/parser_stmt.vl"
+#line 57 "src/frontend/parser/parser_stmt.vl"
     if (parser_match(p, TOK_ELSE)) {
-#line 58 "src/frontend/parser_stmt.vl"
+#line 58 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 59 "src/frontend/parser_stmt.vl"
+#line 59 "src/frontend/parser/parser_stmt.vl"
         if (parser_check(p, TOK_IF)) {
-#line 60 "src/frontend/parser_stmt.vl"
+#line 60 "src/frontend/parser/parser_stmt.vl"
             else_branch = parse_if_stmt(p);
         } else {
-#line 62 "src/frontend/parser_stmt.vl"
+#line 62 "src/frontend/parser/parser_stmt.vl"
             else_branch = parse_block(p);
         }
     }
-#line 65 "src/frontend/parser_stmt.vl"
+#line 65 "src/frontend/parser/parser_stmt.vl"
     return make_if_stmt(condition, then_branch, else_branch, if_tok.line, if_tok.col);
 }
 
-#line 69 "src/frontend/parser_stmt.vl"
+#line 69 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_when_stmt(Parser* p) {
-#line 70 "src/frontend/parser_stmt.vl"
+#line 70 "src/frontend/parser/parser_stmt.vl"
     Token w_tok = parser_consume(p, TOK_WHEN, "Expected 'when'");
-#line 71 "src/frontend/parser_stmt.vl"
+#line 71 "src/frontend/parser/parser_stmt.vl"
     ExprNode* condition = parse_expression(p);
-#line 72 "src/frontend/parser_stmt.vl"
+#line 72 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 73 "src/frontend/parser_stmt.vl"
+#line 73 "src/frontend/parser/parser_stmt.vl"
     StmtNode* then_branch = parse_block(p);
-#line 74 "src/frontend/parser_stmt.vl"
+#line 74 "src/frontend/parser/parser_stmt.vl"
     StmtNode* else_branch = NULL;
-#line 75 "src/frontend/parser_stmt.vl"
+#line 75 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 76 "src/frontend/parser_stmt.vl"
+#line 76 "src/frontend/parser/parser_stmt.vl"
     if (parser_match(p, TOK_ELSE)) {
-#line 77 "src/frontend/parser_stmt.vl"
+#line 77 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 78 "src/frontend/parser_stmt.vl"
+#line 78 "src/frontend/parser/parser_stmt.vl"
         if (parser_check(p, TOK_WHEN)) {
-#line 78 "src/frontend/parser_stmt.vl"
+#line 78 "src/frontend/parser/parser_stmt.vl"
             else_branch = parse_when_stmt(p);
         } else {
-#line 78 "src/frontend/parser_stmt.vl"
+#line 78 "src/frontend/parser/parser_stmt.vl"
             else_branch = parse_block(p);
         }
     }
-#line 80 "src/frontend/parser_stmt.vl"
+#line 80 "src/frontend/parser/parser_stmt.vl"
     return make_when_stmt(condition, then_branch, else_branch, w_tok.line, w_tok.col);
 }
 
-#line 84 "src/frontend/parser_stmt.vl"
+#line 84 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_loop_stmt(Parser* p) {
-#line 85 "src/frontend/parser_stmt.vl"
+#line 85 "src/frontend/parser/parser_stmt.vl"
     Token loop_tok = parser_consume(p, TOK_LOOP, "Expected 'loop'");
-#line 86 "src/frontend/parser_stmt.vl"
+#line 86 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 89 "src/frontend/parser_stmt.vl"
+#line 89 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_LBRACE)) {
-#line 90 "src/frontend/parser_stmt.vl"
+#line 90 "src/frontend/parser/parser_stmt.vl"
         StmtNode* body = parse_block(p);
-#line 91 "src/frontend/parser_stmt.vl"
+#line 91 "src/frontend/parser/parser_stmt.vl"
         return make_loop_inf_stmt(body, loop_tok.line, loop_tok.col);
     }
-#line 97 "src/frontend/parser_stmt.vl"
+#line 97 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_IDENTIFIER)) {
-#line 98 "src/frontend/parser_stmt.vl"
+#line 98 "src/frontend/parser/parser_stmt.vl"
         Token next_tok = parser_peek(p, 1);
-#line 99 "src/frontend/parser_stmt.vl"
+#line 99 "src/frontend/parser/parser_stmt.vl"
         if (((next_tok.kind == TOK_OF) || (next_tok.kind == TOK_COMMA))) {
-#line 100 "src/frontend/parser_stmt.vl"
+#line 100 "src/frontend/parser/parser_stmt.vl"
             Token iter_tok = parser_advance(p);
-#line 101 "src/frontend/parser_stmt.vl"
+#line 101 "src/frontend/parser/parser_stmt.vl"
             const char* iter_name = copy_slice_to_string(p->source, iter_tok.start, iter_tok.length);
-#line 102 "src/frontend/parser_stmt.vl"
+#line 102 "src/frontend/parser/parser_stmt.vl"
             const char* index_name = NULL;
-#line 103 "src/frontend/parser_stmt.vl"
+#line 103 "src/frontend/parser/parser_stmt.vl"
             if (parser_match(p, TOK_COMMA)) {
-#line 104 "src/frontend/parser_stmt.vl"
+#line 104 "src/frontend/parser/parser_stmt.vl"
                 Token idx_tok = parser_advance(p);
-#line 105 "src/frontend/parser_stmt.vl"
+#line 105 "src/frontend/parser/parser_stmt.vl"
                 index_name = copy_slice_to_string(p->source, idx_tok.start, idx_tok.length);
-#line 106 "src/frontend/parser_stmt.vl"
+#line 106 "src/frontend/parser/parser_stmt.vl"
                 if (parser_check(p, TOK_COMMA)) {
-#line 107 "src/frontend/parser_stmt.vl"
+#line 107 "src/frontend/parser/parser_stmt.vl"
                     parser_advance(p);
-#line 108 "src/frontend/parser_stmt.vl"
+#line 108 "src/frontend/parser/parser_stmt.vl"
                     report_parse(p, p->filename, idx_tok.line, idx_tok.col, idx_tok.length, "loop of takes at most two bindings (value, then index)");
-#line 109 "src/frontend/parser_stmt.vl"
+#line 109 "src/frontend/parser/parser_stmt.vl"
                     p->had_error = true;
-#line 112 "src/frontend/parser_stmt.vl"
+#line 112 "src/frontend/parser/parser_stmt.vl"
                     int32_t guard = 0;
-#line 113 "src/frontend/parser_stmt.vl"
+#line 113 "src/frontend/parser/parser_stmt.vl"
                     for (int32_t it = 0; ((((!parser_check(p, TOK_OF)) && (!parser_check(p, TOK_LBRACE))) && (guard < 64))); it++) {
-#line 114 "src/frontend/parser_stmt.vl"
+#line 114 "src/frontend/parser/parser_stmt.vl"
                         parser_advance(p);
-#line 115 "src/frontend/parser_stmt.vl"
+#line 115 "src/frontend/parser/parser_stmt.vl"
                         guard += 1;
 #if defined(__GNUC__) || defined(__clang__)
                         __loop_cont_182: __attribute__((unused));
@@ -20720,141 +20720,141 @@ StmtNode* parse_loop_stmt(Parser* p) {
                     __loop_break_182: ;
 #endif
                 }
-#line 118 "src/frontend/parser_stmt.vl"
+#line 118 "src/frontend/parser/parser_stmt.vl"
                 parser_consume(p, TOK_OF, "Expected 'of' after loop bindings");
             } else {
-#line 120 "src/frontend/parser_stmt.vl"
+#line 120 "src/frontend/parser/parser_stmt.vl"
                 parser_consume(p, TOK_OF, "Expected 'of' after loop variable");
             }
-#line 122 "src/frontend/parser_stmt.vl"
+#line 122 "src/frontend/parser/parser_stmt.vl"
             ExprNode* coll_expr = parse_expression(p);
-#line 123 "src/frontend/parser_stmt.vl"
+#line 123 "src/frontend/parser/parser_stmt.vl"
             StmtNode* body = parse_block(p);
-#line 124 "src/frontend/parser_stmt.vl"
+#line 124 "src/frontend/parser/parser_stmt.vl"
             return make_loop_of_stmt(iter_name, index_name, coll_expr, body, loop_tok.line, loop_tok.col);
         }
     }
-#line 129 "src/frontend/parser_stmt.vl"
+#line 129 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_IDENTIFIER)) {
-#line 130 "src/frontend/parser_stmt.vl"
+#line 130 "src/frontend/parser/parser_stmt.vl"
         Token next_tok = parser_peek(p, 1);
-#line 131 "src/frontend/parser_stmt.vl"
+#line 131 "src/frontend/parser/parser_stmt.vl"
         if ((next_tok.kind == TOK_IN)) {
-#line 132 "src/frontend/parser_stmt.vl"
+#line 132 "src/frontend/parser/parser_stmt.vl"
             Token iter_tok = parser_advance(p);
-#line 133 "src/frontend/parser_stmt.vl"
+#line 133 "src/frontend/parser/parser_stmt.vl"
             const char* iter_name = copy_slice_to_string(p->source, iter_tok.start, iter_tok.length);
-#line 134 "src/frontend/parser_stmt.vl"
+#line 134 "src/frontend/parser/parser_stmt.vl"
             parser_consume(p, TOK_IN, "Expected 'in' after loop variable");
-#line 135 "src/frontend/parser_stmt.vl"
+#line 135 "src/frontend/parser/parser_stmt.vl"
             ExprNode* start_expr = parse_expression(p);
-#line 136 "src/frontend/parser_stmt.vl"
+#line 136 "src/frontend/parser/parser_stmt.vl"
             bool is_inc = false;
-#line 137 "src/frontend/parser_stmt.vl"
+#line 137 "src/frontend/parser/parser_stmt.vl"
             if (parser_match(p, TOK_DOTDOTEQ)) {
-#line 138 "src/frontend/parser_stmt.vl"
+#line 138 "src/frontend/parser/parser_stmt.vl"
                 is_inc = true;
             } else {
-#line 140 "src/frontend/parser_stmt.vl"
+#line 140 "src/frontend/parser/parser_stmt.vl"
                 parser_consume(p, TOK_DOTDOT, "Expected '..' or '..=' in range specification");
             }
-#line 142 "src/frontend/parser_stmt.vl"
+#line 142 "src/frontend/parser/parser_stmt.vl"
             ExprNode* end_expr = parse_expression(p);
-#line 143 "src/frontend/parser_stmt.vl"
+#line 143 "src/frontend/parser/parser_stmt.vl"
             ExprNode* step_expr = NULL;
-#line 144 "src/frontend/parser_stmt.vl"
+#line 144 "src/frontend/parser/parser_stmt.vl"
             if (parser_match(p, TOK_COLON)) {
-#line 145 "src/frontend/parser_stmt.vl"
+#line 145 "src/frontend/parser/parser_stmt.vl"
                 step_expr = parse_expression(p);
             }
-#line 147 "src/frontend/parser_stmt.vl"
+#line 147 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
-#line 148 "src/frontend/parser_stmt.vl"
+#line 148 "src/frontend/parser/parser_stmt.vl"
             StmtNode* body = parse_block(p);
-#line 149 "src/frontend/parser_stmt.vl"
+#line 149 "src/frontend/parser/parser_stmt.vl"
             return make_loop_stmt(iter_name, start_expr, end_expr, step_expr, is_inc, body, loop_tok.line, loop_tok.col);
         }
     }
-#line 154 "src/frontend/parser_stmt.vl"
+#line 154 "src/frontend/parser/parser_stmt.vl"
     ExprNode* first_expr = parse_expression(p);
-#line 155 "src/frontend/parser_stmt.vl"
+#line 155 "src/frontend/parser/parser_stmt.vl"
     if ((parser_check(p, TOK_DOTDOT) || parser_check(p, TOK_DOTDOTEQ))) {
-#line 156 "src/frontend/parser_stmt.vl"
+#line 156 "src/frontend/parser/parser_stmt.vl"
         bool is_inc = false;
-#line 157 "src/frontend/parser_stmt.vl"
+#line 157 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_DOTDOTEQ)) {
-#line 158 "src/frontend/parser_stmt.vl"
+#line 158 "src/frontend/parser/parser_stmt.vl"
             is_inc = true;
         } else {
-#line 160 "src/frontend/parser_stmt.vl"
+#line 160 "src/frontend/parser/parser_stmt.vl"
             parser_advance(p);
         }
-#line 162 "src/frontend/parser_stmt.vl"
+#line 162 "src/frontend/parser/parser_stmt.vl"
         ExprNode* end_expr = parse_expression(p);
-#line 163 "src/frontend/parser_stmt.vl"
+#line 163 "src/frontend/parser/parser_stmt.vl"
         ExprNode* step_expr = NULL;
-#line 164 "src/frontend/parser_stmt.vl"
+#line 164 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 165 "src/frontend/parser_stmt.vl"
+#line 165 "src/frontend/parser/parser_stmt.vl"
             step_expr = parse_expression(p);
         }
-#line 167 "src/frontend/parser_stmt.vl"
+#line 167 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 168 "src/frontend/parser_stmt.vl"
+#line 168 "src/frontend/parser/parser_stmt.vl"
         StmtNode* body = parse_block(p);
-#line 169 "src/frontend/parser_stmt.vl"
+#line 169 "src/frontend/parser/parser_stmt.vl"
         return make_loop_stmt("it", first_expr, end_expr, step_expr, is_inc, body, loop_tok.line, loop_tok.col);
     }
-#line 173 "src/frontend/parser_stmt.vl"
+#line 173 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 174 "src/frontend/parser_stmt.vl"
+#line 174 "src/frontend/parser/parser_stmt.vl"
     StmtNode* body = parse_block(p);
-#line 175 "src/frontend/parser_stmt.vl"
+#line 175 "src/frontend/parser/parser_stmt.vl"
     bool is_count_hint = (first_expr->kind == EXPR_INT);
-#line 176 "src/frontend/parser_stmt.vl"
+#line 176 "src/frontend/parser/parser_stmt.vl"
     return make_loop_expr_stmt(first_expr, is_count_hint, body, loop_tok.line, loop_tok.col);
 }
 
-#line 180 "src/frontend/parser_stmt.vl"
+#line 180 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_destructure_stmt(Parser* p, bool is_mut, int32_t line, int32_t col) {
-#line 181 "src/frontend/parser_stmt.vl"
+#line 181 "src/frontend/parser/parser_stmt.vl"
     ParamNode* first_param = NULL;
-#line 182 "src/frontend/parser_stmt.vl"
+#line 182 "src/frontend/parser/parser_stmt.vl"
     ParamNode* last_param = NULL;
-#line 183 "src/frontend/parser_stmt.vl"
+#line 183 "src/frontend/parser/parser_stmt.vl"
     size_t count = 0;
-#line 184 "src/frontend/parser_stmt.vl"
+#line 184 "src/frontend/parser/parser_stmt.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 185 "src/frontend/parser_stmt.vl"
+#line 185 "src/frontend/parser/parser_stmt.vl"
         Token id_tok = parser_consume_ident(p, "Expected variable name in destructuring");
-#line 186 "src/frontend/parser_stmt.vl"
+#line 186 "src/frontend/parser/parser_stmt.vl"
         const char* bname = copy_slice_to_string(p->source, id_tok.start, id_tok.length);
-#line 187 "src/frontend/parser_stmt.vl"
+#line 187 "src/frontend/parser/parser_stmt.vl"
         const char* btype = "";
-#line 188 "src/frontend/parser_stmt.vl"
+#line 188 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 189 "src/frontend/parser_stmt.vl"
+#line 189 "src/frontend/parser/parser_stmt.vl"
             btype = parse_type_annotation(p);
         }
-#line 191 "src/frontend/parser_stmt.vl"
+#line 191 "src/frontend/parser/parser_stmt.vl"
         ParamNode* param = make_param_node(bname, btype, id_tok.line, id_tok.col);
-#line 192 "src/frontend/parser_stmt.vl"
+#line 192 "src/frontend/parser/parser_stmt.vl"
         if ((first_param == NULL)) {
-#line 193 "src/frontend/parser_stmt.vl"
+#line 193 "src/frontend/parser/parser_stmt.vl"
             first_param = param;
-#line 194 "src/frontend/parser_stmt.vl"
+#line 194 "src/frontend/parser/parser_stmt.vl"
             last_param = param;
         } else {
-#line 196 "src/frontend/parser_stmt.vl"
+#line 196 "src/frontend/parser/parser_stmt.vl"
             last_param->next = param;
-#line 197 "src/frontend/parser_stmt.vl"
+#line 197 "src/frontend/parser/parser_stmt.vl"
             last_param = param;
         }
-#line 199 "src/frontend/parser_stmt.vl"
+#line 199 "src/frontend/parser/parser_stmt.vl"
         count += 1;
-#line 200 "src/frontend/parser_stmt.vl"
+#line 200 "src/frontend/parser/parser_stmt.vl"
         if ((!parser_match(p, TOK_COMMA))) {
-#line 201 "src/frontend/parser_stmt.vl"
+#line 201 "src/frontend/parser/parser_stmt.vl"
             goto __loop_break_183;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -20868,317 +20868,317 @@ StmtNode* parse_destructure_stmt(Parser* p, bool is_mut, int32_t line, int32_t c
 #else
     __loop_break_183: ;
 #endif
-#line 204 "src/frontend/parser_stmt.vl"
+#line 204 "src/frontend/parser/parser_stmt.vl"
     parser_consume(p, TOK_RPAREN, "Expected ')' after destructuring variables");
-#line 205 "src/frontend/parser_stmt.vl"
+#line 205 "src/frontend/parser/parser_stmt.vl"
     parser_consume(p, TOK_ASSIGN, "Expected '=' in destructuring declaration");
-#line 206 "src/frontend/parser_stmt.vl"
+#line 206 "src/frontend/parser/parser_stmt.vl"
     ExprNode* val = parse_expression(p);
-#line 207 "src/frontend/parser_stmt.vl"
+#line 207 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 208 "src/frontend/parser_stmt.vl"
+#line 208 "src/frontend/parser/parser_stmt.vl"
     return make_destructure_stmt(first_param, count, val, is_mut, line, col);
 }
 
-#line 212 "src/frontend/parser_stmt.vl"
+#line 212 "src/frontend/parser/parser_stmt.vl"
 StmtNode* parse_statement(Parser* p) {
-#line 213 "src/frontend/parser_stmt.vl"
+#line 213 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 216 "src/frontend/parser_stmt.vl"
+#line 216 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_DEFER)) {
-#line 217 "src/frontend/parser_stmt.vl"
+#line 217 "src/frontend/parser/parser_stmt.vl"
         Token defer_tok = parser_advance(p);
-#line 218 "src/frontend/parser_stmt.vl"
+#line 218 "src/frontend/parser/parser_stmt.vl"
         StmtNode* stmt = parse_statement(p);
-#line 219 "src/frontend/parser_stmt.vl"
+#line 219 "src/frontend/parser/parser_stmt.vl"
         return make_defer_stmt(stmt, defer_tok.line, defer_tok.col);
     }
-#line 223 "src/frontend/parser_stmt.vl"
+#line 223 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_ZONE)) {
-#line 224 "src/frontend/parser_stmt.vl"
+#line 224 "src/frontend/parser/parser_stmt.vl"
         Token zone_tok = parser_advance(p);
-#line 225 "src/frontend/parser_stmt.vl"
+#line 225 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 226 "src/frontend/parser_stmt.vl"
+#line 226 "src/frontend/parser/parser_stmt.vl"
         ExprNode* size = NULL;
-#line 227 "src/frontend/parser_stmt.vl"
+#line 227 "src/frontend/parser/parser_stmt.vl"
         ExprNode* buf_size = NULL;
-#line 228 "src/frontend/parser_stmt.vl"
+#line 228 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 229 "src/frontend/parser_stmt.vl"
+#line 229 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
-#line 230 "src/frontend/parser_stmt.vl"
+#line 230 "src/frontend/parser/parser_stmt.vl"
             size = parse_expression(p);
-#line 231 "src/frontend/parser_stmt.vl"
+#line 231 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
-#line 232 "src/frontend/parser_stmt.vl"
+#line 232 "src/frontend/parser/parser_stmt.vl"
             if (parser_match(p, TOK_COMMA)) {
-#line 233 "src/frontend/parser_stmt.vl"
+#line 233 "src/frontend/parser/parser_stmt.vl"
                 parser_skip_newlines(p);
-#line 234 "src/frontend/parser_stmt.vl"
+#line 234 "src/frontend/parser/parser_stmt.vl"
                 buf_size = parse_expression(p);
-#line 235 "src/frontend/parser_stmt.vl"
+#line 235 "src/frontend/parser/parser_stmt.vl"
                 parser_skip_newlines(p);
             }
-#line 237 "src/frontend/parser_stmt.vl"
+#line 237 "src/frontend/parser/parser_stmt.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after zone arguments");
-#line 238 "src/frontend/parser_stmt.vl"
+#line 238 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
         } else
-#line 239 "src/frontend/parser_stmt.vl"
+#line 239 "src/frontend/parser/parser_stmt.vl"
         if ((!parser_check(p, TOK_LBRACE))) {
-#line 240 "src/frontend/parser_stmt.vl"
+#line 240 "src/frontend/parser/parser_stmt.vl"
             size = parse_expression(p);
-#line 241 "src/frontend/parser_stmt.vl"
+#line 241 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
         }
-#line 243 "src/frontend/parser_stmt.vl"
+#line 243 "src/frontend/parser/parser_stmt.vl"
         StmtNode* body = parse_block(p);
-#line 244 "src/frontend/parser_stmt.vl"
+#line 244 "src/frontend/parser/parser_stmt.vl"
         if ((buf_size != NULL)) {
-#line 245 "src/frontend/parser_stmt.vl"
+#line 245 "src/frontend/parser/parser_stmt.vl"
             return make_buffer_zone_stmt(body, size, buf_size, zone_tok.line, zone_tok.col);
         }
-#line 247 "src/frontend/parser_stmt.vl"
+#line 247 "src/frontend/parser/parser_stmt.vl"
         return make_zone_stmt(body, size, zone_tok.line, zone_tok.col);
     }
-#line 251 "src/frontend/parser_stmt.vl"
+#line 251 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_UNSAFE)) {
-#line 252 "src/frontend/parser_stmt.vl"
+#line 252 "src/frontend/parser/parser_stmt.vl"
         Token unsafe_tok = parser_advance(p);
-#line 253 "src/frontend/parser_stmt.vl"
+#line 253 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 254 "src/frontend/parser_stmt.vl"
+#line 254 "src/frontend/parser/parser_stmt.vl"
         StmtNode* body = parse_block(p);
-#line 255 "src/frontend/parser_stmt.vl"
+#line 255 "src/frontend/parser/parser_stmt.vl"
         return make_unsafe_stmt(body, unsafe_tok.line, unsafe_tok.col);
     }
-#line 259 "src/frontend/parser_stmt.vl"
+#line 259 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_ASM)) {
-#line 260 "src/frontend/parser_stmt.vl"
+#line 260 "src/frontend/parser/parser_stmt.vl"
         return parse_asm_stmt(p);
     }
-#line 264 "src/frontend/parser_stmt.vl"
+#line 264 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_LBRACE)) {
-#line 265 "src/frontend/parser_stmt.vl"
+#line 265 "src/frontend/parser/parser_stmt.vl"
         return parse_block(p);
     }
-#line 269 "src/frontend/parser_stmt.vl"
+#line 269 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_MUT)) {
-#line 270 "src/frontend/parser_stmt.vl"
+#line 270 "src/frontend/parser/parser_stmt.vl"
         Token mut_tok = parser_advance(p);
-#line 271 "src/frontend/parser_stmt.vl"
+#line 271 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 272 "src/frontend/parser_stmt.vl"
+#line 272 "src/frontend/parser/parser_stmt.vl"
             return parse_destructure_stmt(p, true, mut_tok.line, mut_tok.col);
         }
-#line 274 "src/frontend/parser_stmt.vl"
+#line 274 "src/frontend/parser/parser_stmt.vl"
         Token name_tok = parser_consume_ident(p, "Expected variable name after 'mut'");
-#line 275 "src/frontend/parser_stmt.vl"
+#line 275 "src/frontend/parser/parser_stmt.vl"
         const char* name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 276 "src/frontend/parser_stmt.vl"
+#line 276 "src/frontend/parser/parser_stmt.vl"
         const char* type_name = "";
-#line 277 "src/frontend/parser_stmt.vl"
+#line 277 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 278 "src/frontend/parser_stmt.vl"
+#line 278 "src/frontend/parser/parser_stmt.vl"
             type_name = parse_type_annotation(p);
         }
-#line 280 "src/frontend/parser_stmt.vl"
+#line 280 "src/frontend/parser/parser_stmt.vl"
         ExprNode* val = NULL;
-#line 281 "src/frontend/parser_stmt.vl"
+#line 281 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 282 "src/frontend/parser_stmt.vl"
+#line 282 "src/frontend/parser/parser_stmt.vl"
             val = parse_expression(p);
         }
-#line 284 "src/frontend/parser_stmt.vl"
+#line 284 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 285 "src/frontend/parser_stmt.vl"
+#line 285 "src/frontend/parser/parser_stmt.vl"
         return make_var_decl_stmt(name, type_name, val, true, mut_tok.line, mut_tok.col);
     }
-#line 289 "src/frontend/parser_stmt.vl"
+#line 289 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_LET)) {
-#line 290 "src/frontend/parser_stmt.vl"
+#line 290 "src/frontend/parser/parser_stmt.vl"
         Token let_tok = parser_advance(p);
-#line 291 "src/frontend/parser_stmt.vl"
+#line 291 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 292 "src/frontend/parser_stmt.vl"
+#line 292 "src/frontend/parser/parser_stmt.vl"
             return parse_destructure_stmt(p, false, let_tok.line, let_tok.col);
         }
-#line 294 "src/frontend/parser_stmt.vl"
+#line 294 "src/frontend/parser/parser_stmt.vl"
         Token name_tok = parser_consume_ident(p, "Expected variable name after 'let'");
-#line 295 "src/frontend/parser_stmt.vl"
+#line 295 "src/frontend/parser/parser_stmt.vl"
         const char* name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 296 "src/frontend/parser_stmt.vl"
+#line 296 "src/frontend/parser/parser_stmt.vl"
         const char* type_name = "";
-#line 297 "src/frontend/parser_stmt.vl"
+#line 297 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 298 "src/frontend/parser_stmt.vl"
+#line 298 "src/frontend/parser/parser_stmt.vl"
             type_name = parse_type_annotation(p);
         }
-#line 300 "src/frontend/parser_stmt.vl"
+#line 300 "src/frontend/parser/parser_stmt.vl"
         ExprNode* val = NULL;
-#line 301 "src/frontend/parser_stmt.vl"
+#line 301 "src/frontend/parser/parser_stmt.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 302 "src/frontend/parser_stmt.vl"
+#line 302 "src/frontend/parser/parser_stmt.vl"
             val = parse_expression(p);
         }
-#line 304 "src/frontend/parser_stmt.vl"
+#line 304 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 305 "src/frontend/parser_stmt.vl"
+#line 305 "src/frontend/parser/parser_stmt.vl"
         return make_var_decl_stmt(name, type_name, val, false, let_tok.line, let_tok.col);
     }
-#line 309 "src/frontend/parser_stmt.vl"
+#line 309 "src/frontend/parser/parser_stmt.vl"
     if (is_contextual_ident_tok(parser_peek(p, 0).kind)) {
-#line 310 "src/frontend/parser_stmt.vl"
+#line 310 "src/frontend/parser/parser_stmt.vl"
         Token next_tok = parser_peek(p, 1);
-#line 311 "src/frontend/parser_stmt.vl"
+#line 311 "src/frontend/parser/parser_stmt.vl"
         if ((next_tok.kind == TOK_COLON)) {
-#line 312 "src/frontend/parser_stmt.vl"
+#line 312 "src/frontend/parser/parser_stmt.vl"
             Token name_tok = parser_advance(p);
-#line 313 "src/frontend/parser_stmt.vl"
+#line 313 "src/frontend/parser/parser_stmt.vl"
             parser_advance(p);
-#line 314 "src/frontend/parser_stmt.vl"
+#line 314 "src/frontend/parser/parser_stmt.vl"
             const char* type_name = parse_type_annotation(p);
-#line 315 "src/frontend/parser_stmt.vl"
+#line 315 "src/frontend/parser/parser_stmt.vl"
             ExprNode* val = NULL;
-#line 316 "src/frontend/parser_stmt.vl"
+#line 316 "src/frontend/parser/parser_stmt.vl"
             if (parser_match(p, TOK_ASSIGN)) {
-#line 317 "src/frontend/parser_stmt.vl"
+#line 317 "src/frontend/parser/parser_stmt.vl"
                 val = parse_expression(p);
             }
-#line 319 "src/frontend/parser_stmt.vl"
+#line 319 "src/frontend/parser/parser_stmt.vl"
             parser_skip_newlines(p);
-#line 320 "src/frontend/parser_stmt.vl"
+#line 320 "src/frontend/parser/parser_stmt.vl"
             return make_var_decl_stmt(copy_slice_to_string(p->source, name_tok.start, name_tok.length), type_name, val, false, name_tok.line, name_tok.col);
         }
     }
-#line 325 "src/frontend/parser_stmt.vl"
+#line 325 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_IF)) {
-#line 326 "src/frontend/parser_stmt.vl"
+#line 326 "src/frontend/parser/parser_stmt.vl"
         return parse_if_stmt(p);
     }
-#line 328 "src/frontend/parser_stmt.vl"
+#line 328 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_WHEN)) {
-#line 329 "src/frontend/parser_stmt.vl"
+#line 329 "src/frontend/parser/parser_stmt.vl"
         return parse_when_stmt(p);
     }
-#line 331 "src/frontend/parser_stmt.vl"
+#line 331 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_LOOP)) {
-#line 332 "src/frontend/parser_stmt.vl"
+#line 332 "src/frontend/parser/parser_stmt.vl"
         return parse_loop_stmt(p);
     }
-#line 334 "src/frontend/parser_stmt.vl"
+#line 334 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_ON)) {
-#line 335 "src/frontend/parser_stmt.vl"
+#line 335 "src/frontend/parser/parser_stmt.vl"
         return parse_on_stmt(p);
     }
-#line 339 "src/frontend/parser_stmt.vl"
+#line 339 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_RETURN)) {
-#line 340 "src/frontend/parser_stmt.vl"
+#line 340 "src/frontend/parser/parser_stmt.vl"
         Token ret_tok = parser_advance(p);
-#line 341 "src/frontend/parser_stmt.vl"
+#line 341 "src/frontend/parser/parser_stmt.vl"
         ExprNode* val = NULL;
-#line 342 "src/frontend/parser_stmt.vl"
+#line 342 "src/frontend/parser/parser_stmt.vl"
         if (((((!parser_check(p, TOK_NEWLINE)) && (!parser_check(p, TOK_SEMICOLON))) && (!parser_check(p, TOK_RBRACE))) && (!parser_check(p, TOK_EOF)))) {
-#line 343 "src/frontend/parser_stmt.vl"
+#line 343 "src/frontend/parser/parser_stmt.vl"
             val = parse_expression(p);
         }
-#line 345 "src/frontend/parser_stmt.vl"
+#line 345 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 346 "src/frontend/parser_stmt.vl"
+#line 346 "src/frontend/parser/parser_stmt.vl"
         return make_return_stmt(val, ret_tok.line, ret_tok.col);
     }
-#line 350 "src/frontend/parser_stmt.vl"
+#line 350 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_FAIL)) {
-#line 351 "src/frontend/parser_stmt.vl"
+#line 351 "src/frontend/parser/parser_stmt.vl"
         Token fail_tok = parser_advance(p);
-#line 352 "src/frontend/parser_stmt.vl"
+#line 352 "src/frontend/parser/parser_stmt.vl"
         ExprNode* val = parse_expression(p);
-#line 353 "src/frontend/parser_stmt.vl"
+#line 353 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 354 "src/frontend/parser_stmt.vl"
+#line 354 "src/frontend/parser/parser_stmt.vl"
         return make_fail_stmt(val, fail_tok.line, fail_tok.col);
     }
-#line 358 "src/frontend/parser_stmt.vl"
+#line 358 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_BREAK)) {
-#line 359 "src/frontend/parser_stmt.vl"
+#line 359 "src/frontend/parser/parser_stmt.vl"
         Token tok = parser_advance(p);
-#line 360 "src/frontend/parser_stmt.vl"
+#line 360 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 361 "src/frontend/parser_stmt.vl"
+#line 361 "src/frontend/parser/parser_stmt.vl"
         return make_break_stmt(tok.line, tok.col);
     }
-#line 365 "src/frontend/parser_stmt.vl"
+#line 365 "src/frontend/parser/parser_stmt.vl"
     if (parser_check(p, TOK_CONTINUE)) {
-#line 366 "src/frontend/parser_stmt.vl"
+#line 366 "src/frontend/parser/parser_stmt.vl"
         Token tok = parser_advance(p);
-#line 367 "src/frontend/parser_stmt.vl"
+#line 367 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 368 "src/frontend/parser_stmt.vl"
+#line 368 "src/frontend/parser/parser_stmt.vl"
         return make_continue_stmt(tok.line, tok.col);
     }
-#line 372 "src/frontend/parser_stmt.vl"
+#line 372 "src/frontend/parser/parser_stmt.vl"
     ExprNode* expr = parse_expression(p);
-#line 373 "src/frontend/parser_stmt.vl"
+#line 373 "src/frontend/parser/parser_stmt.vl"
     if ((expr == NULL)) {
-#line 374 "src/frontend/parser_stmt.vl"
+#line 374 "src/frontend/parser/parser_stmt.vl"
         return NULL;
     }
-#line 377 "src/frontend/parser_stmt.vl"
+#line 377 "src/frontend/parser/parser_stmt.vl"
     Token cur = parser_peek(p, 0);
-#line 378 "src/frontend/parser_stmt.vl"
+#line 378 "src/frontend/parser/parser_stmt.vl"
     if (((((((((((cur.kind == TOK_ASSIGN) || (cur.kind == TOK_PLUS_ASSIGN)) || (cur.kind == TOK_MINUS_ASSIGN)) || (cur.kind == TOK_STAR_ASSIGN)) || (cur.kind == TOK_SLASH_ASSIGN)) || (cur.kind == TOK_AMP_ASSIGN)) || (cur.kind == TOK_PIPE_ASSIGN)) || (cur.kind == TOK_CARET_ASSIGN)) || (cur.kind == TOK_SHL_ASSIGN)) || (cur.kind == TOK_SHR_ASSIGN))) {
-#line 379 "src/frontend/parser_stmt.vl"
+#line 379 "src/frontend/parser/parser_stmt.vl"
         parser_advance(p);
-#line 380 "src/frontend/parser_stmt.vl"
+#line 380 "src/frontend/parser/parser_stmt.vl"
         ExprNode* val = parse_expression(p);
-#line 381 "src/frontend/parser_stmt.vl"
+#line 381 "src/frontend/parser/parser_stmt.vl"
         parser_skip_newlines(p);
-#line 382 "src/frontend/parser_stmt.vl"
+#line 382 "src/frontend/parser/parser_stmt.vl"
         return make_assign_stmt(expr, cur.kind, val, expr->line, expr->col);
     }
-#line 385 "src/frontend/parser_stmt.vl"
+#line 385 "src/frontend/parser/parser_stmt.vl"
     parser_skip_newlines(p);
-#line 386 "src/frontend/parser_stmt.vl"
+#line 386 "src/frontend/parser/parser_stmt.vl"
     return make_expr_stmt(expr, expr->line, expr->col);
 }
 
-#line 18 "src/frontend/parser_lit.vl"
+#line 18 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_lit_bracket_list(Parser* p) {
-#line 19 "src/frontend/parser_lit.vl"
+#line 19 "src/frontend/parser/parser_lit.vl"
     ExprNode* first = NULL;
-#line 20 "src/frontend/parser_lit.vl"
+#line 20 "src/frontend/parser/parser_lit.vl"
     ExprNode* last = NULL;
-#line 21 "src/frontend/parser_lit.vl"
+#line 21 "src/frontend/parser/parser_lit.vl"
     size_t count = 0;
-#line 22 "src/frontend/parser_lit.vl"
+#line 22 "src/frontend/parser/parser_lit.vl"
     if ((!parser_check(p, TOK_RBRACKET))) {
-#line 23 "src/frontend/parser_lit.vl"
+#line 23 "src/frontend/parser/parser_lit.vl"
         bool more = true;
-#line 24 "src/frontend/parser_lit.vl"
+#line 24 "src/frontend/parser/parser_lit.vl"
         for (int32_t it = 0; (more); it++) {
-#line 25 "src/frontend/parser_lit.vl"
+#line 25 "src/frontend/parser/parser_lit.vl"
             ExprNode* e = parse_expression(p);
-#line 26 "src/frontend/parser_lit.vl"
+#line 26 "src/frontend/parser/parser_lit.vl"
             if ((e != NULL)) {
-#line 27 "src/frontend/parser_lit.vl"
+#line 27 "src/frontend/parser/parser_lit.vl"
                 if ((first == NULL)) {
-#line 28 "src/frontend/parser_lit.vl"
+#line 28 "src/frontend/parser/parser_lit.vl"
                     first = e;
-#line 29 "src/frontend/parser_lit.vl"
+#line 29 "src/frontend/parser/parser_lit.vl"
                     last = e;
                 } else {
-#line 31 "src/frontend/parser_lit.vl"
+#line 31 "src/frontend/parser/parser_lit.vl"
                     last->next = e;
-#line 32 "src/frontend/parser_lit.vl"
+#line 32 "src/frontend/parser/parser_lit.vl"
                     last = e;
                 }
-#line 34 "src/frontend/parser_lit.vl"
+#line 34 "src/frontend/parser/parser_lit.vl"
                 count += 1;
             }
-#line 36 "src/frontend/parser_lit.vl"
+#line 36 "src/frontend/parser/parser_lit.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 37 "src/frontend/parser_lit.vl"
+#line 37 "src/frontend/parser/parser_lit.vl"
                 more = false;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -21193,21 +21193,21 @@ ExprNode* parse_lit_bracket_list(Parser* p) {
         __loop_break_184: ;
 #endif
     }
-#line 41 "src/frontend/parser_lit.vl"
+#line 41 "src/frontend/parser/parser_lit.vl"
     return first;
 }
 
-#line 46 "src/frontend/parser_lit.vl"
+#line 46 "src/frontend/parser/parser_lit.vl"
 size_t lit_chain_count(ExprNode* first) {
-#line 47 "src/frontend/parser_lit.vl"
+#line 47 "src/frontend/parser/parser_lit.vl"
     size_t n = 0;
-#line 48 "src/frontend/parser_lit.vl"
+#line 48 "src/frontend/parser/parser_lit.vl"
     ExprNode* cur = first;
-#line 49 "src/frontend/parser_lit.vl"
+#line 49 "src/frontend/parser/parser_lit.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 50 "src/frontend/parser_lit.vl"
+#line 50 "src/frontend/parser/parser_lit.vl"
         n += 1;
-#line 51 "src/frontend/parser_lit.vl"
+#line 51 "src/frontend/parser/parser_lit.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_185: __attribute__((unused));
@@ -21220,114 +21220,114 @@ size_t lit_chain_count(ExprNode* first) {
 #else
     __loop_break_185: ;
 #endif
-#line 53 "src/frontend/parser_lit.vl"
+#line 53 "src/frontend/parser/parser_lit.vl"
     return n;
 }
 
-#line 58 "src/frontend/parser_lit.vl"
+#line 58 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_ring_literal(Parser* p) {
-#line 59 "src/frontend/parser_lit.vl"
+#line 59 "src/frontend/parser/parser_lit.vl"
     Token ring_tok = parser_advance(p);
-#line 60 "src/frontend/parser_lit.vl"
+#line 60 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_LBRACKET, "Expected '[' after 'ring' (ring literal: ring[1, 2, 3])");
-#line 61 "src/frontend/parser_lit.vl"
+#line 61 "src/frontend/parser/parser_lit.vl"
     ExprNode* first = parse_lit_bracket_list(p);
-#line 62 "src/frontend/parser_lit.vl"
+#line 62 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_RBRACKET, "Expected ']' at end of ring literal");
-#line 63 "src/frontend/parser_lit.vl"
+#line 63 "src/frontend/parser/parser_lit.vl"
     return make_ring_lit_expr(first, lit_chain_count(first), ring_tok.line, ring_tok.col);
 }
 
-#line 68 "src/frontend/parser_lit.vl"
+#line 68 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_bitset_literal(Parser* p) {
-#line 69 "src/frontend/parser_lit.vl"
+#line 69 "src/frontend/parser/parser_lit.vl"
     Token bs_tok = parser_advance(p);
-#line 70 "src/frontend/parser_lit.vl"
+#line 70 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_LBRACKET, "Expected '[' after 'bitset' (bitset literal: bitset[1, 9])");
-#line 71 "src/frontend/parser_lit.vl"
+#line 71 "src/frontend/parser/parser_lit.vl"
     ExprNode* first = parse_lit_bracket_list(p);
-#line 72 "src/frontend/parser_lit.vl"
+#line 72 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_RBRACKET, "Expected ']' at end of bitset literal");
-#line 73 "src/frontend/parser_lit.vl"
+#line 73 "src/frontend/parser/parser_lit.vl"
     return make_bitset_lit_expr(first, lit_chain_count(first), bs_tok.line, bs_tok.col);
 }
 
-#line 77 "src/frontend/parser_lit.vl"
+#line 77 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_coll9_literal(Parser* p) {
-#line 78 "src/frontend/parser_lit.vl"
+#line 78 "src/frontend/parser/parser_lit.vl"
     if (parser_check(p, TOK_RING)) {
-#line 78 "src/frontend/parser_lit.vl"
+#line 78 "src/frontend/parser/parser_lit.vl"
         return parse_ring_literal(p);
     }
-#line 79 "src/frontend/parser_lit.vl"
+#line 79 "src/frontend/parser/parser_lit.vl"
     return parse_bitset_literal(p);
 }
 
-#line 83 "src/frontend/parser_lit.vl"
+#line 83 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_heap_literal(Parser* p) {
-#line 84 "src/frontend/parser_lit.vl"
+#line 84 "src/frontend/parser/parser_lit.vl"
     parser_advance(p);
-#line 85 "src/frontend/parser_lit.vl"
+#line 85 "src/frontend/parser/parser_lit.vl"
     if (parser_match(p, TOK_MAP)) {
-#line 86 "src/frontend/parser_lit.vl"
+#line 86 "src/frontend/parser/parser_lit.vl"
         Token map_tok = parser_previous(p);
-#line 87 "src/frontend/parser_lit.vl"
+#line 87 "src/frontend/parser/parser_lit.vl"
         parser_consume(p, TOK_LBRACKET, "Expected '[' after 'heap map' (heap map literal: heap map[1: \"a\", 2: \"b\"])");
-#line 88 "src/frontend/parser_lit.vl"
+#line 88 "src/frontend/parser/parser_lit.vl"
         ExprNode* first_elem = NULL;
-#line 89 "src/frontend/parser_lit.vl"
+#line 89 "src/frontend/parser/parser_lit.vl"
         ExprNode* last_elem = NULL;
-#line 90 "src/frontend/parser_lit.vl"
+#line 90 "src/frontend/parser/parser_lit.vl"
         size_t elem_count = 0;
-#line 91 "src/frontend/parser_lit.vl"
+#line 91 "src/frontend/parser/parser_lit.vl"
         if ((!parser_check(p, TOK_RBRACKET))) {
-#line 92 "src/frontend/parser_lit.vl"
+#line 92 "src/frontend/parser/parser_lit.vl"
             bool more_pairs = true;
-#line 93 "src/frontend/parser_lit.vl"
+#line 93 "src/frontend/parser/parser_lit.vl"
             for (int32_t it = 0; (more_pairs); it++) {
-#line 94 "src/frontend/parser_lit.vl"
+#line 94 "src/frontend/parser/parser_lit.vl"
                 ExprNode* ka = parse_expression(p);
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                 if ((ka != NULL)) {
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                     if ((first_elem == NULL)) {
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                         first_elem = ka;
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                         last_elem = ka;
                     } else {
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                         last_elem->next = ka;
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                         last_elem = ka;
                     }
-#line 95 "src/frontend/parser_lit.vl"
+#line 95 "src/frontend/parser/parser_lit.vl"
                     elem_count += 1;
                 }
-#line 96 "src/frontend/parser_lit.vl"
+#line 96 "src/frontend/parser/parser_lit.vl"
                 parser_consume(p, TOK_COLON, "Expected ':' between a map key and value (heap map[k: v])");
-#line 97 "src/frontend/parser_lit.vl"
+#line 97 "src/frontend/parser/parser_lit.vl"
                 ExprNode* va = parse_expression(p);
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                 if ((va != NULL)) {
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                     if ((first_elem == NULL)) {
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                         first_elem = va;
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                         last_elem = va;
                     } else {
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                         last_elem->next = va;
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                         last_elem = va;
                     }
-#line 98 "src/frontend/parser_lit.vl"
+#line 98 "src/frontend/parser/parser_lit.vl"
                     elem_count += 1;
                 }
-#line 99 "src/frontend/parser_lit.vl"
+#line 99 "src/frontend/parser/parser_lit.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 99 "src/frontend/parser_lit.vl"
+#line 99 "src/frontend/parser/parser_lit.vl"
                     more_pairs = false;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -21342,55 +21342,55 @@ ExprNode* parse_heap_literal(Parser* p) {
             __loop_break_186: ;
 #endif
         }
-#line 102 "src/frontend/parser_lit.vl"
+#line 102 "src/frontend/parser/parser_lit.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' at end of heap map literal");
-#line 103 "src/frontend/parser_lit.vl"
+#line 103 "src/frontend/parser/parser_lit.vl"
         return make_heap_map_lit_expr(first_elem, (elem_count / 2), map_tok.line, map_tok.col);
     }
-#line 105 "src/frontend/parser_lit.vl"
+#line 105 "src/frontend/parser/parser_lit.vl"
     Token shelf_tok = parser_advance(p);
-#line 106 "src/frontend/parser_lit.vl"
+#line 106 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_LBRACKET, "Expected '[' after 'heap shelf' (heap shelf literal: heap shelf[1, 2])");
-#line 107 "src/frontend/parser_lit.vl"
+#line 107 "src/frontend/parser/parser_lit.vl"
     ExprNode* first = parse_lit_bracket_list(p);
-#line 108 "src/frontend/parser_lit.vl"
+#line 108 "src/frontend/parser/parser_lit.vl"
     parser_consume(p, TOK_RBRACKET, "Expected ']' at end of heap shelf literal");
-#line 109 "src/frontend/parser_lit.vl"
+#line 109 "src/frontend/parser/parser_lit.vl"
     return make_heap_shelf_lit_expr(first, lit_chain_count(first), shelf_tok.line, shelf_tok.col);
 }
 
-#line 112 "src/frontend/parser_lit.vl"
+#line 112 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_heap_shelf_literal(Parser* p) {
-#line 113 "src/frontend/parser_lit.vl"
+#line 113 "src/frontend/parser/parser_lit.vl"
     return parse_heap_literal(p);
 }
 
-#line 117 "src/frontend/parser_lit.vl"
+#line 117 "src/frontend/parser/parser_lit.vl"
 const char* format_c_hex_with_suffix(const char* source, size_t start, size_t len, const char* sfx) {
-#line 118 "src/frontend/parser_lit.vl"
+#line 118 "src/frontend/parser/parser_lit.vl"
     const char* suffix = extract_literal_suffix(source, start, len);
-#line 119 "src/frontend/parser_lit.vl"
+#line 119 "src/frontend/parser/parser_lit.vl"
     size_t digits_len = (len - ((usize)strlen(suffix)));
-#line 120 "src/frontend/parser_lit.vl"
+#line 120 "src/frontend/parser/parser_lit.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((digits_len + 16))));
-#line 121 "src/frontend/parser_lit.vl"
+#line 121 "src/frontend/parser/parser_lit.vl"
     size_t count = 0;
-#line 122 "src/frontend/parser_lit.vl"
+#line 122 "src/frontend/parser/parser_lit.vl"
     size_t i = start;
-#line 123 "src/frontend/parser_lit.vl"
+#line 123 "src/frontend/parser/parser_lit.vl"
     size_t end = (start + digits_len);
-#line 124 "src/frontend/parser_lit.vl"
+#line 124 "src/frontend/parser/parser_lit.vl"
     for (int32_t it = 0; ((i < end)); it++) {
-#line 125 "src/frontend/parser_lit.vl"
+#line 125 "src/frontend/parser/parser_lit.vl"
         uint8_t c = source[i];
-#line 126 "src/frontend/parser_lit.vl"
+#line 126 "src/frontend/parser/parser_lit.vl"
         if (velo_cmp_ne_u_s(c, '_')) {
-#line 127 "src/frontend/parser_lit.vl"
+#line 127 "src/frontend/parser/parser_lit.vl"
             buf[count] = c;
-#line 128 "src/frontend/parser_lit.vl"
+#line 128 "src/frontend/parser/parser_lit.vl"
             count += 1;
         }
-#line 130 "src/frontend/parser_lit.vl"
+#line 130 "src/frontend/parser/parser_lit.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_187: __attribute__((unused));
@@ -21403,19 +21403,19 @@ const char* format_c_hex_with_suffix(const char* source, size_t start, size_t le
 #else
     __loop_break_187: ;
 #endif
-#line 132 "src/frontend/parser_lit.vl"
+#line 132 "src/frontend/parser/parser_lit.vl"
     if ((sfx != NULL)) {
-#line 133 "src/frontend/parser_lit.vl"
+#line 133 "src/frontend/parser/parser_lit.vl"
         size_t j = 0;
-#line 134 "src/frontend/parser_lit.vl"
+#line 134 "src/frontend/parser/parser_lit.vl"
         size_t s_len = ((usize)strlen(sfx));
-#line 135 "src/frontend/parser_lit.vl"
+#line 135 "src/frontend/parser/parser_lit.vl"
         for (int32_t it = 0; ((j < s_len)); it++) {
-#line 136 "src/frontend/parser_lit.vl"
+#line 136 "src/frontend/parser/parser_lit.vl"
             buf[count] = sfx[j];
-#line 137 "src/frontend/parser_lit.vl"
+#line 137 "src/frontend/parser/parser_lit.vl"
             count += 1;
-#line 138 "src/frontend/parser_lit.vl"
+#line 138 "src/frontend/parser/parser_lit.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_188: __attribute__((unused));
@@ -21429,243 +21429,243 @@ const char* format_c_hex_with_suffix(const char* source, size_t start, size_t le
         __loop_break_188: ;
 #endif
     }
-#line 141 "src/frontend/parser_lit.vl"
+#line 141 "src/frontend/parser/parser_lit.vl"
     buf[count] = ((uint8_t)(0));
-#line 142 "src/frontend/parser_lit.vl"
+#line 142 "src/frontend/parser/parser_lit.vl"
     return ((const char*)(buf));
 }
 
-#line 147 "src/frontend/parser_lit.vl"
+#line 147 "src/frontend/parser/parser_lit.vl"
 ExprNode* parse_int_literal_expr(Parser* p) {
-#line 148 "src/frontend/parser_lit.vl"
+#line 148 "src/frontend/parser/parser_lit.vl"
     Token tok = parser_advance(p);
-#line 150 "src/frontend/parser_lit.vl"
+#line 150 "src/frontend/parser/parser_lit.vl"
     if ((velo_cmp_ge_u_s(tok.length, 1) && velo_cmp_eq_u_s(p->source[tok.start], '\''))) {
-#line 151 "src/frontend/parser_lit.vl"
+#line 151 "src/frontend/parser/parser_lit.vl"
         int32_t val = parse_int_from_slice(p->source, tok.start, tok.length);
-#line 152 "src/frontend/parser_lit.vl"
+#line 152 "src/frontend/parser/parser_lit.vl"
         ExprNode* node = make_int_expr(val, tok.line, tok.col);
-#line 153 "src/frontend/parser_lit.vl"
+#line 153 "src/frontend/parser/parser_lit.vl"
         if ((((velo_cmp_ge_u_s(tok.length, 3) && velo_cmp_eq_u_s(p->source[(tok.start + 1)], '\\')) && (velo_cmp_eq_u_s(p->source[(tok.start + 2)], 'u') || velo_cmp_eq_u_s(p->source[(tok.start + 2)], 'x'))) || (val > 127))) {
-#line 154 "src/frontend/parser_lit.vl"
+#line 154 "src/frontend/parser/parser_lit.vl"
             node->str_val = "";
         } else {
-#line 156 "src/frontend/parser_lit.vl"
+#line 156 "src/frontend/parser/parser_lit.vl"
             node->str_val = copy_slice_to_string(p->source, tok.start, tok.length);
         }
-#line 158 "src/frontend/parser_lit.vl"
+#line 158 "src/frontend/parser/parser_lit.vl"
         return node;
     }
-#line 162 "src/frontend/parser_lit.vl"
+#line 162 "src/frontend/parser/parser_lit.vl"
     bool is_hex = false;
-#line 163 "src/frontend/parser_lit.vl"
+#line 163 "src/frontend/parser/parser_lit.vl"
     bool is_bin_or_oct = false;
-#line 164 "src/frontend/parser_lit.vl"
+#line 164 "src/frontend/parser/parser_lit.vl"
     if ((velo_cmp_ge_u_s(tok.length, 2) && velo_cmp_eq_u_s(p->source[tok.start], '0'))) {
-#line 165 "src/frontend/parser_lit.vl"
+#line 165 "src/frontend/parser/parser_lit.vl"
         uint8_t b = p->source[(tok.start + 1)];
-#line 166 "src/frontend/parser_lit.vl"
+#line 166 "src/frontend/parser/parser_lit.vl"
         if ((velo_cmp_eq_u_s(b, 'x') || velo_cmp_eq_u_s(b, 'X'))) {
-#line 167 "src/frontend/parser_lit.vl"
+#line 167 "src/frontend/parser/parser_lit.vl"
             is_hex = true;
         } else
-#line 168 "src/frontend/parser_lit.vl"
+#line 168 "src/frontend/parser/parser_lit.vl"
         if ((((velo_cmp_eq_u_s(b, 'b') || velo_cmp_eq_u_s(b, 'B')) || velo_cmp_eq_u_s(b, 'o')) || velo_cmp_eq_u_s(b, 'O'))) {
-#line 169 "src/frontend/parser_lit.vl"
+#line 169 "src/frontend/parser/parser_lit.vl"
             is_bin_or_oct = true;
         }
     }
-#line 173 "src/frontend/parser_lit.vl"
+#line 173 "src/frontend/parser/parser_lit.vl"
     const char* sfx = extract_literal_suffix(p->source, tok.start, tok.length);
-#line 174 "src/frontend/parser_lit.vl"
+#line 174 "src/frontend/parser/parser_lit.vl"
     if (is_hex) {
-#line 176 "src/frontend/parser_lit.vl"
+#line 176 "src/frontend/parser/parser_lit.vl"
         IntLiteral lit = parse_hex_int_literal(p->source, tok.start, tok.length);
-#line 177 "src/frontend/parser_lit.vl"
+#line 177 "src/frontend/parser/parser_lit.vl"
         if (lit.overflow) {
-#line 178 "src/frontend/parser_lit.vl"
+#line 178 "src/frontend/parser/parser_lit.vl"
             report_parse(p, p->filename, tok.line, tok.col, tok.length, "Hexadecimal literal exceeds 64-bit unsigned maximum (0xFFFFFFFFFFFFFFFF)");
-#line 179 "src/frontend/parser_lit.vl"
+#line 179 "src/frontend/parser/parser_lit.vl"
             p->had_error = true;
-#line 180 "src/frontend/parser_lit.vl"
+#line 180 "src/frontend/parser/parser_lit.vl"
             return make_int_expr(0, tok.line, tok.col);
         }
-#line 183 "src/frontend/parser_lit.vl"
+#line 183 "src/frontend/parser/parser_lit.vl"
         int32_t i32_val = 0;
-#line 184 "src/frontend/parser_lit.vl"
+#line 184 "src/frontend/parser/parser_lit.vl"
         int_lit_to_i32_checked(lit, (&(i32_val)));
-#line 185 "src/frontend/parser_lit.vl"
+#line 185 "src/frontend/parser/parser_lit.vl"
         ExprNode* node = make_int_expr(i32_val, tok.line, tok.col);
-#line 187 "src/frontend/parser_lit.vl"
+#line 187 "src/frontend/parser/parser_lit.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(sfx)), 0)) {
-#line 188 "src/frontend/parser_lit.vl"
+#line 188 "src/frontend/parser/parser_lit.vl"
             node->type_name = sfx;
-#line 189 "src/frontend/parser_lit.vl"
+#line 189 "src/frontend/parser/parser_lit.vl"
             node->str_val = format_c_number_literal(p->source, tok.start, tok.length, false);
         } else {
-#line 191 "src/frontend/parser_lit.vl"
+#line 191 "src/frontend/parser/parser_lit.vl"
             if ((lit.val > 0x7FFFFFFFFFFFFFFFULL)) {
-#line 192 "src/frontend/parser_lit.vl"
+#line 192 "src/frontend/parser/parser_lit.vl"
                 node->str_val = format_c_hex_with_suffix(p->source, tok.start, tok.length, "ULL");
             } else
-#line 193 "src/frontend/parser_lit.vl"
+#line 193 "src/frontend/parser/parser_lit.vl"
             if ((lit.val > 2147483647ULL)) {
-#line 194 "src/frontend/parser_lit.vl"
+#line 194 "src/frontend/parser/parser_lit.vl"
                 node->str_val = format_c_hex_with_suffix(p->source, tok.start, tok.length, "LL");
             } else {
-#line 196 "src/frontend/parser_lit.vl"
+#line 196 "src/frontend/parser/parser_lit.vl"
                 node->str_val = format_c_number_literal(p->source, tok.start, tok.length, false);
             }
         }
-#line 199 "src/frontend/parser_lit.vl"
+#line 199 "src/frontend/parser/parser_lit.vl"
         return node;
     }
-#line 202 "src/frontend/parser_lit.vl"
+#line 202 "src/frontend/parser/parser_lit.vl"
     if (is_bin_or_oct) {
-#line 204 "src/frontend/parser_lit.vl"
+#line 204 "src/frontend/parser/parser_lit.vl"
         bool is_bin = (velo_cmp_eq_u_s(p->source[(tok.start + 1)], 'b') || velo_cmp_eq_u_s(p->source[(tok.start + 1)], 'B'));
-#line 205 "src/frontend/parser_lit.vl"
+#line 205 "src/frontend/parser/parser_lit.vl"
         IntLiteral lit = make_int_literal_overflow(2, false);
-#line 206 "src/frontend/parser_lit.vl"
+#line 206 "src/frontend/parser/parser_lit.vl"
         if (is_bin) {
-#line 207 "src/frontend/parser_lit.vl"
+#line 207 "src/frontend/parser/parser_lit.vl"
             lit = parse_bin_int_literal(p->source, tok.start, tok.length);
         } else {
-#line 209 "src/frontend/parser_lit.vl"
+#line 209 "src/frontend/parser/parser_lit.vl"
             lit = parse_oct_int_literal(p->source, tok.start, tok.length);
         }
-#line 211 "src/frontend/parser_lit.vl"
+#line 211 "src/frontend/parser/parser_lit.vl"
         if (lit.overflow) {
-#line 212 "src/frontend/parser_lit.vl"
+#line 212 "src/frontend/parser/parser_lit.vl"
             if (is_bin) {
-#line 213 "src/frontend/parser_lit.vl"
+#line 213 "src/frontend/parser/parser_lit.vl"
                 report_parse(p, p->filename, tok.line, tok.col, tok.length, "Binary literal exceeds 64-bit unsigned maximum or contains invalid digits (overflow)");
             } else {
-#line 215 "src/frontend/parser_lit.vl"
+#line 215 "src/frontend/parser/parser_lit.vl"
                 report_parse(p, p->filename, tok.line, tok.col, tok.length, "Octal literal exceeds 64-bit unsigned maximum or contains invalid digits (overflow)");
             }
-#line 217 "src/frontend/parser_lit.vl"
+#line 217 "src/frontend/parser/parser_lit.vl"
             p->had_error = true;
-#line 218 "src/frontend/parser_lit.vl"
+#line 218 "src/frontend/parser/parser_lit.vl"
             return make_int_expr(0, tok.line, tok.col);
         }
-#line 221 "src/frontend/parser_lit.vl"
+#line 221 "src/frontend/parser/parser_lit.vl"
         int32_t i32_val = 0;
-#line 222 "src/frontend/parser_lit.vl"
+#line 222 "src/frontend/parser/parser_lit.vl"
         int_lit_to_i32_checked(lit, (&(i32_val)));
-#line 223 "src/frontend/parser_lit.vl"
+#line 223 "src/frontend/parser/parser_lit.vl"
         ExprNode* node = make_int_expr(i32_val, tok.line, tok.col);
-#line 225 "src/frontend/parser_lit.vl"
+#line 225 "src/frontend/parser/parser_lit.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(sfx)), 0)) {
-#line 226 "src/frontend/parser_lit.vl"
+#line 226 "src/frontend/parser/parser_lit.vl"
             node->type_name = sfx;
-#line 227 "src/frontend/parser_lit.vl"
+#line 227 "src/frontend/parser/parser_lit.vl"
             node->str_val = format_c_number_literal(p->source, tok.start, tok.length, false);
         } else {
-#line 229 "src/frontend/parser_lit.vl"
+#line 229 "src/frontend/parser/parser_lit.vl"
             if ((lit.val > 9223372036854775807ULL)) {
-#line 230 "src/frontend/parser_lit.vl"
+#line 230 "src/frontend/parser/parser_lit.vl"
                 node->str_val = u64_to_decimal_string(lit.val, "ULL");
             } else
-#line 231 "src/frontend/parser_lit.vl"
+#line 231 "src/frontend/parser/parser_lit.vl"
             if ((lit.val > 2147483647ULL)) {
-#line 232 "src/frontend/parser_lit.vl"
+#line 232 "src/frontend/parser/parser_lit.vl"
                 node->str_val = u64_to_decimal_string(lit.val, "LL");
             } else {
-#line 234 "src/frontend/parser_lit.vl"
+#line 234 "src/frontend/parser/parser_lit.vl"
                 node->str_val = u64_to_decimal_string(lit.val, "");
             }
         }
-#line 237 "src/frontend/parser_lit.vl"
+#line 237 "src/frontend/parser/parser_lit.vl"
         return node;
     }
-#line 241 "src/frontend/parser_lit.vl"
+#line 241 "src/frontend/parser/parser_lit.vl"
     IntLiteral lit = parse_decimal_int_literal(p->source, tok.start, tok.length);
-#line 242 "src/frontend/parser_lit.vl"
+#line 242 "src/frontend/parser/parser_lit.vl"
     if (lit.overflow) {
-#line 243 "src/frontend/parser_lit.vl"
+#line 243 "src/frontend/parser/parser_lit.vl"
         report_parse(p, p->filename, tok.line, tok.col, tok.length, "Integer literal exceeds 64-bit unsigned maximum (18446744073709551615)");
-#line 244 "src/frontend/parser_lit.vl"
+#line 244 "src/frontend/parser/parser_lit.vl"
         p->had_error = true;
-#line 245 "src/frontend/parser_lit.vl"
+#line 245 "src/frontend/parser/parser_lit.vl"
         return make_int_expr(0, tok.line, tok.col);
     }
-#line 248 "src/frontend/parser_lit.vl"
+#line 248 "src/frontend/parser/parser_lit.vl"
     int32_t i32_val = 0;
-#line 249 "src/frontend/parser_lit.vl"
+#line 249 "src/frontend/parser/parser_lit.vl"
     int_lit_to_i32_checked(lit, (&(i32_val)));
-#line 250 "src/frontend/parser_lit.vl"
+#line 250 "src/frontend/parser/parser_lit.vl"
     ExprNode* node = make_int_expr(i32_val, tok.line, tok.col);
-#line 252 "src/frontend/parser_lit.vl"
+#line 252 "src/frontend/parser/parser_lit.vl"
     if (velo_cmp_gt_u_s(((usize)strlen(sfx)), 0)) {
-#line 253 "src/frontend/parser_lit.vl"
+#line 253 "src/frontend/parser/parser_lit.vl"
         node->type_name = sfx;
-#line 254 "src/frontend/parser_lit.vl"
+#line 254 "src/frontend/parser/parser_lit.vl"
         node->str_val = format_c_number_literal(p->source, tok.start, tok.length, false);
     } else {
-#line 256 "src/frontend/parser_lit.vl"
+#line 256 "src/frontend/parser/parser_lit.vl"
         if ((lit.val > 9223372036854775807ULL)) {
-#line 257 "src/frontend/parser_lit.vl"
+#line 257 "src/frontend/parser/parser_lit.vl"
             node->str_val = u64_to_decimal_string(lit.val, "ULL");
         } else
-#line 258 "src/frontend/parser_lit.vl"
+#line 258 "src/frontend/parser/parser_lit.vl"
         if ((lit.val > 2147483647ULL)) {
-#line 259 "src/frontend/parser_lit.vl"
+#line 259 "src/frontend/parser/parser_lit.vl"
             node->str_val = u64_to_decimal_string(lit.val, "LL");
         } else {
-#line 261 "src/frontend/parser_lit.vl"
+#line 261 "src/frontend/parser/parser_lit.vl"
             node->str_val = format_c_number_literal(p->source, tok.start, tok.length, false);
         }
     }
-#line 264 "src/frontend/parser_lit.vl"
+#line 264 "src/frontend/parser/parser_lit.vl"
     return node;
 }
 
-#line 15 "src/frontend/parser_primary.vl"
+#line 15 "src/frontend/parser/parser_primary.vl"
 ExprNode* parse_anon_act(Parser* p) {
-#line 16 "src/frontend/parser_primary.vl"
+#line 16 "src/frontend/parser/parser_primary.vl"
     Token act_tok = parser_consume(p, TOK_ACT, "Expected 'act'");
-#line 17 "src/frontend/parser_primary.vl"
+#line 17 "src/frontend/parser/parser_primary.vl"
     parser_consume(p, TOK_LPAREN, "Expected '(' after 'act'");
-#line 18 "src/frontend/parser_primary.vl"
+#line 18 "src/frontend/parser/parser_primary.vl"
     ParamNode* first_param = NULL;
-#line 19 "src/frontend/parser_primary.vl"
+#line 19 "src/frontend/parser/parser_primary.vl"
     ParamNode* last_param = NULL;
-#line 20 "src/frontend/parser_primary.vl"
+#line 20 "src/frontend/parser/parser_primary.vl"
     size_t count = 0;
-#line 21 "src/frontend/parser_primary.vl"
+#line 21 "src/frontend/parser/parser_primary.vl"
     if ((!parser_check(p, TOK_RPAREN))) {
-#line 22 "src/frontend/parser_primary.vl"
+#line 22 "src/frontend/parser/parser_primary.vl"
         bool more_params = true;
-#line 23 "src/frontend/parser_primary.vl"
+#line 23 "src/frontend/parser/parser_primary.vl"
         for (int32_t it = 0; (more_params); it++) {
-#line 24 "src/frontend/parser_primary.vl"
+#line 24 "src/frontend/parser/parser_primary.vl"
             Token pname_tok = parser_consume_ident(p, "Expected parameter name");
-#line 25 "src/frontend/parser_primary.vl"
+#line 25 "src/frontend/parser/parser_primary.vl"
             const char* pname = copy_slice_to_string(p->source, pname_tok.start, pname_tok.length);
-#line 26 "src/frontend/parser_primary.vl"
+#line 26 "src/frontend/parser/parser_primary.vl"
             parser_consume(p, TOK_COLON, "Expected ':' after parameter name");
-#line 27 "src/frontend/parser_primary.vl"
+#line 27 "src/frontend/parser/parser_primary.vl"
             const char* ptype = parse_type_annotation(p);
-#line 28 "src/frontend/parser_primary.vl"
+#line 28 "src/frontend/parser/parser_primary.vl"
             ParamNode* pnode = make_param_node(pname, ptype, pname_tok.line, pname_tok.col);
-#line 29 "src/frontend/parser_primary.vl"
+#line 29 "src/frontend/parser/parser_primary.vl"
             if ((first_param == NULL)) {
-#line 30 "src/frontend/parser_primary.vl"
+#line 30 "src/frontend/parser/parser_primary.vl"
                 first_param = pnode;
-#line 31 "src/frontend/parser_primary.vl"
+#line 31 "src/frontend/parser/parser_primary.vl"
                 last_param = pnode;
             } else {
-#line 33 "src/frontend/parser_primary.vl"
+#line 33 "src/frontend/parser/parser_primary.vl"
                 last_param->next = pnode;
-#line 34 "src/frontend/parser_primary.vl"
+#line 34 "src/frontend/parser/parser_primary.vl"
                 last_param = pnode;
             }
-#line 36 "src/frontend/parser_primary.vl"
+#line 36 "src/frontend/parser/parser_primary.vl"
             count += 1;
-#line 37 "src/frontend/parser_primary.vl"
+#line 37 "src/frontend/parser/parser_primary.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 38 "src/frontend/parser_primary.vl"
+#line 38 "src/frontend/parser/parser_primary.vl"
                 more_params = false;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -21680,154 +21680,154 @@ ExprNode* parse_anon_act(Parser* p) {
         __loop_break_189: ;
 #endif
     }
-#line 42 "src/frontend/parser_primary.vl"
+#line 42 "src/frontend/parser/parser_primary.vl"
     parser_consume(p, TOK_RPAREN, "Expected ')' after parameters");
-#line 43 "src/frontend/parser_primary.vl"
+#line 43 "src/frontend/parser/parser_primary.vl"
     const char* ret_type = "void";
-#line 44 "src/frontend/parser_primary.vl"
+#line 44 "src/frontend/parser/parser_primary.vl"
     bool has_ret = false;
-#line 45 "src/frontend/parser_primary.vl"
+#line 45 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_ARROW)) {
-#line 46 "src/frontend/parser_primary.vl"
+#line 46 "src/frontend/parser/parser_primary.vl"
         ret_type = parse_type_annotation(p);
-#line 47 "src/frontend/parser_primary.vl"
+#line 47 "src/frontend/parser/parser_primary.vl"
         has_ret = true;
     }
-#line 50 "src/frontend/parser_primary.vl"
+#line 50 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 51 "src/frontend/parser_primary.vl"
+#line 51 "src/frontend/parser/parser_primary.vl"
     StmtNode* body = NULL;
-#line 52 "src/frontend/parser_primary.vl"
+#line 52 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_FAT_ARROW)) {
-#line 53 "src/frontend/parser_primary.vl"
+#line 53 "src/frontend/parser/parser_primary.vl"
         parser_skip_newlines(p);
-#line 54 "src/frontend/parser_primary.vl"
+#line 54 "src/frontend/parser/parser_primary.vl"
         ExprNode* expr = parse_expression(p);
-#line 55 "src/frontend/parser_primary.vl"
+#line 55 "src/frontend/parser/parser_primary.vl"
         StmtNode* ret_stmt = make_return_stmt(expr, expr->line, expr->col);
-#line 56 "src/frontend/parser_primary.vl"
+#line 56 "src/frontend/parser/parser_primary.vl"
         body = make_block_stmt(ret_stmt, ((size_t)(1)), expr->line, expr->col);
-#line 57 "src/frontend/parser_primary.vl"
+#line 57 "src/frontend/parser/parser_primary.vl"
         if ((!has_ret)) {
-#line 58 "src/frontend/parser_primary.vl"
+#line 58 "src/frontend/parser/parser_primary.vl"
             ret_type = "auto";
         }
     } else {
-#line 61 "src/frontend/parser_primary.vl"
+#line 61 "src/frontend/parser/parser_primary.vl"
         body = parse_block(p);
     }
-#line 63 "src/frontend/parser_primary.vl"
+#line 63 "src/frontend/parser/parser_primary.vl"
     const char* anon_name = parser_next_anon_name(p);
-#line 64 "src/frontend/parser_primary.vl"
+#line 64 "src/frontend/parser/parser_primary.vl"
     StmtNode* func_node = make_function_decl(anon_name, first_param, count, ret_type, body, act_tok.line, act_tok.col);
-#line 65 "src/frontend/parser_primary.vl"
+#line 65 "src/frontend/parser/parser_primary.vl"
     parser_add_anon_decl(p, func_node);
-#line 66 "src/frontend/parser_primary.vl"
+#line 66 "src/frontend/parser/parser_primary.vl"
     ExprNode* id_expr = make_ident_expr(anon_name, act_tok.line, act_tok.col);
-#line 67 "src/frontend/parser_primary.vl"
+#line 67 "src/frontend/parser/parser_primary.vl"
     id_expr->body_stmt = ((void*)(func_node));
-#line 68 "src/frontend/parser_primary.vl"
+#line 68 "src/frontend/parser/parser_primary.vl"
     return id_expr;
 }
 
-#line 72 "src/frontend/parser_primary.vl"
+#line 72 "src/frontend/parser/parser_primary.vl"
 ExprNode* parse_if_expr(Parser* p) {
-#line 73 "src/frontend/parser_primary.vl"
+#line 73 "src/frontend/parser/parser_primary.vl"
     Token if_tok = parser_consume(p, TOK_IF, "Expected 'if'");
-#line 74 "src/frontend/parser_primary.vl"
+#line 74 "src/frontend/parser/parser_primary.vl"
     ExprNode* cond = parse_expression(p);
-#line 75 "src/frontend/parser_primary.vl"
+#line 75 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 76 "src/frontend/parser_primary.vl"
+#line 76 "src/frontend/parser/parser_primary.vl"
     parser_consume(p, TOK_LBRACE, "Expected '{' after if condition");
-#line 77 "src/frontend/parser_primary.vl"
+#line 77 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 78 "src/frontend/parser_primary.vl"
+#line 78 "src/frontend/parser/parser_primary.vl"
     ExprNode* then_expr = parse_expression(p);
-#line 79 "src/frontend/parser_primary.vl"
+#line 79 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 80 "src/frontend/parser_primary.vl"
+#line 80 "src/frontend/parser/parser_primary.vl"
     parser_match(p, TOK_SEMICOLON);
-#line 81 "src/frontend/parser_primary.vl"
+#line 81 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 82 "src/frontend/parser_primary.vl"
+#line 82 "src/frontend/parser/parser_primary.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' after then expression");
-#line 83 "src/frontend/parser_primary.vl"
+#line 83 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 84 "src/frontend/parser_primary.vl"
+#line 84 "src/frontend/parser/parser_primary.vl"
     parser_consume(p, TOK_ELSE, "Expected 'else' in if-expression");
-#line 85 "src/frontend/parser_primary.vl"
+#line 85 "src/frontend/parser/parser_primary.vl"
     parser_skip_newlines(p);
-#line 86 "src/frontend/parser_primary.vl"
+#line 86 "src/frontend/parser/parser_primary.vl"
     ExprNode* else_expr = NULL;
-#line 87 "src/frontend/parser_primary.vl"
+#line 87 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_IF)) {
-#line 88 "src/frontend/parser_primary.vl"
+#line 88 "src/frontend/parser/parser_primary.vl"
         else_expr = parse_if_expr(p);
     } else {
-#line 90 "src/frontend/parser_primary.vl"
+#line 90 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_LBRACE, "Expected '{' after 'else'");
-#line 91 "src/frontend/parser_primary.vl"
+#line 91 "src/frontend/parser/parser_primary.vl"
         parser_skip_newlines(p);
-#line 92 "src/frontend/parser_primary.vl"
+#line 92 "src/frontend/parser/parser_primary.vl"
         else_expr = parse_expression(p);
-#line 93 "src/frontend/parser_primary.vl"
+#line 93 "src/frontend/parser/parser_primary.vl"
         parser_skip_newlines(p);
-#line 94 "src/frontend/parser_primary.vl"
+#line 94 "src/frontend/parser/parser_primary.vl"
         parser_match(p, TOK_SEMICOLON);
-#line 95 "src/frontend/parser_primary.vl"
+#line 95 "src/frontend/parser/parser_primary.vl"
         parser_skip_newlines(p);
-#line 96 "src/frontend/parser_primary.vl"
+#line 96 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RBRACE, "Expected '}' after else expression");
     }
-#line 98 "src/frontend/parser_primary.vl"
+#line 98 "src/frontend/parser/parser_primary.vl"
     return make_if_expr(cond, then_expr, else_expr, if_tok.line, if_tok.col);
 }
 
-#line 102 "src/frontend/parser_primary.vl"
+#line 102 "src/frontend/parser/parser_primary.vl"
 ExprNode* parse_primary(Parser* p) {
-#line 104 "src/frontend/parser_primary.vl"
+#line 104 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_ACT)) {
-#line 105 "src/frontend/parser_primary.vl"
+#line 105 "src/frontend/parser/parser_primary.vl"
         return parse_anon_act(p);
     }
-#line 109 "src/frontend/parser_primary.vl"
+#line 109 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_IF)) {
-#line 110 "src/frontend/parser_primary.vl"
+#line 110 "src/frontend/parser/parser_primary.vl"
         return parse_if_expr(p);
     }
-#line 114 "src/frontend/parser_primary.vl"
+#line 114 "src/frontend/parser/parser_primary.vl"
     if (is_struct_literal(p)) {
-#line 115 "src/frontend/parser_primary.vl"
+#line 115 "src/frontend/parser/parser_primary.vl"
         Token id_tok = parser_advance(p);
-#line 116 "src/frontend/parser_primary.vl"
+#line 116 "src/frontend/parser/parser_primary.vl"
         const char* sname = copy_slice_to_string(p->source, id_tok.start, id_tok.length);
-#line 117 "src/frontend/parser_primary.vl"
+#line 117 "src/frontend/parser/parser_primary.vl"
         if (parser_match(p, TOK_LBRACKET)) {
-#line 118 "src/frontend/parser_primary.vl"
+#line 118 "src/frontend/parser/parser_primary.vl"
             StringBuilder sb = create_sb(64);
-#line 119 "src/frontend/parser_primary.vl"
+#line 119 "src/frontend/parser/parser_primary.vl"
             sb_append_str((&(sb)), sname);
-#line 120 "src/frontend/parser_primary.vl"
+#line 120 "src/frontend/parser/parser_primary.vl"
             sb_append_char((&(sb)), '[');
-#line 121 "src/frontend/parser_primary.vl"
+#line 121 "src/frontend/parser/parser_primary.vl"
             size_t arg_count = 0;
-#line 122 "src/frontend/parser_primary.vl"
+#line 122 "src/frontend/parser/parser_primary.vl"
             for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 123 "src/frontend/parser_primary.vl"
+#line 123 "src/frontend/parser/parser_primary.vl"
                 const char* atype = parse_generic_arg(p);
-#line 124 "src/frontend/parser_primary.vl"
+#line 124 "src/frontend/parser/parser_primary.vl"
                 if (velo_cmp_gt_u_s(arg_count, 0)) {
-#line 125 "src/frontend/parser_primary.vl"
+#line 125 "src/frontend/parser/parser_primary.vl"
                     sb_append_str((&(sb)), ", ");
                 }
-#line 127 "src/frontend/parser_primary.vl"
+#line 127 "src/frontend/parser/parser_primary.vl"
                 sb_append_str((&(sb)), atype);
-#line 128 "src/frontend/parser_primary.vl"
+#line 128 "src/frontend/parser/parser_primary.vl"
                 arg_count += 1;
-#line 129 "src/frontend/parser_primary.vl"
+#line 129 "src/frontend/parser/parser_primary.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 130 "src/frontend/parser_primary.vl"
+#line 130 "src/frontend/parser/parser_primary.vl"
                     goto __loop_break_190;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -21841,56 +21841,56 @@ ExprNode* parse_primary(Parser* p) {
 #else
             __loop_break_190: ;
 #endif
-#line 133 "src/frontend/parser_primary.vl"
+#line 133 "src/frontend/parser/parser_primary.vl"
             parser_consume(p, TOK_RBRACKET, "Expected ']' after type arguments in struct literal");
-#line 134 "src/frontend/parser_primary.vl"
+#line 134 "src/frontend/parser/parser_primary.vl"
             sb_append_char((&(sb)), ']');
-#line 135 "src/frontend/parser_primary.vl"
+#line 135 "src/frontend/parser/parser_primary.vl"
             sname = sb_to_string((&(sb)));
         }
-#line 137 "src/frontend/parser_primary.vl"
+#line 137 "src/frontend/parser/parser_primary.vl"
         parser_advance(p);
-#line 138 "src/frontend/parser_primary.vl"
+#line 138 "src/frontend/parser/parser_primary.vl"
         parser_skip_newlines(p);
-#line 139 "src/frontend/parser_primary.vl"
+#line 139 "src/frontend/parser/parser_primary.vl"
         FieldInit* first_init = NULL;
-#line 140 "src/frontend/parser_primary.vl"
+#line 140 "src/frontend/parser/parser_primary.vl"
         FieldInit* last_init = NULL;
-#line 141 "src/frontend/parser_primary.vl"
+#line 141 "src/frontend/parser/parser_primary.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 142 "src/frontend/parser_primary.vl"
+#line 142 "src/frontend/parser/parser_primary.vl"
             Token fname_tok = parser_consume_ident(p, "Expected field name in struct literal");
-#line 143 "src/frontend/parser_primary.vl"
+#line 143 "src/frontend/parser/parser_primary.vl"
             const char* fname = copy_slice_to_string(p->source, fname_tok.start, fname_tok.length);
-#line 144 "src/frontend/parser_primary.vl"
+#line 144 "src/frontend/parser/parser_primary.vl"
             parser_consume(p, TOK_COLON, "Expected ':' after field name");
-#line 145 "src/frontend/parser_primary.vl"
+#line 145 "src/frontend/parser/parser_primary.vl"
             ExprNode* fval = parse_expression(p);
-#line 146 "src/frontend/parser_primary.vl"
+#line 146 "src/frontend/parser/parser_primary.vl"
             FieldInit* init_node = make_field_init(fname, fval, fname_tok.line, fname_tok.col);
-#line 147 "src/frontend/parser_primary.vl"
+#line 147 "src/frontend/parser/parser_primary.vl"
             if ((first_init == NULL)) {
-#line 148 "src/frontend/parser_primary.vl"
+#line 148 "src/frontend/parser/parser_primary.vl"
                 first_init = init_node;
-#line 149 "src/frontend/parser_primary.vl"
+#line 149 "src/frontend/parser/parser_primary.vl"
                 last_init = init_node;
             } else {
-#line 151 "src/frontend/parser_primary.vl"
+#line 151 "src/frontend/parser/parser_primary.vl"
                 last_init->next = init_node;
-#line 152 "src/frontend/parser_primary.vl"
+#line 152 "src/frontend/parser/parser_primary.vl"
                 last_init = init_node;
             }
-#line 155 "src/frontend/parser_primary.vl"
+#line 155 "src/frontend/parser/parser_primary.vl"
             parser_skip_newlines(p);
-#line 156 "src/frontend/parser_primary.vl"
+#line 156 "src/frontend/parser/parser_primary.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 157 "src/frontend/parser_primary.vl"
+#line 157 "src/frontend/parser/parser_primary.vl"
                 parser_skip_newlines(p);
-#line 158 "src/frontend/parser_primary.vl"
+#line 158 "src/frontend/parser/parser_primary.vl"
                 if (parser_check(p, TOK_RBRACE)) {
                 }
             }
-#line 162 "src/frontend/parser_primary.vl"
+#line 162 "src/frontend/parser/parser_primary.vl"
             parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_191: __attribute__((unused));
@@ -21903,112 +21903,112 @@ ExprNode* parse_primary(Parser* p) {
 #else
         __loop_break_191: ;
 #endif
-#line 164 "src/frontend/parser_primary.vl"
+#line 164 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RBRACE, "Expected '}' at end of struct literal");
-#line 165 "src/frontend/parser_primary.vl"
+#line 165 "src/frontend/parser/parser_primary.vl"
         return make_struct_lit_expr(sname, first_init, id_tok.line, id_tok.col);
     }
-#line 169 "src/frontend/parser_primary.vl"
+#line 169 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_NULL)) {
-#line 170 "src/frontend/parser_primary.vl"
+#line 170 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_peek(p, 0);
-#line 171 "src/frontend/parser_primary.vl"
+#line 171 "src/frontend/parser/parser_primary.vl"
         return make_null_expr(tok.line, tok.col);
     }
-#line 175 "src/frontend/parser_primary.vl"
+#line 175 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_INT_LIT)) {
-#line 176 "src/frontend/parser_primary.vl"
+#line 176 "src/frontend/parser/parser_primary.vl"
         return parse_int_literal_expr(p);
     }
-#line 180 "src/frontend/parser_primary.vl"
+#line 180 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_FLOAT_LIT)) {
-#line 181 "src/frontend/parser_primary.vl"
+#line 181 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_advance(p);
-#line 182 "src/frontend/parser_primary.vl"
+#line 182 "src/frontend/parser/parser_primary.vl"
         float val = parse_float_from_slice(p->source, tok.start, tok.length);
-#line 183 "src/frontend/parser_primary.vl"
+#line 183 "src/frontend/parser/parser_primary.vl"
         const char* c_str = format_c_number_literal(p->source, tok.start, tok.length, true);
-#line 184 "src/frontend/parser_primary.vl"
+#line 184 "src/frontend/parser/parser_primary.vl"
         const char* sfx = extract_literal_suffix(p->source, tok.start, tok.length);
-#line 185 "src/frontend/parser_primary.vl"
+#line 185 "src/frontend/parser/parser_primary.vl"
         ExprNode* node = make_float_expr(val, tok.line, tok.col);
-#line 186 "src/frontend/parser_primary.vl"
+#line 186 "src/frontend/parser/parser_primary.vl"
         node->str_val = c_str;
-#line 187 "src/frontend/parser_primary.vl"
+#line 187 "src/frontend/parser/parser_primary.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(sfx)), 0)) {
-#line 188 "src/frontend/parser_primary.vl"
+#line 188 "src/frontend/parser/parser_primary.vl"
             node->type_name = sfx;
         }
-#line 190 "src/frontend/parser_primary.vl"
+#line 190 "src/frontend/parser/parser_primary.vl"
         return node;
     }
-#line 194 "src/frontend/parser_primary.vl"
+#line 194 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_STRING_LIT)) {
-#line 195 "src/frontend/parser_primary.vl"
+#line 195 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_advance(p);
-#line 196 "src/frontend/parser_primary.vl"
+#line 196 "src/frontend/parser/parser_primary.vl"
         const char* val = get_string_literal_text(p->source, tok);
-#line 197 "src/frontend/parser_primary.vl"
+#line 197 "src/frontend/parser/parser_primary.vl"
         return make_string_expr(val, tok.line, tok.col);
     }
-#line 201 "src/frontend/parser_primary.vl"
+#line 201 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_TRUE)) {
-#line 202 "src/frontend/parser_primary.vl"
+#line 202 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_peek(p, 0);
-#line 203 "src/frontend/parser_primary.vl"
+#line 203 "src/frontend/parser/parser_primary.vl"
         return make_bool_expr(true, tok.line, tok.col);
     }
-#line 205 "src/frontend/parser_primary.vl"
+#line 205 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_FALSE)) {
-#line 206 "src/frontend/parser_primary.vl"
+#line 206 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_peek(p, 0);
-#line 207 "src/frontend/parser_primary.vl"
+#line 207 "src/frontend/parser/parser_primary.vl"
         return make_bool_expr(false, tok.line, tok.col);
     }
-#line 211 "src/frontend/parser_primary.vl"
+#line 211 "src/frontend/parser/parser_primary.vl"
     if (parser_match(p, TOK_DOT)) {
-#line 212 "src/frontend/parser_primary.vl"
+#line 212 "src/frontend/parser/parser_primary.vl"
         Token dot_tok = parser_peek(p, 0);
-#line 213 "src/frontend/parser_primary.vl"
+#line 213 "src/frontend/parser/parser_primary.vl"
         Token var_tok = parser_consume(p, TOK_IDENTIFIER, "Expected variant name after '.'");
-#line 214 "src/frontend/parser_primary.vl"
+#line 214 "src/frontend/parser/parser_primary.vl"
         const char* vname = copy_slice_to_string(p->source, var_tok.start, var_tok.length);
-#line 215 "src/frontend/parser_primary.vl"
+#line 215 "src/frontend/parser/parser_primary.vl"
         ExprNode* first_arg = NULL;
-#line 216 "src/frontend/parser_primary.vl"
+#line 216 "src/frontend/parser/parser_primary.vl"
         ExprNode* last_arg = NULL;
-#line 217 "src/frontend/parser_primary.vl"
+#line 217 "src/frontend/parser/parser_primary.vl"
         size_t count = 0;
-#line 218 "src/frontend/parser_primary.vl"
+#line 218 "src/frontend/parser/parser_primary.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 219 "src/frontend/parser_primary.vl"
+#line 219 "src/frontend/parser/parser_primary.vl"
             if ((!parser_check(p, TOK_RPAREN))) {
-#line 220 "src/frontend/parser_primary.vl"
+#line 220 "src/frontend/parser/parser_primary.vl"
                 bool more_args = true;
-#line 221 "src/frontend/parser_primary.vl"
+#line 221 "src/frontend/parser/parser_primary.vl"
                 for (int32_t it = 0; (more_args); it++) {
-#line 222 "src/frontend/parser_primary.vl"
+#line 222 "src/frontend/parser/parser_primary.vl"
                     ExprNode* arg = parse_expression(p);
-#line 223 "src/frontend/parser_primary.vl"
+#line 223 "src/frontend/parser/parser_primary.vl"
                     if ((arg != NULL)) {
-#line 224 "src/frontend/parser_primary.vl"
+#line 224 "src/frontend/parser/parser_primary.vl"
                         if ((first_arg == NULL)) {
-#line 225 "src/frontend/parser_primary.vl"
+#line 225 "src/frontend/parser/parser_primary.vl"
                             first_arg = arg;
-#line 226 "src/frontend/parser_primary.vl"
+#line 226 "src/frontend/parser/parser_primary.vl"
                             last_arg = arg;
                         } else {
-#line 228 "src/frontend/parser_primary.vl"
+#line 228 "src/frontend/parser/parser_primary.vl"
                             last_arg->next = arg;
-#line 229 "src/frontend/parser_primary.vl"
+#line 229 "src/frontend/parser/parser_primary.vl"
                             last_arg = arg;
                         }
-#line 231 "src/frontend/parser_primary.vl"
+#line 231 "src/frontend/parser/parser_primary.vl"
                         count += 1;
                     }
-#line 233 "src/frontend/parser_primary.vl"
+#line 233 "src/frontend/parser/parser_primary.vl"
                     if ((!parser_match(p, TOK_COMMA))) {
-#line 234 "src/frontend/parser_primary.vl"
+#line 234 "src/frontend/parser/parser_primary.vl"
                         more_args = false;
                     }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22023,52 +22023,52 @@ ExprNode* parse_primary(Parser* p) {
                 __loop_break_192: ;
 #endif
             }
-#line 238 "src/frontend/parser_primary.vl"
+#line 238 "src/frontend/parser/parser_primary.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after variant arguments");
         }
-#line 241 "src/frontend/parser_primary.vl"
+#line 241 "src/frontend/parser/parser_primary.vl"
         return make_variant_expr(NULL, vname, first_arg, count, dot_tok.line, dot_tok.col);
     }
-#line 245 "src/frontend/parser_primary.vl"
+#line 245 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_SHELF)) {
-#line 246 "src/frontend/parser_primary.vl"
+#line 246 "src/frontend/parser/parser_primary.vl"
         Token shelf_tok = parser_advance(p);
-#line 247 "src/frontend/parser_primary.vl"
+#line 247 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_LBRACKET, "Expected '[' after 'shelf' (shelf literal: shelf[1, 2, 3])");
-#line 248 "src/frontend/parser_primary.vl"
+#line 248 "src/frontend/parser/parser_primary.vl"
         ExprNode* first_elem = NULL;
-#line 248 "src/frontend/parser_primary.vl"
+#line 248 "src/frontend/parser/parser_primary.vl"
         ExprNode* last_elem = NULL;
-#line 248 "src/frontend/parser_primary.vl"
+#line 248 "src/frontend/parser/parser_primary.vl"
         size_t elem_count = 0;
-#line 249 "src/frontend/parser_primary.vl"
+#line 249 "src/frontend/parser/parser_primary.vl"
         if ((!parser_check(p, TOK_RBRACKET))) {
-#line 250 "src/frontend/parser_primary.vl"
+#line 250 "src/frontend/parser/parser_primary.vl"
             bool more_elems = true;
-#line 251 "src/frontend/parser_primary.vl"
+#line 251 "src/frontend/parser/parser_primary.vl"
             for (int32_t it = 0; (more_elems); it++) {
-#line 252 "src/frontend/parser_primary.vl"
+#line 252 "src/frontend/parser/parser_primary.vl"
                 ExprNode* e = parse_expression(p);
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                 if ((e != NULL)) {
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                     if ((first_elem == NULL)) {
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                         first_elem = e;
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                         last_elem = e;
                     } else {
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                         last_elem->next = e;
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                         last_elem = e;
                     }
-#line 253 "src/frontend/parser_primary.vl"
+#line 253 "src/frontend/parser/parser_primary.vl"
                     elem_count += 1;
                 }
-#line 254 "src/frontend/parser_primary.vl"
+#line 254 "src/frontend/parser/parser_primary.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 255 "src/frontend/parser_primary.vl"
+#line 255 "src/frontend/parser/parser_primary.vl"
                     more_elems = false;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22083,72 +22083,72 @@ ExprNode* parse_primary(Parser* p) {
             __loop_break_193: ;
 #endif
         }
-#line 259 "src/frontend/parser_primary.vl"
+#line 259 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' at end of shelf literal");
-#line 260 "src/frontend/parser_primary.vl"
+#line 260 "src/frontend/parser/parser_primary.vl"
         return make_shelf_lit_expr(first_elem, elem_count, NULL, shelf_tok.line, shelf_tok.col);
     }
-#line 265 "src/frontend/parser_primary.vl"
+#line 265 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_MAP)) {
-#line 266 "src/frontend/parser_primary.vl"
+#line 266 "src/frontend/parser/parser_primary.vl"
         Token map_tok = parser_advance(p);
-#line 267 "src/frontend/parser_primary.vl"
+#line 267 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_LBRACKET, "Expected '[' after 'map' (map literal: map[1: \"a\", 2: \"b\"])");
-#line 268 "src/frontend/parser_primary.vl"
+#line 268 "src/frontend/parser/parser_primary.vl"
         ExprNode* first_elem = NULL;
-#line 268 "src/frontend/parser_primary.vl"
+#line 268 "src/frontend/parser/parser_primary.vl"
         ExprNode* last_elem = NULL;
-#line 268 "src/frontend/parser_primary.vl"
+#line 268 "src/frontend/parser/parser_primary.vl"
         size_t elem_count = 0;
-#line 269 "src/frontend/parser_primary.vl"
+#line 269 "src/frontend/parser/parser_primary.vl"
         if ((!parser_check(p, TOK_RBRACKET))) {
-#line 270 "src/frontend/parser_primary.vl"
+#line 270 "src/frontend/parser/parser_primary.vl"
             bool more_pairs = true;
-#line 271 "src/frontend/parser_primary.vl"
+#line 271 "src/frontend/parser/parser_primary.vl"
             for (int32_t it = 0; (more_pairs); it++) {
-#line 272 "src/frontend/parser_primary.vl"
+#line 272 "src/frontend/parser/parser_primary.vl"
                 ExprNode* ka = parse_expression(p);
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                 if ((ka != NULL)) {
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                     if ((first_elem == NULL)) {
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                         first_elem = ka;
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                         last_elem = ka;
                     } else {
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                         last_elem->next = ka;
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                         last_elem = ka;
                     }
-#line 273 "src/frontend/parser_primary.vl"
+#line 273 "src/frontend/parser/parser_primary.vl"
                     elem_count += 1;
                 }
-#line 274 "src/frontend/parser_primary.vl"
+#line 274 "src/frontend/parser/parser_primary.vl"
                 parser_consume(p, TOK_COLON, "Expected ':' between a map key and value (map[k: v])");
-#line 275 "src/frontend/parser_primary.vl"
+#line 275 "src/frontend/parser/parser_primary.vl"
                 ExprNode* va = parse_expression(p);
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                 if ((va != NULL)) {
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                     if ((first_elem == NULL)) {
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                         first_elem = va;
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                         last_elem = va;
                     } else {
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                         last_elem->next = va;
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                         last_elem = va;
                     }
-#line 276 "src/frontend/parser_primary.vl"
+#line 276 "src/frontend/parser/parser_primary.vl"
                     elem_count += 1;
                 }
-#line 277 "src/frontend/parser_primary.vl"
+#line 277 "src/frontend/parser/parser_primary.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 277 "src/frontend/parser_primary.vl"
+#line 277 "src/frontend/parser/parser_primary.vl"
                     more_pairs = false;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22163,59 +22163,59 @@ ExprNode* parse_primary(Parser* p) {
             __loop_break_194: ;
 #endif
         }
-#line 280 "src/frontend/parser_primary.vl"
+#line 280 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' at end of map literal");
-#line 281 "src/frontend/parser_primary.vl"
+#line 281 "src/frontend/parser/parser_primary.vl"
         return make_map_lit_expr(first_elem, (elem_count / 2), map_tok.line, map_tok.col);
     }
-#line 285 "src/frontend/parser_primary.vl"
+#line 285 "src/frontend/parser/parser_primary.vl"
     if ((parser_check(p, TOK_RING) || parser_check(p, TOK_BITSET))) {
-#line 285 "src/frontend/parser_primary.vl"
+#line 285 "src/frontend/parser/parser_primary.vl"
         return parse_coll9_literal(p);
     }
-#line 287 "src/frontend/parser_primary.vl"
+#line 287 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_HEAP)) {
-#line 287 "src/frontend/parser_primary.vl"
+#line 287 "src/frontend/parser/parser_primary.vl"
         return parse_heap_literal(p);
     }
-#line 290 "src/frontend/parser_primary.vl"
+#line 290 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_LBRACKET)) {
-#line 291 "src/frontend/parser_primary.vl"
+#line 291 "src/frontend/parser/parser_primary.vl"
         Token lb = parser_advance(p);
-#line 292 "src/frontend/parser_primary.vl"
+#line 292 "src/frontend/parser/parser_primary.vl"
         ExprNode* first_elem = NULL;
-#line 292 "src/frontend/parser_primary.vl"
+#line 292 "src/frontend/parser/parser_primary.vl"
         ExprNode* last_elem = NULL;
-#line 292 "src/frontend/parser_primary.vl"
+#line 292 "src/frontend/parser/parser_primary.vl"
         size_t elem_count = 0;
-#line 293 "src/frontend/parser_primary.vl"
+#line 293 "src/frontend/parser/parser_primary.vl"
         if ((!parser_check(p, TOK_RBRACKET))) {
-#line 294 "src/frontend/parser_primary.vl"
+#line 294 "src/frontend/parser/parser_primary.vl"
             bool more_elems = true;
-#line 295 "src/frontend/parser_primary.vl"
+#line 295 "src/frontend/parser/parser_primary.vl"
             for (int32_t it = 0; (more_elems); it++) {
-#line 296 "src/frontend/parser_primary.vl"
+#line 296 "src/frontend/parser/parser_primary.vl"
                 ExprNode* e = parse_expression(p);
-#line 297 "src/frontend/parser_primary.vl"
+#line 297 "src/frontend/parser/parser_primary.vl"
                 if ((e != NULL)) {
-#line 298 "src/frontend/parser_primary.vl"
+#line 298 "src/frontend/parser/parser_primary.vl"
                     if ((first_elem == NULL)) {
-#line 298 "src/frontend/parser_primary.vl"
+#line 298 "src/frontend/parser/parser_primary.vl"
                         first_elem = e;
-#line 298 "src/frontend/parser_primary.vl"
+#line 298 "src/frontend/parser/parser_primary.vl"
                         last_elem = e;
                     } else {
-#line 299 "src/frontend/parser_primary.vl"
+#line 299 "src/frontend/parser/parser_primary.vl"
                         last_elem->next = e;
-#line 299 "src/frontend/parser_primary.vl"
+#line 299 "src/frontend/parser/parser_primary.vl"
                         last_elem = e;
                     }
-#line 300 "src/frontend/parser_primary.vl"
+#line 300 "src/frontend/parser/parser_primary.vl"
                     elem_count += 1;
                 }
-#line 302 "src/frontend/parser_primary.vl"
+#line 302 "src/frontend/parser/parser_primary.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 302 "src/frontend/parser_primary.vl"
+#line 302 "src/frontend/parser/parser_primary.vl"
                     more_elems = false;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22230,55 +22230,55 @@ ExprNode* parse_primary(Parser* p) {
             __loop_break_195: ;
 #endif
         }
-#line 305 "src/frontend/parser_primary.vl"
+#line 305 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' at end of array literal");
-#line 306 "src/frontend/parser_primary.vl"
+#line 306 "src/frontend/parser/parser_primary.vl"
         return make_array_lit_expr(first_elem, elem_count, lb.line, lb.col);
     }
-#line 310 "src/frontend/parser_primary.vl"
+#line 310 "src/frontend/parser/parser_primary.vl"
     if ((parser_check(p, TOK_IDENTIFIER) || parser_check(p, TOK_SIZEOF))) {
-#line 311 "src/frontend/parser_primary.vl"
+#line 311 "src/frontend/parser/parser_primary.vl"
         Token tok = parser_advance(p);
-#line 312 "src/frontend/parser_primary.vl"
+#line 312 "src/frontend/parser/parser_primary.vl"
         const char* name = copy_slice_to_string(p->source, tok.start, tok.length);
-#line 313 "src/frontend/parser_primary.vl"
+#line 313 "src/frontend/parser/parser_primary.vl"
         return make_ident_expr(name, tok.line, tok.col);
     }
-#line 317 "src/frontend/parser_primary.vl"
+#line 317 "src/frontend/parser/parser_primary.vl"
     if (parser_check(p, TOK_LPAREN)) {
-#line 318 "src/frontend/parser_primary.vl"
+#line 318 "src/frontend/parser/parser_primary.vl"
         Token lp_tok = parser_advance(p);
-#line 319 "src/frontend/parser_primary.vl"
+#line 319 "src/frontend/parser/parser_primary.vl"
         ExprNode* first_expr = parse_expression(p);
-#line 320 "src/frontend/parser_primary.vl"
+#line 320 "src/frontend/parser/parser_primary.vl"
         if ((first_expr == NULL)) {
-#line 320 "src/frontend/parser_primary.vl"
+#line 320 "src/frontend/parser/parser_primary.vl"
             return NULL;
         }
-#line 321 "src/frontend/parser_primary.vl"
+#line 321 "src/frontend/parser/parser_primary.vl"
         if (parser_match(p, TOK_COMMA)) {
-#line 322 "src/frontend/parser_primary.vl"
+#line 322 "src/frontend/parser/parser_primary.vl"
             ExprNode* first_arg = first_expr;
-#line 323 "src/frontend/parser_primary.vl"
+#line 323 "src/frontend/parser/parser_primary.vl"
             ExprNode* last_arg = first_expr;
-#line 324 "src/frontend/parser_primary.vl"
+#line 324 "src/frontend/parser/parser_primary.vl"
             size_t count = 1;
-#line 325 "src/frontend/parser_primary.vl"
+#line 325 "src/frontend/parser/parser_primary.vl"
             for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 326 "src/frontend/parser_primary.vl"
+#line 326 "src/frontend/parser/parser_primary.vl"
                 ExprNode* elem = parse_expression(p);
-#line 327 "src/frontend/parser_primary.vl"
+#line 327 "src/frontend/parser/parser_primary.vl"
                 if ((elem != NULL)) {
-#line 328 "src/frontend/parser_primary.vl"
+#line 328 "src/frontend/parser/parser_primary.vl"
                     last_arg->next = elem;
-#line 329 "src/frontend/parser_primary.vl"
+#line 329 "src/frontend/parser/parser_primary.vl"
                     last_arg = elem;
-#line 330 "src/frontend/parser_primary.vl"
+#line 330 "src/frontend/parser/parser_primary.vl"
                     count += 1;
                 }
-#line 332 "src/frontend/parser_primary.vl"
+#line 332 "src/frontend/parser/parser_primary.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 333 "src/frontend/parser_primary.vl"
+#line 333 "src/frontend/parser/parser_primary.vl"
                     goto __loop_break_196;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22292,100 +22292,100 @@ ExprNode* parse_primary(Parser* p) {
 #else
             __loop_break_196: ;
 #endif
-#line 336 "src/frontend/parser_primary.vl"
+#line 336 "src/frontend/parser/parser_primary.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after tuple elements");
-#line 337 "src/frontend/parser_primary.vl"
+#line 337 "src/frontend/parser/parser_primary.vl"
             return make_tuple_lit_expr(first_arg, count, lp_tok.line, lp_tok.col);
         }
-#line 339 "src/frontend/parser_primary.vl"
+#line 339 "src/frontend/parser/parser_primary.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after grouped expression");
-#line 340 "src/frontend/parser_primary.vl"
+#line 340 "src/frontend/parser/parser_primary.vl"
         return first_expr;
     }
-#line 343 "src/frontend/parser_primary.vl"
+#line 343 "src/frontend/parser/parser_primary.vl"
     Token tok = parser_peek(p, 0);
-#line 344 "src/frontend/parser_primary.vl"
+#line 344 "src/frontend/parser/parser_primary.vl"
     report_parse(p, p->filename, tok.line, tok.col, tok.length, "Unexpected token in expression");
-#line 345 "src/frontend/parser_primary.vl"
+#line 345 "src/frontend/parser/parser_primary.vl"
     p->had_error = true;
-#line 346 "src/frontend/parser_primary.vl"
+#line 346 "src/frontend/parser/parser_primary.vl"
     parser_advance(p);
-#line 347 "src/frontend/parser_primary.vl"
+#line 347 "src/frontend/parser/parser_primary.vl"
     return NULL;
 }
 
-#line 16 "src/frontend/parser_expr.vl"
+#line 16 "src/frontend/parser/parser_expr.vl"
 ExprNode* parse_postfix(Parser* p) {
-#line 17 "src/frontend/parser_expr.vl"
+#line 17 "src/frontend/parser/parser_expr.vl"
     ExprNode* expr = parse_primary(p);
-#line 18 "src/frontend/parser_expr.vl"
+#line 18 "src/frontend/parser/parser_expr.vl"
     if ((expr == NULL)) {
-#line 19 "src/frontend/parser_expr.vl"
+#line 19 "src/frontend/parser/parser_expr.vl"
         return NULL;
     }
-#line 22 "src/frontend/parser_expr.vl"
+#line 22 "src/frontend/parser/parser_expr.vl"
     bool parsing_postfix = true;
-#line 23 "src/frontend/parser_expr.vl"
+#line 23 "src/frontend/parser/parser_expr.vl"
     for (int32_t it = 0; (parsing_postfix); it++) {
-#line 24 "src/frontend/parser_expr.vl"
+#line 24 "src/frontend/parser/parser_expr.vl"
         if (parser_match(p, TOK_DOT)) {
-#line 25 "src/frontend/parser_expr.vl"
+#line 25 "src/frontend/parser/parser_expr.vl"
             if (parser_match(p, TOK_AT)) {
-#line 26 "src/frontend/parser_expr.vl"
+#line 26 "src/frontend/parser/parser_expr.vl"
                 Token at_tok = parser_peek(p, 0);
-#line 27 "src/frontend/parser_expr.vl"
+#line 27 "src/frontend/parser/parser_expr.vl"
                 expr = make_deref_expr(expr, at_tok.line, at_tok.col);
             } else
-#line 28 "src/frontend/parser_expr.vl"
+#line 28 "src/frontend/parser/parser_expr.vl"
             if ((is_contextual_ident_tok(parser_peek(p, 0).kind) || parser_check(p, TOK_AND))) {
-#line 29 "src/frontend/parser_expr.vl"
+#line 29 "src/frontend/parser/parser_expr.vl"
                 Token mem_tok = parser_advance(p);
-#line 30 "src/frontend/parser_expr.vl"
+#line 30 "src/frontend/parser/parser_expr.vl"
                 const char* mname = copy_slice_to_string(p->source, mem_tok.start, mem_tok.length);
-#line 31 "src/frontend/parser_expr.vl"
+#line 31 "src/frontend/parser/parser_expr.vl"
                 expr = make_member_expr(expr, mname, mem_tok.line, mem_tok.col);
             } else
-#line 32 "src/frontend/parser_expr.vl"
+#line 32 "src/frontend/parser/parser_expr.vl"
             if (parser_check(p, TOK_INT_LIT)) {
-#line 33 "src/frontend/parser_expr.vl"
+#line 33 "src/frontend/parser/parser_expr.vl"
                 Token mem_tok = parser_advance(p);
-#line 34 "src/frontend/parser_expr.vl"
+#line 34 "src/frontend/parser/parser_expr.vl"
                 const char* mname = copy_slice_to_string(p->source, mem_tok.start, mem_tok.length);
-#line 35 "src/frontend/parser_expr.vl"
+#line 35 "src/frontend/parser/parser_expr.vl"
                 expr = make_member_expr(expr, mname, mem_tok.line, mem_tok.col);
             } else {
-#line 37 "src/frontend/parser_expr.vl"
+#line 37 "src/frontend/parser/parser_expr.vl"
                 Token mem_tok = parser_peek(p, 0);
-#line 38 "src/frontend/parser_expr.vl"
+#line 38 "src/frontend/parser/parser_expr.vl"
                 report_parse(p, p->filename, mem_tok.line, mem_tok.col, mem_tok.length, "Expected member name after '.'");
-#line 39 "src/frontend/parser_expr.vl"
+#line 39 "src/frontend/parser/parser_expr.vl"
                 p->had_error = true;
             }
         } else
-#line 41 "src/frontend/parser_expr.vl"
+#line 41 "src/frontend/parser/parser_expr.vl"
         if ((parser_check(p, TOK_LBRACKET) && is_generic_call(p))) {
-#line 42 "src/frontend/parser_expr.vl"
+#line 42 "src/frontend/parser/parser_expr.vl"
             parser_advance(p);
-#line 43 "src/frontend/parser_expr.vl"
+#line 43 "src/frontend/parser/parser_expr.vl"
             StringBuilder sb = create_sb(64);
-#line 44 "src/frontend/parser_expr.vl"
+#line 44 "src/frontend/parser/parser_expr.vl"
             size_t count = 0;
-#line 45 "src/frontend/parser_expr.vl"
+#line 45 "src/frontend/parser/parser_expr.vl"
             for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 46 "src/frontend/parser_expr.vl"
+#line 46 "src/frontend/parser/parser_expr.vl"
                 const char* atype = parse_generic_arg(p);
-#line 47 "src/frontend/parser_expr.vl"
+#line 47 "src/frontend/parser/parser_expr.vl"
                 if (velo_cmp_gt_u_s(count, 0)) {
-#line 48 "src/frontend/parser_expr.vl"
+#line 48 "src/frontend/parser/parser_expr.vl"
                     sb_append_str((&(sb)), ", ");
                 }
-#line 50 "src/frontend/parser_expr.vl"
+#line 50 "src/frontend/parser/parser_expr.vl"
                 sb_append_str((&(sb)), atype);
-#line 51 "src/frontend/parser_expr.vl"
+#line 51 "src/frontend/parser/parser_expr.vl"
                 count += 1;
-#line 52 "src/frontend/parser_expr.vl"
+#line 52 "src/frontend/parser/parser_expr.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 53 "src/frontend/parser_expr.vl"
+#line 53 "src/frontend/parser/parser_expr.vl"
                     goto __loop_break_198;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22399,46 +22399,46 @@ ExprNode* parse_postfix(Parser* p) {
 #else
             __loop_break_198: ;
 #endif
-#line 56 "src/frontend/parser_expr.vl"
+#line 56 "src/frontend/parser/parser_expr.vl"
             parser_consume(p, TOK_RBRACKET, "Expected ']' after generic type arguments");
-#line 57 "src/frontend/parser_expr.vl"
+#line 57 "src/frontend/parser/parser_expr.vl"
             const char* type_args_str = sb_to_string((&(sb)));
-#line 58 "src/frontend/parser_expr.vl"
+#line 58 "src/frontend/parser/parser_expr.vl"
             Token lp = parser_consume(p, TOK_LPAREN, "Expected '(' after generic type arguments");
-#line 59 "src/frontend/parser_expr.vl"
+#line 59 "src/frontend/parser/parser_expr.vl"
             ExprNode* first_arg = NULL;
-#line 60 "src/frontend/parser_expr.vl"
+#line 60 "src/frontend/parser/parser_expr.vl"
             ExprNode* last_arg = NULL;
-#line 61 "src/frontend/parser_expr.vl"
+#line 61 "src/frontend/parser/parser_expr.vl"
             size_t arg_count = 0;
-#line 62 "src/frontend/parser_expr.vl"
+#line 62 "src/frontend/parser/parser_expr.vl"
             if ((!parser_check(p, TOK_RPAREN))) {
-#line 63 "src/frontend/parser_expr.vl"
+#line 63 "src/frontend/parser/parser_expr.vl"
                 bool more_args = true;
-#line 64 "src/frontend/parser_expr.vl"
+#line 64 "src/frontend/parser/parser_expr.vl"
                 for (int32_t it = 0; (more_args); it++) {
-#line 65 "src/frontend/parser_expr.vl"
+#line 65 "src/frontend/parser/parser_expr.vl"
                     ExprNode* arg = parse_expression(p);
-#line 66 "src/frontend/parser_expr.vl"
+#line 66 "src/frontend/parser/parser_expr.vl"
                     if ((arg != NULL)) {
-#line 67 "src/frontend/parser_expr.vl"
+#line 67 "src/frontend/parser/parser_expr.vl"
                         if ((first_arg == NULL)) {
-#line 68 "src/frontend/parser_expr.vl"
+#line 68 "src/frontend/parser/parser_expr.vl"
                             first_arg = arg;
-#line 69 "src/frontend/parser_expr.vl"
+#line 69 "src/frontend/parser/parser_expr.vl"
                             last_arg = arg;
                         } else {
-#line 71 "src/frontend/parser_expr.vl"
+#line 71 "src/frontend/parser/parser_expr.vl"
                             last_arg->next = arg;
-#line 72 "src/frontend/parser_expr.vl"
+#line 72 "src/frontend/parser/parser_expr.vl"
                             last_arg = arg;
                         }
-#line 74 "src/frontend/parser_expr.vl"
+#line 74 "src/frontend/parser/parser_expr.vl"
                         arg_count += 1;
                     }
-#line 76 "src/frontend/parser_expr.vl"
+#line 76 "src/frontend/parser/parser_expr.vl"
                     if ((!parser_match(p, TOK_COMMA))) {
-#line 77 "src/frontend/parser_expr.vl"
+#line 77 "src/frontend/parser/parser_expr.vl"
                         more_args = false;
                     }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22453,78 +22453,78 @@ ExprNode* parse_postfix(Parser* p) {
                 __loop_break_199: ;
 #endif
             }
-#line 81 "src/frontend/parser_expr.vl"
+#line 81 "src/frontend/parser/parser_expr.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after argument list");
-#line 82 "src/frontend/parser_expr.vl"
+#line 82 "src/frontend/parser/parser_expr.vl"
             expr = make_call_expr(expr, first_arg, arg_count, lp.line, lp.col);
-#line 83 "src/frontend/parser_expr.vl"
+#line 83 "src/frontend/parser/parser_expr.vl"
             expr->type_name = type_args_str;
         } else
-#line 84 "src/frontend/parser_expr.vl"
+#line 84 "src/frontend/parser/parser_expr.vl"
         if (parser_match(p, TOK_LBRACKET)) {
-#line 85 "src/frontend/parser_expr.vl"
+#line 85 "src/frontend/parser/parser_expr.vl"
             Token lb = parser_peek(p, 0);
-#line 86 "src/frontend/parser_expr.vl"
+#line 86 "src/frontend/parser/parser_expr.vl"
             ExprNode* idx_expr = parse_expression(p);
-#line 87 "src/frontend/parser_expr.vl"
+#line 87 "src/frontend/parser/parser_expr.vl"
             parser_consume(p, TOK_RBRACKET, "Expected ']' after array index");
-#line 88 "src/frontend/parser_expr.vl"
+#line 88 "src/frontend/parser/parser_expr.vl"
             expr = make_index_expr(expr, idx_expr, lb.line, lb.col);
         } else
-#line 89 "src/frontend/parser_expr.vl"
+#line 89 "src/frontend/parser/parser_expr.vl"
         if (parser_match(p, TOK_AS)) {
-#line 90 "src/frontend/parser_expr.vl"
+#line 90 "src/frontend/parser/parser_expr.vl"
             Token as_tok = parser_peek(p, 0);
-#line 91 "src/frontend/parser_expr.vl"
+#line 91 "src/frontend/parser/parser_expr.vl"
             const char* target_type = parse_type_annotation_no_or(p);
-#line 92 "src/frontend/parser_expr.vl"
+#line 92 "src/frontend/parser/parser_expr.vl"
             expr = make_cast_expr(expr, target_type, as_tok.line, as_tok.col);
         } else
-#line 93 "src/frontend/parser_expr.vl"
+#line 93 "src/frontend/parser/parser_expr.vl"
         if (parser_match(p, TOK_BANG)) {
-#line 94 "src/frontend/parser_expr.vl"
+#line 94 "src/frontend/parser/parser_expr.vl"
             Token b_tok = parser_peek(p, 0);
-#line 95 "src/frontend/parser_expr.vl"
+#line 95 "src/frontend/parser/parser_expr.vl"
             expr = make_unwrap_expr(expr, b_tok.line, b_tok.col);
         } else
-#line 96 "src/frontend/parser_expr.vl"
+#line 96 "src/frontend/parser/parser_expr.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 97 "src/frontend/parser_expr.vl"
+#line 97 "src/frontend/parser/parser_expr.vl"
             Token lp = parser_peek(p, 0);
-#line 98 "src/frontend/parser_expr.vl"
+#line 98 "src/frontend/parser/parser_expr.vl"
             ExprNode* first_arg = NULL;
-#line 99 "src/frontend/parser_expr.vl"
+#line 99 "src/frontend/parser/parser_expr.vl"
             ExprNode* last_arg = NULL;
-#line 100 "src/frontend/parser_expr.vl"
+#line 100 "src/frontend/parser/parser_expr.vl"
             size_t count = 0;
-#line 101 "src/frontend/parser_expr.vl"
+#line 101 "src/frontend/parser/parser_expr.vl"
             if ((!parser_check(p, TOK_RPAREN))) {
-#line 102 "src/frontend/parser_expr.vl"
+#line 102 "src/frontend/parser/parser_expr.vl"
                 bool more_args = true;
-#line 103 "src/frontend/parser_expr.vl"
+#line 103 "src/frontend/parser/parser_expr.vl"
                 for (int32_t it = 0; (more_args); it++) {
-#line 104 "src/frontend/parser_expr.vl"
+#line 104 "src/frontend/parser/parser_expr.vl"
                     ExprNode* arg = parse_expression(p);
-#line 105 "src/frontend/parser_expr.vl"
+#line 105 "src/frontend/parser/parser_expr.vl"
                     if ((arg != NULL)) {
-#line 106 "src/frontend/parser_expr.vl"
+#line 106 "src/frontend/parser/parser_expr.vl"
                         if ((first_arg == NULL)) {
-#line 107 "src/frontend/parser_expr.vl"
+#line 107 "src/frontend/parser/parser_expr.vl"
                             first_arg = arg;
-#line 108 "src/frontend/parser_expr.vl"
+#line 108 "src/frontend/parser/parser_expr.vl"
                             last_arg = arg;
                         } else {
-#line 110 "src/frontend/parser_expr.vl"
+#line 110 "src/frontend/parser/parser_expr.vl"
                             last_arg->next = arg;
-#line 111 "src/frontend/parser_expr.vl"
+#line 111 "src/frontend/parser/parser_expr.vl"
                             last_arg = arg;
                         }
-#line 113 "src/frontend/parser_expr.vl"
+#line 113 "src/frontend/parser/parser_expr.vl"
                         count += 1;
                     }
-#line 115 "src/frontend/parser_expr.vl"
+#line 115 "src/frontend/parser/parser_expr.vl"
                     if ((!parser_match(p, TOK_COMMA))) {
-#line 116 "src/frontend/parser_expr.vl"
+#line 116 "src/frontend/parser/parser_expr.vl"
                         more_args = false;
                     }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22539,12 +22539,12 @@ ExprNode* parse_postfix(Parser* p) {
                 __loop_break_200: ;
 #endif
             }
-#line 120 "src/frontend/parser_expr.vl"
+#line 120 "src/frontend/parser/parser_expr.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after argument list");
-#line 121 "src/frontend/parser_expr.vl"
+#line 121 "src/frontend/parser/parser_expr.vl"
             expr = make_call_expr(expr, first_arg, count, lp.line, lp.col);
         } else {
-#line 123 "src/frontend/parser_expr.vl"
+#line 123 "src/frontend/parser/parser_expr.vl"
             parsing_postfix = false;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22558,190 +22558,190 @@ ExprNode* parse_postfix(Parser* p) {
 #else
     __loop_break_197: ;
 #endif
-#line 126 "src/frontend/parser_expr.vl"
+#line 126 "src/frontend/parser/parser_expr.vl"
     return expr;
 }
 
-#line 130 "src/frontend/parser_expr.vl"
+#line 130 "src/frontend/parser/parser_expr.vl"
 ExprNode* parse_unary(Parser* p) {
-#line 131 "src/frontend/parser_expr.vl"
+#line 131 "src/frontend/parser/parser_expr.vl"
     if (((((parser_check(p, TOK_AT) || parser_check(p, TOK_MINUS)) || parser_check(p, TOK_NOT)) || parser_check(p, TOK_BANG)) || parser_check(p, TOK_TILDE))) {
-#line 132 "src/frontend/parser_expr.vl"
+#line 132 "src/frontend/parser/parser_expr.vl"
         Token op_tok = parser_advance(p);
-#line 133 "src/frontend/parser_expr.vl"
+#line 133 "src/frontend/parser/parser_expr.vl"
         ExprNode* operand = parse_unary(p);
-#line 134 "src/frontend/parser_expr.vl"
+#line 134 "src/frontend/parser/parser_expr.vl"
         if ((operand == NULL)) {
-#line 134 "src/frontend/parser_expr.vl"
+#line 134 "src/frontend/parser/parser_expr.vl"
             return NULL;
         }
-#line 135 "src/frontend/parser_expr.vl"
+#line 135 "src/frontend/parser/parser_expr.vl"
         if ((op_tok.kind == TOK_AT)) {
-#line 136 "src/frontend/parser_expr.vl"
+#line 136 "src/frontend/parser/parser_expr.vl"
             if ((((operand->kind == EXPR_CAST) && (operand->type_name != NULL)) && velo_str_starts_with(operand->type_name, "dyn "))) {
-#line 137 "src/frontend/parser_expr.vl"
+#line 137 "src/frontend/parser/parser_expr.vl"
                 ExprNode* inner = make_address_of_expr(operand->operand, op_tok.line, op_tok.col);
-#line 138 "src/frontend/parser_expr.vl"
+#line 138 "src/frontend/parser/parser_expr.vl"
                 return make_cast_expr(inner, operand->type_name, operand->line, operand->col);
             }
-#line 140 "src/frontend/parser_expr.vl"
+#line 140 "src/frontend/parser/parser_expr.vl"
             return make_address_of_expr(operand, op_tok.line, op_tok.col);
         }
-#line 142 "src/frontend/parser_expr.vl"
+#line 142 "src/frontend/parser/parser_expr.vl"
         int32_t kind = op_tok.kind;
-#line 143 "src/frontend/parser_expr.vl"
+#line 143 "src/frontend/parser/parser_expr.vl"
         if ((kind == TOK_BANG)) {
-#line 143 "src/frontend/parser_expr.vl"
+#line 143 "src/frontend/parser/parser_expr.vl"
             kind = TOK_NOT;
         }
-#line 144 "src/frontend/parser_expr.vl"
+#line 144 "src/frontend/parser/parser_expr.vl"
         return make_unary_expr(kind, operand, op_tok.line, op_tok.col);
     }
-#line 146 "src/frontend/parser_expr.vl"
+#line 146 "src/frontend/parser/parser_expr.vl"
     return parse_postfix(p);
 }
 
-#line 8 "src/common/op_types.vl"
+#line 8 "src/common/core/op_types.vl"
 bool is_op_token(int32_t kind) {
-#line 9 "src/common/op_types.vl"
+#line 9 "src/common/core/op_types.vl"
     if ((((((kind == TOK_PLUS) || (kind == TOK_MINUS)) || (kind == TOK_STAR)) || (kind == TOK_SLASH)) || (kind == TOK_PERCENT))) {
-#line 9 "src/common/op_types.vl"
+#line 9 "src/common/core/op_types.vl"
         return true;
     }
-#line 10 "src/common/op_types.vl"
+#line 10 "src/common/core/op_types.vl"
     if (((((((kind == TOK_EQ) || (kind == TOK_NEQ)) || (kind == TOK_LT)) || (kind == TOK_LTE)) || (kind == TOK_GT)) || (kind == TOK_GTE))) {
-#line 10 "src/common/op_types.vl"
+#line 10 "src/common/core/op_types.vl"
         return true;
     }
-#line 11 "src/common/op_types.vl"
+#line 11 "src/common/core/op_types.vl"
     if ((((((kind == TOK_NOT) || (kind == TOK_TILDE)) || (kind == TOK_AMP)) || (kind == TOK_PIPE)) || (kind == TOK_CARET))) {
-#line 11 "src/common/op_types.vl"
+#line 11 "src/common/core/op_types.vl"
         return true;
     }
-#line 12 "src/common/op_types.vl"
+#line 12 "src/common/core/op_types.vl"
     if (((kind == TOK_SHL) || (kind == TOK_SHR))) {
-#line 12 "src/common/op_types.vl"
+#line 12 "src/common/core/op_types.vl"
         return true;
     }
-#line 13 "src/common/op_types.vl"
+#line 13 "src/common/core/op_types.vl"
     return false;
 }
 
-#line 17 "src/common/op_types.vl"
+#line 17 "src/common/core/op_types.vl"
 const char* op_tok_to_name(int32_t op, size_t param_count) {
-#line 18 "src/common/op_types.vl"
+#line 18 "src/common/core/op_types.vl"
     if ((velo_cmp_eq_u_s(param_count, 1) && (op == TOK_MINUS))) {
-#line 18 "src/common/op_types.vl"
+#line 18 "src/common/core/op_types.vl"
         return "neg";
     }
-#line 19 "src/common/op_types.vl"
+#line 19 "src/common/core/op_types.vl"
     if ((velo_cmp_eq_u_s(param_count, 1) && (op == TOK_NOT))) {
-#line 19 "src/common/op_types.vl"
+#line 19 "src/common/core/op_types.vl"
         return "not";
     }
-#line 20 "src/common/op_types.vl"
+#line 20 "src/common/core/op_types.vl"
     if ((velo_cmp_eq_u_s(param_count, 1) && (op == TOK_TILDE))) {
-#line 20 "src/common/op_types.vl"
+#line 20 "src/common/core/op_types.vl"
         return "bitnot";
     }
-#line 21 "src/common/op_types.vl"
+#line 21 "src/common/core/op_types.vl"
     if ((op == TOK_PLUS)) {
-#line 21 "src/common/op_types.vl"
+#line 21 "src/common/core/op_types.vl"
         return "add";
     }
-#line 22 "src/common/op_types.vl"
+#line 22 "src/common/core/op_types.vl"
     if ((op == TOK_MINUS)) {
-#line 22 "src/common/op_types.vl"
+#line 22 "src/common/core/op_types.vl"
         return "sub";
     }
-#line 23 "src/common/op_types.vl"
+#line 23 "src/common/core/op_types.vl"
     if ((op == TOK_STAR)) {
-#line 23 "src/common/op_types.vl"
+#line 23 "src/common/core/op_types.vl"
         return "mul";
     }
-#line 24 "src/common/op_types.vl"
+#line 24 "src/common/core/op_types.vl"
     if ((op == TOK_SLASH)) {
-#line 24 "src/common/op_types.vl"
+#line 24 "src/common/core/op_types.vl"
         return "div";
     }
-#line 25 "src/common/op_types.vl"
+#line 25 "src/common/core/op_types.vl"
     if ((op == TOK_PERCENT)) {
-#line 25 "src/common/op_types.vl"
+#line 25 "src/common/core/op_types.vl"
         return "mod";
     }
-#line 26 "src/common/op_types.vl"
+#line 26 "src/common/core/op_types.vl"
     if ((op == TOK_EQ)) {
-#line 26 "src/common/op_types.vl"
+#line 26 "src/common/core/op_types.vl"
         return "eq";
     }
-#line 27 "src/common/op_types.vl"
+#line 27 "src/common/core/op_types.vl"
     if ((op == TOK_NEQ)) {
-#line 27 "src/common/op_types.vl"
+#line 27 "src/common/core/op_types.vl"
         return "ne";
     }
-#line 28 "src/common/op_types.vl"
+#line 28 "src/common/core/op_types.vl"
     if ((op == TOK_LT)) {
-#line 28 "src/common/op_types.vl"
+#line 28 "src/common/core/op_types.vl"
         return "lt";
     }
-#line 29 "src/common/op_types.vl"
+#line 29 "src/common/core/op_types.vl"
     if ((op == TOK_LTE)) {
-#line 29 "src/common/op_types.vl"
+#line 29 "src/common/core/op_types.vl"
         return "le";
     }
-#line 30 "src/common/op_types.vl"
+#line 30 "src/common/core/op_types.vl"
     if ((op == TOK_GT)) {
-#line 30 "src/common/op_types.vl"
+#line 30 "src/common/core/op_types.vl"
         return "gt";
     }
-#line 31 "src/common/op_types.vl"
+#line 31 "src/common/core/op_types.vl"
     if ((op == TOK_GTE)) {
-#line 31 "src/common/op_types.vl"
+#line 31 "src/common/core/op_types.vl"
         return "ge";
     }
-#line 32 "src/common/op_types.vl"
+#line 32 "src/common/core/op_types.vl"
     if ((op == TOK_AMP)) {
-#line 32 "src/common/op_types.vl"
+#line 32 "src/common/core/op_types.vl"
         return "bitand";
     }
-#line 33 "src/common/op_types.vl"
+#line 33 "src/common/core/op_types.vl"
     if ((op == TOK_PIPE)) {
-#line 33 "src/common/op_types.vl"
+#line 33 "src/common/core/op_types.vl"
         return "bitor";
     }
-#line 34 "src/common/op_types.vl"
+#line 34 "src/common/core/op_types.vl"
     if ((op == TOK_CARET)) {
-#line 34 "src/common/op_types.vl"
+#line 34 "src/common/core/op_types.vl"
         return "bitxor";
     }
-#line 35 "src/common/op_types.vl"
+#line 35 "src/common/core/op_types.vl"
     if ((op == TOK_SHL)) {
-#line 35 "src/common/op_types.vl"
+#line 35 "src/common/core/op_types.vl"
         return "shl";
     }
-#line 36 "src/common/op_types.vl"
+#line 36 "src/common/core/op_types.vl"
     if ((op == TOK_SHR)) {
-#line 36 "src/common/op_types.vl"
+#line 36 "src/common/core/op_types.vl"
         return "shr";
     }
-#line 37 "src/common/op_types.vl"
+#line 37 "src/common/core/op_types.vl"
     return "op";
 }
 
-#line 41 "src/common/op_types.vl"
+#line 41 "src/common/core/op_types.vl"
 const char* mangle_type_for_op(const char* t) {
-#line 42 "src/common/op_types.vl"
+#line 42 "src/common/core/op_types.vl"
     if (((t == NULL) || velo_cmp_eq_u_s(((usize)strlen(t)), 0))) {
-#line 42 "src/common/op_types.vl"
+#line 42 "src/common/core/op_types.vl"
         return "void";
     }
-#line 43 "src/common/op_types.vl"
+#line 43 "src/common/core/op_types.vl"
     size_t len = ((usize)strlen(t));
-#line 44 "src/common/op_types.vl"
+#line 44 "src/common/core/op_types.vl"
     size_t ptr_count = 0;
-#line 45 "src/common/op_types.vl"
+#line 45 "src/common/core/op_types.vl"
     for (int32_t it = 0; (((ptr_count < len) && velo_cmp_eq_u_s(t[ptr_count], '@'))); it++) {
-#line 46 "src/common/op_types.vl"
+#line 46 "src/common/core/op_types.vl"
         ptr_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_201: __attribute__((unused));
@@ -22754,15 +22754,15 @@ const char* mangle_type_for_op(const char* t) {
 #else
     __loop_break_201: ;
 #endif
-#line 48 "src/common/op_types.vl"
+#line 48 "src/common/core/op_types.vl"
     StringBuilder sb = create_sb((len + 16));
-#line 49 "src/common/op_types.vl"
+#line 49 "src/common/core/op_types.vl"
     size_t p = 0;
-#line 50 "src/common/op_types.vl"
+#line 50 "src/common/core/op_types.vl"
     for (int32_t it = 0; ((p < ptr_count)); it++) {
-#line 51 "src/common/op_types.vl"
+#line 51 "src/common/core/op_types.vl"
         sb_append_str((&(sb)), "ptr_");
-#line 52 "src/common/op_types.vl"
+#line 52 "src/common/core/op_types.vl"
         p += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_202: __attribute__((unused));
@@ -22775,23 +22775,23 @@ const char* mangle_type_for_op(const char* t) {
 #else
     __loop_break_202: ;
 #endif
-#line 54 "src/common/op_types.vl"
+#line 54 "src/common/core/op_types.vl"
     size_t i = ptr_count;
-#line 55 "src/common/op_types.vl"
+#line 55 "src/common/core/op_types.vl"
     for (int32_t it = 0; ((i < len)); it++) {
-#line 56 "src/common/op_types.vl"
+#line 56 "src/common/core/op_types.vl"
         uint8_t c = t[i];
-#line 57 "src/common/op_types.vl"
+#line 57 "src/common/core/op_types.vl"
         if ((velo_cmp_eq_u_s(c, '[') || velo_cmp_eq_u_s(c, ','))) {
-#line 58 "src/common/op_types.vl"
+#line 58 "src/common/core/op_types.vl"
             sb_append_char((&(sb)), '_');
         } else
-#line 59 "src/common/op_types.vl"
+#line 59 "src/common/core/op_types.vl"
         if (((velo_cmp_ne_u_s(c, ']') && velo_cmp_ne_u_s(c, ' ')) && velo_cmp_ne_u_s(c, '\t'))) {
-#line 60 "src/common/op_types.vl"
+#line 60 "src/common/core/op_types.vl"
             sb_append_char((&(sb)), c);
         }
-#line 62 "src/common/op_types.vl"
+#line 62 "src/common/core/op_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_203: __attribute__((unused));
@@ -22804,31 +22804,31 @@ const char* mangle_type_for_op(const char* t) {
 #else
     __loop_break_203: ;
 #endif
-#line 64 "src/common/op_types.vl"
+#line 64 "src/common/core/op_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 68 "src/common/op_types.vl"
+#line 68 "src/common/core/op_types.vl"
 const char* mangle_op_func_name(int32_t op, ParamNode* first_param, size_t param_count) {
-#line 69 "src/common/op_types.vl"
+#line 69 "src/common/core/op_types.vl"
     const char* op_name = op_tok_to_name(op, param_count);
-#line 70 "src/common/op_types.vl"
+#line 70 "src/common/core/op_types.vl"
     StringBuilder sb = create_sb(64);
-#line 71 "src/common/op_types.vl"
+#line 71 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), "velo_op_");
-#line 72 "src/common/op_types.vl"
+#line 72 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), op_name);
-#line 73 "src/common/op_types.vl"
+#line 73 "src/common/core/op_types.vl"
     ParamNode* cur = first_param;
-#line 74 "src/common/op_types.vl"
+#line 74 "src/common/core/op_types.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 75 "src/common/op_types.vl"
+#line 75 "src/common/core/op_types.vl"
         sb_append_char((&(sb)), '_');
-#line 76 "src/common/op_types.vl"
+#line 76 "src/common/core/op_types.vl"
         const char* mangled_t = mangle_type_for_op(cur->type_name);
-#line 77 "src/common/op_types.vl"
+#line 77 "src/common/core/op_types.vl"
         sb_append_str((&(sb)), mangled_t);
-#line 78 "src/common/op_types.vl"
+#line 78 "src/common/core/op_types.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_204: __attribute__((unused));
@@ -22841,112 +22841,112 @@ const char* mangle_op_func_name(int32_t op, ParamNode* first_param, size_t param
 #else
     __loop_break_204: ;
 #endif
-#line 80 "src/common/op_types.vl"
+#line 80 "src/common/core/op_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 84 "src/common/op_types.vl"
+#line 84 "src/common/core/op_types.vl"
 const char* mangle_binary_op_call_name(int32_t op, const char* t0, const char* t1) {
-#line 85 "src/common/op_types.vl"
+#line 85 "src/common/core/op_types.vl"
     const char* op_name = op_tok_to_name(op, 2);
-#line 86 "src/common/op_types.vl"
+#line 86 "src/common/core/op_types.vl"
     StringBuilder sb = create_sb(64);
-#line 87 "src/common/op_types.vl"
+#line 87 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), "velo_op_");
-#line 88 "src/common/op_types.vl"
+#line 88 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), op_name);
-#line 89 "src/common/op_types.vl"
+#line 89 "src/common/core/op_types.vl"
     sb_append_char((&(sb)), '_');
-#line 90 "src/common/op_types.vl"
+#line 90 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), mangle_type_for_op(t0));
-#line 91 "src/common/op_types.vl"
+#line 91 "src/common/core/op_types.vl"
     sb_append_char((&(sb)), '_');
-#line 92 "src/common/op_types.vl"
+#line 92 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), mangle_type_for_op(t1));
-#line 93 "src/common/op_types.vl"
+#line 93 "src/common/core/op_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 97 "src/common/op_types.vl"
+#line 97 "src/common/core/op_types.vl"
 const char* mangle_unary_op_call_name(int32_t op, const char* t0) {
-#line 98 "src/common/op_types.vl"
+#line 98 "src/common/core/op_types.vl"
     const char* op_name = op_tok_to_name(op, 1);
-#line 99 "src/common/op_types.vl"
+#line 99 "src/common/core/op_types.vl"
     StringBuilder sb = create_sb(64);
-#line 100 "src/common/op_types.vl"
+#line 100 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), "velo_op_");
-#line 101 "src/common/op_types.vl"
+#line 101 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), op_name);
-#line 102 "src/common/op_types.vl"
+#line 102 "src/common/core/op_types.vl"
     sb_append_char((&(sb)), '_');
-#line 103 "src/common/op_types.vl"
+#line 103 "src/common/core/op_types.vl"
     sb_append_str((&(sb)), mangle_type_for_op(t0));
-#line 104 "src/common/op_types.vl"
+#line 104 "src/common/core/op_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 15 "src/frontend/parser_decl_types.vl"
+#line 15 "src/frontend/parser/parser_decl_types.vl"
 const char* parse_type_params(Parser* p) {
-#line 16 "src/frontend/parser_decl_types.vl"
+#line 16 "src/frontend/parser/parser_decl_types.vl"
     if ((!parser_match(p, TOK_LBRACKET))) {
-#line 17 "src/frontend/parser_decl_types.vl"
+#line 17 "src/frontend/parser/parser_decl_types.vl"
         return NULL;
     }
-#line 19 "src/frontend/parser_decl_types.vl"
+#line 19 "src/frontend/parser/parser_decl_types.vl"
     StringBuilder sb = create_sb(64);
-#line 20 "src/frontend/parser_decl_types.vl"
+#line 20 "src/frontend/parser/parser_decl_types.vl"
     size_t count = 0;
-#line 21 "src/frontend/parser_decl_types.vl"
+#line 21 "src/frontend/parser/parser_decl_types.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 22 "src/frontend/parser_decl_types.vl"
+#line 22 "src/frontend/parser/parser_decl_types.vl"
         Token p_tok = parser_consume(p, TOK_IDENTIFIER, "Expected type parameter name");
-#line 23 "src/frontend/parser_decl_types.vl"
+#line 23 "src/frontend/parser/parser_decl_types.vl"
         const char* pname = copy_slice_to_string(p->source, p_tok.start, p_tok.length);
-#line 24 "src/frontend/parser_decl_types.vl"
+#line 24 "src/frontend/parser/parser_decl_types.vl"
         if (velo_cmp_gt_u_s(count, 0)) {
-#line 25 "src/frontend/parser_decl_types.vl"
+#line 25 "src/frontend/parser/parser_decl_types.vl"
             sb_append_str((&(sb)), ", ");
         }
-#line 27 "src/frontend/parser_decl_types.vl"
+#line 27 "src/frontend/parser/parser_decl_types.vl"
         if ((velo_str_eq(pname, "const") && parser_check(p, TOK_IDENTIFIER))) {
-#line 28 "src/frontend/parser_decl_types.vl"
+#line 28 "src/frontend/parser/parser_decl_types.vl"
             Token cname_tok = parser_advance(p);
-#line 29 "src/frontend/parser_decl_types.vl"
+#line 29 "src/frontend/parser/parser_decl_types.vl"
             const char* cname = copy_slice_to_string(p->source, cname_tok.start, cname_tok.length);
-#line 30 "src/frontend/parser_decl_types.vl"
+#line 30 "src/frontend/parser/parser_decl_types.vl"
             parser_consume(p, TOK_COLON, "Expected ':' and integer type after const generic parameter");
-#line 31 "src/frontend/parser_decl_types.vl"
+#line 31 "src/frontend/parser/parser_decl_types.vl"
             Token ctype_tok = parser_consume(p, TOK_IDENTIFIER, "Expected integer type after ':' in const generic parameter");
-#line 32 "src/frontend/parser_decl_types.vl"
+#line 32 "src/frontend/parser/parser_decl_types.vl"
             const char* ctype = copy_slice_to_string(p->source, ctype_tok.start, ctype_tok.length);
-#line 33 "src/frontend/parser_decl_types.vl"
+#line 33 "src/frontend/parser/parser_decl_types.vl"
             sb_append_str((&(sb)), "const ");
-#line 34 "src/frontend/parser_decl_types.vl"
+#line 34 "src/frontend/parser/parser_decl_types.vl"
             sb_append_str((&(sb)), cname);
-#line 35 "src/frontend/parser_decl_types.vl"
+#line 35 "src/frontend/parser/parser_decl_types.vl"
             sb_append_char((&(sb)), ':');
-#line 36 "src/frontend/parser_decl_types.vl"
+#line 36 "src/frontend/parser/parser_decl_types.vl"
             sb_append_str((&(sb)), ctype);
         } else {
-#line 38 "src/frontend/parser_decl_types.vl"
+#line 38 "src/frontend/parser/parser_decl_types.vl"
             sb_append_str((&(sb)), pname);
-#line 39 "src/frontend/parser_decl_types.vl"
+#line 39 "src/frontend/parser/parser_decl_types.vl"
             if (parser_match(p, TOK_COLON)) {
-#line 40 "src/frontend/parser_decl_types.vl"
+#line 40 "src/frontend/parser/parser_decl_types.vl"
                 sb_append_char((&(sb)), ':');
-#line 41 "src/frontend/parser_decl_types.vl"
+#line 41 "src/frontend/parser/parser_decl_types.vl"
                 Token pact_tok = parser_consume(p, TOK_IDENTIFIER, "Expected pact name after ':' in type parameter bound");
-#line 42 "src/frontend/parser_decl_types.vl"
+#line 42 "src/frontend/parser/parser_decl_types.vl"
                 const char* pact_name = copy_slice_to_string(p->source, pact_tok.start, pact_tok.length);
-#line 43 "src/frontend/parser_decl_types.vl"
+#line 43 "src/frontend/parser/parser_decl_types.vl"
                 sb_append_str((&(sb)), pact_name);
             }
         }
-#line 46 "src/frontend/parser_decl_types.vl"
+#line 46 "src/frontend/parser/parser_decl_types.vl"
         count += 1;
-#line 47 "src/frontend/parser_decl_types.vl"
+#line 47 "src/frontend/parser/parser_decl_types.vl"
         if ((!parser_match(p, TOK_COMMA))) {
-#line 48 "src/frontend/parser_decl_types.vl"
+#line 48 "src/frontend/parser/parser_decl_types.vl"
             goto __loop_break_205;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -22960,208 +22960,208 @@ const char* parse_type_params(Parser* p) {
 #else
     __loop_break_205: ;
 #endif
-#line 51 "src/frontend/parser_decl_types.vl"
+#line 51 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_RBRACKET, "Expected ']' after type parameters");
-#line 52 "src/frontend/parser_decl_types.vl"
+#line 52 "src/frontend/parser/parser_decl_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 56 "src/frontend/parser_decl_types.vl"
+#line 56 "src/frontend/parser/parser_decl_types.vl"
 ExprNode* parse_field_default(Parser* p) {
-#line 57 "src/frontend/parser_decl_types.vl"
+#line 57 "src/frontend/parser/parser_decl_types.vl"
     if (parser_match(p, TOK_MINUS)) {
-#line 58 "src/frontend/parser_decl_types.vl"
+#line 58 "src/frontend/parser/parser_decl_types.vl"
         Token tok = parser_peek(p, 0);
-#line 59 "src/frontend/parser_decl_types.vl"
+#line 59 "src/frontend/parser/parser_decl_types.vl"
         if (((tok.kind != TOK_INT_LIT) && (tok.kind != TOK_FLOAT_LIT))) {
-#line 60 "src/frontend/parser_decl_types.vl"
+#line 60 "src/frontend/parser/parser_decl_types.vl"
             report_parse(p, "parse", tok.line, tok.col, tok.length, "Field default after '-' must be a numeric literal");
         }
-#line 62 "src/frontend/parser_decl_types.vl"
+#line 62 "src/frontend/parser/parser_decl_types.vl"
         ExprNode* val = parse_expression(p);
-#line 63 "src/frontend/parser_decl_types.vl"
+#line 63 "src/frontend/parser/parser_decl_types.vl"
         return make_unary_expr(TOK_MINUS, val, tok.line, tok.col);
     }
-#line 65 "src/frontend/parser_decl_types.vl"
+#line 65 "src/frontend/parser/parser_decl_types.vl"
     Token tok = parser_peek(p, 0);
-#line 66 "src/frontend/parser_decl_types.vl"
+#line 66 "src/frontend/parser/parser_decl_types.vl"
     if ((!(((((tok.kind == TOK_INT_LIT) || (tok.kind == TOK_FLOAT_LIT)) || (tok.kind == TOK_STRING_LIT)) || (tok.kind == TOK_TRUE)) || (tok.kind == TOK_FALSE)))) {
-#line 67 "src/frontend/parser_decl_types.vl"
+#line 67 "src/frontend/parser/parser_decl_types.vl"
         report_parse(p, "parse", tok.line, tok.col, tok.length, "Field default must be a constant literal (number, string, or bool)");
     }
-#line 69 "src/frontend/parser_decl_types.vl"
+#line 69 "src/frontend/parser/parser_decl_types.vl"
     return parse_expression(p);
 }
 
-#line 73 "src/frontend/parser_decl_types.vl"
+#line 73 "src/frontend/parser/parser_decl_types.vl"
 bool is_alias_target_primitive(const char* base) {
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "i8")) {
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "i16")) {
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "i32")) {
-#line 74 "src/frontend/parser_decl_types.vl"
+#line 74 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "i64")) {
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "u8")) {
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "u16")) {
-#line 75 "src/frontend/parser_decl_types.vl"
+#line 75 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "u32")) {
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "u64")) {
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "f32")) {
-#line 76 "src/frontend/parser_decl_types.vl"
+#line 76 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "f64")) {
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "bool")) {
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "usize")) {
-#line 77 "src/frontend/parser_decl_types.vl"
+#line 77 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "isize")) {
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "string")) {
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "f32x4")) {
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
         return true;
     } else
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
     if (velo_str_eq(base, "i32x4")) {
-#line 78 "src/frontend/parser_decl_types.vl"
+#line 78 "src/frontend/parser/parser_decl_types.vl"
         return true;
     }
-#line 79 "src/frontend/parser_decl_types.vl"
+#line 79 "src/frontend/parser/parser_decl_types.vl"
     return false;
 }
 
-#line 83 "src/frontend/parser_decl_types.vl"
+#line 83 "src/frontend/parser/parser_decl_types.vl"
 StmtNode* parse_type_alias_decl(Parser* p) {
-#line 84 "src/frontend/parser_decl_types.vl"
+#line 84 "src/frontend/parser/parser_decl_types.vl"
     parser_advance(p);
-#line 85 "src/frontend/parser_decl_types.vl"
+#line 85 "src/frontend/parser/parser_decl_types.vl"
     Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected alias name after 'aka'");
-#line 86 "src/frontend/parser_decl_types.vl"
+#line 86 "src/frontend/parser/parser_decl_types.vl"
     const char* aname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 87 "src/frontend/parser_decl_types.vl"
+#line 87 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_ASSIGN, "Expected '=' in type alias");
-#line 88 "src/frontend/parser_decl_types.vl"
+#line 88 "src/frontend/parser/parser_decl_types.vl"
     const char* target = parse_type_annotation(p);
-#line 89 "src/frontend/parser_decl_types.vl"
+#line 89 "src/frontend/parser/parser_decl_types.vl"
     const char* base = target;
-#line 90 "src/frontend/parser_decl_types.vl"
+#line 90 "src/frontend/parser/parser_decl_types.vl"
     if ((velo_cmp_gt_u_s(((usize)strlen(base)), 0) && velo_cmp_eq_u_s(base[0], '@'))) {
-#line 91 "src/frontend/parser_decl_types.vl"
+#line 91 "src/frontend/parser/parser_decl_types.vl"
         base = copy_slice_to_string(base, 1, (((usize)strlen(base)) - 1));
     }
-#line 93 "src/frontend/parser_decl_types.vl"
+#line 93 "src/frontend/parser/parser_decl_types.vl"
     if ((!is_alias_target_primitive(base))) {
-#line 94 "src/frontend/parser_decl_types.vl"
+#line 94 "src/frontend/parser/parser_decl_types.vl"
         report_parse(p, "parse", name_tok.line, name_tok.col, name_tok.length, "Type alias target must be a primitive type (or @primitive)");
     }
-#line 96 "src/frontend/parser_decl_types.vl"
+#line 96 "src/frontend/parser/parser_decl_types.vl"
     parser_match(p, TOK_SEMICOLON);
-#line 97 "src/frontend/parser_decl_types.vl"
+#line 97 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 98 "src/frontend/parser_decl_types.vl"
+#line 98 "src/frontend/parser/parser_decl_types.vl"
     return make_type_alias_decl(aname, target, name_tok.line, name_tok.col);
 }
 
-#line 102 "src/frontend/parser_decl_types.vl"
+#line 102 "src/frontend/parser/parser_decl_types.vl"
 StmtNode* parse_data_decl(Parser* p) {
-#line 103 "src/frontend/parser_decl_types.vl"
+#line 103 "src/frontend/parser/parser_decl_types.vl"
     Token data_tok = parser_consume(p, TOK_DATA, "Expected 'data'");
-#line 104 "src/frontend/parser_decl_types.vl"
+#line 104 "src/frontend/parser/parser_decl_types.vl"
     Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected struct name after 'data'");
-#line 105 "src/frontend/parser_decl_types.vl"
+#line 105 "src/frontend/parser/parser_decl_types.vl"
     const char* sname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 106 "src/frontend/parser_decl_types.vl"
+#line 106 "src/frontend/parser/parser_decl_types.vl"
     const char* type_params = parse_type_params(p);
-#line 108 "src/frontend/parser_decl_types.vl"
+#line 108 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 111 "src/frontend/parser_decl_types.vl"
+#line 111 "src/frontend/parser/parser_decl_types.vl"
     int32_t align_bytes = 0;
-#line 112 "src/frontend/parser_decl_types.vl"
+#line 112 "src/frontend/parser/parser_decl_types.vl"
     bool is_packed = false;
-#line 113 "src/frontend/parser_decl_types.vl"
+#line 113 "src/frontend/parser/parser_decl_types.vl"
     for (int32_t it = 0; (parser_check(p, TOK_HASH)); it++) {
-#line 114 "src/frontend/parser_decl_types.vl"
+#line 114 "src/frontend/parser/parser_decl_types.vl"
         parser_advance(p);
-#line 115 "src/frontend/parser_decl_types.vl"
+#line 115 "src/frontend/parser/parser_decl_types.vl"
         Token attr_tok = parser_consume(p, TOK_IDENTIFIER, "Expected attribute name after '#'");
-#line 116 "src/frontend/parser_decl_types.vl"
+#line 116 "src/frontend/parser/parser_decl_types.vl"
         const char* attr_name = copy_slice_to_string(p->source, attr_tok.start, attr_tok.length);
-#line 117 "src/frontend/parser_decl_types.vl"
+#line 117 "src/frontend/parser/parser_decl_types.vl"
         if (velo_str_eq(attr_name, "align")) {
-#line 118 "src/frontend/parser_decl_types.vl"
+#line 118 "src/frontend/parser/parser_decl_types.vl"
             parser_consume(p, TOK_LPAREN, "Expected '(' after '#align'");
-#line 119 "src/frontend/parser_decl_types.vl"
+#line 119 "src/frontend/parser/parser_decl_types.vl"
             Token align_tok = parser_consume(p, TOK_INT_LIT, "Expected integer alignment after '#align('");
-#line 120 "src/frontend/parser_decl_types.vl"
+#line 120 "src/frontend/parser/parser_decl_types.vl"
             IntLiteral a_lit = parse_decimal_int_literal(p->source, align_tok.start, align_tok.length);
-#line 121 "src/frontend/parser_decl_types.vl"
+#line 121 "src/frontend/parser/parser_decl_types.vl"
             if (((a_lit.overflow || (a_lit.val == 0ULL)) || (a_lit.val > 65536ULL))) {
-#line 122 "src/frontend/parser_decl_types.vl"
+#line 122 "src/frontend/parser/parser_decl_types.vl"
                 report_parse(p, p->filename, align_tok.line, align_tok.col, align_tok.length, "Alignment value must be a positive integer <= 65536");
-#line 123 "src/frontend/parser_decl_types.vl"
+#line 123 "src/frontend/parser/parser_decl_types.vl"
                 p->had_error = true;
             } else {
-#line 125 "src/frontend/parser_decl_types.vl"
+#line 125 "src/frontend/parser/parser_decl_types.vl"
                 align_bytes = ((int32_t)(a_lit.val));
             }
-#line 127 "src/frontend/parser_decl_types.vl"
+#line 127 "src/frontend/parser/parser_decl_types.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after alignment value");
         } else
-#line 128 "src/frontend/parser_decl_types.vl"
+#line 128 "src/frontend/parser/parser_decl_types.vl"
         if (velo_str_eq(attr_name, "packed")) {
-#line 129 "src/frontend/parser_decl_types.vl"
+#line 129 "src/frontend/parser/parser_decl_types.vl"
             is_packed = true;
         } else {
-#line 131 "src/frontend/parser_decl_types.vl"
+#line 131 "src/frontend/parser/parser_decl_types.vl"
             report_parse(p, "parse", attr_tok.line, attr_tok.col, attr_tok.length, "Unknown data attribute (expected 'align' or 'packed')");
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23175,58 +23175,58 @@ StmtNode* parse_data_decl(Parser* p) {
 #else
     __loop_break_206: ;
 #endif
-#line 135 "src/frontend/parser_decl_types.vl"
+#line 135 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_LBRACE, "Expected '{' after struct name");
-#line 136 "src/frontend/parser_decl_types.vl"
+#line 136 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 138 "src/frontend/parser_decl_types.vl"
+#line 138 "src/frontend/parser/parser_decl_types.vl"
     FieldNode* first_field = NULL;
-#line 139 "src/frontend/parser_decl_types.vl"
+#line 139 "src/frontend/parser/parser_decl_types.vl"
     FieldNode* last_field = NULL;
-#line 140 "src/frontend/parser_decl_types.vl"
+#line 140 "src/frontend/parser/parser_decl_types.vl"
     size_t count = 0;
-#line 142 "src/frontend/parser_decl_types.vl"
+#line 142 "src/frontend/parser/parser_decl_types.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 143 "src/frontend/parser_decl_types.vl"
+#line 143 "src/frontend/parser/parser_decl_types.vl"
         Token fname_tok = parser_consume_ident(p, "Expected field name");
-#line 144 "src/frontend/parser_decl_types.vl"
+#line 144 "src/frontend/parser/parser_decl_types.vl"
         const char* fname = copy_slice_to_string(p->source, fname_tok.start, fname_tok.length);
-#line 145 "src/frontend/parser_decl_types.vl"
+#line 145 "src/frontend/parser/parser_decl_types.vl"
         parser_consume(p, TOK_COLON, "Expected ':' after field name");
-#line 146 "src/frontend/parser_decl_types.vl"
+#line 146 "src/frontend/parser/parser_decl_types.vl"
         const char* ftype = parse_type_annotation(p);
-#line 147 "src/frontend/parser_decl_types.vl"
+#line 147 "src/frontend/parser/parser_decl_types.vl"
         ExprNode* f_default = NULL;
-#line 148 "src/frontend/parser_decl_types.vl"
+#line 148 "src/frontend/parser/parser_decl_types.vl"
         bool f_has_def = false;
-#line 149 "src/frontend/parser_decl_types.vl"
+#line 149 "src/frontend/parser/parser_decl_types.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 150 "src/frontend/parser_decl_types.vl"
+#line 150 "src/frontend/parser/parser_decl_types.vl"
             f_default = parse_field_default(p);
-#line 151 "src/frontend/parser_decl_types.vl"
+#line 151 "src/frontend/parser/parser_decl_types.vl"
             f_has_def = true;
         }
-#line 153 "src/frontend/parser_decl_types.vl"
+#line 153 "src/frontend/parser/parser_decl_types.vl"
         FieldNode* fnode = make_field_node(fname, ftype, f_has_def, f_default, fname_tok.line, fname_tok.col);
-#line 155 "src/frontend/parser_decl_types.vl"
+#line 155 "src/frontend/parser/parser_decl_types.vl"
         if ((first_field == NULL)) {
-#line 156 "src/frontend/parser_decl_types.vl"
+#line 156 "src/frontend/parser/parser_decl_types.vl"
             first_field = fnode;
-#line 157 "src/frontend/parser_decl_types.vl"
+#line 157 "src/frontend/parser/parser_decl_types.vl"
             last_field = fnode;
         } else {
-#line 159 "src/frontend/parser_decl_types.vl"
+#line 159 "src/frontend/parser/parser_decl_types.vl"
             last_field->next = fnode;
-#line 160 "src/frontend/parser_decl_types.vl"
+#line 160 "src/frontend/parser/parser_decl_types.vl"
             last_field = fnode;
         }
-#line 162 "src/frontend/parser_decl_types.vl"
+#line 162 "src/frontend/parser/parser_decl_types.vl"
         count += 1;
-#line 164 "src/frontend/parser_decl_types.vl"
+#line 164 "src/frontend/parser/parser_decl_types.vl"
         parser_skip_newlines(p);
-#line 165 "src/frontend/parser_decl_types.vl"
+#line 165 "src/frontend/parser/parser_decl_types.vl"
         parser_match(p, TOK_COMMA);
-#line 166 "src/frontend/parser_decl_types.vl"
+#line 166 "src/frontend/parser/parser_decl_types.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_207: __attribute__((unused));
@@ -23239,123 +23239,123 @@ StmtNode* parse_data_decl(Parser* p) {
 #else
     __loop_break_207: ;
 #endif
-#line 169 "src/frontend/parser_decl_types.vl"
+#line 169 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' after struct body");
-#line 170 "src/frontend/parser_decl_types.vl"
+#line 170 "src/frontend/parser/parser_decl_types.vl"
     StmtNode* node = make_data_decl(sname, first_field, count, align_bytes, is_packed, data_tok.line, data_tok.col);
-#line 171 "src/frontend/parser_decl_types.vl"
+#line 171 "src/frontend/parser/parser_decl_types.vl"
     node->type_params = type_params;
-#line 172 "src/frontend/parser_decl_types.vl"
+#line 172 "src/frontend/parser/parser_decl_types.vl"
     return node;
 }
 
-#line 176 "src/frontend/parser_decl_types.vl"
+#line 176 "src/frontend/parser/parser_decl_types.vl"
 StmtNode* parse_kind_decl(Parser* p) {
-#line 177 "src/frontend/parser_decl_types.vl"
+#line 177 "src/frontend/parser/parser_decl_types.vl"
     Token kind_tok = parser_consume(p, TOK_KIND, "Expected 'kind'");
-#line 178 "src/frontend/parser_decl_types.vl"
+#line 178 "src/frontend/parser/parser_decl_types.vl"
     Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected kind name after 'kind'");
-#line 179 "src/frontend/parser_decl_types.vl"
+#line 179 "src/frontend/parser/parser_decl_types.vl"
     const char* kname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 180 "src/frontend/parser_decl_types.vl"
+#line 180 "src/frontend/parser/parser_decl_types.vl"
     const char* type_params = parse_type_params(p);
-#line 182 "src/frontend/parser_decl_types.vl"
+#line 182 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 183 "src/frontend/parser_decl_types.vl"
+#line 183 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_LBRACE, "Expected '{' after kind name");
-#line 184 "src/frontend/parser_decl_types.vl"
+#line 184 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 186 "src/frontend/parser_decl_types.vl"
+#line 186 "src/frontend/parser/parser_decl_types.vl"
     VariantNode* first_var = NULL;
-#line 187 "src/frontend/parser_decl_types.vl"
+#line 187 "src/frontend/parser/parser_decl_types.vl"
     VariantNode* last_var = NULL;
-#line 188 "src/frontend/parser_decl_types.vl"
+#line 188 "src/frontend/parser/parser_decl_types.vl"
     size_t count = 0;
-#line 190 "src/frontend/parser_decl_types.vl"
+#line 190 "src/frontend/parser/parser_decl_types.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 191 "src/frontend/parser_decl_types.vl"
+#line 191 "src/frontend/parser/parser_decl_types.vl"
         Token vname_tok = parser_consume(p, TOK_IDENTIFIER, "Expected variant name");
-#line 192 "src/frontend/parser_decl_types.vl"
+#line 192 "src/frontend/parser/parser_decl_types.vl"
         const char* vname = copy_slice_to_string(p->source, vname_tok.start, vname_tok.length);
-#line 193 "src/frontend/parser_decl_types.vl"
+#line 193 "src/frontend/parser/parser_decl_types.vl"
         int32_t disc = 0;
-#line 194 "src/frontend/parser_decl_types.vl"
+#line 194 "src/frontend/parser/parser_decl_types.vl"
         bool has_disc = false;
-#line 195 "src/frontend/parser_decl_types.vl"
+#line 195 "src/frontend/parser/parser_decl_types.vl"
         const char* ptype = NULL;
-#line 196 "src/frontend/parser_decl_types.vl"
+#line 196 "src/frontend/parser/parser_decl_types.vl"
         FieldNode* first_field = NULL;
-#line 197 "src/frontend/parser_decl_types.vl"
+#line 197 "src/frontend/parser/parser_decl_types.vl"
         FieldNode* last_field = NULL;
-#line 198 "src/frontend/parser_decl_types.vl"
+#line 198 "src/frontend/parser/parser_decl_types.vl"
         size_t f_count = 0;
-#line 200 "src/frontend/parser_decl_types.vl"
+#line 200 "src/frontend/parser/parser_decl_types.vl"
         if (parser_match(p, TOK_ASSIGN)) {
-#line 201 "src/frontend/parser_decl_types.vl"
+#line 201 "src/frontend/parser/parser_decl_types.vl"
             Token num_tok = parser_consume(p, TOK_INT_LIT, "Expected integer discriminant after '='");
-#line 202 "src/frontend/parser_decl_types.vl"
+#line 202 "src/frontend/parser/parser_decl_types.vl"
             bool is_hex = ((velo_cmp_ge_u_s(num_tok.length, 2) && velo_cmp_eq_u_s(p->source[num_tok.start], '0')) && (velo_cmp_eq_u_s(p->source[(num_tok.start + 1)], 'x') || velo_cmp_eq_u_s(p->source[(num_tok.start + 1)], 'X')));
-#line 203 "src/frontend/parser_decl_types.vl"
+#line 203 "src/frontend/parser/parser_decl_types.vl"
             IntLiteral d_lit = make_int_literal_overflow(10, false);
-#line 204 "src/frontend/parser_decl_types.vl"
+#line 204 "src/frontend/parser/parser_decl_types.vl"
             if (is_hex) {
-#line 205 "src/frontend/parser_decl_types.vl"
+#line 205 "src/frontend/parser/parser_decl_types.vl"
                 d_lit = parse_hex_int_literal(p->source, num_tok.start, num_tok.length);
             } else {
-#line 207 "src/frontend/parser_decl_types.vl"
+#line 207 "src/frontend/parser/parser_decl_types.vl"
                 d_lit = parse_decimal_int_literal(p->source, num_tok.start, num_tok.length);
             }
-#line 209 "src/frontend/parser_decl_types.vl"
+#line 209 "src/frontend/parser/parser_decl_types.vl"
             if ((d_lit.overflow || (d_lit.val > 2147483647ULL))) {
-#line 210 "src/frontend/parser_decl_types.vl"
+#line 210 "src/frontend/parser/parser_decl_types.vl"
                 report_parse(p, p->filename, num_tok.line, num_tok.col, num_tok.length, "Enum discriminant exceeds 32-bit signed integer range");
-#line 211 "src/frontend/parser_decl_types.vl"
+#line 211 "src/frontend/parser/parser_decl_types.vl"
                 p->had_error = true;
             } else {
-#line 213 "src/frontend/parser_decl_types.vl"
+#line 213 "src/frontend/parser/parser_decl_types.vl"
                 disc = ((int32_t)(d_lit.val));
             }
-#line 215 "src/frontend/parser_decl_types.vl"
+#line 215 "src/frontend/parser/parser_decl_types.vl"
             has_disc = true;
         } else
-#line 216 "src/frontend/parser_decl_types.vl"
+#line 216 "src/frontend/parser/parser_decl_types.vl"
         if (parser_match(p, TOK_COLON)) {
-#line 217 "src/frontend/parser_decl_types.vl"
+#line 217 "src/frontend/parser/parser_decl_types.vl"
             ptype = parse_type_annotation(p);
         } else
-#line 218 "src/frontend/parser_decl_types.vl"
+#line 218 "src/frontend/parser/parser_decl_types.vl"
         if (parser_match(p, TOK_LPAREN)) {
-#line 219 "src/frontend/parser_decl_types.vl"
+#line 219 "src/frontend/parser/parser_decl_types.vl"
             if ((!parser_check(p, TOK_RPAREN))) {
-#line 220 "src/frontend/parser_decl_types.vl"
+#line 220 "src/frontend/parser/parser_decl_types.vl"
                 for (int32_t it = 0; ; it++) {
-#line 221 "src/frontend/parser_decl_types.vl"
+#line 221 "src/frontend/parser/parser_decl_types.vl"
                     Token fname_tok = parser_consume_ident(p, "Expected field name");
-#line 222 "src/frontend/parser_decl_types.vl"
+#line 222 "src/frontend/parser/parser_decl_types.vl"
                     const char* fname = copy_slice_to_string(p->source, fname_tok.start, fname_tok.length);
-#line 223 "src/frontend/parser_decl_types.vl"
+#line 223 "src/frontend/parser/parser_decl_types.vl"
                     parser_consume(p, TOK_COLON, "Expected ':' after field name");
-#line 224 "src/frontend/parser_decl_types.vl"
+#line 224 "src/frontend/parser/parser_decl_types.vl"
                     const char* ftype = parse_type_annotation(p);
-#line 225 "src/frontend/parser_decl_types.vl"
+#line 225 "src/frontend/parser/parser_decl_types.vl"
                     FieldNode* f_node = make_field_node(fname, ftype, false, NULL, fname_tok.line, fname_tok.col);
-#line 226 "src/frontend/parser_decl_types.vl"
+#line 226 "src/frontend/parser/parser_decl_types.vl"
                     if ((first_field == NULL)) {
-#line 227 "src/frontend/parser_decl_types.vl"
+#line 227 "src/frontend/parser/parser_decl_types.vl"
                         first_field = f_node;
-#line 228 "src/frontend/parser_decl_types.vl"
+#line 228 "src/frontend/parser/parser_decl_types.vl"
                         last_field = f_node;
                     } else {
-#line 230 "src/frontend/parser_decl_types.vl"
+#line 230 "src/frontend/parser/parser_decl_types.vl"
                         last_field->next = f_node;
-#line 231 "src/frontend/parser_decl_types.vl"
+#line 231 "src/frontend/parser/parser_decl_types.vl"
                         last_field = f_node;
                     }
-#line 233 "src/frontend/parser_decl_types.vl"
+#line 233 "src/frontend/parser/parser_decl_types.vl"
                     f_count += 1;
-#line 234 "src/frontend/parser_decl_types.vl"
+#line 234 "src/frontend/parser/parser_decl_types.vl"
                     if ((!parser_match(p, TOK_COMMA))) {
-#line 234 "src/frontend/parser_decl_types.vl"
+#line 234 "src/frontend/parser/parser_decl_types.vl"
                         goto __loop_break_209;
                     }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23370,30 +23370,30 @@ StmtNode* parse_kind_decl(Parser* p) {
                 __loop_break_209: ;
 #endif
             }
-#line 237 "src/frontend/parser_decl_types.vl"
+#line 237 "src/frontend/parser/parser_decl_types.vl"
             parser_consume(p, TOK_RPAREN, "Expected ')' after variant fields");
         }
-#line 240 "src/frontend/parser_decl_types.vl"
+#line 240 "src/frontend/parser/parser_decl_types.vl"
         VariantNode* var_node = make_variant_node(vname, disc, has_disc, ptype, first_field, f_count, vname_tok.line, vname_tok.col);
-#line 241 "src/frontend/parser_decl_types.vl"
+#line 241 "src/frontend/parser/parser_decl_types.vl"
         if ((first_var == NULL)) {
-#line 242 "src/frontend/parser_decl_types.vl"
+#line 242 "src/frontend/parser/parser_decl_types.vl"
             first_var = var_node;
-#line 243 "src/frontend/parser_decl_types.vl"
+#line 243 "src/frontend/parser/parser_decl_types.vl"
             last_var = var_node;
         } else {
-#line 245 "src/frontend/parser_decl_types.vl"
+#line 245 "src/frontend/parser/parser_decl_types.vl"
             last_var->next = var_node;
-#line 246 "src/frontend/parser_decl_types.vl"
+#line 246 "src/frontend/parser/parser_decl_types.vl"
             last_var = var_node;
         }
-#line 248 "src/frontend/parser_decl_types.vl"
+#line 248 "src/frontend/parser/parser_decl_types.vl"
         count += 1;
-#line 249 "src/frontend/parser_decl_types.vl"
+#line 249 "src/frontend/parser/parser_decl_types.vl"
         parser_skip_newlines(p);
-#line 250 "src/frontend/parser_decl_types.vl"
+#line 250 "src/frontend/parser/parser_decl_types.vl"
         parser_match(p, TOK_COMMA);
-#line 251 "src/frontend/parser_decl_types.vl"
+#line 251 "src/frontend/parser/parser_decl_types.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_208: __attribute__((unused));
@@ -23406,85 +23406,85 @@ StmtNode* parse_kind_decl(Parser* p) {
 #else
     __loop_break_208: ;
 #endif
-#line 254 "src/frontend/parser_decl_types.vl"
+#line 254 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' after kind body");
-#line 255 "src/frontend/parser_decl_types.vl"
+#line 255 "src/frontend/parser/parser_decl_types.vl"
     StmtNode* node = make_kind_decl(kname, first_var, count, kind_tok.line, kind_tok.col);
-#line 256 "src/frontend/parser_decl_types.vl"
+#line 256 "src/frontend/parser/parser_decl_types.vl"
     node->type_params = type_params;
-#line 257 "src/frontend/parser_decl_types.vl"
+#line 257 "src/frontend/parser/parser_decl_types.vl"
     return node;
 }
 
-#line 261 "src/frontend/parser_decl_types.vl"
+#line 261 "src/frontend/parser/parser_decl_types.vl"
 StmtNode* parse_pact_decl(Parser* p) {
-#line 262 "src/frontend/parser_decl_types.vl"
+#line 262 "src/frontend/parser/parser_decl_types.vl"
     Token pact_tok = parser_consume(p, TOK_PACT, "Expected 'pact'");
-#line 263 "src/frontend/parser_decl_types.vl"
+#line 263 "src/frontend/parser/parser_decl_types.vl"
     Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected pact name after 'pact'");
-#line 264 "src/frontend/parser_decl_types.vl"
+#line 264 "src/frontend/parser/parser_decl_types.vl"
     const char* pname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 266 "src/frontend/parser_decl_types.vl"
+#line 266 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 267 "src/frontend/parser_decl_types.vl"
+#line 267 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_LBRACE, "Expected '{' before pact body");
-#line 268 "src/frontend/parser_decl_types.vl"
+#line 268 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 270 "src/frontend/parser_decl_types.vl"
+#line 270 "src/frontend/parser/parser_decl_types.vl"
     StmtNode* first_method = NULL;
-#line 271 "src/frontend/parser_decl_types.vl"
+#line 271 "src/frontend/parser/parser_decl_types.vl"
     StmtNode* last_method = NULL;
-#line 272 "src/frontend/parser_decl_types.vl"
+#line 272 "src/frontend/parser/parser_decl_types.vl"
     size_t method_count = 0;
-#line 274 "src/frontend/parser_decl_types.vl"
+#line 274 "src/frontend/parser/parser_decl_types.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 275 "src/frontend/parser_decl_types.vl"
+#line 275 "src/frontend/parser/parser_decl_types.vl"
         Token act_tok = parser_consume(p, TOK_ACT, "Expected 'act' in pact method declaration");
-#line 276 "src/frontend/parser_decl_types.vl"
+#line 276 "src/frontend/parser/parser_decl_types.vl"
         Token mname_tok = parser_consume(p, TOK_IDENTIFIER, "Expected method name");
-#line 277 "src/frontend/parser_decl_types.vl"
+#line 277 "src/frontend/parser/parser_decl_types.vl"
         const char* mname = copy_slice_to_string(p->source, mname_tok.start, mname_tok.length);
-#line 279 "src/frontend/parser_decl_types.vl"
+#line 279 "src/frontend/parser/parser_decl_types.vl"
         parser_consume(p, TOK_LPAREN, "Expected '(' after method name");
-#line 281 "src/frontend/parser_decl_types.vl"
+#line 281 "src/frontend/parser/parser_decl_types.vl"
         ParamNode* first_param = NULL;
-#line 282 "src/frontend/parser_decl_types.vl"
+#line 282 "src/frontend/parser/parser_decl_types.vl"
         ParamNode* last_param = NULL;
-#line 283 "src/frontend/parser_decl_types.vl"
+#line 283 "src/frontend/parser/parser_decl_types.vl"
         size_t p_count = 0;
-#line 285 "src/frontend/parser_decl_types.vl"
+#line 285 "src/frontend/parser/parser_decl_types.vl"
         if ((!parser_check(p, TOK_RPAREN))) {
-#line 286 "src/frontend/parser_decl_types.vl"
+#line 286 "src/frontend/parser/parser_decl_types.vl"
             bool more_params = true;
-#line 287 "src/frontend/parser_decl_types.vl"
+#line 287 "src/frontend/parser/parser_decl_types.vl"
             for (int32_t it = 0; (more_params); it++) {
-#line 288 "src/frontend/parser_decl_types.vl"
+#line 288 "src/frontend/parser/parser_decl_types.vl"
                 Token ptok = parser_consume_ident(p, "Expected parameter name");
-#line 289 "src/frontend/parser_decl_types.vl"
+#line 289 "src/frontend/parser/parser_decl_types.vl"
                 const char* pvar = copy_slice_to_string(p->source, ptok.start, ptok.length);
-#line 290 "src/frontend/parser_decl_types.vl"
+#line 290 "src/frontend/parser/parser_decl_types.vl"
                 parser_consume(p, TOK_COLON, "Expected ':' after parameter name");
-#line 291 "src/frontend/parser_decl_types.vl"
+#line 291 "src/frontend/parser/parser_decl_types.vl"
                 const char* ptype = parse_type_annotation(p);
-#line 292 "src/frontend/parser_decl_types.vl"
+#line 292 "src/frontend/parser/parser_decl_types.vl"
                 ParamNode* pnode = make_param_node(pvar, ptype, ptok.line, ptok.col);
-#line 294 "src/frontend/parser_decl_types.vl"
+#line 294 "src/frontend/parser/parser_decl_types.vl"
                 if ((first_param == NULL)) {
-#line 295 "src/frontend/parser_decl_types.vl"
+#line 295 "src/frontend/parser/parser_decl_types.vl"
                     first_param = pnode;
-#line 296 "src/frontend/parser_decl_types.vl"
+#line 296 "src/frontend/parser/parser_decl_types.vl"
                     last_param = pnode;
                 } else {
-#line 298 "src/frontend/parser_decl_types.vl"
+#line 298 "src/frontend/parser/parser_decl_types.vl"
                     last_param->next = pnode;
-#line 299 "src/frontend/parser_decl_types.vl"
+#line 299 "src/frontend/parser/parser_decl_types.vl"
                     last_param = pnode;
                 }
-#line 301 "src/frontend/parser_decl_types.vl"
+#line 301 "src/frontend/parser/parser_decl_types.vl"
                 p_count += 1;
-#line 303 "src/frontend/parser_decl_types.vl"
+#line 303 "src/frontend/parser/parser_decl_types.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 304 "src/frontend/parser_decl_types.vl"
+#line 304 "src/frontend/parser/parser_decl_types.vl"
                     more_params = false;
                 }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23499,34 +23499,34 @@ StmtNode* parse_pact_decl(Parser* p) {
             __loop_break_211: ;
 #endif
         }
-#line 308 "src/frontend/parser_decl_types.vl"
+#line 308 "src/frontend/parser/parser_decl_types.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after parameters");
-#line 310 "src/frontend/parser_decl_types.vl"
+#line 310 "src/frontend/parser/parser_decl_types.vl"
         const char* ret_type = "void";
-#line 311 "src/frontend/parser_decl_types.vl"
+#line 311 "src/frontend/parser/parser_decl_types.vl"
         if (parser_match(p, TOK_ARROW)) {
-#line 312 "src/frontend/parser_decl_types.vl"
+#line 312 "src/frontend/parser/parser_decl_types.vl"
             ret_type = parse_type_annotation(p);
         }
-#line 315 "src/frontend/parser_decl_types.vl"
+#line 315 "src/frontend/parser/parser_decl_types.vl"
         parser_match(p, TOK_SEMICOLON);
-#line 316 "src/frontend/parser_decl_types.vl"
+#line 316 "src/frontend/parser/parser_decl_types.vl"
         parser_skip_newlines(p);
-#line 318 "src/frontend/parser_decl_types.vl"
+#line 318 "src/frontend/parser/parser_decl_types.vl"
         StmtNode* mnode = make_function_decl(mname, first_param, p_count, ret_type, NULL, act_tok.line, act_tok.col);
-#line 319 "src/frontend/parser_decl_types.vl"
+#line 319 "src/frontend/parser/parser_decl_types.vl"
         if ((first_method == NULL)) {
-#line 320 "src/frontend/parser_decl_types.vl"
+#line 320 "src/frontend/parser/parser_decl_types.vl"
             first_method = mnode;
-#line 321 "src/frontend/parser_decl_types.vl"
+#line 321 "src/frontend/parser/parser_decl_types.vl"
             last_method = mnode;
         } else {
-#line 323 "src/frontend/parser_decl_types.vl"
+#line 323 "src/frontend/parser/parser_decl_types.vl"
             last_method->next = mnode;
-#line 324 "src/frontend/parser_decl_types.vl"
+#line 324 "src/frontend/parser/parser_decl_types.vl"
             last_method = mnode;
         }
-#line 326 "src/frontend/parser_decl_types.vl"
+#line 326 "src/frontend/parser/parser_decl_types.vl"
         method_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_210: __attribute__((unused));
@@ -23539,48 +23539,48 @@ StmtNode* parse_pact_decl(Parser* p) {
 #else
     __loop_break_210: ;
 #endif
-#line 329 "src/frontend/parser_decl_types.vl"
+#line 329 "src/frontend/parser/parser_decl_types.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' after pact body");
-#line 330 "src/frontend/parser_decl_types.vl"
+#line 330 "src/frontend/parser/parser_decl_types.vl"
     parser_skip_newlines(p);
-#line 331 "src/frontend/parser_decl_types.vl"
+#line 331 "src/frontend/parser/parser_decl_types.vl"
     return make_pact_decl(pname, first_method, method_count, pact_tok.line, pact_tok.col);
 }
 
-#line 16 "src/frontend/parser_decl.vl"
+#line 16 "src/frontend/parser/parser_decl.vl"
 StmtNode* parse_use_decl(Parser* p) {
-#line 17 "src/frontend/parser_decl.vl"
+#line 17 "src/frontend/parser/parser_decl.vl"
     Token use_tok = parser_consume(p, TOK_USE, "Expected 'use'");
-#line 18 "src/frontend/parser_decl.vl"
+#line 18 "src/frontend/parser/parser_decl.vl"
     const char* mod_path = "";
-#line 19 "src/frontend/parser_decl.vl"
+#line 19 "src/frontend/parser/parser_decl.vl"
     if (parser_check(p, TOK_STRING_LIT)) {
-#line 20 "src/frontend/parser_decl.vl"
+#line 20 "src/frontend/parser/parser_decl.vl"
         Token str_tok = parser_advance(p);
-#line 21 "src/frontend/parser_decl.vl"
+#line 21 "src/frontend/parser/parser_decl.vl"
         mod_path = get_string_literal_text(p->source, str_tok);
     } else {
-#line 23 "src/frontend/parser_decl.vl"
+#line 23 "src/frontend/parser/parser_decl.vl"
         Token first_part_tok = parser_consume(p, TOK_IDENTIFIER, "Expected module path after 'use'");
-#line 24 "src/frontend/parser_decl.vl"
+#line 24 "src/frontend/parser/parser_decl.vl"
         mod_path = copy_slice_to_string(p->source, first_part_tok.start, first_part_tok.length);
-#line 26 "src/frontend/parser_decl.vl"
+#line 26 "src/frontend/parser/parser_decl.vl"
         for (int32_t it = 0; (parser_match(p, TOK_DOT)); it++) {
-#line 27 "src/frontend/parser_decl.vl"
+#line 27 "src/frontend/parser/parser_decl.vl"
             Token part_tok = parser_consume(p, TOK_IDENTIFIER, "Expected module component after '.'");
-#line 28 "src/frontend/parser_decl.vl"
+#line 28 "src/frontend/parser/parser_decl.vl"
             const char* part_str = copy_slice_to_string(p->source, part_tok.start, part_tok.length);
-#line 29 "src/frontend/parser_decl.vl"
+#line 29 "src/frontend/parser/parser_decl.vl"
             size_t total_len = ((((usize)strlen(mod_path)) + 1) + ((usize)strlen(part_str)));
-#line 30 "src/frontend/parser_decl.vl"
+#line 30 "src/frontend/parser/parser_decl.vl"
             uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((total_len + 1))));
-#line 31 "src/frontend/parser_decl.vl"
+#line 31 "src/frontend/parser/parser_decl.vl"
             size_t i = 0;
-#line 32 "src/frontend/parser_decl.vl"
+#line 32 "src/frontend/parser/parser_decl.vl"
             for (int32_t it = 0; ((i < ((usize)strlen(mod_path)))); it++) {
-#line 33 "src/frontend/parser_decl.vl"
+#line 33 "src/frontend/parser/parser_decl.vl"
                 buf[i] = mod_path[i];
-#line 34 "src/frontend/parser_decl.vl"
+#line 34 "src/frontend/parser/parser_decl.vl"
                 i += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_213: __attribute__((unused));
@@ -23593,15 +23593,15 @@ StmtNode* parse_use_decl(Parser* p) {
 #else
             __loop_break_213: ;
 #endif
-#line 36 "src/frontend/parser_decl.vl"
+#line 36 "src/frontend/parser/parser_decl.vl"
             buf[((usize)strlen(mod_path))] = '.';
-#line 37 "src/frontend/parser_decl.vl"
+#line 37 "src/frontend/parser/parser_decl.vl"
             size_t j = 0;
-#line 38 "src/frontend/parser_decl.vl"
+#line 38 "src/frontend/parser/parser_decl.vl"
             for (int32_t it = 0; ((j < ((usize)strlen(part_str)))); it++) {
-#line 39 "src/frontend/parser_decl.vl"
+#line 39 "src/frontend/parser/parser_decl.vl"
                 buf[((((usize)strlen(mod_path)) + 1) + j)] = part_str[j];
-#line 40 "src/frontend/parser_decl.vl"
+#line 40 "src/frontend/parser/parser_decl.vl"
                 j += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_214: __attribute__((unused));
@@ -23614,9 +23614,9 @@ StmtNode* parse_use_decl(Parser* p) {
 #else
             __loop_break_214: ;
 #endif
-#line 42 "src/frontend/parser_decl.vl"
+#line 42 "src/frontend/parser/parser_decl.vl"
             buf[total_len] = ((uint8_t)(0));
-#line 43 "src/frontend/parser_decl.vl"
+#line 43 "src/frontend/parser/parser_decl.vl"
             mod_path = ((const char*)(buf));
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_212: __attribute__((unused));
@@ -23630,72 +23630,72 @@ StmtNode* parse_use_decl(Parser* p) {
         __loop_break_212: ;
 #endif
     }
-#line 47 "src/frontend/parser_decl.vl"
+#line 47 "src/frontend/parser/parser_decl.vl"
     StmtNode* node = make_use_decl(mod_path, use_tok.line, use_tok.col);
-#line 48 "src/frontend/parser_decl.vl"
+#line 48 "src/frontend/parser/parser_decl.vl"
     node->file_path = p->filename;
-#line 50 "src/frontend/parser_decl.vl"
+#line 50 "src/frontend/parser/parser_decl.vl"
     if (parser_match(p, TOK_COLON_GT)) {
-#line 51 "src/frontend/parser_decl.vl"
+#line 51 "src/frontend/parser/parser_decl.vl"
         if (parser_check(p, TOK_IDENTIFIER)) {
-#line 52 "src/frontend/parser_decl.vl"
+#line 52 "src/frontend/parser/parser_decl.vl"
             Token alias_tok = parser_advance(p);
-#line 53 "src/frontend/parser_decl.vl"
+#line 53 "src/frontend/parser/parser_decl.vl"
             node->use_alias = copy_slice_to_string(p->source, alias_tok.start, alias_tok.length);
         } else
-#line 54 "src/frontend/parser_decl.vl"
+#line 54 "src/frontend/parser/parser_decl.vl"
         if (parser_match(p, TOK_LBRACE)) {
-#line 55 "src/frontend/parser_decl.vl"
+#line 55 "src/frontend/parser/parser_decl.vl"
             parser_skip_newlines(p);
-#line 56 "src/frontend/parser_decl.vl"
+#line 56 "src/frontend/parser/parser_decl.vl"
             ImportItem* last_item = NULL;
-#line 57 "src/frontend/parser_decl.vl"
+#line 57 "src/frontend/parser/parser_decl.vl"
             for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 58 "src/frontend/parser_decl.vl"
+#line 58 "src/frontend/parser/parser_decl.vl"
                 Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected imported symbol name");
-#line 59 "src/frontend/parser_decl.vl"
+#line 59 "src/frontend/parser/parser_decl.vl"
                 const char* orig_name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 60 "src/frontend/parser_decl.vl"
+#line 60 "src/frontend/parser/parser_decl.vl"
                 const char* local_name = orig_name;
-#line 61 "src/frontend/parser_decl.vl"
+#line 61 "src/frontend/parser/parser_decl.vl"
                 if (parser_match(p, TOK_COLON_GT)) {
-#line 62 "src/frontend/parser_decl.vl"
+#line 62 "src/frontend/parser/parser_decl.vl"
                     Token ren_tok = parser_consume(p, TOK_IDENTIFIER, "Expected alias name after ':>'");
-#line 63 "src/frontend/parser_decl.vl"
+#line 63 "src/frontend/parser/parser_decl.vl"
                     local_name = copy_slice_to_string(p->source, ren_tok.start, ren_tok.length);
                 }
-#line 65 "src/frontend/parser_decl.vl"
+#line 65 "src/frontend/parser/parser_decl.vl"
                 ImportItem* item = ((ImportItem*)velo_mem_alloc(sizeof(ImportItem), (size_t)(1)));
-#line 66 "src/frontend/parser_decl.vl"
+#line 66 "src/frontend/parser/parser_decl.vl"
                 item->orig_name = orig_name;
-#line 67 "src/frontend/parser_decl.vl"
+#line 67 "src/frontend/parser/parser_decl.vl"
                 item->local_name = local_name;
-#line 68 "src/frontend/parser_decl.vl"
+#line 68 "src/frontend/parser/parser_decl.vl"
                 item->line = name_tok.line;
-#line 69 "src/frontend/parser_decl.vl"
+#line 69 "src/frontend/parser/parser_decl.vl"
                 item->col = name_tok.col;
-#line 70 "src/frontend/parser_decl.vl"
+#line 70 "src/frontend/parser/parser_decl.vl"
                 item->next = NULL;
-#line 72 "src/frontend/parser_decl.vl"
+#line 72 "src/frontend/parser/parser_decl.vl"
                 if ((node->first_import == NULL)) {
-#line 73 "src/frontend/parser_decl.vl"
+#line 73 "src/frontend/parser/parser_decl.vl"
                     node->first_import = item;
-#line 74 "src/frontend/parser_decl.vl"
+#line 74 "src/frontend/parser/parser_decl.vl"
                     last_item = item;
                 } else {
-#line 76 "src/frontend/parser_decl.vl"
+#line 76 "src/frontend/parser/parser_decl.vl"
                     last_item->next = item;
-#line 77 "src/frontend/parser_decl.vl"
+#line 77 "src/frontend/parser/parser_decl.vl"
                     last_item = item;
                 }
-#line 80 "src/frontend/parser_decl.vl"
+#line 80 "src/frontend/parser/parser_decl.vl"
                 parser_skip_newlines(p);
-#line 81 "src/frontend/parser_decl.vl"
+#line 81 "src/frontend/parser/parser_decl.vl"
                 if ((!parser_match(p, TOK_COMMA))) {
-#line 82 "src/frontend/parser_decl.vl"
+#line 82 "src/frontend/parser/parser_decl.vl"
                     goto __loop_break_215;
                 }
-#line 84 "src/frontend/parser_decl.vl"
+#line 84 "src/frontend/parser/parser_decl.vl"
                 parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_215: __attribute__((unused));
@@ -23708,107 +23708,107 @@ StmtNode* parse_use_decl(Parser* p) {
 #else
             __loop_break_215: ;
 #endif
-#line 86 "src/frontend/parser_decl.vl"
+#line 86 "src/frontend/parser/parser_decl.vl"
             parser_consume(p, TOK_RBRACE, "Expected '}' after imported symbols list");
         } else {
-#line 88 "src/frontend/parser_decl.vl"
+#line 88 "src/frontend/parser/parser_decl.vl"
             report_parse(p, p->filename, use_tok.line, use_tok.col, 2, "Expected alias identifier or '{' after ':>'");
-#line 89 "src/frontend/parser_decl.vl"
+#line 89 "src/frontend/parser/parser_decl.vl"
             p->had_error = true;
         }
     }
-#line 93 "src/frontend/parser_decl.vl"
+#line 93 "src/frontend/parser/parser_decl.vl"
     parser_skip_newlines(p);
-#line 94 "src/frontend/parser_decl.vl"
+#line 94 "src/frontend/parser/parser_decl.vl"
     return node;
 }
 
-#line 98 "src/frontend/parser_decl.vl"
+#line 98 "src/frontend/parser/parser_decl.vl"
 StmtNode* parse_function_decl(Parser* p) {
-#line 99 "src/frontend/parser_decl.vl"
+#line 99 "src/frontend/parser/parser_decl.vl"
     Token act_tok = parser_consume(p, TOK_ACT, "Expected 'act'");
-#line 100 "src/frontend/parser_decl.vl"
+#line 100 "src/frontend/parser/parser_decl.vl"
     const char* fname = "";
-#line 101 "src/frontend/parser_decl.vl"
+#line 101 "src/frontend/parser/parser_decl.vl"
     bool is_op = false;
-#line 102 "src/frontend/parser_decl.vl"
+#line 102 "src/frontend/parser/parser_decl.vl"
     int32_t op_kind = 0;
-#line 103 "src/frontend/parser_decl.vl"
+#line 103 "src/frontend/parser/parser_decl.vl"
     if ((parser_check(p, TOK_OP) && is_op_token(parser_peek(p, 1).kind))) {
-#line 104 "src/frontend/parser_decl.vl"
+#line 104 "src/frontend/parser/parser_decl.vl"
         parser_advance(p);
-#line 105 "src/frontend/parser_decl.vl"
+#line 105 "src/frontend/parser/parser_decl.vl"
         is_op = true;
-#line 106 "src/frontend/parser_decl.vl"
+#line 106 "src/frontend/parser/parser_decl.vl"
         Token op_tok = parser_advance(p);
-#line 107 "src/frontend/parser_decl.vl"
+#line 107 "src/frontend/parser/parser_decl.vl"
         op_kind = op_tok.kind;
     } else {
-#line 109 "src/frontend/parser_decl.vl"
+#line 109 "src/frontend/parser/parser_decl.vl"
         Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected function name");
-#line 110 "src/frontend/parser_decl.vl"
+#line 110 "src/frontend/parser/parser_decl.vl"
         fname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 111 "src/frontend/parser_decl.vl"
+#line 111 "src/frontend/parser/parser_decl.vl"
         if (parser_match(p, TOK_DOT)) {
-#line 112 "src/frontend/parser_decl.vl"
+#line 112 "src/frontend/parser/parser_decl.vl"
             Token m_tok = parser_consume(p, TOK_IDENTIFIER, "Expected method name after '.'");
-#line 113 "src/frontend/parser_decl.vl"
+#line 113 "src/frontend/parser/parser_decl.vl"
             const char* mname = copy_slice_to_string(p->source, m_tok.start, m_tok.length);
-#line 114 "src/frontend/parser_decl.vl"
+#line 114 "src/frontend/parser/parser_decl.vl"
             StringBuilder msb = create_sb(((((usize)strlen(fname)) + ((usize)strlen(mname))) + 3));
-#line 115 "src/frontend/parser_decl.vl"
+#line 115 "src/frontend/parser/parser_decl.vl"
             sb_append_str((&(msb)), fname);
-#line 116 "src/frontend/parser_decl.vl"
+#line 116 "src/frontend/parser/parser_decl.vl"
             sb_append_str((&(msb)), "__");
-#line 117 "src/frontend/parser_decl.vl"
+#line 117 "src/frontend/parser/parser_decl.vl"
             sb_append_str((&(msb)), mname);
-#line 118 "src/frontend/parser_decl.vl"
+#line 118 "src/frontend/parser/parser_decl.vl"
             fname = sb_to_string((&(msb)));
         }
     }
-#line 121 "src/frontend/parser_decl.vl"
+#line 121 "src/frontend/parser/parser_decl.vl"
     const char* type_params = parse_type_params(p);
-#line 123 "src/frontend/parser_decl.vl"
+#line 123 "src/frontend/parser/parser_decl.vl"
     parser_consume(p, TOK_LPAREN, "Expected '(' after function name");
-#line 125 "src/frontend/parser_decl.vl"
+#line 125 "src/frontend/parser/parser_decl.vl"
     ParamNode* first_param = NULL;
-#line 126 "src/frontend/parser_decl.vl"
+#line 126 "src/frontend/parser/parser_decl.vl"
     ParamNode* last_param = NULL;
-#line 127 "src/frontend/parser_decl.vl"
+#line 127 "src/frontend/parser/parser_decl.vl"
     size_t count = 0;
-#line 129 "src/frontend/parser_decl.vl"
+#line 129 "src/frontend/parser/parser_decl.vl"
     if ((!parser_check(p, TOK_RPAREN))) {
-#line 130 "src/frontend/parser_decl.vl"
+#line 130 "src/frontend/parser/parser_decl.vl"
         bool more_params = true;
-#line 131 "src/frontend/parser_decl.vl"
+#line 131 "src/frontend/parser/parser_decl.vl"
         for (int32_t it = 0; (more_params); it++) {
-#line 132 "src/frontend/parser_decl.vl"
+#line 132 "src/frontend/parser/parser_decl.vl"
             Token pname_tok = parser_consume_ident(p, "Expected parameter name");
-#line 133 "src/frontend/parser_decl.vl"
+#line 133 "src/frontend/parser/parser_decl.vl"
             const char* pname = copy_slice_to_string(p->source, pname_tok.start, pname_tok.length);
-#line 134 "src/frontend/parser_decl.vl"
+#line 134 "src/frontend/parser/parser_decl.vl"
             parser_consume(p, TOK_COLON, "Expected ':' after parameter name");
-#line 135 "src/frontend/parser_decl.vl"
+#line 135 "src/frontend/parser/parser_decl.vl"
             const char* ptype = parse_type_annotation(p);
-#line 136 "src/frontend/parser_decl.vl"
+#line 136 "src/frontend/parser/parser_decl.vl"
             ParamNode* pnode = make_param_node(pname, ptype, pname_tok.line, pname_tok.col);
-#line 138 "src/frontend/parser_decl.vl"
+#line 138 "src/frontend/parser/parser_decl.vl"
             if ((first_param == NULL)) {
-#line 139 "src/frontend/parser_decl.vl"
+#line 139 "src/frontend/parser/parser_decl.vl"
                 first_param = pnode;
-#line 140 "src/frontend/parser_decl.vl"
+#line 140 "src/frontend/parser/parser_decl.vl"
                 last_param = pnode;
             } else {
-#line 142 "src/frontend/parser_decl.vl"
+#line 142 "src/frontend/parser/parser_decl.vl"
                 last_param->next = pnode;
-#line 143 "src/frontend/parser_decl.vl"
+#line 143 "src/frontend/parser/parser_decl.vl"
                 last_param = pnode;
             }
-#line 145 "src/frontend/parser_decl.vl"
+#line 145 "src/frontend/parser/parser_decl.vl"
             count += 1;
-#line 147 "src/frontend/parser_decl.vl"
+#line 147 "src/frontend/parser/parser_decl.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 148 "src/frontend/parser_decl.vl"
+#line 148 "src/frontend/parser/parser_decl.vl"
                 more_params = false;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23823,108 +23823,108 @@ StmtNode* parse_function_decl(Parser* p) {
         __loop_break_216: ;
 #endif
     }
-#line 153 "src/frontend/parser_decl.vl"
+#line 153 "src/frontend/parser/parser_decl.vl"
     parser_consume(p, TOK_RPAREN, "Expected ')' after parameters");
-#line 155 "src/frontend/parser_decl.vl"
+#line 155 "src/frontend/parser/parser_decl.vl"
     const char* ret_type = "void";
-#line 156 "src/frontend/parser_decl.vl"
+#line 156 "src/frontend/parser/parser_decl.vl"
     bool has_ret = false;
-#line 157 "src/frontend/parser_decl.vl"
+#line 157 "src/frontend/parser/parser_decl.vl"
     if (parser_match(p, TOK_ARROW)) {
-#line 158 "src/frontend/parser_decl.vl"
+#line 158 "src/frontend/parser/parser_decl.vl"
         ret_type = parse_type_annotation(p);
-#line 159 "src/frontend/parser_decl.vl"
+#line 159 "src/frontend/parser/parser_decl.vl"
         has_ret = true;
     }
-#line 162 "src/frontend/parser_decl.vl"
+#line 162 "src/frontend/parser/parser_decl.vl"
     if (is_op) {
-#line 163 "src/frontend/parser_decl.vl"
+#line 163 "src/frontend/parser/parser_decl.vl"
         fname = mangle_op_func_name(op_kind, first_param, count);
     }
-#line 166 "src/frontend/parser_decl.vl"
+#line 166 "src/frontend/parser/parser_decl.vl"
     parser_skip_newlines(p);
-#line 167 "src/frontend/parser_decl.vl"
+#line 167 "src/frontend/parser/parser_decl.vl"
     StmtNode* body = NULL;
-#line 168 "src/frontend/parser_decl.vl"
+#line 168 "src/frontend/parser/parser_decl.vl"
     if (parser_match(p, TOK_FAT_ARROW)) {
-#line 169 "src/frontend/parser_decl.vl"
+#line 169 "src/frontend/parser/parser_decl.vl"
         parser_skip_newlines(p);
-#line 170 "src/frontend/parser_decl.vl"
+#line 170 "src/frontend/parser/parser_decl.vl"
         ExprNode* expr = parse_expression(p);
-#line 171 "src/frontend/parser_decl.vl"
+#line 171 "src/frontend/parser/parser_decl.vl"
         StmtNode* ret_stmt = make_return_stmt(expr, expr->line, expr->col);
-#line 172 "src/frontend/parser_decl.vl"
+#line 172 "src/frontend/parser/parser_decl.vl"
         body = make_block_stmt(ret_stmt, ((size_t)(1)), expr->line, expr->col);
-#line 173 "src/frontend/parser_decl.vl"
+#line 173 "src/frontend/parser/parser_decl.vl"
         if ((!has_ret)) {
-#line 174 "src/frontend/parser_decl.vl"
+#line 174 "src/frontend/parser/parser_decl.vl"
             ret_type = "auto";
         }
     } else {
-#line 177 "src/frontend/parser_decl.vl"
+#line 177 "src/frontend/parser/parser_decl.vl"
         body = parse_block(p);
     }
-#line 179 "src/frontend/parser_decl.vl"
+#line 179 "src/frontend/parser/parser_decl.vl"
     StmtNode* node = make_function_decl(fname, first_param, count, ret_type, body, act_tok.line, act_tok.col);
-#line 180 "src/frontend/parser_decl.vl"
+#line 180 "src/frontend/parser/parser_decl.vl"
     node->type_params = type_params;
-#line 181 "src/frontend/parser_decl.vl"
+#line 181 "src/frontend/parser/parser_decl.vl"
     node->op = op_kind;
-#line 182 "src/frontend/parser_decl.vl"
+#line 182 "src/frontend/parser/parser_decl.vl"
     return node;
 }
 
-#line 186 "src/frontend/parser_decl.vl"
+#line 186 "src/frontend/parser/parser_decl.vl"
 StmtNode* parse_extern_decl(Parser* p) {
-#line 187 "src/frontend/parser_decl.vl"
+#line 187 "src/frontend/parser/parser_decl.vl"
     Token ext_tok = parser_consume(p, TOK_EXTERN, "Expected 'extern'");
-#line 188 "src/frontend/parser_decl.vl"
+#line 188 "src/frontend/parser/parser_decl.vl"
     parser_consume(p, TOK_ACT, "Expected 'act' after 'extern'");
-#line 189 "src/frontend/parser_decl.vl"
+#line 189 "src/frontend/parser/parser_decl.vl"
     Token name_tok = parser_consume(p, TOK_IDENTIFIER, "Expected external function name");
-#line 190 "src/frontend/parser_decl.vl"
+#line 190 "src/frontend/parser/parser_decl.vl"
     const char* fname = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
-#line 192 "src/frontend/parser_decl.vl"
+#line 192 "src/frontend/parser/parser_decl.vl"
     parser_consume(p, TOK_LPAREN, "Expected '(' after function name");
-#line 194 "src/frontend/parser_decl.vl"
+#line 194 "src/frontend/parser/parser_decl.vl"
     ParamNode* first_param = NULL;
-#line 195 "src/frontend/parser_decl.vl"
+#line 195 "src/frontend/parser/parser_decl.vl"
     ParamNode* last_param = NULL;
-#line 196 "src/frontend/parser_decl.vl"
+#line 196 "src/frontend/parser/parser_decl.vl"
     size_t count = 0;
-#line 198 "src/frontend/parser_decl.vl"
+#line 198 "src/frontend/parser/parser_decl.vl"
     if ((!parser_check(p, TOK_RPAREN))) {
-#line 199 "src/frontend/parser_decl.vl"
+#line 199 "src/frontend/parser/parser_decl.vl"
         bool more_params = true;
-#line 200 "src/frontend/parser_decl.vl"
+#line 200 "src/frontend/parser/parser_decl.vl"
         for (int32_t it = 0; (more_params); it++) {
-#line 201 "src/frontend/parser_decl.vl"
+#line 201 "src/frontend/parser/parser_decl.vl"
             Token pname_tok = parser_consume_ident(p, "Expected parameter name");
-#line 202 "src/frontend/parser_decl.vl"
+#line 202 "src/frontend/parser/parser_decl.vl"
             const char* pname = copy_slice_to_string(p->source, pname_tok.start, pname_tok.length);
-#line 203 "src/frontend/parser_decl.vl"
+#line 203 "src/frontend/parser/parser_decl.vl"
             parser_consume(p, TOK_COLON, "Expected ':' after parameter name");
-#line 204 "src/frontend/parser_decl.vl"
+#line 204 "src/frontend/parser/parser_decl.vl"
             const char* ptype = parse_type_annotation(p);
-#line 205 "src/frontend/parser_decl.vl"
+#line 205 "src/frontend/parser/parser_decl.vl"
             ParamNode* pnode = make_param_node(pname, ptype, pname_tok.line, pname_tok.col);
-#line 207 "src/frontend/parser_decl.vl"
+#line 207 "src/frontend/parser/parser_decl.vl"
             if ((first_param == NULL)) {
-#line 208 "src/frontend/parser_decl.vl"
+#line 208 "src/frontend/parser/parser_decl.vl"
                 first_param = pnode;
-#line 209 "src/frontend/parser_decl.vl"
+#line 209 "src/frontend/parser/parser_decl.vl"
                 last_param = pnode;
             } else {
-#line 211 "src/frontend/parser_decl.vl"
+#line 211 "src/frontend/parser/parser_decl.vl"
                 last_param->next = pnode;
-#line 212 "src/frontend/parser_decl.vl"
+#line 212 "src/frontend/parser/parser_decl.vl"
                 last_param = pnode;
             }
-#line 214 "src/frontend/parser_decl.vl"
+#line 214 "src/frontend/parser/parser_decl.vl"
             count += 1;
-#line 216 "src/frontend/parser_decl.vl"
+#line 216 "src/frontend/parser/parser_decl.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 217 "src/frontend/parser_decl.vl"
+#line 217 "src/frontend/parser/parser_decl.vl"
                 more_params = false;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -23939,71 +23939,71 @@ StmtNode* parse_extern_decl(Parser* p) {
         __loop_break_217: ;
 #endif
     }
-#line 222 "src/frontend/parser_decl.vl"
+#line 222 "src/frontend/parser/parser_decl.vl"
     parser_consume(p, TOK_RPAREN, "Expected ')' after parameters");
-#line 224 "src/frontend/parser_decl.vl"
+#line 224 "src/frontend/parser/parser_decl.vl"
     const char* ret_type = "void";
-#line 225 "src/frontend/parser_decl.vl"
+#line 225 "src/frontend/parser/parser_decl.vl"
     if (parser_match(p, TOK_ARROW)) {
-#line 226 "src/frontend/parser_decl.vl"
+#line 226 "src/frontend/parser/parser_decl.vl"
         ret_type = parse_type_annotation(p);
     }
-#line 229 "src/frontend/parser_decl.vl"
+#line 229 "src/frontend/parser/parser_decl.vl"
     parser_skip_newlines(p);
-#line 230 "src/frontend/parser_decl.vl"
+#line 230 "src/frontend/parser/parser_decl.vl"
     return make_extern_decl(fname, first_param, count, ret_type, ext_tok.line, ext_tok.col);
 }
 
-#line 234 "src/frontend/parser_decl.vl"
+#line 234 "src/frontend/parser/parser_decl.vl"
 StmtNode* parse_test_decl(Parser* p) {
-#line 235 "src/frontend/parser_decl.vl"
+#line 235 "src/frontend/parser/parser_decl.vl"
     Token test_tok = parser_consume(p, TOK_TEST, "Expected 'test'");
-#line 236 "src/frontend/parser_decl.vl"
+#line 236 "src/frontend/parser/parser_decl.vl"
     const char* name = "unnamed";
-#line 237 "src/frontend/parser_decl.vl"
+#line 237 "src/frontend/parser/parser_decl.vl"
     if (parser_check(p, TOK_STRING_LIT)) {
-#line 238 "src/frontend/parser_decl.vl"
+#line 238 "src/frontend/parser/parser_decl.vl"
         Token name_tok = parser_advance(p);
-#line 239 "src/frontend/parser_decl.vl"
+#line 239 "src/frontend/parser/parser_decl.vl"
         name = get_string_literal_text(p->source, name_tok);
     } else
-#line 240 "src/frontend/parser_decl.vl"
+#line 240 "src/frontend/parser/parser_decl.vl"
     if (parser_check(p, TOK_IDENTIFIER)) {
-#line 241 "src/frontend/parser_decl.vl"
+#line 241 "src/frontend/parser/parser_decl.vl"
         Token name_tok = parser_advance(p);
-#line 242 "src/frontend/parser_decl.vl"
+#line 242 "src/frontend/parser/parser_decl.vl"
         name = copy_slice_to_string(p->source, name_tok.start, name_tok.length);
     } else {
-#line 244 "src/frontend/parser_decl.vl"
+#line 244 "src/frontend/parser/parser_decl.vl"
         report_parse(p, p->filename, test_tok.line, test_tok.col, test_tok.length, "Expected test name string literal or identifier after 'test'");
-#line 245 "src/frontend/parser_decl.vl"
+#line 245 "src/frontend/parser/parser_decl.vl"
         p->had_error = true;
     }
-#line 247 "src/frontend/parser_decl.vl"
+#line 247 "src/frontend/parser/parser_decl.vl"
     parser_skip_newlines(p);
-#line 248 "src/frontend/parser_decl.vl"
+#line 248 "src/frontend/parser/parser_decl.vl"
     StmtNode* body = parse_block(p);
-#line 249 "src/frontend/parser_decl.vl"
+#line 249 "src/frontend/parser/parser_decl.vl"
     return make_test_decl(name, body, test_tok.line, test_tok.col);
 }
 
-#line 17 "src/frontend/parser.vl"
+#line 17 "src/frontend/parser/parser.vl"
 const char* wrap_type_modifiers(Parser* p, const char* base_type, size_t at_count, bool is_opt, bool allow_or) {
-#line 18 "src/frontend/parser.vl"
+#line 18 "src/frontend/parser/parser.vl"
     const char* res = base_type;
-#line 19 "src/frontend/parser.vl"
+#line 19 "src/frontend/parser/parser.vl"
     if (velo_cmp_gt_u_s(at_count, 0)) {
-#line 20 "src/frontend/parser.vl"
+#line 20 "src/frontend/parser/parser.vl"
         size_t total_len = (at_count + ((usize)strlen(res)));
-#line 21 "src/frontend/parser.vl"
+#line 21 "src/frontend/parser/parser.vl"
         uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((total_len + 1))));
-#line 22 "src/frontend/parser.vl"
+#line 22 "src/frontend/parser/parser.vl"
         size_t i = 0;
-#line 23 "src/frontend/parser.vl"
+#line 23 "src/frontend/parser/parser.vl"
         for (int32_t it = 0; ((i < at_count)); it++) {
-#line 23 "src/frontend/parser.vl"
+#line 23 "src/frontend/parser/parser.vl"
             buf[i] = '@';
-#line 23 "src/frontend/parser.vl"
+#line 23 "src/frontend/parser/parser.vl"
             i += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_218: __attribute__((unused));
@@ -24016,13 +24016,13 @@ const char* wrap_type_modifiers(Parser* p, const char* base_type, size_t at_coun
 #else
         __loop_break_218: ;
 #endif
-#line 24 "src/frontend/parser.vl"
+#line 24 "src/frontend/parser/parser.vl"
         size_t j = 0;
-#line 25 "src/frontend/parser.vl"
+#line 25 "src/frontend/parser/parser.vl"
         for (int32_t it = 0; ((j < ((usize)strlen(res)))); it++) {
-#line 25 "src/frontend/parser.vl"
+#line 25 "src/frontend/parser/parser.vl"
             buf[(at_count + j)] = res[j];
-#line 25 "src/frontend/parser.vl"
+#line 25 "src/frontend/parser/parser.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_219: __attribute__((unused));
@@ -24035,78 +24035,78 @@ const char* wrap_type_modifiers(Parser* p, const char* base_type, size_t at_coun
 #else
         __loop_break_219: ;
 #endif
-#line 26 "src/frontend/parser.vl"
+#line 26 "src/frontend/parser/parser.vl"
         buf[total_len] = ((uint8_t)(0));
-#line 27 "src/frontend/parser.vl"
+#line 27 "src/frontend/parser/parser.vl"
         res = ((const char*)(buf));
     }
-#line 29 "src/frontend/parser.vl"
+#line 29 "src/frontend/parser/parser.vl"
     if ((is_opt || parser_match(p, TOK_QUESTION))) {
-#line 30 "src/frontend/parser.vl"
+#line 30 "src/frontend/parser/parser.vl"
         StringBuilder qsb = create_sb((((usize)strlen(res)) + 2));
-#line 31 "src/frontend/parser.vl"
+#line 31 "src/frontend/parser/parser.vl"
         sb_append_char((&(qsb)), '?');
-#line 32 "src/frontend/parser.vl"
+#line 32 "src/frontend/parser/parser.vl"
         sb_append_str((&(qsb)), res);
-#line 33 "src/frontend/parser.vl"
+#line 33 "src/frontend/parser/parser.vl"
         res = sb_to_string((&(qsb)));
     }
-#line 35 "src/frontend/parser.vl"
+#line 35 "src/frontend/parser/parser.vl"
     if ((allow_or && parser_match(p, TOK_OR))) {
-#line 36 "src/frontend/parser.vl"
+#line 36 "src/frontend/parser/parser.vl"
         const char* err_type = parse_type_annotation_ex(p, true);
-#line 37 "src/frontend/parser.vl"
+#line 37 "src/frontend/parser/parser.vl"
         StringBuilder osb = create_sb(((((usize)strlen(res)) + ((usize)strlen(err_type))) + 4));
-#line 38 "src/frontend/parser.vl"
+#line 38 "src/frontend/parser/parser.vl"
         sb_append_str((&(osb)), res);
-#line 39 "src/frontend/parser.vl"
+#line 39 "src/frontend/parser/parser.vl"
         sb_append_str((&(osb)), " or ");
-#line 40 "src/frontend/parser.vl"
+#line 40 "src/frontend/parser/parser.vl"
         sb_append_str((&(osb)), err_type);
-#line 41 "src/frontend/parser.vl"
+#line 41 "src/frontend/parser/parser.vl"
         res = sb_to_string((&(osb)));
     }
-#line 43 "src/frontend/parser.vl"
+#line 43 "src/frontend/parser/parser.vl"
     return res;
 }
 
-#line 47 "src/frontend/parser.vl"
+#line 47 "src/frontend/parser/parser.vl"
 const char* parse_type_annotation_ex(Parser* p, bool allow_or) {
-#line 48 "src/frontend/parser.vl"
+#line 48 "src/frontend/parser/parser.vl"
     if ((p->type_depth >= 128)) {
-#line 49 "src/frontend/parser.vl"
+#line 49 "src/frontend/parser/parser.vl"
         Token tok = parser_peek(p, 0);
-#line 50 "src/frontend/parser.vl"
+#line 50 "src/frontend/parser/parser.vl"
         report_parse(p, p->filename, tok.line, tok.col, tok.length, "Type annotation nesting exceeds maximum depth of 128");
-#line 51 "src/frontend/parser.vl"
+#line 51 "src/frontend/parser/parser.vl"
         p->had_error = true;
-#line 52 "src/frontend/parser.vl"
+#line 52 "src/frontend/parser/parser.vl"
         return "void";
     }
-#line 54 "src/frontend/parser.vl"
+#line 54 "src/frontend/parser/parser.vl"
     p->type_depth += 1;
-#line 55 "src/frontend/parser.vl"
+#line 55 "src/frontend/parser/parser.vl"
     const char* res = parse_type_annotation_inner(p, allow_or);
-#line 56 "src/frontend/parser.vl"
+#line 56 "src/frontend/parser/parser.vl"
     p->type_depth -= 1;
-#line 57 "src/frontend/parser.vl"
+#line 57 "src/frontend/parser/parser.vl"
     return res;
 }
 
-#line 60 "src/frontend/parser.vl"
+#line 60 "src/frontend/parser/parser.vl"
 const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
-#line 61 "src/frontend/parser.vl"
+#line 61 "src/frontend/parser/parser.vl"
     bool is_opt = false;
-#line 62 "src/frontend/parser.vl"
+#line 62 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_QUESTION)) {
-#line 63 "src/frontend/parser.vl"
+#line 63 "src/frontend/parser/parser.vl"
         is_opt = true;
     }
-#line 65 "src/frontend/parser.vl"
+#line 65 "src/frontend/parser/parser.vl"
     size_t at_count = 0;
-#line 66 "src/frontend/parser.vl"
+#line 66 "src/frontend/parser/parser.vl"
     for (int32_t it = 0; (parser_match(p, TOK_AT)); it++) {
-#line 67 "src/frontend/parser.vl"
+#line 67 "src/frontend/parser/parser.vl"
         at_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_220: __attribute__((unused));
@@ -24119,32 +24119,32 @@ const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
 #else
     __loop_break_220: ;
 #endif
-#line 70 "src/frontend/parser.vl"
+#line 70 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_ACT)) {
-#line 71 "src/frontend/parser.vl"
+#line 71 "src/frontend/parser/parser.vl"
         parser_consume(p, TOK_LPAREN, "Expected '(' after 'act' in function type");
-#line 72 "src/frontend/parser.vl"
+#line 72 "src/frontend/parser/parser.vl"
         StringBuilder sb = create_sb(64);
-#line 73 "src/frontend/parser.vl"
+#line 73 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), "act(");
-#line 74 "src/frontend/parser.vl"
+#line 74 "src/frontend/parser/parser.vl"
         size_t count = 0;
-#line 75 "src/frontend/parser.vl"
+#line 75 "src/frontend/parser/parser.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 76 "src/frontend/parser.vl"
+#line 76 "src/frontend/parser/parser.vl"
             const char* atype = parse_type_annotation_ex(p, false);
-#line 77 "src/frontend/parser.vl"
+#line 77 "src/frontend/parser/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 78 "src/frontend/parser.vl"
+#line 78 "src/frontend/parser/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 80 "src/frontend/parser.vl"
+#line 80 "src/frontend/parser/parser.vl"
             sb_append_str((&(sb)), atype);
-#line 81 "src/frontend/parser.vl"
+#line 81 "src/frontend/parser/parser.vl"
             count += 1;
-#line 82 "src/frontend/parser.vl"
+#line 82 "src/frontend/parser/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 83 "src/frontend/parser.vl"
+#line 83 "src/frontend/parser/parser.vl"
                 goto __loop_break_221;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -24158,99 +24158,99 @@ const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
 #else
         __loop_break_221: ;
 #endif
-#line 86 "src/frontend/parser.vl"
+#line 86 "src/frontend/parser/parser.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after parameter types in function type");
-#line 87 "src/frontend/parser.vl"
+#line 87 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), ") -> ");
-#line 88 "src/frontend/parser.vl"
+#line 88 "src/frontend/parser/parser.vl"
         const char* ret_type = "void";
-#line 89 "src/frontend/parser.vl"
+#line 89 "src/frontend/parser/parser.vl"
         if (parser_match(p, TOK_ARROW)) {
-#line 90 "src/frontend/parser.vl"
+#line 90 "src/frontend/parser/parser.vl"
             ret_type = parse_type_annotation_ex(p, true);
         }
-#line 92 "src/frontend/parser.vl"
+#line 92 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), ret_type);
-#line 93 "src/frontend/parser.vl"
+#line 93 "src/frontend/parser/parser.vl"
         const char* act_str = sb_to_string((&(sb)));
-#line 94 "src/frontend/parser.vl"
+#line 94 "src/frontend/parser/parser.vl"
         return wrap_type_modifiers(p, act_str, at_count, is_opt, false);
     }
-#line 98 "src/frontend/parser.vl"
+#line 98 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_LBRACKET)) {
-#line 99 "src/frontend/parser.vl"
+#line 99 "src/frontend/parser/parser.vl"
         const char* size_str = "";
-#line 100 "src/frontend/parser.vl"
+#line 100 "src/frontend/parser/parser.vl"
         if (parser_check(p, TOK_IDENTIFIER)) {
-#line 101 "src/frontend/parser.vl"
+#line 101 "src/frontend/parser/parser.vl"
             Token id_tok = parser_advance(p);
-#line 102 "src/frontend/parser.vl"
+#line 102 "src/frontend/parser/parser.vl"
             size_str = copy_slice_to_string(p->source, id_tok.start, id_tok.length);
         } else {
-#line 104 "src/frontend/parser.vl"
+#line 104 "src/frontend/parser/parser.vl"
             Token size_tok = parser_consume(p, TOK_INT_LIT, "Expected array size inside '['");
-#line 105 "src/frontend/parser.vl"
+#line 105 "src/frontend/parser/parser.vl"
             size_str = copy_slice_to_string(p->source, size_tok.start, size_tok.length);
-#line 106 "src/frontend/parser.vl"
+#line 106 "src/frontend/parser/parser.vl"
             IntLiteral lit = parse_decimal_int_literal(p->source, size_tok.start, size_tok.length);
-#line 107 "src/frontend/parser.vl"
+#line 107 "src/frontend/parser/parser.vl"
             if ((lit.overflow || (lit.val > 2147483647ULL))) {
-#line 108 "src/frontend/parser.vl"
+#line 108 "src/frontend/parser/parser.vl"
                 report_parse(p, p->filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length exceeds 32-bit integer range");
-#line 109 "src/frontend/parser.vl"
+#line 109 "src/frontend/parser/parser.vl"
                 p->had_error = true;
             } else
-#line 110 "src/frontend/parser.vl"
+#line 110 "src/frontend/parser/parser.vl"
             if ((lit.val == 0ULL)) {
-#line 111 "src/frontend/parser.vl"
+#line 111 "src/frontend/parser/parser.vl"
                 report_parse(p, p->filename, size_tok.line, size_tok.col, size_tok.length, "Fixed-size array length must be greater than zero");
-#line 112 "src/frontend/parser.vl"
+#line 112 "src/frontend/parser/parser.vl"
                 p->had_error = true;
             }
         }
-#line 115 "src/frontend/parser.vl"
+#line 115 "src/frontend/parser/parser.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' after array size");
-#line 116 "src/frontend/parser.vl"
+#line 116 "src/frontend/parser/parser.vl"
         const char* elem_type = parse_type_annotation_ex(p, false);
-#line 117 "src/frontend/parser.vl"
+#line 117 "src/frontend/parser/parser.vl"
         StringBuilder sb = create_sb(((((usize)strlen(size_str)) + ((usize)strlen(elem_type))) + 4));
-#line 118 "src/frontend/parser.vl"
+#line 118 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), '[');
-#line 119 "src/frontend/parser.vl"
+#line 119 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), size_str);
-#line 120 "src/frontend/parser.vl"
+#line 120 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), ']');
-#line 121 "src/frontend/parser.vl"
+#line 121 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), elem_type);
-#line 122 "src/frontend/parser.vl"
+#line 122 "src/frontend/parser/parser.vl"
         const char* arr_res = sb_to_string((&(sb)));
-#line 123 "src/frontend/parser.vl"
+#line 123 "src/frontend/parser/parser.vl"
         return wrap_type_modifiers(p, arr_res, at_count, is_opt, allow_or);
     }
-#line 127 "src/frontend/parser.vl"
+#line 127 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_LPAREN)) {
-#line 128 "src/frontend/parser.vl"
+#line 128 "src/frontend/parser/parser.vl"
         StringBuilder sb = create_sb(64);
-#line 129 "src/frontend/parser.vl"
+#line 129 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), '(');
-#line 130 "src/frontend/parser.vl"
+#line 130 "src/frontend/parser/parser.vl"
         size_t count = 0;
-#line 131 "src/frontend/parser.vl"
+#line 131 "src/frontend/parser/parser.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RPAREN)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 132 "src/frontend/parser.vl"
+#line 132 "src/frontend/parser/parser.vl"
             const char* elem_t = parse_type_annotation_ex(p, false);
-#line 133 "src/frontend/parser.vl"
+#line 133 "src/frontend/parser/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 134 "src/frontend/parser.vl"
+#line 134 "src/frontend/parser/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 136 "src/frontend/parser.vl"
+#line 136 "src/frontend/parser/parser.vl"
             sb_append_str((&(sb)), elem_t);
-#line 137 "src/frontend/parser.vl"
+#line 137 "src/frontend/parser/parser.vl"
             count += 1;
-#line 138 "src/frontend/parser.vl"
+#line 138 "src/frontend/parser/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 139 "src/frontend/parser.vl"
+#line 139 "src/frontend/parser/parser.vl"
                 goto __loop_break_222;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -24264,176 +24264,176 @@ const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
 #else
         __loop_break_222: ;
 #endif
-#line 142 "src/frontend/parser.vl"
+#line 142 "src/frontend/parser/parser.vl"
         parser_consume(p, TOK_RPAREN, "Expected ')' after tuple element types");
-#line 143 "src/frontend/parser.vl"
+#line 143 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), ')');
-#line 144 "src/frontend/parser.vl"
+#line 144 "src/frontend/parser/parser.vl"
         const char* tup_res = sb_to_string((&(sb)));
-#line 145 "src/frontend/parser.vl"
+#line 145 "src/frontend/parser/parser.vl"
         if ((velo_cmp_eq_u_s(count, 1) && velo_cmp_gt_u_s(((usize)strlen(tup_res)), 2))) {
-#line 146 "src/frontend/parser.vl"
+#line 146 "src/frontend/parser/parser.vl"
             tup_res = copy_slice_to_string(tup_res, 1, (((usize)strlen(tup_res)) - 2));
         }
-#line 148 "src/frontend/parser.vl"
+#line 148 "src/frontend/parser/parser.vl"
         return wrap_type_modifiers(p, tup_res, at_count, is_opt, allow_or);
     }
-#line 152 "src/frontend/parser.vl"
+#line 152 "src/frontend/parser/parser.vl"
     int32_t base_tok_kind = TOK_IDENTIFIER;
-#line 153 "src/frontend/parser.vl"
+#line 153 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_SHELF)) {
-#line 154 "src/frontend/parser.vl"
+#line 154 "src/frontend/parser/parser.vl"
         base_tok_kind = TOK_SHELF;
     }
-#line 157 "src/frontend/parser.vl"
+#line 157 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_RING)) {
-#line 157 "src/frontend/parser.vl"
+#line 157 "src/frontend/parser/parser.vl"
         base_tok_kind = TOK_RING;
     }
-#line 158 "src/frontend/parser.vl"
+#line 158 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_BITSET)) {
-#line 158 "src/frontend/parser.vl"
+#line 158 "src/frontend/parser/parser.vl"
         base_tok_kind = TOK_BITSET;
     }
-#line 159 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_MAP)) {
-#line 159 "src/frontend/parser.vl"
+#line 159 "src/frontend/parser/parser.vl"
         base_tok_kind = TOK_MAP;
     }
-#line 161 "src/frontend/parser.vl"
+#line 161 "src/frontend/parser/parser.vl"
     bool heap_prefix = false;
-#line 162 "src/frontend/parser.vl"
+#line 162 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_HEAP)) {
-#line 163 "src/frontend/parser.vl"
+#line 163 "src/frontend/parser/parser.vl"
         parser_advance(p);
-#line 164 "src/frontend/parser.vl"
+#line 164 "src/frontend/parser/parser.vl"
         heap_prefix = true;
-#line 165 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser/parser.vl"
         if (parser_check(p, TOK_SHELF)) {
-#line 165 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser/parser.vl"
             base_tok_kind = TOK_SHELF;
         } else
-#line 165 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser/parser.vl"
         if (parser_check(p, TOK_MAP)) {
-#line 165 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser/parser.vl"
             base_tok_kind = TOK_MAP;
         } else {
-#line 165 "src/frontend/parser.vl"
+#line 165 "src/frontend/parser/parser.vl"
             base_tok_kind = TOK_IDENTIFIER;
         }
     }
-#line 167 "src/frontend/parser.vl"
+#line 167 "src/frontend/parser/parser.vl"
     Token type_tok = parser_consume(p, base_tok_kind, "Expected type name");
-#line 168 "src/frontend/parser.vl"
+#line 168 "src/frontend/parser/parser.vl"
     const char* raw_name = copy_slice_to_string(p->source, type_tok.start, type_tok.length);
-#line 169 "src/frontend/parser.vl"
+#line 169 "src/frontend/parser/parser.vl"
     if (velo_str_eq(raw_name, "map")) {
-#line 169 "src/frontend/parser.vl"
+#line 169 "src/frontend/parser/parser.vl"
         raw_name = "Map";
     }
-#line 171 "src/frontend/parser.vl"
+#line 171 "src/frontend/parser/parser.vl"
     const char* base_name = raw_name;
-#line 172 "src/frontend/parser.vl"
+#line 172 "src/frontend/parser/parser.vl"
     if (heap_prefix) {
-#line 173 "src/frontend/parser.vl"
+#line 173 "src/frontend/parser/parser.vl"
         StringBuilder hsb = create_sb((((usize)strlen(raw_name)) + 8));
-#line 174 "src/frontend/parser.vl"
+#line 174 "src/frontend/parser/parser.vl"
         sb_append_str((&(hsb)), "heap ");
-#line 175 "src/frontend/parser.vl"
+#line 175 "src/frontend/parser/parser.vl"
         sb_append_str((&(hsb)), raw_name);
-#line 176 "src/frontend/parser.vl"
+#line 176 "src/frontend/parser/parser.vl"
         base_name = sb_to_string((&(hsb)));
     } else
-#line 177 "src/frontend/parser.vl"
+#line 177 "src/frontend/parser/parser.vl"
     if ((velo_str_eq(raw_name, "dyn") && parser_check(p, TOK_ACT))) {
-#line 179 "src/frontend/parser.vl"
+#line 179 "src/frontend/parser/parser.vl"
         const char* act_sig = parse_type_annotation_ex(p, allow_or);
-#line 180 "src/frontend/parser.vl"
+#line 180 "src/frontend/parser/parser.vl"
         StringBuilder dsb = create_sb((((usize)strlen(act_sig)) + 6));
-#line 181 "src/frontend/parser.vl"
+#line 181 "src/frontend/parser/parser.vl"
         sb_append_str((&(dsb)), "dyn ");
-#line 182 "src/frontend/parser.vl"
+#line 182 "src/frontend/parser/parser.vl"
         sb_append_str((&(dsb)), act_sig);
-#line 183 "src/frontend/parser.vl"
+#line 183 "src/frontend/parser/parser.vl"
         base_name = sb_to_string((&(dsb)));
-#line 184 "src/frontend/parser.vl"
+#line 184 "src/frontend/parser/parser.vl"
         return wrap_type_modifiers(p, base_name, at_count, is_opt, false);
     } else
-#line 185 "src/frontend/parser.vl"
+#line 185 "src/frontend/parser/parser.vl"
     if ((velo_str_eq(raw_name, "dyn") && parser_check(p, TOK_IDENTIFIER))) {
-#line 187 "src/frontend/parser.vl"
+#line 187 "src/frontend/parser/parser.vl"
         Token pact_tok = parser_advance(p);
-#line 188 "src/frontend/parser.vl"
+#line 188 "src/frontend/parser/parser.vl"
         const char* pname = copy_slice_to_string(p->source, pact_tok.start, pact_tok.length);
-#line 189 "src/frontend/parser.vl"
+#line 189 "src/frontend/parser/parser.vl"
         StringBuilder dsb = create_sb((((usize)strlen(pname)) + 6));
-#line 190 "src/frontend/parser.vl"
+#line 190 "src/frontend/parser/parser.vl"
         sb_append_str((&(dsb)), "dyn ");
-#line 191 "src/frontend/parser.vl"
+#line 191 "src/frontend/parser/parser.vl"
         sb_append_str((&(dsb)), pname);
-#line 192 "src/frontend/parser.vl"
+#line 192 "src/frontend/parser/parser.vl"
         base_name = sb_to_string((&(dsb)));
     }
-#line 196 "src/frontend/parser.vl"
+#line 196 "src/frontend/parser/parser.vl"
     if ((((base_tok_kind == TOK_SHELF) && (!heap_prefix)) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 197 "src/frontend/parser.vl"
+#line 197 "src/frontend/parser/parser.vl"
         report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'shelf' needs an element type: use shelf[T]");
-#line 198 "src/frontend/parser.vl"
+#line 198 "src/frontend/parser/parser.vl"
         p->had_error = true;
     }
-#line 201 "src/frontend/parser.vl"
+#line 201 "src/frontend/parser/parser.vl"
     if ((heap_prefix && (!parser_check(p, TOK_LBRACKET)))) {
-#line 202 "src/frontend/parser.vl"
+#line 202 "src/frontend/parser/parser.vl"
         if (velo_str_eq(raw_name, "Map")) {
-#line 203 "src/frontend/parser.vl"
+#line 203 "src/frontend/parser/parser.vl"
             report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'heap Map' needs key and value types: use heap Map[K, V]");
         } else {
-#line 205 "src/frontend/parser.vl"
+#line 205 "src/frontend/parser/parser.vl"
             report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'heap shelf' needs an element type: use heap shelf[T]");
         }
-#line 207 "src/frontend/parser.vl"
+#line 207 "src/frontend/parser/parser.vl"
         p->had_error = true;
     }
-#line 210 "src/frontend/parser.vl"
+#line 210 "src/frontend/parser/parser.vl"
     if (((base_tok_kind == TOK_RING) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 211 "src/frontend/parser.vl"
+#line 211 "src/frontend/parser/parser.vl"
         report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'ring' needs an element type: use ring[T]");
-#line 212 "src/frontend/parser.vl"
+#line 212 "src/frontend/parser/parser.vl"
         p->had_error = true;
     }
-#line 215 "src/frontend/parser.vl"
+#line 215 "src/frontend/parser/parser.vl"
     if (((velo_str_eq(raw_name, "Map") && (!heap_prefix)) && (!parser_check(p, TOK_LBRACKET)))) {
-#line 216 "src/frontend/parser.vl"
+#line 216 "src/frontend/parser/parser.vl"
         report_parse(p, p->filename, type_tok.line, type_tok.col, type_tok.length, "a bare 'Map' needs key and value types: use Map[K, V]");
-#line 217 "src/frontend/parser.vl"
+#line 217 "src/frontend/parser/parser.vl"
         p->had_error = true;
     }
-#line 219 "src/frontend/parser.vl"
+#line 219 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_LBRACKET)) {
-#line 220 "src/frontend/parser.vl"
+#line 220 "src/frontend/parser/parser.vl"
         StringBuilder sb = create_sb(64);
-#line 221 "src/frontend/parser.vl"
+#line 221 "src/frontend/parser/parser.vl"
         sb_append_str((&(sb)), base_name);
-#line 222 "src/frontend/parser.vl"
+#line 222 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), '[');
-#line 223 "src/frontend/parser.vl"
+#line 223 "src/frontend/parser/parser.vl"
         size_t count = 0;
-#line 224 "src/frontend/parser.vl"
+#line 224 "src/frontend/parser/parser.vl"
         for (int32_t it = 0; (((!parser_check(p, TOK_RBRACKET)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 225 "src/frontend/parser.vl"
+#line 225 "src/frontend/parser/parser.vl"
             const char* atype = parse_generic_arg(p);
-#line 226 "src/frontend/parser.vl"
+#line 226 "src/frontend/parser/parser.vl"
             if (velo_cmp_gt_u_s(count, 0)) {
-#line 227 "src/frontend/parser.vl"
+#line 227 "src/frontend/parser/parser.vl"
                 sb_append_str((&(sb)), ", ");
             }
-#line 229 "src/frontend/parser.vl"
+#line 229 "src/frontend/parser/parser.vl"
             sb_append_str((&(sb)), atype);
-#line 230 "src/frontend/parser.vl"
+#line 230 "src/frontend/parser/parser.vl"
             count += 1;
-#line 231 "src/frontend/parser.vl"
+#line 231 "src/frontend/parser/parser.vl"
             if ((!parser_match(p, TOK_COMMA))) {
-#line 232 "src/frontend/parser.vl"
+#line 232 "src/frontend/parser/parser.vl"
                 goto __loop_break_223;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -24447,76 +24447,76 @@ const char* parse_type_annotation_inner(Parser* p, bool allow_or) {
 #else
         __loop_break_223: ;
 #endif
-#line 235 "src/frontend/parser.vl"
+#line 235 "src/frontend/parser/parser.vl"
         parser_consume(p, TOK_RBRACKET, "Expected ']' after type arguments");
-#line 236 "src/frontend/parser.vl"
+#line 236 "src/frontend/parser/parser.vl"
         sb_append_char((&(sb)), ']');
-#line 237 "src/frontend/parser.vl"
+#line 237 "src/frontend/parser/parser.vl"
         base_name = sb_to_string((&(sb)));
     }
-#line 240 "src/frontend/parser.vl"
+#line 240 "src/frontend/parser/parser.vl"
     return wrap_type_modifiers(p, base_name, at_count, is_opt, allow_or);
 }
 
-#line 243 "src/frontend/parser.vl"
+#line 243 "src/frontend/parser/parser.vl"
 const char* parse_type_annotation(Parser* p) {
-#line 244 "src/frontend/parser.vl"
+#line 244 "src/frontend/parser/parser.vl"
     return parse_type_annotation_ex(p, true);
 }
 
-#line 247 "src/frontend/parser.vl"
+#line 247 "src/frontend/parser/parser.vl"
 const char* parse_type_annotation_no_or(Parser* p) {
-#line 248 "src/frontend/parser.vl"
+#line 248 "src/frontend/parser/parser.vl"
     return parse_type_annotation_ex(p, false);
 }
 
-#line 252 "src/frontend/parser.vl"
+#line 252 "src/frontend/parser/parser.vl"
 const char* parse_generic_arg(Parser* p) {
-#line 253 "src/frontend/parser.vl"
+#line 253 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_INT_LIT)) {
-#line 254 "src/frontend/parser.vl"
+#line 254 "src/frontend/parser/parser.vl"
         Token tok = parser_advance(p);
-#line 255 "src/frontend/parser.vl"
+#line 255 "src/frontend/parser/parser.vl"
         return copy_slice_to_string(p->source, tok.start, tok.length);
     }
-#line 257 "src/frontend/parser.vl"
+#line 257 "src/frontend/parser/parser.vl"
     return parse_type_annotation(p);
 }
 
-#line 261 "src/frontend/parser.vl"
+#line 261 "src/frontend/parser/parser.vl"
 StmtNode* parse_decl_block(Parser* p) {
-#line 262 "src/frontend/parser.vl"
+#line 262 "src/frontend/parser/parser.vl"
     Token lbrace = parser_consume(p, TOK_LBRACE, "Expected '{' in 'when' block");
-#line 263 "src/frontend/parser.vl"
+#line 263 "src/frontend/parser/parser.vl"
     parser_skip_newlines(p);
-#line 264 "src/frontend/parser.vl"
+#line 264 "src/frontend/parser/parser.vl"
     StmtNode* first_d = NULL;
-#line 265 "src/frontend/parser.vl"
+#line 265 "src/frontend/parser/parser.vl"
     StmtNode* last_d = NULL;
-#line 266 "src/frontend/parser.vl"
+#line 266 "src/frontend/parser/parser.vl"
     size_t count = 0;
-#line 267 "src/frontend/parser.vl"
+#line 267 "src/frontend/parser/parser.vl"
     for (int32_t it = 0; (((!parser_check(p, TOK_RBRACE)) && (!parser_check(p, TOK_EOF)))); it++) {
-#line 268 "src/frontend/parser.vl"
+#line 268 "src/frontend/parser/parser.vl"
         StmtNode* d = parse_top_level_declaration(p);
-#line 269 "src/frontend/parser.vl"
+#line 269 "src/frontend/parser/parser.vl"
         if ((d != NULL)) {
-#line 270 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser/parser.vl"
             if ((first_d == NULL)) {
-#line 270 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser/parser.vl"
                 first_d = d;
-#line 270 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser/parser.vl"
                 last_d = d;
             } else {
-#line 270 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser/parser.vl"
                 last_d->next = d;
-#line 270 "src/frontend/parser.vl"
+#line 270 "src/frontend/parser/parser.vl"
                 last_d = d;
             }
-#line 271 "src/frontend/parser.vl"
+#line 271 "src/frontend/parser/parser.vl"
             count += 1;
         }
-#line 273 "src/frontend/parser.vl"
+#line 273 "src/frontend/parser/parser.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_224: __attribute__((unused));
@@ -24529,195 +24529,195 @@ StmtNode* parse_decl_block(Parser* p) {
 #else
     __loop_break_224: ;
 #endif
-#line 275 "src/frontend/parser.vl"
+#line 275 "src/frontend/parser/parser.vl"
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of 'when' block");
-#line 276 "src/frontend/parser.vl"
+#line 276 "src/frontend/parser/parser.vl"
     return make_block_stmt(first_d, count, lbrace.line, lbrace.col);
 }
 
-#line 280 "src/frontend/parser.vl"
+#line 280 "src/frontend/parser/parser.vl"
 StmtNode* parse_when_decl(Parser* p) {
-#line 281 "src/frontend/parser.vl"
+#line 281 "src/frontend/parser/parser.vl"
     Token w_tok = parser_consume(p, TOK_WHEN, "Expected 'when'");
-#line 282 "src/frontend/parser.vl"
+#line 282 "src/frontend/parser/parser.vl"
     ExprNode* cond = parse_expression(p);
-#line 283 "src/frontend/parser.vl"
+#line 283 "src/frontend/parser/parser.vl"
     parser_skip_newlines(p);
-#line 284 "src/frontend/parser.vl"
+#line 284 "src/frontend/parser/parser.vl"
     StmtNode* then_blk = parse_decl_block(p);
-#line 285 "src/frontend/parser.vl"
+#line 285 "src/frontend/parser/parser.vl"
     StmtNode* else_blk = NULL;
-#line 286 "src/frontend/parser.vl"
+#line 286 "src/frontend/parser/parser.vl"
     parser_skip_newlines(p);
-#line 287 "src/frontend/parser.vl"
+#line 287 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_ELSE)) {
-#line 288 "src/frontend/parser.vl"
+#line 288 "src/frontend/parser/parser.vl"
         parser_skip_newlines(p);
-#line 289 "src/frontend/parser.vl"
+#line 289 "src/frontend/parser/parser.vl"
         if (parser_check(p, TOK_WHEN)) {
-#line 289 "src/frontend/parser.vl"
+#line 289 "src/frontend/parser/parser.vl"
             else_blk = parse_when_decl(p);
         } else {
-#line 289 "src/frontend/parser.vl"
+#line 289 "src/frontend/parser/parser.vl"
             else_blk = parse_decl_block(p);
         }
     }
-#line 291 "src/frontend/parser.vl"
+#line 291 "src/frontend/parser/parser.vl"
     return make_when_stmt(cond, then_blk, else_blk, w_tok.line, w_tok.col);
 }
 
-#line 295 "src/frontend/parser.vl"
+#line 295 "src/frontend/parser/parser.vl"
 StmtNode* parse_top_level_declaration(Parser* p) {
-#line 296 "src/frontend/parser.vl"
+#line 296 "src/frontend/parser/parser.vl"
     parser_skip_newlines(p);
-#line 297 "src/frontend/parser.vl"
+#line 297 "src/frontend/parser/parser.vl"
     if (parser_is_at_end(p)) {
-#line 298 "src/frontend/parser.vl"
+#line 298 "src/frontend/parser/parser.vl"
         return NULL;
     }
-#line 301 "src/frontend/parser.vl"
+#line 301 "src/frontend/parser/parser.vl"
     bool is_view = false;
-#line 302 "src/frontend/parser.vl"
+#line 302 "src/frontend/parser/parser.vl"
     if (parser_match(p, TOK_VIEW)) {
-#line 303 "src/frontend/parser.vl"
+#line 303 "src/frontend/parser/parser.vl"
         is_view = true;
-#line 304 "src/frontend/parser.vl"
+#line 304 "src/frontend/parser/parser.vl"
         parser_skip_newlines(p);
     }
-#line 307 "src/frontend/parser.vl"
+#line 307 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_USE)) {
-#line 308 "src/frontend/parser.vl"
+#line 308 "src/frontend/parser/parser.vl"
         if (is_view) {
-#line 309 "src/frontend/parser.vl"
+#line 309 "src/frontend/parser/parser.vl"
             report_parse(p, p->filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'use'");
-#line 310 "src/frontend/parser.vl"
+#line 310 "src/frontend/parser/parser.vl"
             p->had_error = true;
         }
-#line 312 "src/frontend/parser.vl"
+#line 312 "src/frontend/parser/parser.vl"
         return parse_use_decl(p);
     }
-#line 314 "src/frontend/parser.vl"
+#line 314 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_TEST)) {
-#line 315 "src/frontend/parser.vl"
+#line 315 "src/frontend/parser/parser.vl"
         if (is_view) {
-#line 316 "src/frontend/parser.vl"
+#line 316 "src/frontend/parser/parser.vl"
             report_parse(p, p->filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'test'");
-#line 317 "src/frontend/parser.vl"
+#line 317 "src/frontend/parser/parser.vl"
             p->had_error = true;
         }
-#line 319 "src/frontend/parser.vl"
+#line 319 "src/frontend/parser/parser.vl"
         return parse_test_decl(p);
     }
-#line 321 "src/frontend/parser.vl"
+#line 321 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_WHEN)) {
-#line 322 "src/frontend/parser.vl"
+#line 322 "src/frontend/parser/parser.vl"
         if (is_view) {
-#line 323 "src/frontend/parser.vl"
+#line 323 "src/frontend/parser/parser.vl"
             report_parse(p, p->filename, parser_peek(p, 0).line, parser_peek(p, 0).col, 4, "'view' cannot be applied to 'when'");
-#line 324 "src/frontend/parser.vl"
+#line 324 "src/frontend/parser/parser.vl"
             p->had_error = true;
         }
-#line 326 "src/frontend/parser.vl"
+#line 326 "src/frontend/parser/parser.vl"
         return parse_when_decl(p);
     }
-#line 329 "src/frontend/parser.vl"
+#line 329 "src/frontend/parser/parser.vl"
     StmtNode* decl = NULL;
-#line 330 "src/frontend/parser.vl"
+#line 330 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_DATA)) {
-#line 330 "src/frontend/parser.vl"
+#line 330 "src/frontend/parser/parser.vl"
         decl = parse_data_decl(p);
     } else
-#line 331 "src/frontend/parser.vl"
+#line 331 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_PACT)) {
-#line 331 "src/frontend/parser.vl"
+#line 331 "src/frontend/parser/parser.vl"
         decl = parse_pact_decl(p);
     } else
-#line 332 "src/frontend/parser.vl"
+#line 332 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_KIND)) {
-#line 332 "src/frontend/parser.vl"
+#line 332 "src/frontend/parser/parser.vl"
         decl = parse_kind_decl(p);
     } else
-#line 333 "src/frontend/parser.vl"
+#line 333 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_ACT)) {
-#line 333 "src/frontend/parser.vl"
+#line 333 "src/frontend/parser/parser.vl"
         decl = parse_function_decl(p);
     } else
-#line 334 "src/frontend/parser.vl"
+#line 334 "src/frontend/parser/parser.vl"
     if (parser_check(p, TOK_EXTERN)) {
-#line 334 "src/frontend/parser.vl"
+#line 334 "src/frontend/parser/parser.vl"
         decl = parse_extern_decl(p);
     } else
-#line 335 "src/frontend/parser.vl"
+#line 335 "src/frontend/parser/parser.vl"
     if ((parser_check(p, TOK_LET) || parser_check(p, TOK_MUT))) {
-#line 335 "src/frontend/parser.vl"
+#line 335 "src/frontend/parser/parser.vl"
         decl = parse_statement(p);
     } else {
-#line 338 "src/frontend/parser.vl"
+#line 338 "src/frontend/parser/parser.vl"
         Token top_tok = parser_peek(p, 0);
-#line 339 "src/frontend/parser.vl"
+#line 339 "src/frontend/parser/parser.vl"
         if (((top_tok.kind == TOK_IDENTIFIER) && velo_cmp_eq_u_s(top_tok.length, 3))) {
-#line 340 "src/frontend/parser.vl"
+#line 340 "src/frontend/parser/parser.vl"
             const char* src = p->source;
-#line 341 "src/frontend/parser.vl"
+#line 341 "src/frontend/parser/parser.vl"
             if (((velo_cmp_eq_u_s(src[top_tok.start], 'a') && velo_cmp_eq_u_s(src[(top_tok.start + 1)], 'k')) && velo_cmp_eq_u_s(src[(top_tok.start + 2)], 'a'))) {
-#line 342 "src/frontend/parser.vl"
+#line 342 "src/frontend/parser/parser.vl"
                 decl = parse_type_alias_decl(p);
             }
         }
     }
-#line 347 "src/frontend/parser.vl"
+#line 347 "src/frontend/parser/parser.vl"
     if ((decl != NULL)) {
-#line 348 "src/frontend/parser.vl"
+#line 348 "src/frontend/parser/parser.vl"
         decl->is_view = is_view;
-#line 349 "src/frontend/parser.vl"
+#line 349 "src/frontend/parser/parser.vl"
         decl->file_path = p->filename;
-#line 350 "src/frontend/parser.vl"
+#line 350 "src/frontend/parser/parser.vl"
         return decl;
     }
-#line 353 "src/frontend/parser.vl"
+#line 353 "src/frontend/parser/parser.vl"
     Token tok = parser_peek(p, 0);
-#line 354 "src/frontend/parser.vl"
+#line 354 "src/frontend/parser/parser.vl"
     report_parse(p, p->filename, tok.line, tok.col, tok.length, "Unexpected top-level token");
-#line 355 "src/frontend/parser.vl"
+#line 355 "src/frontend/parser/parser.vl"
     p->had_error = true;
-#line 356 "src/frontend/parser.vl"
+#line 356 "src/frontend/parser/parser.vl"
     parser_advance(p);
-#line 357 "src/frontend/parser.vl"
+#line 357 "src/frontend/parser/parser.vl"
     return NULL;
 }
 
-#line 361 "src/frontend/parser.vl"
+#line 361 "src/frontend/parser/parser.vl"
 ProgramNode* parse_program(Parser* p) {
-#line 362 "src/frontend/parser.vl"
+#line 362 "src/frontend/parser/parser.vl"
     parser_skip_newlines(p);
-#line 363 "src/frontend/parser.vl"
+#line 363 "src/frontend/parser/parser.vl"
     StmtNode* first_decl = NULL;
-#line 364 "src/frontend/parser.vl"
+#line 364 "src/frontend/parser/parser.vl"
     StmtNode* last_decl = NULL;
-#line 365 "src/frontend/parser.vl"
+#line 365 "src/frontend/parser/parser.vl"
     size_t count = 0;
-#line 367 "src/frontend/parser.vl"
+#line 367 "src/frontend/parser/parser.vl"
     for (int32_t it = 0; ((!parser_is_at_end(p))); it++) {
-#line 368 "src/frontend/parser.vl"
+#line 368 "src/frontend/parser/parser.vl"
         StmtNode* decl = parse_top_level_declaration(p);
-#line 369 "src/frontend/parser.vl"
+#line 369 "src/frontend/parser/parser.vl"
         if ((decl != NULL)) {
-#line 370 "src/frontend/parser.vl"
+#line 370 "src/frontend/parser/parser.vl"
             if ((first_decl == NULL)) {
-#line 371 "src/frontend/parser.vl"
+#line 371 "src/frontend/parser/parser.vl"
                 first_decl = decl;
-#line 372 "src/frontend/parser.vl"
+#line 372 "src/frontend/parser/parser.vl"
                 last_decl = decl;
             } else {
-#line 374 "src/frontend/parser.vl"
+#line 374 "src/frontend/parser/parser.vl"
                 last_decl->next = decl;
-#line 375 "src/frontend/parser.vl"
+#line 375 "src/frontend/parser/parser.vl"
                 last_decl = decl;
             }
-#line 377 "src/frontend/parser.vl"
+#line 377 "src/frontend/parser/parser.vl"
             count += 1;
         }
-#line 379 "src/frontend/parser.vl"
+#line 379 "src/frontend/parser/parser.vl"
         parser_skip_newlines(p);
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_225: __attribute__((unused));
@@ -24730,20 +24730,20 @@ ProgramNode* parse_program(Parser* p) {
 #else
     __loop_break_225: ;
 #endif
-#line 383 "src/frontend/parser.vl"
+#line 383 "src/frontend/parser/parser.vl"
     if ((p->first_anon != NULL)) {
-#line 384 "src/frontend/parser.vl"
+#line 384 "src/frontend/parser/parser.vl"
         if ((first_decl == NULL)) {
-#line 385 "src/frontend/parser.vl"
+#line 385 "src/frontend/parser/parser.vl"
             first_decl = p->first_anon;
         } else {
-#line 387 "src/frontend/parser.vl"
+#line 387 "src/frontend/parser/parser.vl"
             last_decl->next = p->first_anon;
         }
-#line 389 "src/frontend/parser.vl"
+#line 389 "src/frontend/parser/parser.vl"
         count += p->anon_count;
     }
-#line 392 "src/frontend/parser.vl"
+#line 392 "src/frontend/parser/parser.vl"
     return make_program_node(first_decl, count);
 }
 
@@ -26950,48 +26950,48 @@ PactSym* find_pact(SymbolTable* st, const char* name) {
     return NULL;
 }
 
-#line 7 "src/common/act_types.vl"
+#line 7 "src/common/core/act_types.vl"
 bool is_act_type(const char* name) {
-#line 8 "src/common/act_types.vl"
+#line 8 "src/common/core/act_types.vl"
     if ((name == NULL)) {
-#line 8 "src/common/act_types.vl"
+#line 8 "src/common/core/act_types.vl"
         return false;
     }
-#line 9 "src/common/act_types.vl"
+#line 9 "src/common/core/act_types.vl"
     const char* clean = strip_pointer_prefix(name);
-#line 10 "src/common/act_types.vl"
+#line 10 "src/common/core/act_types.vl"
     size_t len = ((usize)strlen(clean));
-#line 11 "src/common/act_types.vl"
+#line 11 "src/common/core/act_types.vl"
     if (((((velo_cmp_ge_u_s(len, 4) && velo_cmp_eq_u_s(clean[0], 'a')) && velo_cmp_eq_u_s(clean[1], 'c')) && velo_cmp_eq_u_s(clean[2], 't')) && velo_cmp_eq_u_s(clean[3], '('))) {
-#line 12 "src/common/act_types.vl"
+#line 12 "src/common/core/act_types.vl"
         return true;
     }
-#line 14 "src/common/act_types.vl"
+#line 14 "src/common/core/act_types.vl"
     return false;
 }
 
-#line 18 "src/common/act_types.vl"
+#line 18 "src/common/core/act_types.vl"
 const char* get_act_return_type(const char* name) {
-#line 19 "src/common/act_types.vl"
+#line 19 "src/common/core/act_types.vl"
     if ((name == NULL)) {
-#line 19 "src/common/act_types.vl"
+#line 19 "src/common/core/act_types.vl"
         return "void";
     }
-#line 20 "src/common/act_types.vl"
+#line 20 "src/common/core/act_types.vl"
     const char* clean = strip_pointer_prefix(name);
-#line 21 "src/common/act_types.vl"
+#line 21 "src/common/core/act_types.vl"
     size_t len = ((usize)strlen(clean));
-#line 22 "src/common/act_types.vl"
+#line 22 "src/common/core/act_types.vl"
     size_t i = 0;
-#line 23 "src/common/act_types.vl"
+#line 23 "src/common/core/act_types.vl"
     for (int32_t it = 0; (((i + 2) <= len)); it++) {
-#line 24 "src/common/act_types.vl"
+#line 24 "src/common/core/act_types.vl"
         if ((velo_cmp_eq_u_s(clean[i], '-') && velo_cmp_eq_u_s(clean[(i + 1)], '>'))) {
-#line 25 "src/common/act_types.vl"
+#line 25 "src/common/core/act_types.vl"
             size_t start = (i + 2);
-#line 26 "src/common/act_types.vl"
+#line 26 "src/common/core/act_types.vl"
             for (int32_t it = 0; (((start < len) && (velo_cmp_eq_u_s(clean[start], ' ') || velo_cmp_eq_u_s(clean[start], '\t')))); it++) {
-#line 27 "src/common/act_types.vl"
+#line 27 "src/common/core/act_types.vl"
                 start += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_273: __attribute__((unused));
@@ -27004,10 +27004,10 @@ const char* get_act_return_type(const char* name) {
 #else
             __loop_break_273: ;
 #endif
-#line 29 "src/common/act_types.vl"
+#line 29 "src/common/core/act_types.vl"
             return copy_slice_to_string(clean, start, (len - start));
         }
-#line 31 "src/common/act_types.vl"
+#line 31 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_272: __attribute__((unused));
@@ -27020,30 +27020,30 @@ const char* get_act_return_type(const char* name) {
 #else
     __loop_break_272: ;
 #endif
-#line 33 "src/common/act_types.vl"
+#line 33 "src/common/core/act_types.vl"
     return "void";
 }
 
-#line 37 "src/common/act_types.vl"
+#line 37 "src/common/core/act_types.vl"
 const char* mangle_act_type(const char* t) {
-#line 38 "src/common/act_types.vl"
+#line 38 "src/common/core/act_types.vl"
     if ((t == NULL)) {
-#line 38 "src/common/act_types.vl"
+#line 38 "src/common/core/act_types.vl"
         return "velo_act_void";
     }
-#line 39 "src/common/act_types.vl"
+#line 39 "src/common/core/act_types.vl"
     const char* clean = strip_pointer_prefix(t);
-#line 40 "src/common/act_types.vl"
+#line 40 "src/common/core/act_types.vl"
     size_t len = ((usize)strlen(clean));
-#line 41 "src/common/act_types.vl"
+#line 41 "src/common/core/act_types.vl"
     StringBuilder sb = create_sb((len + 16));
-#line 42 "src/common/act_types.vl"
+#line 42 "src/common/core/act_types.vl"
     sb_append_str((&(sb)), "velo_act");
-#line 45 "src/common/act_types.vl"
+#line 45 "src/common/core/act_types.vl"
     size_t i = 0;
-#line 46 "src/common/act_types.vl"
+#line 46 "src/common/core/act_types.vl"
     for (int32_t it = 0; (((i < len) && velo_cmp_ne_u_s(clean[i], '('))); it++) {
-#line 46 "src/common/act_types.vl"
+#line 46 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_274: __attribute__((unused));
@@ -27056,55 +27056,55 @@ const char* mangle_act_type(const char* t) {
 #else
     __loop_break_274: ;
 #endif
-#line 47 "src/common/act_types.vl"
+#line 47 "src/common/core/act_types.vl"
     if ((i >= len)) {
-#line 47 "src/common/act_types.vl"
+#line 47 "src/common/core/act_types.vl"
         return sb_to_string((&(sb)));
     }
-#line 48 "src/common/act_types.vl"
+#line 48 "src/common/core/act_types.vl"
     i += 1;
-#line 51 "src/common/act_types.vl"
+#line 51 "src/common/core/act_types.vl"
     bool has_param = false;
-#line 52 "src/common/act_types.vl"
+#line 52 "src/common/core/act_types.vl"
     for (int32_t it = 0; (((i < len) && velo_cmp_ne_u_s(clean[i], ')'))); it++) {
-#line 53 "src/common/act_types.vl"
+#line 53 "src/common/core/act_types.vl"
         uint8_t c = clean[i];
-#line 54 "src/common/act_types.vl"
+#line 54 "src/common/core/act_types.vl"
         if (((velo_cmp_eq_u_s(c, ' ') || velo_cmp_eq_u_s(c, '\t')) || velo_cmp_eq_u_s(c, ']'))) {
         } else
-#line 56 "src/common/act_types.vl"
+#line 56 "src/common/core/act_types.vl"
         if (velo_cmp_eq_u_s(c, ',')) {
-#line 57 "src/common/act_types.vl"
+#line 57 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), '_');
         } else
-#line 58 "src/common/act_types.vl"
+#line 58 "src/common/core/act_types.vl"
         if ((velo_cmp_eq_u_s(c, '@') || velo_cmp_eq_u_s(c, '*'))) {
-#line 59 "src/common/act_types.vl"
+#line 59 "src/common/core/act_types.vl"
             if ((!has_param)) {
-#line 59 "src/common/act_types.vl"
+#line 59 "src/common/core/act_types.vl"
                 sb_append_char((&(sb)), '_');
-#line 59 "src/common/act_types.vl"
+#line 59 "src/common/core/act_types.vl"
                 has_param = true;
             }
-#line 60 "src/common/act_types.vl"
+#line 60 "src/common/core/act_types.vl"
             sb_append_str((&(sb)), "ptr_");
         } else
-#line 61 "src/common/act_types.vl"
+#line 61 "src/common/core/act_types.vl"
         if (velo_cmp_eq_u_s(c, '[')) {
-#line 62 "src/common/act_types.vl"
+#line 62 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), '_');
         } else {
-#line 64 "src/common/act_types.vl"
+#line 64 "src/common/core/act_types.vl"
             if ((!has_param)) {
-#line 64 "src/common/act_types.vl"
+#line 64 "src/common/core/act_types.vl"
                 sb_append_char((&(sb)), '_');
-#line 64 "src/common/act_types.vl"
+#line 64 "src/common/core/act_types.vl"
                 has_param = true;
             }
-#line 65 "src/common/act_types.vl"
+#line 65 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), c);
         }
-#line 67 "src/common/act_types.vl"
+#line 67 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_275: __attribute__((unused));
@@ -27117,16 +27117,16 @@ const char* mangle_act_type(const char* t) {
 #else
     __loop_break_275: ;
 #endif
-#line 69 "src/common/act_types.vl"
+#line 69 "src/common/core/act_types.vl"
     if (((i < len) && velo_cmp_eq_u_s(clean[i], ')'))) {
-#line 69 "src/common/act_types.vl"
+#line 69 "src/common/core/act_types.vl"
         i += 1;
     }
-#line 71 "src/common/act_types.vl"
+#line 71 "src/common/core/act_types.vl"
     sb_append_str((&(sb)), "_to_");
-#line 74 "src/common/act_types.vl"
+#line 74 "src/common/core/act_types.vl"
     for (int32_t it = 0; ((((i + 1) < len) && (!(velo_cmp_eq_u_s(clean[i], '-') && velo_cmp_eq_u_s(clean[(i + 1)], '>'))))); it++) {
-#line 75 "src/common/act_types.vl"
+#line 75 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_276: __attribute__((unused));
@@ -27139,32 +27139,32 @@ const char* mangle_act_type(const char* t) {
 #else
     __loop_break_276: ;
 #endif
-#line 77 "src/common/act_types.vl"
+#line 77 "src/common/core/act_types.vl"
     if (((i + 1) < len)) {
-#line 78 "src/common/act_types.vl"
+#line 78 "src/common/core/act_types.vl"
         i += 2;
     }
-#line 82 "src/common/act_types.vl"
+#line 82 "src/common/core/act_types.vl"
     for (int32_t it = 0; ((i < len)); it++) {
-#line 83 "src/common/act_types.vl"
+#line 83 "src/common/core/act_types.vl"
         uint8_t c = clean[i];
-#line 84 "src/common/act_types.vl"
+#line 84 "src/common/core/act_types.vl"
         if (((velo_cmp_eq_u_s(c, ' ') || velo_cmp_eq_u_s(c, '\t')) || velo_cmp_eq_u_s(c, ']'))) {
         } else
-#line 86 "src/common/act_types.vl"
+#line 86 "src/common/core/act_types.vl"
         if ((velo_cmp_eq_u_s(c, '@') || velo_cmp_eq_u_s(c, '*'))) {
-#line 87 "src/common/act_types.vl"
+#line 87 "src/common/core/act_types.vl"
             sb_append_str((&(sb)), "ptr_");
         } else
-#line 88 "src/common/act_types.vl"
+#line 88 "src/common/core/act_types.vl"
         if (velo_cmp_eq_u_s(c, '[')) {
-#line 89 "src/common/act_types.vl"
+#line 89 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), '_');
         } else {
-#line 91 "src/common/act_types.vl"
+#line 91 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), c);
         }
-#line 93 "src/common/act_types.vl"
+#line 93 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_277: __attribute__((unused));
@@ -27177,22 +27177,22 @@ const char* mangle_act_type(const char* t) {
 #else
     __loop_break_277: ;
 #endif
-#line 96 "src/common/act_types.vl"
+#line 96 "src/common/core/act_types.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 107 "src/common/act_types.vl"
+#line 107 "src/common/core/act_types.vl"
 bool act_types_contains(ActTypeNode* list, const char* type_name) {
-#line 108 "src/common/act_types.vl"
+#line 108 "src/common/core/act_types.vl"
     ActTypeNode* cur = list;
-#line 109 "src/common/act_types.vl"
+#line 109 "src/common/core/act_types.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 110 "src/common/act_types.vl"
+#line 110 "src/common/core/act_types.vl"
         if (velo_str_eq(cur->type_name, type_name)) {
-#line 110 "src/common/act_types.vl"
+#line 110 "src/common/core/act_types.vl"
             return true;
         }
-#line 111 "src/common/act_types.vl"
+#line 111 "src/common/core/act_types.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_278: __attribute__((unused));
@@ -27205,59 +27205,59 @@ bool act_types_contains(ActTypeNode* list, const char* type_name) {
 #else
     __loop_break_278: ;
 #endif
-#line 113 "src/common/act_types.vl"
+#line 113 "src/common/core/act_types.vl"
     return false;
 }
 
-#line 117 "src/common/act_types.vl"
+#line 117 "src/common/core/act_types.vl"
 void act_types_add(ActTypeNode** list, const char* type_name) {
-#line 118 "src/common/act_types.vl"
+#line 118 "src/common/core/act_types.vl"
     if (((type_name == NULL) || (!is_act_type(type_name)))) {
-#line 118 "src/common/act_types.vl"
+#line 118 "src/common/core/act_types.vl"
         return;
     }
-#line 119 "src/common/act_types.vl"
+#line 119 "src/common/core/act_types.vl"
     const char* clean = strip_pointer_prefix(type_name);
-#line 120 "src/common/act_types.vl"
+#line 120 "src/common/core/act_types.vl"
     if (act_types_contains((*(list)), clean)) {
-#line 120 "src/common/act_types.vl"
+#line 120 "src/common/core/act_types.vl"
         return;
     }
-#line 122 "src/common/act_types.vl"
+#line 122 "src/common/core/act_types.vl"
     ActTypeNode* node = ((ActTypeNode*)velo_mem_alloc(sizeof(ActTypeNode), (size_t)(1)));
-#line 123 "src/common/act_types.vl"
+#line 123 "src/common/core/act_types.vl"
     node->type_name = clean;
-#line 124 "src/common/act_types.vl"
+#line 124 "src/common/core/act_types.vl"
     node->mangled_name = mangle_act_type(clean);
-#line 125 "src/common/act_types.vl"
+#line 125 "src/common/core/act_types.vl"
     node->next = (*(list));
-#line 126 "src/common/act_types.vl"
+#line 126 "src/common/core/act_types.vl"
     (*(list)) = node;
 }
 
-#line 132 "src/common/act_types.vl"
+#line 132 "src/common/core/act_types.vl"
 const char* strip_type_spaces(const char* t) {
-#line 133 "src/common/act_types.vl"
+#line 133 "src/common/core/act_types.vl"
     if ((t == NULL)) {
-#line 133 "src/common/act_types.vl"
+#line 133 "src/common/core/act_types.vl"
         return "";
     }
-#line 134 "src/common/act_types.vl"
+#line 134 "src/common/core/act_types.vl"
     size_t n = ((usize)strlen(t));
-#line 135 "src/common/act_types.vl"
+#line 135 "src/common/core/act_types.vl"
     StringBuilder sb = create_sb(n);
-#line 136 "src/common/act_types.vl"
+#line 136 "src/common/core/act_types.vl"
     size_t i = 0;
-#line 137 "src/common/act_types.vl"
+#line 137 "src/common/core/act_types.vl"
     for (int32_t it = 0; ((i < n)); it++) {
-#line 138 "src/common/act_types.vl"
+#line 138 "src/common/core/act_types.vl"
         uint8_t c = t[i];
-#line 139 "src/common/act_types.vl"
+#line 139 "src/common/core/act_types.vl"
         if (velo_cmp_ne_u_s(c, ' ')) {
-#line 139 "src/common/act_types.vl"
+#line 139 "src/common/core/act_types.vl"
             sb_append_char((&(sb)), c);
         }
-#line 140 "src/common/act_types.vl"
+#line 140 "src/common/core/act_types.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_279: __attribute__((unused));
@@ -27270,7 +27270,7 @@ const char* strip_type_spaces(const char* t) {
 #else
     __loop_break_279: ;
 #endif
-#line 142 "src/common/act_types.vl"
+#line 142 "src/common/core/act_types.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -51305,250 +51305,250 @@ size_t eval_when_program(ProgramNode* prog, bool is_freestanding, const char* fi
     return errs;
 }
 
-#line 7 "src/common/intrinsics.vl"
+#line 7 "src/common/core/intrinsics.vl"
 const char** intrinsic_namespaces(void) {
-#line 8 "src/common/intrinsics.vl"
+#line 8 "src/common/core/intrinsics.vl"
     const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(9)));
-#line 9 "src/common/intrinsics.vl"
+#line 9 "src/common/core/intrinsics.vl"
     list[0] = "sys.io";
-#line 10 "src/common/intrinsics.vl"
+#line 10 "src/common/core/intrinsics.vl"
     list[1] = "sys.mem";
-#line 11 "src/common/intrinsics.vl"
+#line 11 "src/common/core/intrinsics.vl"
     list[2] = "sys.fs";
-#line 12 "src/common/intrinsics.vl"
+#line 12 "src/common/core/intrinsics.vl"
     list[3] = "sys.thread";
-#line 13 "src/common/intrinsics.vl"
+#line 13 "src/common/core/intrinsics.vl"
     list[4] = "sys.math";
-#line 14 "src/common/intrinsics.vl"
+#line 14 "src/common/core/intrinsics.vl"
     list[5] = "sys.time";
-#line 15 "src/common/intrinsics.vl"
+#line 15 "src/common/core/intrinsics.vl"
     list[6] = "sys.os";
-#line 16 "src/common/intrinsics.vl"
+#line 16 "src/common/core/intrinsics.vl"
     list[7] = "sys.simd";
-#line 17 "src/common/intrinsics.vl"
+#line 17 "src/common/core/intrinsics.vl"
     list[8] = NULL;
-#line 18 "src/common/intrinsics.vl"
+#line 18 "src/common/core/intrinsics.vl"
     return list;
 }
 
-#line 22 "src/common/intrinsics.vl"
+#line 22 "src/common/core/intrinsics.vl"
 const char** intrinsic_members(const char* ns) {
-#line 23 "src/common/intrinsics.vl"
+#line 23 "src/common/core/intrinsics.vl"
     if ((ns == NULL)) {
-#line 23 "src/common/intrinsics.vl"
+#line 23 "src/common/core/intrinsics.vl"
         return NULL;
     }
-#line 24 "src/common/intrinsics.vl"
+#line 24 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.io")) {
-#line 25 "src/common/intrinsics.vl"
+#line 25 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(7)));
-#line 26 "src/common/intrinsics.vl"
+#line 26 "src/common/core/intrinsics.vl"
         list[0] = "print";
-#line 27 "src/common/intrinsics.vl"
+#line 27 "src/common/core/intrinsics.vl"
         list[1] = "println";
-#line 28 "src/common/intrinsics.vl"
+#line 28 "src/common/core/intrinsics.vl"
         list[2] = "print_str";
-#line 29 "src/common/intrinsics.vl"
+#line 29 "src/common/core/intrinsics.vl"
         list[3] = "println_str";
-#line 30 "src/common/intrinsics.vl"
+#line 30 "src/common/core/intrinsics.vl"
         list[4] = "fprint";
-#line 31 "src/common/intrinsics.vl"
+#line 31 "src/common/core/intrinsics.vl"
         list[5] = "fprintln";
-#line 32 "src/common/intrinsics.vl"
+#line 32 "src/common/core/intrinsics.vl"
         list[6] = NULL;
-#line 33 "src/common/intrinsics.vl"
+#line 33 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 35 "src/common/intrinsics.vl"
+#line 35 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.mem")) {
-#line 36 "src/common/intrinsics.vl"
+#line 36 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(11)));
-#line 37 "src/common/intrinsics.vl"
+#line 37 "src/common/core/intrinsics.vl"
         list[0] = "alloc";
-#line 38 "src/common/intrinsics.vl"
+#line 38 "src/common/core/intrinsics.vl"
         list[1] = "heap_alloc";
-#line 39 "src/common/intrinsics.vl"
+#line 39 "src/common/core/intrinsics.vl"
         list[2] = "free";
-#line 40 "src/common/intrinsics.vl"
+#line 40 "src/common/core/intrinsics.vl"
         list[3] = "realloc";
-#line 41 "src/common/intrinsics.vl"
+#line 41 "src/common/core/intrinsics.vl"
         list[4] = "alloc_with";
-#line 42 "src/common/intrinsics.vl"
+#line 42 "src/common/core/intrinsics.vl"
         list[5] = "current";
-#line 43 "src/common/intrinsics.vl"
+#line 43 "src/common/core/intrinsics.vl"
         list[6] = "create_arena";
-#line 44 "src/common/intrinsics.vl"
+#line 44 "src/common/core/intrinsics.vl"
         list[7] = "destroy_arena";
-#line 45 "src/common/intrinsics.vl"
+#line 45 "src/common/core/intrinsics.vl"
         list[8] = "copy";
-#line 46 "src/common/intrinsics.vl"
+#line 46 "src/common/core/intrinsics.vl"
         list[9] = "move";
-#line 47 "src/common/intrinsics.vl"
+#line 47 "src/common/core/intrinsics.vl"
         list[10] = NULL;
-#line 48 "src/common/intrinsics.vl"
+#line 48 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 50 "src/common/intrinsics.vl"
+#line 50 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.fs")) {
-#line 51 "src/common/intrinsics.vl"
+#line 51 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(11)));
-#line 52 "src/common/intrinsics.vl"
+#line 52 "src/common/core/intrinsics.vl"
         list[0] = "read_to_str";
-#line 53 "src/common/intrinsics.vl"
+#line 53 "src/common/core/intrinsics.vl"
         list[1] = "write_str";
-#line 54 "src/common/intrinsics.vl"
+#line 54 "src/common/core/intrinsics.vl"
         list[2] = "append_str";
-#line 55 "src/common/intrinsics.vl"
+#line 55 "src/common/core/intrinsics.vl"
         list[3] = "exists";
-#line 56 "src/common/intrinsics.vl"
+#line 56 "src/common/core/intrinsics.vl"
         list[4] = "remove";
-#line 57 "src/common/intrinsics.vl"
+#line 57 "src/common/core/intrinsics.vl"
         list[5] = "create_dir";
-#line 58 "src/common/intrinsics.vl"
+#line 58 "src/common/core/intrinsics.vl"
         list[6] = "remove_dir";
-#line 59 "src/common/intrinsics.vl"
+#line 59 "src/common/core/intrinsics.vl"
         list[7] = "rename";
-#line 60 "src/common/intrinsics.vl"
+#line 60 "src/common/core/intrinsics.vl"
         list[8] = "copy";
-#line 61 "src/common/intrinsics.vl"
+#line 61 "src/common/core/intrinsics.vl"
         list[9] = "list_dir";
-#line 62 "src/common/intrinsics.vl"
+#line 62 "src/common/core/intrinsics.vl"
         list[10] = NULL;
-#line 63 "src/common/intrinsics.vl"
+#line 63 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 65 "src/common/intrinsics.vl"
+#line 65 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.thread")) {
-#line 66 "src/common/intrinsics.vl"
+#line 66 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(7)));
-#line 67 "src/common/intrinsics.vl"
+#line 67 "src/common/core/intrinsics.vl"
         list[0] = "spawn";
-#line 68 "src/common/intrinsics.vl"
+#line 68 "src/common/core/intrinsics.vl"
         list[1] = "join";
-#line 69 "src/common/intrinsics.vl"
+#line 69 "src/common/core/intrinsics.vl"
         list[2] = "mutex";
-#line 70 "src/common/intrinsics.vl"
+#line 70 "src/common/core/intrinsics.vl"
         list[3] = "acquire";
-#line 71 "src/common/intrinsics.vl"
+#line 71 "src/common/core/intrinsics.vl"
         list[4] = "release";
-#line 72 "src/common/intrinsics.vl"
+#line 72 "src/common/core/intrinsics.vl"
         list[5] = "free";
-#line 73 "src/common/intrinsics.vl"
+#line 73 "src/common/core/intrinsics.vl"
         list[6] = NULL;
-#line 74 "src/common/intrinsics.vl"
+#line 74 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 76 "src/common/intrinsics.vl"
+#line 76 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.math")) {
-#line 77 "src/common/intrinsics.vl"
+#line 77 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(12)));
-#line 78 "src/common/intrinsics.vl"
+#line 78 "src/common/core/intrinsics.vl"
         list[0] = "sqrt";
-#line 79 "src/common/intrinsics.vl"
+#line 79 "src/common/core/intrinsics.vl"
         list[1] = "sin";
-#line 80 "src/common/intrinsics.vl"
+#line 80 "src/common/core/intrinsics.vl"
         list[2] = "cos";
-#line 81 "src/common/intrinsics.vl"
+#line 81 "src/common/core/intrinsics.vl"
         list[3] = "tan";
-#line 82 "src/common/intrinsics.vl"
+#line 82 "src/common/core/intrinsics.vl"
         list[4] = "pow";
-#line 83 "src/common/intrinsics.vl"
+#line 83 "src/common/core/intrinsics.vl"
         list[5] = "log";
-#line 84 "src/common/intrinsics.vl"
+#line 84 "src/common/core/intrinsics.vl"
         list[6] = "exp";
-#line 85 "src/common/intrinsics.vl"
+#line 85 "src/common/core/intrinsics.vl"
         list[7] = "abs";
-#line 86 "src/common/intrinsics.vl"
+#line 86 "src/common/core/intrinsics.vl"
         list[8] = "floor";
-#line 87 "src/common/intrinsics.vl"
+#line 87 "src/common/core/intrinsics.vl"
         list[9] = "ceil";
-#line 88 "src/common/intrinsics.vl"
+#line 88 "src/common/core/intrinsics.vl"
         list[10] = "round";
-#line 89 "src/common/intrinsics.vl"
+#line 89 "src/common/core/intrinsics.vl"
         list[11] = NULL;
-#line 90 "src/common/intrinsics.vl"
+#line 90 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 92 "src/common/intrinsics.vl"
+#line 92 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.time")) {
-#line 93 "src/common/intrinsics.vl"
+#line 93 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(4)));
-#line 94 "src/common/intrinsics.vl"
+#line 94 "src/common/core/intrinsics.vl"
         list[0] = "now_ms";
-#line 95 "src/common/intrinsics.vl"
+#line 95 "src/common/core/intrinsics.vl"
         list[1] = "now_us";
-#line 96 "src/common/intrinsics.vl"
+#line 96 "src/common/core/intrinsics.vl"
         list[2] = "sleep_ms";
-#line 97 "src/common/intrinsics.vl"
+#line 97 "src/common/core/intrinsics.vl"
         list[3] = NULL;
-#line 98 "src/common/intrinsics.vl"
+#line 98 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 100 "src/common/intrinsics.vl"
+#line 100 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.os")) {
-#line 101 "src/common/intrinsics.vl"
+#line 101 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(7)));
-#line 102 "src/common/intrinsics.vl"
+#line 102 "src/common/core/intrinsics.vl"
         list[0] = "system";
-#line 103 "src/common/intrinsics.vl"
+#line 103 "src/common/core/intrinsics.vl"
         list[1] = "spawn";
-#line 104 "src/common/intrinsics.vl"
+#line 104 "src/common/core/intrinsics.vl"
         list[2] = "get_env";
-#line 105 "src/common/intrinsics.vl"
+#line 105 "src/common/core/intrinsics.vl"
         list[3] = "exit";
-#line 106 "src/common/intrinsics.vl"
+#line 106 "src/common/core/intrinsics.vl"
         list[4] = "platform";
-#line 107 "src/common/intrinsics.vl"
+#line 107 "src/common/core/intrinsics.vl"
         list[5] = "getpid";
-#line 108 "src/common/intrinsics.vl"
+#line 108 "src/common/core/intrinsics.vl"
         list[6] = NULL;
-#line 109 "src/common/intrinsics.vl"
+#line 109 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 111 "src/common/intrinsics.vl"
+#line 111 "src/common/core/intrinsics.vl"
     if (slice_eq_str(slice_from_str(ns), "sys.simd")) {
-#line 112 "src/common/intrinsics.vl"
+#line 112 "src/common/core/intrinsics.vl"
         const char** list = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(7)));
-#line 113 "src/common/intrinsics.vl"
+#line 113 "src/common/core/intrinsics.vl"
         list[0] = "load";
-#line 114 "src/common/intrinsics.vl"
+#line 114 "src/common/core/intrinsics.vl"
         list[1] = "store";
-#line 115 "src/common/intrinsics.vl"
+#line 115 "src/common/core/intrinsics.vl"
         list[2] = "add";
-#line 116 "src/common/intrinsics.vl"
+#line 116 "src/common/core/intrinsics.vl"
         list[3] = "sub";
-#line 117 "src/common/intrinsics.vl"
+#line 117 "src/common/core/intrinsics.vl"
         list[4] = "mul";
-#line 118 "src/common/intrinsics.vl"
+#line 118 "src/common/core/intrinsics.vl"
         list[5] = "div";
-#line 119 "src/common/intrinsics.vl"
+#line 119 "src/common/core/intrinsics.vl"
         list[6] = NULL;
-#line 120 "src/common/intrinsics.vl"
+#line 120 "src/common/core/intrinsics.vl"
         return list;
     }
-#line 122 "src/common/intrinsics.vl"
+#line 122 "src/common/core/intrinsics.vl"
     return NULL;
 }
 
-#line 126 "src/common/intrinsics.vl"
+#line 126 "src/common/core/intrinsics.vl"
 bool is_intrinsic_namespace(const char* ns) {
-#line 127 "src/common/intrinsics.vl"
+#line 127 "src/common/core/intrinsics.vl"
     if ((ns == NULL)) {
-#line 127 "src/common/intrinsics.vl"
+#line 127 "src/common/core/intrinsics.vl"
         return false;
     }
-#line 128 "src/common/intrinsics.vl"
+#line 128 "src/common/core/intrinsics.vl"
     const char** list = intrinsic_namespaces();
-#line 129 "src/common/intrinsics.vl"
+#line 129 "src/common/core/intrinsics.vl"
     size_t i = 0;
-#line 130 "src/common/intrinsics.vl"
+#line 130 "src/common/core/intrinsics.vl"
     for (int32_t it = 0; ((list[i] != NULL)); it++) {
-#line 131 "src/common/intrinsics.vl"
+#line 131 "src/common/core/intrinsics.vl"
         if (slice_eq_str(slice_from_str(ns), list[i])) {
-#line 132 "src/common/intrinsics.vl"
+#line 132 "src/common/core/intrinsics.vl"
             return true;
         }
-#line 134 "src/common/intrinsics.vl"
+#line 134 "src/common/core/intrinsics.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_509: __attribute__((unused));
@@ -51561,34 +51561,34 @@ bool is_intrinsic_namespace(const char* ns) {
 #else
     __loop_break_509: ;
 #endif
-#line 136 "src/common/intrinsics.vl"
+#line 136 "src/common/core/intrinsics.vl"
     return false;
 }
 
-#line 140 "src/common/intrinsics.vl"
+#line 140 "src/common/core/intrinsics.vl"
 bool is_intrinsic_member(const char* ns, const char* member) {
-#line 141 "src/common/intrinsics.vl"
+#line 141 "src/common/core/intrinsics.vl"
     if (((ns == NULL) || (member == NULL))) {
-#line 141 "src/common/intrinsics.vl"
+#line 141 "src/common/core/intrinsics.vl"
         return false;
     }
-#line 142 "src/common/intrinsics.vl"
+#line 142 "src/common/core/intrinsics.vl"
     const char** list = intrinsic_members(ns);
-#line 143 "src/common/intrinsics.vl"
+#line 143 "src/common/core/intrinsics.vl"
     if ((list == NULL)) {
-#line 143 "src/common/intrinsics.vl"
+#line 143 "src/common/core/intrinsics.vl"
         return false;
     }
-#line 144 "src/common/intrinsics.vl"
+#line 144 "src/common/core/intrinsics.vl"
     size_t i = 0;
-#line 145 "src/common/intrinsics.vl"
+#line 145 "src/common/core/intrinsics.vl"
     for (int32_t it = 0; ((list[i] != NULL)); it++) {
-#line 146 "src/common/intrinsics.vl"
+#line 146 "src/common/core/intrinsics.vl"
         if (slice_eq_str(slice_from_str(member), list[i])) {
-#line 147 "src/common/intrinsics.vl"
+#line 147 "src/common/core/intrinsics.vl"
             return true;
         }
-#line 149 "src/common/intrinsics.vl"
+#line 149 "src/common/core/intrinsics.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_510: __attribute__((unused));
@@ -51601,7 +51601,7 @@ bool is_intrinsic_member(const char* ns, const char* member) {
 #else
     __loop_break_510: ;
 #endif
-#line 151 "src/common/intrinsics.vl"
+#line 151 "src/common/core/intrinsics.vl"
     return false;
 }
 
@@ -69394,239 +69394,252 @@ const char* assemble_msvc_compile_cmd_mode(const char* c_file_path, const char* 
         sb_append_str((&(cmd_sb)), "/O2 ");
     } else
 #line 230 "src/backend/driver/driver_cc.vl"
-    if ((velo_str_contains(opt_flags, "-O0") || velo_str_contains(opt_flags, "-g"))) {
+    if (velo_str_contains(opt_flags, "-g")) {
 #line 231 "src/backend/driver/driver_cc.vl"
         is_debug = true;
 #line 232 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Od /Zi /DVELO_DEBUG ");
     } else
 #line 233 "src/backend/driver/driver_cc.vl"
-    if (velo_str_contains(opt_flags, "-O1")) {
+    if (velo_str_contains(opt_flags, "-O0")) {
 #line 234 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), "/Od ");
+    } else
+#line 235 "src/backend/driver/driver_cc.vl"
+    if (velo_str_contains(opt_flags, "-O1")) {
+#line 236 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O1 ");
     } else {
-#line 236 "src/backend/driver/driver_cc.vl"
+#line 238 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/O2 ");
     }
-#line 238 "src/backend/driver/driver_cc.vl"
+#line 240 "src/backend/driver/driver_cc.vl"
     if ((is_profile && (!is_debug))) {
-#line 239 "src/backend/driver/driver_cc.vl"
+#line 241 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/Zi ");
     }
-#line 241 "src/backend/driver/driver_cc.vl"
+#line 243 "src/backend/driver/driver_cc.vl"
     if (velo_str_contains(opt_flags, "-DVELO_UNSAFE_HEAP")) {
-#line 242 "src/backend/driver/driver_cc.vl"
+#line 244 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "/DVELO_UNSAFE_HEAP ");
     }
-#line 244 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 245 "src/backend/driver/driver_cc.vl"
-    if (compile_only) {
 #line 246 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " /c /Fo:");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 247 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+    if (compile_only) {
 #line 248 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " /c /Fo:");
+#line 249 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+#line 250 "src/backend/driver/driver_cc.vl"
         return sb_to_string((&(cmd_sb)));
     }
-#line 250 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " /Fe:");
-#line 251 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 252 "src/backend/driver/driver_cc.vl"
-    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
+    sb_append_str((&(cmd_sb)), " /Fe:");
 #line 253 "src/backend/driver/driver_cc.vl"
-    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 254 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
 #line 255 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " ");
+    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
 #line 256 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 257 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " ");
+#line 258 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), env_ldflags);
     }
-#line 258 "src/backend/driver/driver_cc.vl"
+#line 260 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 261 "src/backend/driver/driver_cc.vl"
+#line 263 "src/backend/driver/driver_cc.vl"
 const char* assemble_msvc_compile_cmd(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 262 "src/backend/driver/driver_cc.vl"
+#line 264 "src/backend/driver/driver_cc.vl"
     return assemble_msvc_compile_cmd_mode(c_file_path, out_exe_path, opt_flags, linker_flags, false);
 }
 
-#line 266 "src/backend/driver/driver_cc.vl"
-const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 267 "src/backend/driver/driver_cc.vl"
-    StringBuilder cmd_sb = create_sb(512);
 #line 268 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
 #line 269 "src/backend/driver/driver_cc.vl"
-    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+    StringBuilder cmd_sb = create_sb(512);
 #line 270 "src/backend/driver/driver_cc.vl"
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 271 "src/backend/driver/driver_cc.vl"
+    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 272 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
     }
-#line 272 "src/backend/driver/driver_cc.vl"
-    const char* actual_cc = cc;
-#line 273 "src/backend/driver/driver_cc.vl"
-    if (velo_str_eq(actual_cc, "gcc")) {
 #line 274 "src/backend/driver/driver_cc.vl"
-        const char* env_cc = velo_os_get_env("CC");
+    const char* actual_cc = cc;
 #line 275 "src/backend/driver/driver_cc.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+    if (velo_str_eq(actual_cc, "gcc")) {
 #line 276 "src/backend/driver/driver_cc.vl"
+        const char* env_cc = velo_os_get_env("CC");
+#line 277 "src/backend/driver/driver_cc.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+#line 278 "src/backend/driver/driver_cc.vl"
             actual_cc = "clang";
         }
     }
-#line 279 "src/backend/driver/driver_cc.vl"
-    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
-#line 280 "src/backend/driver/driver_cc.vl"
-    append_runtime_includes((&(cmd_sb)), false);
 #line 281 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " ");
+    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
 #line 282 "src/backend/driver/driver_cc.vl"
-    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+    append_runtime_includes((&(cmd_sb)), false);
 #line 283 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+    sb_append_str((&(cmd_sb)), " ");
 #line 284 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), env_cflags);
+    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
 #line 285 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+#line 286 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), env_cflags);
+#line 287 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), " ");
     }
-#line 287 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 288 "src/backend/driver/driver_cc.vl"
-    if ((!compile_only)) {
 #line 289 "src/backend/driver/driver_cc.vl"
-        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
 #line 290 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
+    if ((!compile_only)) {
 #line 291 "src/backend/driver/driver_cc.vl"
+        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+#line 292 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 293 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), linker_flags);
         }
-#line 293 "src/backend/driver/driver_cc.vl"
-        if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
-#line 294 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " -T ");
 #line 295 "src/backend/driver/driver_cc.vl"
+        if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
+#line 296 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " -T ");
+#line 297 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(linker_script)));
         }
-#line 297 "src/backend/driver/driver_cc.vl"
-        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 298 "src/backend/driver/driver_cc.vl"
-        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
 #line 299 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
+        const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
 #line 300 "src/backend/driver/driver_cc.vl"
+        if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 301 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 302 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), env_ldflags);
         }
-#line 302 "src/backend/driver/driver_cc.vl"
-        if ((!is_freestanding)) {
-#line 303 "src/backend/driver/driver_cc.vl"
-            if (is_win_host) {
 #line 304 "src/backend/driver/driver_cc.vl"
+        if ((!is_freestanding)) {
+#line 305 "src/backend/driver/driver_cc.vl"
+            if (is_win_host) {
+#line 306 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lws2_32 -ladvapi32");
             } else {
-#line 306 "src/backend/driver/driver_cc.vl"
+#line 308 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lm -lpthread");
             }
         }
     }
-#line 310 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " -o ");
-#line 311 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 312 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), " -o ");
+#line 313 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
+#line 314 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 315 "src/backend/driver/driver_cc.vl"
+#line 317 "src/backend/driver/driver_cc.vl"
 const char* assemble_gcc_compile_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 316 "src/backend/driver/driver_cc.vl"
+#line 318 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 320 "src/backend/driver/driver_cc.vl"
-const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 321 "src/backend/driver/driver_cc.vl"
-    if (velo_str_eq(cc, "cl")) {
 #line 322 "src/backend/driver/driver_cc.vl"
+const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
+#line 323 "src/backend/driver/driver_cc.vl"
+    if (velo_str_eq(cc, "cl")) {
+#line 324 "src/backend/driver/driver_cc.vl"
         return assemble_msvc_compile_cmd_mode(c_file_path, out_path, opt_flags, linker_flags, compile_only);
     }
-#line 324 "src/backend/driver/driver_cc.vl"
+#line 326 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_path, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 }
 
-#line 327 "src/backend/driver/driver_cc.vl"
+#line 329 "src/backend/driver/driver_cc.vl"
 const char* assemble_compiler_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 328 "src/backend/driver/driver_cc.vl"
+#line 330 "src/backend/driver/driver_cc.vl"
     return assemble_compiler_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 332 "src/backend/driver/driver_cc.vl"
-const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
-#line 333 "src/backend/driver/driver_cc.vl"
-    StringBuilder run_sb = create_sb(256);
 #line 334 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
 #line 335 "src/backend/driver/driver_cc.vl"
-    if (is_win_host) {
+    StringBuilder run_sb = create_sb(256);
 #line 336 "src/backend/driver/driver_cc.vl"
-        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
 #line 337 "src/backend/driver/driver_cc.vl"
+    if (is_win_host) {
+#line 338 "src/backend/driver/driver_cc.vl"
+        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 339 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
         } else {
-#line 339 "src/backend/driver/driver_cc.vl"
+#line 341 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "call ");
         }
     }
-#line 342 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
-#line 343 "src/backend/driver/driver_cc.vl"
-    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
 #line 344 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(run_sb)), " ");
+    sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
 #line 345 "src/backend/driver/driver_cc.vl"
+    if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
+#line 346 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(run_sb)), " ");
+#line 347 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(run_sb)), extra_args);
     }
-#line 347 "src/backend/driver/driver_cc.vl"
+#line 349 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(run_sb)));
 }
 
-#line 351 "src/backend/driver/driver_cc.vl"
-const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
-#line 352 "src/backend/driver/driver_cc.vl"
-    StringBuilder sb = create_sb(64);
 #line 353 "src/backend/driver/driver_cc.vl"
-    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
+const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
 #line 354 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(sb)), "-O");
+    StringBuilder sb = create_sb(64);
 #line 355 "src/backend/driver/driver_cc.vl"
+    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
+#line 356 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(sb)), "-O");
+#line 357 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), opt_level);
     } else
-#line 356 "src/backend/driver/driver_cc.vl"
+#line 358 "src/backend/driver/driver_cc.vl"
     if (debug_mode) {
-#line 357 "src/backend/driver/driver_cc.vl"
+#line 359 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O0");
     } else
-#line 358 "src/backend/driver/driver_cc.vl"
+#line 360 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 359 "src/backend/driver/driver_cc.vl"
+#line 361 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O3");
     } else {
-#line 361 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(sb)), "-O2");
-    }
 #line 363 "src/backend/driver/driver_cc.vl"
-    if (debug_mode) {
+        const char* env_opt = velo_host_getenv("VELO_DEFAULT_OPT");
 #line 364 "src/backend/driver/driver_cc.vl"
+        if (((env_opt != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_opt)), 0))) {
+#line 365 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(sb)), env_opt);
+        } else {
+#line 367 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(sb)), "-O2");
+        }
+    }
+#line 370 "src/backend/driver/driver_cc.vl"
+    if (debug_mode) {
+#line 371 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -g -DVELO_DEBUG");
     }
-#line 366 "src/backend/driver/driver_cc.vl"
+#line 373 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 367 "src/backend/driver/driver_cc.vl"
+#line 374 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -flto");
     }
-#line 369 "src/backend/driver/driver_cc.vl"
+#line 376 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -74925,57 +74938,69 @@ bool ed25519_verify_str(const char* public_key_hex, const char* msg, const char*
 #line 19 "src/backend/driver/driver_cache.vl"
 const char* ensure_cache_dir(void) {
 #line 20 "src/backend/driver/driver_cache.vl"
-    if ((!fs_exists(".velo_cache"))) {
+    const char* env_dir = velo_host_getenv("VELO_CACHE_DIR");
 #line 21 "src/backend/driver/driver_cache.vl"
+    if (((env_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_dir)), 0))) {
+#line 22 "src/backend/driver/driver_cache.vl"
+        if ((!fs_exists(env_dir))) {
+#line 23 "src/backend/driver/driver_cache.vl"
+            fs_create_dir_all(env_dir);
+        }
+#line 25 "src/backend/driver/driver_cache.vl"
+        return env_dir;
+    }
+#line 27 "src/backend/driver/driver_cache.vl"
+    if ((!fs_exists(".velo_cache"))) {
+#line 28 "src/backend/driver/driver_cache.vl"
         fs_create_dir_all(".velo_cache");
     }
-#line 23 "src/backend/driver/driver_cache.vl"
+#line 30 "src/backend/driver/driver_cache.vl"
     return ".velo_cache";
 }
 
-#line 27 "src/backend/driver/driver_cache.vl"
-void hash_runtime_header(Sha256State* s, const char* header_name) {
-#line 28 "src/backend/driver/driver_cache.vl"
-    const char* hpath = path_join_str("runtime", header_name);
-#line 29 "src/backend/driver/driver_cache.vl"
-    if ((!fs_exists(hpath))) {
-#line 30 "src/backend/driver/driver_cache.vl"
-        hpath = "";
-#line 31 "src/backend/driver/driver_cache.vl"
-        const char* exe = velo_host_exe_path();
-#line 32 "src/backend/driver/driver_cache.vl"
-        if (((exe != NULL) && velo_cmp_gt_u_s(((usize)strlen(exe)), 0))) {
-#line 33 "src/backend/driver/driver_cache.vl"
-            const char* d0 = path_dirname_to_str(exe);
 #line 34 "src/backend/driver/driver_cache.vl"
-            if (((d0 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d0)), 0))) {
+void hash_runtime_header(Sha256State* s, const char* header_name) {
 #line 35 "src/backend/driver/driver_cache.vl"
+    const char* hpath = path_join_str("runtime", header_name);
+#line 36 "src/backend/driver/driver_cache.vl"
+    if ((!fs_exists(hpath))) {
+#line 37 "src/backend/driver/driver_cache.vl"
+        hpath = "";
+#line 38 "src/backend/driver/driver_cache.vl"
+        const char* exe = velo_host_exe_path();
+#line 39 "src/backend/driver/driver_cache.vl"
+        if (((exe != NULL) && velo_cmp_gt_u_s(((usize)strlen(exe)), 0))) {
+#line 40 "src/backend/driver/driver_cache.vl"
+            const char* d0 = path_dirname_to_str(exe);
+#line 41 "src/backend/driver/driver_cache.vl"
+            if (((d0 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d0)), 0))) {
+#line 42 "src/backend/driver/driver_cache.vl"
                 const char* p0 = path_join_str(path_join_str(d0, "runtime"), header_name);
-#line 36 "src/backend/driver/driver_cache.vl"
+#line 43 "src/backend/driver/driver_cache.vl"
                 if (fs_exists(p0)) {
-#line 36 "src/backend/driver/driver_cache.vl"
+#line 43 "src/backend/driver/driver_cache.vl"
                     hpath = p0;
                 } else {
-#line 38 "src/backend/driver/driver_cache.vl"
+#line 45 "src/backend/driver/driver_cache.vl"
                     const char* d1 = path_dirname_to_str(d0);
-#line 39 "src/backend/driver/driver_cache.vl"
+#line 46 "src/backend/driver/driver_cache.vl"
                     if (((d1 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d1)), 0))) {
-#line 40 "src/backend/driver/driver_cache.vl"
+#line 47 "src/backend/driver/driver_cache.vl"
                         const char* p1 = path_join_str(path_join_str(d1, "runtime"), header_name);
-#line 41 "src/backend/driver/driver_cache.vl"
+#line 48 "src/backend/driver/driver_cache.vl"
                         if (fs_exists(p1)) {
-#line 41 "src/backend/driver/driver_cache.vl"
+#line 48 "src/backend/driver/driver_cache.vl"
                             hpath = p1;
                         } else {
-#line 43 "src/backend/driver/driver_cache.vl"
+#line 50 "src/backend/driver/driver_cache.vl"
                             const char* d2 = path_dirname_to_str(d1);
-#line 44 "src/backend/driver/driver_cache.vl"
+#line 51 "src/backend/driver/driver_cache.vl"
                             if (((d2 != NULL) && velo_cmp_gt_u_s(((usize)strlen(d2)), 0))) {
-#line 45 "src/backend/driver/driver_cache.vl"
+#line 52 "src/backend/driver/driver_cache.vl"
                                 const char* p2 = path_join_str(path_join_str(d2, "runtime"), header_name);
-#line 46 "src/backend/driver/driver_cache.vl"
+#line 53 "src/backend/driver/driver_cache.vl"
                                 if (fs_exists(p2)) {
-#line 46 "src/backend/driver/driver_cache.vl"
+#line 53 "src/backend/driver/driver_cache.vl"
                                     hpath = p2;
                                 }
                             }
@@ -74985,37 +75010,37 @@ void hash_runtime_header(Sha256State* s, const char* header_name) {
             }
         }
     }
-#line 54 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, ";runtime:");
-#line 55 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, header_name);
-#line 56 "src/backend/driver/driver_cache.vl"
-    sha256_update_str(s, ";content:");
-#line 57 "src/backend/driver/driver_cache.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(hpath)), 0)) {
-#line 58 "src/backend/driver/driver_cache.vl"
-        const char* content = fs_read_to_str(hpath);
-#line 59 "src/backend/driver/driver_cache.vl"
-        if ((content != NULL)) {
-#line 60 "src/backend/driver/driver_cache.vl"
-            sha256_update_str(s, content);
 #line 61 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, ";runtime:");
+#line 62 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, header_name);
+#line 63 "src/backend/driver/driver_cache.vl"
+    sha256_update_str(s, ";content:");
+#line 64 "src/backend/driver/driver_cache.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(hpath)), 0)) {
+#line 65 "src/backend/driver/driver_cache.vl"
+        const char* content = fs_read_to_str(hpath);
+#line 66 "src/backend/driver/driver_cache.vl"
+        if ((content != NULL)) {
+#line 67 "src/backend/driver/driver_cache.vl"
+            sha256_update_str(s, content);
+#line 68 "src/backend/driver/driver_cache.vl"
             heap_free_str(content);
         }
     }
 }
 
-#line 67 "src/backend/driver/driver_cache.vl"
+#line 74 "src/backend/driver/driver_cache.vl"
 const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const char* linker_flags, const char* cc, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_test, bool is_freestanding, const char* target_triple) {
-#line 68 "src/backend/driver/driver_cache.vl"
+#line 75 "src/backend/driver/driver_cache.vl"
     size_t count = 0;
-#line 69 "src/backend/driver/driver_cache.vl"
+#line 76 "src/backend/driver/driver_cache.vl"
     VisitedFile* cur = d->first_visited;
-#line 70 "src/backend/driver/driver_cache.vl"
+#line 77 "src/backend/driver/driver_cache.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 71 "src/backend/driver/driver_cache.vl"
+#line 78 "src/backend/driver/driver_cache.vl"
         count += 1;
-#line 72 "src/backend/driver/driver_cache.vl"
+#line 79 "src/backend/driver/driver_cache.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_789: __attribute__((unused));
@@ -75028,24 +75053,24 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_789: ;
 #endif
-#line 74 "src/backend/driver/driver_cache.vl"
+#line 81 "src/backend/driver/driver_cache.vl"
     if (velo_cmp_eq_u_s(count, 0)) {
-#line 75 "src/backend/driver/driver_cache.vl"
+#line 82 "src/backend/driver/driver_cache.vl"
         return sha256_hash_str("empty");
     }
-#line 78 "src/backend/driver/driver_cache.vl"
+#line 85 "src/backend/driver/driver_cache.vl"
     const char** paths = ((const char**)velo_mem_alloc(sizeof(const char*), (size_t)(count)));
-#line 79 "src/backend/driver/driver_cache.vl"
+#line 86 "src/backend/driver/driver_cache.vl"
     size_t idx = 0;
-#line 80 "src/backend/driver/driver_cache.vl"
+#line 87 "src/backend/driver/driver_cache.vl"
     cur = d->first_visited;
-#line 81 "src/backend/driver/driver_cache.vl"
+#line 88 "src/backend/driver/driver_cache.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 82 "src/backend/driver/driver_cache.vl"
+#line 89 "src/backend/driver/driver_cache.vl"
         paths[idx] = cur->path;
-#line 83 "src/backend/driver/driver_cache.vl"
+#line 90 "src/backend/driver/driver_cache.vl"
         idx += 1;
-#line 84 "src/backend/driver/driver_cache.vl"
+#line 91 "src/backend/driver/driver_cache.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_790: __attribute__((unused));
@@ -75058,24 +75083,24 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_790: ;
 #endif
-#line 88 "src/backend/driver/driver_cache.vl"
-    size_t i = 0;
-#line 89 "src/backend/driver/driver_cache.vl"
-    for (int32_t it = 0; ((i < count)); it++) {
-#line 90 "src/backend/driver/driver_cache.vl"
-        size_t j = (i + 1);
-#line 91 "src/backend/driver/driver_cache.vl"
-        for (int32_t it = 0; ((j < count)); it++) {
-#line 92 "src/backend/driver/driver_cache.vl"
-            if ((strcmp(paths[j], paths[i]) < 0)) {
-#line 93 "src/backend/driver/driver_cache.vl"
-                const char* tmp = paths[i];
-#line 94 "src/backend/driver/driver_cache.vl"
-                paths[i] = paths[j];
 #line 95 "src/backend/driver/driver_cache.vl"
+    size_t i = 0;
+#line 96 "src/backend/driver/driver_cache.vl"
+    for (int32_t it = 0; ((i < count)); it++) {
+#line 97 "src/backend/driver/driver_cache.vl"
+        size_t j = (i + 1);
+#line 98 "src/backend/driver/driver_cache.vl"
+        for (int32_t it = 0; ((j < count)); it++) {
+#line 99 "src/backend/driver/driver_cache.vl"
+            if ((strcmp(paths[j], paths[i]) < 0)) {
+#line 100 "src/backend/driver/driver_cache.vl"
+                const char* tmp = paths[i];
+#line 101 "src/backend/driver/driver_cache.vl"
+                paths[i] = paths[j];
+#line 102 "src/backend/driver/driver_cache.vl"
                 paths[j] = tmp;
             }
-#line 97 "src/backend/driver/driver_cache.vl"
+#line 104 "src/backend/driver/driver_cache.vl"
             j += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_792: __attribute__((unused));
@@ -75088,7 +75113,7 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
         __loop_break_792: ;
 #endif
-#line 99 "src/backend/driver/driver_cache.vl"
+#line 106 "src/backend/driver/driver_cache.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_791: __attribute__((unused));
@@ -75101,117 +75126,117 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_791: ;
 #endif
-#line 102 "src/backend/driver/driver_cache.vl"
+#line 109 "src/backend/driver/driver_cache.vl"
     Sha256State s;
-#line 103 "src/backend/driver/driver_cache.vl"
+#line 110 "src/backend/driver/driver_cache.vl"
     s.buf = NULL;
-#line 104 "src/backend/driver/driver_cache.vl"
+#line 111 "src/backend/driver/driver_cache.vl"
     sha256_init((&(s)));
-#line 106 "src/backend/driver/driver_cache.vl"
+#line 113 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), "version:");
-#line 107 "src/backend/driver/driver_cache.vl"
+#line 114 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), VELO_VERSION);
-#line 108 "src/backend/driver/driver_cache.vl"
+#line 115 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";cc:");
-#line 109 "src/backend/driver/driver_cache.vl"
+#line 116 "src/backend/driver/driver_cache.vl"
     if ((cc != NULL)) {
-#line 109 "src/backend/driver/driver_cache.vl"
+#line 116 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), cc);
     }
-#line 110 "src/backend/driver/driver_cache.vl"
+#line 117 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";opt:");
-#line 111 "src/backend/driver/driver_cache.vl"
+#line 118 "src/backend/driver/driver_cache.vl"
     if ((opt_flags != NULL)) {
-#line 111 "src/backend/driver/driver_cache.vl"
+#line 118 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), opt_flags);
     }
-#line 112 "src/backend/driver/driver_cache.vl"
+#line 119 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";link:");
-#line 113 "src/backend/driver/driver_cache.vl"
+#line 120 "src/backend/driver/driver_cache.vl"
     if ((linker_flags != NULL)) {
-#line 113 "src/backend/driver/driver_cache.vl"
+#line 120 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), linker_flags);
     }
-#line 114 "src/backend/driver/driver_cache.vl"
+#line 121 "src/backend/driver/driver_cache.vl"
     const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
-#line 115 "src/backend/driver/driver_cache.vl"
+#line 122 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";env_cflags:");
-#line 116 "src/backend/driver/driver_cache.vl"
+#line 123 "src/backend/driver/driver_cache.vl"
     if ((env_cflags != NULL)) {
-#line 116 "src/backend/driver/driver_cache.vl"
+#line 123 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), env_cflags);
     }
-#line 117 "src/backend/driver/driver_cache.vl"
+#line 124 "src/backend/driver/driver_cache.vl"
     const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 118 "src/backend/driver/driver_cache.vl"
+#line 125 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";env_ldflags:");
-#line 119 "src/backend/driver/driver_cache.vl"
+#line 126 "src/backend/driver/driver_cache.vl"
     if ((env_ldflags != NULL)) {
-#line 119 "src/backend/driver/driver_cache.vl"
+#line 126 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), env_ldflags);
     }
-#line 120 "src/backend/driver/driver_cache.vl"
+#line 127 "src/backend/driver/driver_cache.vl"
     if (unsafe_index) {
-#line 120 "src/backend/driver/driver_cache.vl"
+#line 127 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";unsafe_index");
     }
-#line 121 "src/backend/driver/driver_cache.vl"
+#line 128 "src/backend/driver/driver_cache.vl"
     if (no_line_directives) {
-#line 121 "src/backend/driver/driver_cache.vl"
+#line 128 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";no_line_directives");
     }
-#line 122 "src/backend/driver/driver_cache.vl"
+#line 129 "src/backend/driver/driver_cache.vl"
     if (strict_safety) {
-#line 122 "src/backend/driver/driver_cache.vl"
+#line 129 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";strict_safety");
     }
-#line 123 "src/backend/driver/driver_cache.vl"
+#line 130 "src/backend/driver/driver_cache.vl"
     if (is_test) {
-#line 123 "src/backend/driver/driver_cache.vl"
+#line 130 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";is_test");
     }
-#line 124 "src/backend/driver/driver_cache.vl"
+#line 131 "src/backend/driver/driver_cache.vl"
     if (is_freestanding) {
-#line 124 "src/backend/driver/driver_cache.vl"
+#line 131 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), ";freestanding");
     }
-#line 125 "src/backend/driver/driver_cache.vl"
+#line 132 "src/backend/driver/driver_cache.vl"
     sha256_update_str((&(s)), ";target:");
-#line 126 "src/backend/driver/driver_cache.vl"
+#line 133 "src/backend/driver/driver_cache.vl"
     if ((target_triple != NULL)) {
-#line 126 "src/backend/driver/driver_cache.vl"
+#line 133 "src/backend/driver/driver_cache.vl"
         sha256_update_str((&(s)), target_triple);
     }
-#line 127 "src/backend/driver/driver_cache.vl"
+#line 134 "src/backend/driver/driver_cache.vl"
     if (is_freestanding) {
-#line 127 "src/backend/driver/driver_cache.vl"
+#line 134 "src/backend/driver/driver_cache.vl"
         hash_runtime_header((&(s)), "velo_freestanding.h");
     } else {
-#line 128 "src/backend/driver/driver_cache.vl"
+#line 135 "src/backend/driver/driver_cache.vl"
         hash_runtime_header((&(s)), "velo_runtime.h");
     }
-#line 130 "src/backend/driver/driver_cache.vl"
-    idx = 0;
-#line 131 "src/backend/driver/driver_cache.vl"
-    for (int32_t it = 0; ((idx < count)); it++) {
-#line 132 "src/backend/driver/driver_cache.vl"
-        const char* fpath = paths[idx];
-#line 133 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), ";file:");
-#line 134 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), fpath);
-#line 135 "src/backend/driver/driver_cache.vl"
-        sha256_update_str((&(s)), ";content:");
-#line 136 "src/backend/driver/driver_cache.vl"
-        const char* content = fs_read_to_str(fpath);
 #line 137 "src/backend/driver/driver_cache.vl"
-        if ((content != NULL)) {
+    idx = 0;
 #line 138 "src/backend/driver/driver_cache.vl"
-            sha256_update_str((&(s)), content);
+    for (int32_t it = 0; ((idx < count)); it++) {
 #line 139 "src/backend/driver/driver_cache.vl"
+        const char* fpath = paths[idx];
+#line 140 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), ";file:");
+#line 141 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), fpath);
+#line 142 "src/backend/driver/driver_cache.vl"
+        sha256_update_str((&(s)), ";content:");
+#line 143 "src/backend/driver/driver_cache.vl"
+        const char* content = fs_read_to_str(fpath);
+#line 144 "src/backend/driver/driver_cache.vl"
+        if ((content != NULL)) {
+#line 145 "src/backend/driver/driver_cache.vl"
+            sha256_update_str((&(s)), content);
+#line 146 "src/backend/driver/driver_cache.vl"
             heap_free_str(content);
         }
-#line 141 "src/backend/driver/driver_cache.vl"
+#line 148 "src/backend/driver/driver_cache.vl"
         idx += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_793: __attribute__((unused));
@@ -75224,131 +75249,143 @@ const char* compute_closure_hash(CompilerDriver* d, const char* opt_flags, const
 #else
     __loop_break_793: ;
 #endif
-#line 144 "src/backend/driver/driver_cache.vl"
+#line 151 "src/backend/driver/driver_cache.vl"
     return sha256_final_hex((&(s)));
 }
 
-#line 148 "src/backend/driver/driver_cache.vl"
+#line 155 "src/backend/driver/driver_cache.vl"
 const char* compute_source_closure_hash(const char* source_path, const char* opt_flags, const char* linker_flags, const char* cc, bool unsafe_index, bool no_line_directives, bool strict_safety, bool is_test, bool is_freestanding, const char* target_triple) {
-#line 149 "src/backend/driver/driver_cache.vl"
+#line 156 "src/backend/driver/driver_cache.vl"
     CompilerDriver d;
-#line 150 "src/backend/driver/driver_cache.vl"
+#line 157 "src/backend/driver/driver_cache.vl"
     init_driver((&(d)));
-#line 151 "src/backend/driver/driver_cache.vl"
+#line 158 "src/backend/driver/driver_cache.vl"
     load_file_and_deps_ex((&(d)), source_path, false);
-#line 152 "src/backend/driver/driver_cache.vl"
+#line 159 "src/backend/driver/driver_cache.vl"
     if (velo_cmp_gt_u_s(d.error_count, 0)) {
-#line 153 "src/backend/driver/driver_cache.vl"
+#line 160 "src/backend/driver/driver_cache.vl"
         return "";
     }
-#line 155 "src/backend/driver/driver_cache.vl"
+#line 162 "src/backend/driver/driver_cache.vl"
     return compute_closure_hash((&(d)), opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, is_test, is_freestanding, target_triple);
 }
 
-#line 159 "src/backend/driver/driver_cache.vl"
-const char* make_cached_c_path(const char* stem, const char* hash, bool is_test) {
-#line 160 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 161 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 162 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 163 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
-#line 164 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 165 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
 #line 166 "src/backend/driver/driver_cache.vl"
-    if (is_test) {
+const char* make_cached_c_path(const char* stem, const char* hash, bool is_test) {
 #line 167 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 168 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
+#line 169 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), cache_dir);
+#line 170 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '/');
+#line 171 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 172 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 173 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 174 "src/backend/driver/driver_cache.vl"
+    if (is_test) {
+#line 175 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), "_test.c");
     } else {
-#line 169 "src/backend/driver/driver_cache.vl"
+#line 177 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), ".c");
     }
-#line 171 "src/backend/driver/driver_cache.vl"
+#line 179 "src/backend/driver/driver_cache.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 175 "src/backend/driver/driver_cache.vl"
-const char* make_cached_exe_path(const char* stem, const char* hash, bool is_test) {
-#line 176 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 177 "src/backend/driver/driver_cache.vl"
-    bool is_win = velo_str_eq(velo_host_platform(), "windows");
-#line 178 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 179 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 180 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
-#line 181 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 182 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
 #line 183 "src/backend/driver/driver_cache.vl"
+const char* make_cached_exe_path(const char* stem, const char* hash, bool is_test) {
+#line 184 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 185 "src/backend/driver/driver_cache.vl"
+    bool is_win = velo_str_eq(velo_host_platform(), "windows");
+#line 186 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
+#line 187 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), cache_dir);
+#line 188 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '/');
+#line 189 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 190 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 191 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 192 "src/backend/driver/driver_cache.vl"
     if (is_test) {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
         if (is_win) {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
             sb_append_str((&(sb)), "_test.exe");
         } else {
-#line 184 "src/backend/driver/driver_cache.vl"
+#line 193 "src/backend/driver/driver_cache.vl"
             sb_append_str((&(sb)), "_test");
         }
     } else
-#line 185 "src/backend/driver/driver_cache.vl"
+#line 194 "src/backend/driver/driver_cache.vl"
     if (is_win) {
-#line 186 "src/backend/driver/driver_cache.vl"
+#line 195 "src/backend/driver/driver_cache.vl"
         sb_append_str((&(sb)), ".exe");
     }
-#line 188 "src/backend/driver/driver_cache.vl"
-    return sb_to_string((&(sb)));
-}
-
-#line 192 "src/backend/driver/driver_cache.vl"
-const char* make_cached_obj_path(const char* stem, const char* hash) {
-#line 193 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
-#line 194 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(160);
-#line 195 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".velo_cache/");
-#line 196 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), stem);
 #line 197 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '_');
-#line 198 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), hash);
-#line 199 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), ".o");
-#line 200 "src/backend/driver/driver_cache.vl"
     return sb_to_string((&(sb)));
 }
 
+#line 201 "src/backend/driver/driver_cache.vl"
+const char* make_cached_obj_path(const char* stem, const char* hash) {
+#line 202 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 203 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb((((usize)strlen(cache_dir)) + 160));
 #line 204 "src/backend/driver/driver_cache.vl"
-void record_cache_action(const char* action, const char* stem, const char* hash) {
+    sb_append_str((&(sb)), cache_dir);
 #line 205 "src/backend/driver/driver_cache.vl"
-    ensure_cache_dir();
+    sb_append_char((&(sb)), '/');
 #line 206 "src/backend/driver/driver_cache.vl"
-    StringBuilder sb = create_sb(128);
-#line 207 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "action=");
-#line 208 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), action);
-#line 209 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "\nstem=");
-#line 210 "src/backend/driver/driver_cache.vl"
     sb_append_str((&(sb)), stem);
-#line 211 "src/backend/driver/driver_cache.vl"
-    sb_append_str((&(sb)), "\nhash=");
-#line 212 "src/backend/driver/driver_cache.vl"
+#line 207 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '_');
+#line 208 "src/backend/driver/driver_cache.vl"
     sb_append_str((&(sb)), hash);
-#line 213 "src/backend/driver/driver_cache.vl"
-    sb_append_char((&(sb)), '\n');
+#line 209 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), ".o");
+#line 210 "src/backend/driver/driver_cache.vl"
+    return sb_to_string((&(sb)));
+}
+
 #line 214 "src/backend/driver/driver_cache.vl"
-    fs_write_str(".velo_cache/last_build.txt", sb_to_string((&(sb))));
+void record_cache_action(const char* action, const char* stem, const char* hash) {
+#line 215 "src/backend/driver/driver_cache.vl"
+    const char* cache_dir = ensure_cache_dir();
+#line 216 "src/backend/driver/driver_cache.vl"
+    StringBuilder sb = create_sb(128);
+#line 217 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "action=");
+#line 218 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), action);
+#line 219 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "\nstem=");
+#line 220 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), stem);
+#line 221 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), "\nhash=");
+#line 222 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(sb)), hash);
+#line 223 "src/backend/driver/driver_cache.vl"
+    sb_append_char((&(sb)), '\n');
+#line 224 "src/backend/driver/driver_cache.vl"
+    StringBuilder path_sb = create_sb((((usize)strlen(cache_dir)) + 32));
+#line 225 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(path_sb)), cache_dir);
+#line 226 "src/backend/driver/driver_cache.vl"
+    sb_append_str((&(path_sb)), "/last_build.txt");
+#line 227 "src/backend/driver/driver_cache.vl"
+    fs_write_str(sb_to_string((&(path_sb))), sb_to_string((&(sb))));
 }
 
 #line 2 "src/backend/driver/driver_run.vl"
@@ -75514,335 +75551,339 @@ bool build_executable_target_test_mode(const char* source_path, const char* outp
 #line 95 "src/backend/driver/driver_run.vl"
     if (((out_path == NULL) || velo_cmp_eq_u_s(((usize)strlen(out_path)), 0))) {
 #line 96 "src/backend/driver/driver_run.vl"
-        StringBuilder out_sb = create_sb(128);
+        const char* cache_dir = ensure_cache_dir();
 #line 97 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(out_sb)), ".velo_cache/");
+        StringBuilder out_sb = create_sb((((usize)strlen(cache_dir)) + 128));
 #line 98 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(out_sb)), stem);
+        sb_append_str((&(out_sb)), cache_dir);
 #line 99 "src/backend/driver/driver_run.vl"
-        if (compile_only) {
+        sb_append_char((&(out_sb)), '/');
 #line 100 "src/backend/driver/driver_run.vl"
+        sb_append_str((&(out_sb)), stem);
+#line 101 "src/backend/driver/driver_run.vl"
+        if (compile_only) {
+#line 102 "src/backend/driver/driver_run.vl"
             sb_append_str((&(out_sb)), ".o");
         } else
-#line 101 "src/backend/driver/driver_run.vl"
+#line 103 "src/backend/driver/driver_run.vl"
         if (velo_str_eq(velo_host_platform(), "windows")) {
-#line 102 "src/backend/driver/driver_run.vl"
+#line 104 "src/backend/driver/driver_run.vl"
             sb_append_str((&(out_sb)), ".exe");
         }
-#line 104 "src/backend/driver/driver_run.vl"
+#line 106 "src/backend/driver/driver_run.vl"
         out_path = sb_to_string((&(out_sb)));
     }
-#line 108 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
-#line 109 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
 #line 110 "src/backend/driver/driver_run.vl"
-        if (velo_str_neq(out_path, cached_exe)) {
+    if (fs_exists(cached_exe)) {
 #line 111 "src/backend/driver/driver_run.vl"
-            const char* out_dir = path_dirname_to_str(out_path);
+        record_cache_action("cache_hit", stem, hash);
 #line 112 "src/backend/driver/driver_run.vl"
-            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+        if (velo_str_neq(out_path, cached_exe)) {
 #line 113 "src/backend/driver/driver_run.vl"
+            const char* out_dir = path_dirname_to_str(out_path);
+#line 114 "src/backend/driver/driver_run.vl"
+            if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 115 "src/backend/driver/driver_run.vl"
                 fs_create_dir_all(out_dir);
             }
-#line 115 "src/backend/driver/driver_run.vl"
+#line 117 "src/backend/driver/driver_run.vl"
             fs_copy_file_str(cached_exe, out_path, true);
         }
-#line 117 "src/backend/driver/driver_run.vl"
+#line 119 "src/backend/driver/driver_run.vl"
         return true;
     }
-#line 121 "src/backend/driver/driver_run.vl"
-    record_cache_action("recompile", stem, hash);
-#line 122 "src/backend/driver/driver_run.vl"
-    const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, strict_safety, is_freestanding);
 #line 123 "src/backend/driver/driver_run.vl"
-    if ((c_code == NULL)) {
+    record_cache_action("recompile", stem, hash);
 #line 124 "src/backend/driver/driver_run.vl"
+    const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, is_test, no_line_directives, strict_safety, is_freestanding);
+#line 125 "src/backend/driver/driver_run.vl"
+    if ((c_code == NULL)) {
+#line 126 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 126 "src/backend/driver/driver_run.vl"
-    if ((((!is_test) && (!is_freestanding)) && (!compile_only))) {
-#line 127 "src/backend/driver/driver_run.vl"
-        if ((!verify_executable_has_main(source_path, c_code))) {
 #line 128 "src/backend/driver/driver_run.vl"
+    if ((((!is_test) && (!is_freestanding)) && (!compile_only))) {
+#line 129 "src/backend/driver/driver_run.vl"
+        if ((!verify_executable_has_main(source_path, c_code))) {
+#line 130 "src/backend/driver/driver_run.vl"
             return false;
         }
     }
-#line 132 "src/backend/driver/driver_run.vl"
-    fs_write_str(cached_c, c_code);
 #line 134 "src/backend/driver/driver_run.vl"
-    const char* cmd = assemble_compiler_cmd_mode(cc, cached_c, cached_exe, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
-#line 135 "src/backend/driver/driver_run.vl"
-    int32_t res = os_system(cmd);
+    fs_write_str(cached_c, c_code);
 #line 136 "src/backend/driver/driver_run.vl"
-    if ((res != 0)) {
+    const char* cmd = assemble_compiler_cmd_mode(cc, cached_c, cached_exe, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 #line 137 "src/backend/driver/driver_run.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+    int32_t res = os_system(cmd);
 #line 138 "src/backend/driver/driver_run.vl"
+    if ((res != 0)) {
+#line 139 "src/backend/driver/driver_run.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 140 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 141 "src/backend/driver/driver_run.vl"
+#line 143 "src/backend/driver/driver_run.vl"
     if ((!fs_exists(cached_exe))) {
-#line 142 "src/backend/driver/driver_run.vl"
+#line 144 "src/backend/driver/driver_run.vl"
         return false;
     }
-#line 145 "src/backend/driver/driver_run.vl"
-    if (velo_str_neq(out_path, cached_exe)) {
-#line 146 "src/backend/driver/driver_run.vl"
-        const char* out_dir = path_dirname_to_str(out_path);
 #line 147 "src/backend/driver/driver_run.vl"
-        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+    if (velo_str_neq(out_path, cached_exe)) {
 #line 148 "src/backend/driver/driver_run.vl"
+        const char* out_dir = path_dirname_to_str(out_path);
+#line 149 "src/backend/driver/driver_run.vl"
+        if ((((out_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(out_dir)), 0)) && (!fs_exists(out_dir)))) {
+#line 150 "src/backend/driver/driver_run.vl"
             fs_create_dir_all(out_dir);
         }
-#line 150 "src/backend/driver/driver_run.vl"
+#line 152 "src/backend/driver/driver_run.vl"
         fs_copy_file_str(cached_exe, out_path, true);
     }
-#line 153 "src/backend/driver/driver_run.vl"
+#line 155 "src/backend/driver/driver_run.vl"
     return fs_exists(out_path);
 }
 
-#line 156 "src/backend/driver/driver_run.vl"
+#line 158 "src/backend/driver/driver_run.vl"
 bool build_executable_target_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 157 "src/backend/driver/driver_run.vl"
+#line 159 "src/backend/driver/driver_run.vl"
     return build_executable_target_test_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, compile_only, target_triple, linker_script, false);
 }
 
-#line 160 "src/backend/driver/driver_run.vl"
+#line 162 "src/backend/driver/driver_run.vl"
 bool build_executable_mode(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
-#line 161 "src/backend/driver/driver_run.vl"
+#line 163 "src/backend/driver/driver_run.vl"
     return build_executable_target_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding, false, "", "");
 }
 
-#line 164 "src/backend/driver/driver_run.vl"
+#line 166 "src/backend/driver/driver_run.vl"
 bool build_executable_all_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
-#line 165 "src/backend/driver/driver_run.vl"
+#line 167 "src/backend/driver/driver_run.vl"
     return build_executable_mode(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
 }
 
-#line 168 "src/backend/driver/driver_run.vl"
+#line 170 "src/backend/driver/driver_run.vl"
 bool build_executable_opts(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 169 "src/backend/driver/driver_run.vl"
+#line 171 "src/backend/driver/driver_run.vl"
     return build_executable_all_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 172 "src/backend/driver/driver_run.vl"
+#line 174 "src/backend/driver/driver_run.vl"
 bool build_executable(const char* source_path, const char* output_exe, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 173 "src/backend/driver/driver_run.vl"
+#line 175 "src/backend/driver/driver_run.vl"
     return build_executable_opts(source_path, output_exe, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 177 "src/backend/driver/driver_run.vl"
-int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
-#line 178 "src/backend/driver/driver_run.vl"
-    const char* stem = path_stem_to_str(source_path);
 #line 179 "src/backend/driver/driver_run.vl"
+int32_t run_source_file_mode(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety, bool is_freestanding) {
+#line 180 "src/backend/driver/driver_run.vl"
+    const char* stem = path_stem_to_str(source_path);
+#line 181 "src/backend/driver/driver_run.vl"
     const char* cache_opt = opt_flags;
-#line 180 "src/backend/driver/driver_run.vl"
+#line 182 "src/backend/driver/driver_run.vl"
     if (is_freestanding) {
-#line 180 "src/backend/driver/driver_run.vl"
+#line 182 "src/backend/driver/driver_run.vl"
         cache_opt = velo_str_format("%s --freestanding", (const char*)(opt_flags));
     }
-#line 181 "src/backend/driver/driver_run.vl"
-    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false, is_freestanding, "");
-#line 182 "src/backend/driver/driver_run.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
 #line 183 "src/backend/driver/driver_run.vl"
+    const char* hash = compute_source_closure_hash(source_path, cache_opt, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, false, is_freestanding, "");
+#line 184 "src/backend/driver/driver_run.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+#line 185 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 186 "src/backend/driver/driver_run.vl"
-    const char* cached_exe = make_cached_exe_path(stem, hash, false);
-#line 187 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
 #line 188 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
+    const char* cached_exe = make_cached_exe_path(stem, hash, false);
 #line 189 "src/backend/driver/driver_run.vl"
-        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
+    if (fs_exists(cached_exe)) {
 #line 190 "src/backend/driver/driver_run.vl"
+        record_cache_action("cache_hit", stem, hash);
+#line 191 "src/backend/driver/driver_run.vl"
+        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
+#line 192 "src/backend/driver/driver_run.vl"
         return os_system(run_cmd);
     }
-#line 193 "src/backend/driver/driver_run.vl"
-    bool ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
-#line 194 "src/backend/driver/driver_run.vl"
-    if ((!ok)) {
 #line 195 "src/backend/driver/driver_run.vl"
+    bool ok = build_executable_mode(source_path, cached_exe, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, is_freestanding);
+#line 196 "src/backend/driver/driver_run.vl"
+    if ((!ok)) {
+#line 197 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 198 "src/backend/driver/driver_run.vl"
+#line 200 "src/backend/driver/driver_run.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, NULL);
-#line 199 "src/backend/driver/driver_run.vl"
+#line 201 "src/backend/driver/driver_run.vl"
     return os_system(run_cmd);
 }
 
-#line 202 "src/backend/driver/driver_run.vl"
+#line 204 "src/backend/driver/driver_run.vl"
 int32_t run_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives, bool strict_safety) {
-#line 203 "src/backend/driver/driver_run.vl"
+#line 205 "src/backend/driver/driver_run.vl"
     return run_source_file_mode(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, strict_safety, false);
 }
 
-#line 206 "src/backend/driver/driver_run.vl"
+#line 208 "src/backend/driver/driver_run.vl"
 int32_t run_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc, bool no_line_directives) {
-#line 207 "src/backend/driver/driver_run.vl"
+#line 209 "src/backend/driver/driver_run.vl"
     return run_source_file_all_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, no_line_directives, false);
 }
 
-#line 210 "src/backend/driver/driver_run.vl"
+#line 212 "src/backend/driver/driver_run.vl"
 int32_t run_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* cc) {
-#line 211 "src/backend/driver/driver_run.vl"
+#line 213 "src/backend/driver/driver_run.vl"
     return run_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, cc, false);
 }
 
-#line 215 "src/backend/driver/driver_run.vl"
-const char* build_test_filter_flags(const char* filter_arg, bool exact_filter) {
-#line 216 "src/backend/driver/driver_run.vl"
-    StringBuilder extra_sb = create_sb(64);
 #line 217 "src/backend/driver/driver_run.vl"
-    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
+const char* build_test_filter_flags(const char* filter_arg, bool exact_filter) {
 #line 218 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(extra_sb)), "--filter ");
+    StringBuilder extra_sb = create_sb(64);
 #line 219 "src/backend/driver/driver_run.vl"
-        sb_append_str((&(extra_sb)), quote_path(filter_arg));
+    if (((filter_arg != NULL) && velo_cmp_gt_u_s(((usize)strlen(filter_arg)), 0))) {
 #line 220 "src/backend/driver/driver_run.vl"
-        if (exact_filter) {
+        sb_append_str((&(extra_sb)), "--filter ");
 #line 221 "src/backend/driver/driver_run.vl"
+        sb_append_str((&(extra_sb)), quote_path(filter_arg));
+#line 222 "src/backend/driver/driver_run.vl"
+        if (exact_filter) {
+#line 223 "src/backend/driver/driver_run.vl"
             sb_append_str((&(extra_sb)), " --exact");
         }
     }
-#line 224 "src/backend/driver/driver_run.vl"
+#line 226 "src/backend/driver/driver_run.vl"
     return sb_to_string((&(extra_sb)));
 }
 
-#line 228 "src/backend/driver/driver_run.vl"
-int32_t test_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
-#line 229 "src/backend/driver/driver_run.vl"
-    const char* stem = path_stem_to_str(source_path);
 #line 230 "src/backend/driver/driver_run.vl"
-    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true, false, "");
+int32_t test_source_file_all_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
 #line 231 "src/backend/driver/driver_run.vl"
-    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+    const char* stem = path_stem_to_str(source_path);
 #line 232 "src/backend/driver/driver_run.vl"
+    const char* hash = compute_source_closure_hash(source_path, opt_flags, linker_flags, cc, unsafe_index, no_line_directives, strict_safety, true, false, "");
+#line 233 "src/backend/driver/driver_run.vl"
+    if (velo_cmp_eq_u_s(((usize)strlen(hash)), 0)) {
+#line 234 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 235 "src/backend/driver/driver_run.vl"
-    const char* cached_exe = make_cached_exe_path(stem, hash, true);
-#line 236 "src/backend/driver/driver_run.vl"
-    const char* cached_c = make_cached_c_path(stem, hash, true);
 #line 237 "src/backend/driver/driver_run.vl"
-    const char* extra_flags = build_test_filter_flags(filter_arg, exact_filter);
+    const char* cached_exe = make_cached_exe_path(stem, hash, true);
+#line 238 "src/backend/driver/driver_run.vl"
+    const char* cached_c = make_cached_c_path(stem, hash, true);
 #line 239 "src/backend/driver/driver_run.vl"
-    if (fs_exists(cached_exe)) {
-#line 240 "src/backend/driver/driver_run.vl"
-        record_cache_action("cache_hit", stem, hash);
+    const char* extra_flags = build_test_filter_flags(filter_arg, exact_filter);
 #line 241 "src/backend/driver/driver_run.vl"
-        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
+    if (fs_exists(cached_exe)) {
 #line 242 "src/backend/driver/driver_run.vl"
+        record_cache_action("cache_hit", stem, hash);
+#line 243 "src/backend/driver/driver_run.vl"
+        const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
+#line 244 "src/backend/driver/driver_run.vl"
         return os_system(run_cmd);
     }
-#line 245 "src/backend/driver/driver_run.vl"
+#line 247 "src/backend/driver/driver_run.vl"
     record_cache_action("recompile", stem, hash);
-#line 246 "src/backend/driver/driver_run.vl"
+#line 248 "src/backend/driver/driver_run.vl"
     const char* c_code = compile_source_to_c_all_opts(source_path, unsafe_index, true, no_line_directives, strict_safety, false);
-#line 247 "src/backend/driver/driver_run.vl"
-    if ((c_code == NULL)) {
-#line 247 "src/backend/driver/driver_run.vl"
-        return 1;
-    }
 #line 249 "src/backend/driver/driver_run.vl"
-    fs_write_str(cached_c, c_code);
-#line 251 "src/backend/driver/driver_run.vl"
-    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
-#line 252 "src/backend/driver/driver_run.vl"
-    int32_t res = os_system(cmd);
-#line 253 "src/backend/driver/driver_run.vl"
-    if ((res != 0)) {
-#line 254 "src/backend/driver/driver_run.vl"
-        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
-#line 255 "src/backend/driver/driver_run.vl"
+    if ((c_code == NULL)) {
+#line 249 "src/backend/driver/driver_run.vl"
         return 1;
     }
-#line 258 "src/backend/driver/driver_run.vl"
+#line 251 "src/backend/driver/driver_run.vl"
+    fs_write_str(cached_c, c_code);
+#line 253 "src/backend/driver/driver_run.vl"
+    const char* cmd = assemble_compiler_cmd(cc, cached_c, cached_exe, opt_flags, linker_flags);
+#line 254 "src/backend/driver/driver_run.vl"
+    int32_t res = os_system(cmd);
+#line 255 "src/backend/driver/driver_run.vl"
+    if ((res != 0)) {
+#line 256 "src/backend/driver/driver_run.vl"
+        println_str(velo_str_format("[Velo Error] %s compilation failed with exit code %lld", (const char*)(cc), (long long)(res)));
+#line 257 "src/backend/driver/driver_run.vl"
+        return 1;
+    }
+#line 260 "src/backend/driver/driver_run.vl"
     const char* run_cmd = assemble_runner_cmd(cc, cached_exe, extra_flags);
-#line 259 "src/backend/driver/driver_run.vl"
+#line 261 "src/backend/driver/driver_run.vl"
     return os_system(run_cmd);
 }
 
-#line 262 "src/backend/driver/driver_run.vl"
+#line 264 "src/backend/driver/driver_run.vl"
 int32_t test_source_file_opts(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 263 "src/backend/driver/driver_run.vl"
+#line 265 "src/backend/driver/driver_run.vl"
     return test_source_file_all_opts(source_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, false, false);
 }
 
-#line 266 "src/backend/driver/driver_run.vl"
+#line 268 "src/backend/driver/driver_run.vl"
 int32_t test_source_file(const char* source_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 267 "src/backend/driver/driver_run.vl"
+#line 269 "src/backend/driver/driver_run.vl"
     return test_source_file_opts(source_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 
-#line 271 "src/backend/driver/driver_run.vl"
-int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
-#line 272 "src/backend/driver/driver_run.vl"
-    if (fs_is_file(target_path)) {
 #line 273 "src/backend/driver/driver_run.vl"
+int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives, bool strict_safety, bool exact_filter) {
+#line 274 "src/backend/driver/driver_run.vl"
+    if (fs_is_file(target_path)) {
+#line 275 "src/backend/driver/driver_run.vl"
         return test_source_file_all_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, strict_safety, exact_filter);
     }
-#line 275 "src/backend/driver/driver_run.vl"
-    if (fs_is_dir(target_path)) {
-#line 276 "src/backend/driver/driver_run.vl"
-        DirIterator iter = fs_dir_open(target_path);
 #line 277 "src/backend/driver/driver_run.vl"
-        int32_t overall = 0;
+    if (fs_is_dir(target_path)) {
 #line 278 "src/backend/driver/driver_run.vl"
-        bool found = false;
+        DirIterator iter = fs_dir_open(target_path);
 #line 279 "src/backend/driver/driver_run.vl"
-        if (iter.has_current) {
+        int32_t overall = 0;
 #line 280 "src/backend/driver/driver_run.vl"
-            bool has_more = true;
+        bool found = false;
 #line 281 "src/backend/driver/driver_run.vl"
-            for (int32_t it = 0; (has_more); it++) {
+        if (iter.has_current) {
 #line 282 "src/backend/driver/driver_run.vl"
-                DirEntry* e = fs_dir_entry((&(iter)));
+            bool has_more = true;
 #line 283 "src/backend/driver/driver_run.vl"
-                if (entry_is_file(e)) {
+            for (int32_t it = 0; (has_more); it++) {
 #line 284 "src/backend/driver/driver_run.vl"
-                    uint8_t* entry_ptr = entry_name_cstr(e);
+                DirEntry* e = fs_dir_entry((&(iter)));
 #line 285 "src/backend/driver/driver_run.vl"
-                    const char* entry = ((const char*)(entry_ptr));
+                if (entry_is_file(e)) {
 #line 286 "src/backend/driver/driver_run.vl"
-                    size_t elen = ((usize)strlen(entry));
+                    uint8_t* entry_ptr = entry_name_cstr(e);
 #line 287 "src/backend/driver/driver_run.vl"
-                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
+                    const char* entry = ((const char*)(entry_ptr));
 #line 288 "src/backend/driver/driver_run.vl"
-                        StringBuilder path_sb = create_sb(256);
+                    size_t elen = ((usize)strlen(entry));
 #line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_str((&(path_sb)), target_path);
-#line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_char((&(path_sb)), '/');
-#line 289 "src/backend/driver/driver_run.vl"
-                        sb_append_str((&(path_sb)), entry);
+                    if ((((velo_cmp_gt_u_s(elen, 3) && velo_cmp_eq_u_s(entry[(elen - 3)], '.')) && velo_cmp_eq_u_s(entry[(elen - 2)], 'v')) && velo_cmp_eq_u_s(entry[(elen - 1)], 'l'))) {
 #line 290 "src/backend/driver/driver_run.vl"
-                        const char* full_path = sb_to_string((&(path_sb)));
+                        StringBuilder path_sb = create_sb(256);
 #line 291 "src/backend/driver/driver_run.vl"
-                        const char* content = fs_read_to_str(full_path);
+                        sb_append_str((&(path_sb)), target_path);
+#line 291 "src/backend/driver/driver_run.vl"
+                        sb_append_char((&(path_sb)), '/');
+#line 291 "src/backend/driver/driver_run.vl"
+                        sb_append_str((&(path_sb)), entry);
 #line 292 "src/backend/driver/driver_run.vl"
-                        if ((content != NULL)) {
+                        const char* full_path = sb_to_string((&(path_sb)));
 #line 293 "src/backend/driver/driver_run.vl"
-                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+                        const char* content = fs_read_to_str(full_path);
 #line 294 "src/backend/driver/driver_run.vl"
-                                found = true;
+                        if ((content != NULL)) {
 #line 295 "src/backend/driver/driver_run.vl"
+                            if ((velo_str_contains(content, "test \"") || velo_str_contains(content, "test '"))) {
+#line 296 "src/backend/driver/driver_run.vl"
+                                found = true;
+#line 297 "src/backend/driver/driver_run.vl"
                                 int32_t rc = test_source_file_all_opts(full_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, strict_safety, exact_filter);
-#line 296 "src/backend/driver/driver_run.vl"
+#line 298 "src/backend/driver/driver_run.vl"
                                 if ((rc != 0)) {
-#line 296 "src/backend/driver/driver_run.vl"
+#line 298 "src/backend/driver/driver_run.vl"
                                     overall = rc;
                                 }
                             }
-#line 298 "src/backend/driver/driver_run.vl"
+#line 300 "src/backend/driver/driver_run.vl"
                             heap_free_str(content);
                         }
                     }
                 }
-#line 302 "src/backend/driver/driver_run.vl"
+#line 304 "src/backend/driver/driver_run.vl"
                 has_more = fs_dir_next((&(iter)));
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_795: __attribute__((unused));
@@ -75856,33 +75897,33 @@ int32_t test_target_all_opts(const char* target_path, bool unsafe_index, const c
             __loop_break_795: ;
 #endif
         }
-#line 305 "src/backend/driver/driver_run.vl"
+#line 307 "src/backend/driver/driver_run.vl"
         fs_dir_close((&(iter)));
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
         if ((!found)) {
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
             println_str("No test files found in directory.");
-#line 306 "src/backend/driver/driver_run.vl"
+#line 308 "src/backend/driver/driver_run.vl"
             return 0;
         }
-#line 307 "src/backend/driver/driver_run.vl"
+#line 309 "src/backend/driver/driver_run.vl"
         return overall;
     }
-#line 309 "src/backend/driver/driver_run.vl"
+#line 311 "src/backend/driver/driver_run.vl"
     println_str(velo_str_format("[Velo Error] Target path not found: %s", (const char*)(target_path)));
-#line 310 "src/backend/driver/driver_run.vl"
+#line 312 "src/backend/driver/driver_run.vl"
     return 1;
 }
 
-#line 313 "src/backend/driver/driver_run.vl"
+#line 315 "src/backend/driver/driver_run.vl"
 int32_t test_target_opts(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc, bool no_line_directives) {
-#line 314 "src/backend/driver/driver_run.vl"
+#line 316 "src/backend/driver/driver_run.vl"
     return test_target_all_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, no_line_directives, false, false);
 }
 
-#line 317 "src/backend/driver/driver_run.vl"
+#line 319 "src/backend/driver/driver_run.vl"
 int32_t test_target(const char* target_path, bool unsafe_index, const char* opt_flags, const char* linker_flags, const char* filter_arg, const char* cc) {
-#line 318 "src/backend/driver/driver_run.vl"
+#line 320 "src/backend/driver/driver_run.vl"
     return test_target_opts(target_path, unsafe_index, opt_flags, linker_flags, filter_arg, cc, false);
 }
 
@@ -79196,36 +79237,36 @@ const char* json_codec_slice_to_str(StrSlice s) {
     return ((const char*)(buf));
 }
 
-#line 23 "src/common/semver.vl"
+#line 23 "src/common/pkg/semver.vl"
 bool parse_semver_component(const char* s, size_t start_idx, size_t end_idx, int64_t* out_val) {
-#line 24 "src/common/semver.vl"
+#line 24 "src/common/pkg/semver.vl"
     if ((end_idx <= start_idx)) {
-#line 24 "src/common/semver.vl"
+#line 24 "src/common/pkg/semver.vl"
         return false;
     }
-#line 25 "src/common/semver.vl"
+#line 25 "src/common/pkg/semver.vl"
     size_t len = (end_idx - start_idx);
-#line 26 "src/common/semver.vl"
+#line 26 "src/common/pkg/semver.vl"
     if ((velo_cmp_gt_u_s(len, 1) && velo_cmp_eq_u_s(s[start_idx], '0'))) {
-#line 28 "src/common/semver.vl"
+#line 28 "src/common/pkg/semver.vl"
         return false;
     }
-#line 30 "src/common/semver.vl"
+#line 30 "src/common/pkg/semver.vl"
     int64_t val = 0;
-#line 31 "src/common/semver.vl"
+#line 31 "src/common/pkg/semver.vl"
     size_t i = start_idx;
-#line 32 "src/common/semver.vl"
+#line 32 "src/common/pkg/semver.vl"
     for (int32_t it = 0; ((i < end_idx)); it++) {
-#line 33 "src/common/semver.vl"
+#line 33 "src/common/pkg/semver.vl"
         uint8_t c = s[i];
-#line 34 "src/common/semver.vl"
+#line 34 "src/common/pkg/semver.vl"
         if ((velo_cmp_lt_u_s(c, '0') || velo_cmp_gt_u_s(c, '9'))) {
-#line 35 "src/common/semver.vl"
+#line 35 "src/common/pkg/semver.vl"
             return false;
         }
-#line 37 "src/common/semver.vl"
+#line 37 "src/common/pkg/semver.vl"
         val = ((val * 10) + ((int64_t)((c - '0'))));
-#line 38 "src/common/semver.vl"
+#line 38 "src/common/pkg/semver.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_826: __attribute__((unused));
@@ -79238,45 +79279,45 @@ bool parse_semver_component(const char* s, size_t start_idx, size_t end_idx, int
 #else
     __loop_break_826: ;
 #endif
-#line 40 "src/common/semver.vl"
+#line 40 "src/common/pkg/semver.vl"
     out_val[0] = val;
-#line 41 "src/common/semver.vl"
+#line 41 "src/common/pkg/semver.vl"
     return true;
 }
 
-#line 45 "src/common/semver.vl"
+#line 45 "src/common/pkg/semver.vl"
 SemVer semver_parse(const char* s) {
-#line 46 "src/common/semver.vl"
+#line 46 "src/common/pkg/semver.vl"
     SemVer res = (SemVer){ .major = 0, .minor = 0, .patch = 0, .is_valid = false };
-#line 47 "src/common/semver.vl"
+#line 47 "src/common/pkg/semver.vl"
     if ((s == NULL)) {
-#line 47 "src/common/semver.vl"
+#line 47 "src/common/pkg/semver.vl"
         return res;
     }
-#line 48 "src/common/semver.vl"
+#line 48 "src/common/pkg/semver.vl"
     size_t slen = ((usize)strlen(s));
-#line 49 "src/common/semver.vl"
+#line 49 "src/common/pkg/semver.vl"
     if (velo_cmp_eq_u_s(slen, 0)) {
-#line 49 "src/common/semver.vl"
+#line 49 "src/common/pkg/semver.vl"
         return res;
     }
-#line 52 "src/common/semver.vl"
+#line 52 "src/common/pkg/semver.vl"
     size_t start_idx = 0;
-#line 53 "src/common/semver.vl"
+#line 53 "src/common/pkg/semver.vl"
     if ((velo_cmp_eq_u_s(s[0], 'v') || velo_cmp_eq_u_s(s[0], 'V'))) {
-#line 54 "src/common/semver.vl"
+#line 54 "src/common/pkg/semver.vl"
         start_idx = 1;
     }
-#line 56 "src/common/semver.vl"
+#line 56 "src/common/pkg/semver.vl"
     if ((start_idx >= slen)) {
-#line 56 "src/common/semver.vl"
+#line 56 "src/common/pkg/semver.vl"
         return res;
     }
-#line 59 "src/common/semver.vl"
+#line 59 "src/common/pkg/semver.vl"
     size_t core_end = start_idx;
-#line 60 "src/common/semver.vl"
+#line 60 "src/common/pkg/semver.vl"
     for (int32_t it = 0; ((((core_end < slen) && velo_cmp_ne_u_s(s[core_end], '-')) && velo_cmp_ne_u_s(s[core_end], '+'))); it++) {
-#line 61 "src/common/semver.vl"
+#line 61 "src/common/pkg/semver.vl"
         core_end += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_827: __attribute__((unused));
@@ -79289,31 +79330,31 @@ SemVer semver_parse(const char* s) {
 #else
     __loop_break_827: ;
 #endif
-#line 65 "src/common/semver.vl"
+#line 65 "src/common/pkg/semver.vl"
     size_t dot1 = slen;
-#line 66 "src/common/semver.vl"
+#line 66 "src/common/pkg/semver.vl"
     size_t dot2 = slen;
-#line 67 "src/common/semver.vl"
+#line 67 "src/common/pkg/semver.vl"
     size_t i = start_idx;
-#line 68 "src/common/semver.vl"
+#line 68 "src/common/pkg/semver.vl"
     for (int32_t it = 0; ((i < core_end)); it++) {
-#line 69 "src/common/semver.vl"
+#line 69 "src/common/pkg/semver.vl"
         if (velo_cmp_eq_u_s(s[i], '.')) {
-#line 70 "src/common/semver.vl"
+#line 70 "src/common/pkg/semver.vl"
             if ((dot1 == slen)) {
-#line 71 "src/common/semver.vl"
+#line 71 "src/common/pkg/semver.vl"
                 dot1 = i;
             } else
-#line 72 "src/common/semver.vl"
+#line 72 "src/common/pkg/semver.vl"
             if ((dot2 == slen)) {
-#line 73 "src/common/semver.vl"
+#line 73 "src/common/pkg/semver.vl"
                 dot2 = i;
             } else {
-#line 76 "src/common/semver.vl"
+#line 76 "src/common/pkg/semver.vl"
                 return res;
             }
         }
-#line 79 "src/common/semver.vl"
+#line 79 "src/common/pkg/semver.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_828: __attribute__((unused));
@@ -79326,178 +79367,178 @@ SemVer semver_parse(const char* s) {
 #else
     __loop_break_828: ;
 #endif
-#line 82 "src/common/semver.vl"
+#line 82 "src/common/pkg/semver.vl"
     if (((dot1 == slen) || (dot2 == slen))) {
-#line 83 "src/common/semver.vl"
+#line 83 "src/common/pkg/semver.vl"
         return res;
     }
-#line 86 "src/common/semver.vl"
+#line 86 "src/common/pkg/semver.vl"
     int64_t maj = 0;
-#line 87 "src/common/semver.vl"
+#line 87 "src/common/pkg/semver.vl"
     int64_t min = 0;
-#line 88 "src/common/semver.vl"
+#line 88 "src/common/pkg/semver.vl"
     int64_t pat = 0;
-#line 89 "src/common/semver.vl"
+#line 89 "src/common/pkg/semver.vl"
     if ((!parse_semver_component(s, start_idx, dot1, (&(maj))))) {
-#line 89 "src/common/semver.vl"
+#line 89 "src/common/pkg/semver.vl"
         return res;
     }
-#line 90 "src/common/semver.vl"
+#line 90 "src/common/pkg/semver.vl"
     if ((!parse_semver_component(s, (dot1 + 1), dot2, (&(min))))) {
-#line 90 "src/common/semver.vl"
+#line 90 "src/common/pkg/semver.vl"
         return res;
     }
-#line 91 "src/common/semver.vl"
+#line 91 "src/common/pkg/semver.vl"
     if ((!parse_semver_component(s, (dot2 + 1), core_end, (&(pat))))) {
-#line 91 "src/common/semver.vl"
+#line 91 "src/common/pkg/semver.vl"
         return res;
     }
-#line 93 "src/common/semver.vl"
+#line 93 "src/common/pkg/semver.vl"
     res.major = maj;
-#line 94 "src/common/semver.vl"
+#line 94 "src/common/pkg/semver.vl"
     res.minor = min;
-#line 95 "src/common/semver.vl"
+#line 95 "src/common/pkg/semver.vl"
     res.patch = pat;
-#line 96 "src/common/semver.vl"
+#line 96 "src/common/pkg/semver.vl"
     res.is_valid = true;
-#line 97 "src/common/semver.vl"
+#line 97 "src/common/pkg/semver.vl"
     return res;
 }
 
-#line 101 "src/common/semver.vl"
+#line 101 "src/common/pkg/semver.vl"
 const char* semver_to_str(SemVer* v) {
-#line 102 "src/common/semver.vl"
+#line 102 "src/common/pkg/semver.vl"
     if (((v == NULL) || (!v->is_valid))) {
-#line 102 "src/common/semver.vl"
+#line 102 "src/common/pkg/semver.vl"
         return "";
     }
-#line 103 "src/common/semver.vl"
+#line 103 "src/common/pkg/semver.vl"
     StringBuilder sb = create_sb(32);
-#line 104 "src/common/semver.vl"
+#line 104 "src/common/pkg/semver.vl"
     sb_append_int64((&(sb)), v->major);
-#line 105 "src/common/semver.vl"
+#line 105 "src/common/pkg/semver.vl"
     sb_append_char((&(sb)), '.');
-#line 106 "src/common/semver.vl"
+#line 106 "src/common/pkg/semver.vl"
     sb_append_int64((&(sb)), v->minor);
-#line 107 "src/common/semver.vl"
+#line 107 "src/common/pkg/semver.vl"
     sb_append_char((&(sb)), '.');
-#line 108 "src/common/semver.vl"
+#line 108 "src/common/pkg/semver.vl"
     sb_append_int64((&(sb)), v->patch);
-#line 109 "src/common/semver.vl"
+#line 109 "src/common/pkg/semver.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 113 "src/common/semver.vl"
+#line 113 "src/common/pkg/semver.vl"
 int32_t semver_cmp(SemVer* a, SemVer* b) {
-#line 114 "src/common/semver.vl"
+#line 114 "src/common/pkg/semver.vl"
     if ((a->major != b->major)) {
-#line 115 "src/common/semver.vl"
+#line 115 "src/common/pkg/semver.vl"
         return (((a->major > b->major)) ? (1) : ((-1)));
     }
-#line 117 "src/common/semver.vl"
+#line 117 "src/common/pkg/semver.vl"
     if ((a->minor != b->minor)) {
-#line 118 "src/common/semver.vl"
+#line 118 "src/common/pkg/semver.vl"
         return (((a->minor > b->minor)) ? (1) : ((-1)));
     }
-#line 120 "src/common/semver.vl"
+#line 120 "src/common/pkg/semver.vl"
     if ((a->patch != b->patch)) {
-#line 121 "src/common/semver.vl"
+#line 121 "src/common/pkg/semver.vl"
         return (((a->patch > b->patch)) ? (1) : ((-1)));
     }
-#line 123 "src/common/semver.vl"
+#line 123 "src/common/pkg/semver.vl"
     return 0;
 }
 
-#line 128 "src/common/semver.vl"
+#line 128 "src/common/pkg/semver.vl"
 SemVerReq semver_parse_req(const char* req_str) {
-#line 129 "src/common/semver.vl"
+#line 129 "src/common/pkg/semver.vl"
     SemVerReq req = (SemVerReq){ .op = "=", .version = (SemVer){ .major = 0, .minor = 0, .patch = 0, .is_valid = false }, .is_valid = false, .error_msg = "" };
-#line 135 "src/common/semver.vl"
+#line 135 "src/common/pkg/semver.vl"
     if (((req_str == NULL) || velo_cmp_eq_u_s(((usize)strlen(req_str)), 0))) {
-#line 136 "src/common/semver.vl"
+#line 136 "src/common/pkg/semver.vl"
         req.error_msg = "empty version requirement string";
-#line 137 "src/common/semver.vl"
+#line 137 "src/common/pkg/semver.vl"
         return req;
     }
-#line 140 "src/common/semver.vl"
+#line 140 "src/common/pkg/semver.vl"
     const char* trimmed = velo_str_trim(req_str);
-#line 141 "src/common/semver.vl"
+#line 141 "src/common/pkg/semver.vl"
     size_t tlen = ((usize)strlen(trimmed));
-#line 142 "src/common/semver.vl"
+#line 142 "src/common/pkg/semver.vl"
     if (velo_cmp_eq_u_s(tlen, 0)) {
-#line 143 "src/common/semver.vl"
+#line 143 "src/common/pkg/semver.vl"
         req.error_msg = "empty version requirement string";
-#line 144 "src/common/semver.vl"
+#line 144 "src/common/pkg/semver.vl"
         return req;
     }
-#line 148 "src/common/semver.vl"
+#line 148 "src/common/pkg/semver.vl"
     if ((((velo_cmp_eq_u_s(trimmed[0], '*') || velo_str_starts_with(trimmed, "<>")) || velo_str_starts_with(trimmed, "~>")) || velo_str_starts_with(trimmed, "=="))) {
-#line 149 "src/common/semver.vl"
+#line 149 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("ambiguous range operator in '", trimmed), "'");
-#line 150 "src/common/semver.vl"
+#line 150 "src/common/pkg/semver.vl"
         return req;
     }
-#line 152 "src/common/semver.vl"
+#line 152 "src/common/pkg/semver.vl"
     if ((((velo_str_starts_with(trimmed, "^~") || velo_str_starts_with(trimmed, "~^")) || velo_str_starts_with(trimmed, ">=^")) || velo_str_starts_with(trimmed, ">=~"))) {
-#line 153 "src/common/semver.vl"
+#line 153 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("conflicting multiple prefix operators in '", trimmed), "'");
-#line 154 "src/common/semver.vl"
+#line 154 "src/common/pkg/semver.vl"
         return req;
     }
-#line 156 "src/common/semver.vl"
+#line 156 "src/common/pkg/semver.vl"
     if (((velo_str_starts_with(trimmed, "<=") || (velo_cmp_eq_u_s(trimmed[0], '<') && (velo_cmp_lt_u_s(tlen, 2) || velo_cmp_ne_u_s(trimmed[1], '=')))) || (velo_cmp_eq_u_s(trimmed[0], '>') && (velo_cmp_lt_u_s(tlen, 2) || velo_cmp_ne_u_s(trimmed[1], '='))))) {
-#line 157 "src/common/semver.vl"
+#line 157 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("unsupported upper-bound or strict inequality in '", trimmed), "'");
-#line 158 "src/common/semver.vl"
+#line 158 "src/common/pkg/semver.vl"
         return req;
     }
-#line 161 "src/common/semver.vl"
+#line 161 "src/common/pkg/semver.vl"
     const char* op = "=";
-#line 162 "src/common/semver.vl"
+#line 162 "src/common/pkg/semver.vl"
     size_t v_start = 0;
-#line 164 "src/common/semver.vl"
+#line 164 "src/common/pkg/semver.vl"
     if (velo_str_starts_with(trimmed, ">=")) {
-#line 165 "src/common/semver.vl"
+#line 165 "src/common/pkg/semver.vl"
         op = ">=";
-#line 166 "src/common/semver.vl"
+#line 166 "src/common/pkg/semver.vl"
         v_start = 2;
     } else
-#line 167 "src/common/semver.vl"
+#line 167 "src/common/pkg/semver.vl"
     if (velo_cmp_eq_u_s(trimmed[0], '^')) {
-#line 168 "src/common/semver.vl"
+#line 168 "src/common/pkg/semver.vl"
         op = "^";
-#line 169 "src/common/semver.vl"
+#line 169 "src/common/pkg/semver.vl"
         v_start = 1;
     } else
-#line 170 "src/common/semver.vl"
+#line 170 "src/common/pkg/semver.vl"
     if (velo_cmp_eq_u_s(trimmed[0], '~')) {
-#line 171 "src/common/semver.vl"
+#line 171 "src/common/pkg/semver.vl"
         op = "~";
-#line 172 "src/common/semver.vl"
+#line 172 "src/common/pkg/semver.vl"
         v_start = 1;
     } else
-#line 173 "src/common/semver.vl"
+#line 173 "src/common/pkg/semver.vl"
     if (velo_cmp_eq_u_s(trimmed[0], '=')) {
-#line 174 "src/common/semver.vl"
+#line 174 "src/common/pkg/semver.vl"
         op = "=";
-#line 175 "src/common/semver.vl"
+#line 175 "src/common/pkg/semver.vl"
         v_start = 1;
     } else
-#line 176 "src/common/semver.vl"
+#line 176 "src/common/pkg/semver.vl"
     if ((((velo_cmp_ge_u_s(trimmed[0], '0') && velo_cmp_le_u_s(trimmed[0], '9')) || velo_cmp_eq_u_s(trimmed[0], 'v')) || velo_cmp_eq_u_s(trimmed[0], 'V'))) {
-#line 177 "src/common/semver.vl"
+#line 177 "src/common/pkg/semver.vl"
         op = "=";
-#line 178 "src/common/semver.vl"
+#line 178 "src/common/pkg/semver.vl"
         v_start = 0;
     } else {
-#line 180 "src/common/semver.vl"
+#line 180 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("unrecognized operator or invalid version start character in '", trimmed), "'");
-#line 181 "src/common/semver.vl"
+#line 181 "src/common/pkg/semver.vl"
         return req;
     }
-#line 185 "src/common/semver.vl"
+#line 185 "src/common/pkg/semver.vl"
     for (int32_t it = 0; (((v_start < tlen) && (velo_cmp_eq_u_s(trimmed[v_start], ' ') || velo_cmp_eq_u_s(trimmed[v_start], '\t')))); it++) {
-#line 186 "src/common/semver.vl"
+#line 186 "src/common/pkg/semver.vl"
         v_start += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_829: __attribute__((unused));
@@ -79510,31 +79551,31 @@ SemVerReq semver_parse_req(const char* req_str) {
 #else
     __loop_break_829: ;
 #endif
-#line 188 "src/common/semver.vl"
+#line 188 "src/common/pkg/semver.vl"
     if ((v_start >= tlen)) {
-#line 189 "src/common/semver.vl"
+#line 189 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("missing version number after operator in '", trimmed), "'");
-#line 190 "src/common/semver.vl"
+#line 190 "src/common/pkg/semver.vl"
         return req;
     }
-#line 193 "src/common/semver.vl"
+#line 193 "src/common/pkg/semver.vl"
     const char* v_str = copy_slice_to_string(trimmed, v_start, (tlen - v_start));
-#line 196 "src/common/semver.vl"
+#line 196 "src/common/pkg/semver.vl"
     size_t p = 0;
-#line 197 "src/common/semver.vl"
+#line 197 "src/common/pkg/semver.vl"
     size_t vlen = ((usize)strlen(v_str));
-#line 198 "src/common/semver.vl"
+#line 198 "src/common/pkg/semver.vl"
     for (int32_t it = 0; ((p < vlen)); it++) {
-#line 199 "src/common/semver.vl"
+#line 199 "src/common/pkg/semver.vl"
         uint8_t ch = v_str[p];
-#line 200 "src/common/semver.vl"
+#line 200 "src/common/pkg/semver.vl"
         if ((((velo_cmp_eq_u_s(ch, ' ') || velo_cmp_eq_u_s(ch, '\t')) || velo_cmp_eq_u_s(ch, ',')) || velo_cmp_eq_u_s(ch, '|'))) {
-#line 201 "src/common/semver.vl"
+#line 201 "src/common/pkg/semver.vl"
             req.error_msg = velo_str_concat(velo_str_concat("ambiguous compound range or spaces in version '", v_str), "'");
-#line 202 "src/common/semver.vl"
+#line 202 "src/common/pkg/semver.vl"
             return req;
         }
-#line 204 "src/common/semver.vl"
+#line 204 "src/common/pkg/semver.vl"
         p += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_830: __attribute__((unused));
@@ -79547,22 +79588,22 @@ SemVerReq semver_parse_req(const char* req_str) {
 #else
     __loop_break_830: ;
 #endif
-#line 208 "src/common/semver.vl"
+#line 208 "src/common/pkg/semver.vl"
     SemVer parsed = semver_parse(v_str);
-#line 209 "src/common/semver.vl"
+#line 209 "src/common/pkg/semver.vl"
     if ((!parsed.is_valid)) {
-#line 211 "src/common/semver.vl"
+#line 211 "src/common/pkg/semver.vl"
         int32_t dot_count = 0;
-#line 212 "src/common/semver.vl"
+#line 212 "src/common/pkg/semver.vl"
         size_t d = 0;
-#line 213 "src/common/semver.vl"
+#line 213 "src/common/pkg/semver.vl"
         for (int32_t it = 0; ((d < vlen)); it++) {
-#line 214 "src/common/semver.vl"
+#line 214 "src/common/pkg/semver.vl"
             if (velo_cmp_eq_u_s(v_str[d], '.')) {
-#line 214 "src/common/semver.vl"
+#line 214 "src/common/pkg/semver.vl"
                 dot_count += 1;
             }
-#line 215 "src/common/semver.vl"
+#line 215 "src/common/pkg/semver.vl"
             d += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_831: __attribute__((unused));
@@ -79575,111 +79616,111 @@ SemVerReq semver_parse_req(const char* req_str) {
 #else
         __loop_break_831: ;
 #endif
-#line 217 "src/common/semver.vl"
+#line 217 "src/common/pkg/semver.vl"
         if ((dot_count == 0)) {
-#line 219 "src/common/semver.vl"
+#line 219 "src/common/pkg/semver.vl"
             parsed = semver_parse(velo_str_concat(v_str, ".0.0"));
         } else
-#line 220 "src/common/semver.vl"
+#line 220 "src/common/pkg/semver.vl"
         if ((dot_count == 1)) {
-#line 222 "src/common/semver.vl"
+#line 222 "src/common/pkg/semver.vl"
             parsed = semver_parse(velo_str_concat(v_str, ".0"));
         }
     }
-#line 226 "src/common/semver.vl"
+#line 226 "src/common/pkg/semver.vl"
     if ((!parsed.is_valid)) {
-#line 227 "src/common/semver.vl"
+#line 227 "src/common/pkg/semver.vl"
         req.error_msg = velo_str_concat(velo_str_concat("malformed version string '", v_str), "'");
-#line 228 "src/common/semver.vl"
+#line 228 "src/common/pkg/semver.vl"
         return req;
     }
-#line 231 "src/common/semver.vl"
+#line 231 "src/common/pkg/semver.vl"
     req.op = op;
-#line 232 "src/common/semver.vl"
+#line 232 "src/common/pkg/semver.vl"
     req.version = parsed;
-#line 233 "src/common/semver.vl"
+#line 233 "src/common/pkg/semver.vl"
     req.is_valid = true;
-#line 234 "src/common/semver.vl"
+#line 234 "src/common/pkg/semver.vl"
     return req;
 }
 
-#line 238 "src/common/semver.vl"
+#line 238 "src/common/pkg/semver.vl"
 bool semver_satisfies(SemVer* v, SemVerReq* req) {
-#line 239 "src/common/semver.vl"
+#line 239 "src/common/pkg/semver.vl"
     if (((((v == NULL) || (!v->is_valid)) || (req == NULL)) || (!req->is_valid))) {
-#line 240 "src/common/semver.vl"
+#line 240 "src/common/pkg/semver.vl"
         return false;
     }
-#line 244 "src/common/semver.vl"
+#line 244 "src/common/pkg/semver.vl"
     if (velo_str_eq(req->op, "=")) {
-#line 245 "src/common/semver.vl"
+#line 245 "src/common/pkg/semver.vl"
         return (semver_cmp(v, (&(req->version))) == 0);
     }
-#line 249 "src/common/semver.vl"
+#line 249 "src/common/pkg/semver.vl"
     if (velo_str_eq(req->op, ">=")) {
-#line 250 "src/common/semver.vl"
+#line 250 "src/common/pkg/semver.vl"
         return (semver_cmp(v, (&(req->version))) >= 0);
     }
-#line 254 "src/common/semver.vl"
+#line 254 "src/common/pkg/semver.vl"
     if (velo_str_eq(req->op, "~")) {
-#line 255 "src/common/semver.vl"
+#line 255 "src/common/pkg/semver.vl"
         if ((semver_cmp(v, (&(req->version))) < 0)) {
-#line 255 "src/common/semver.vl"
+#line 255 "src/common/pkg/semver.vl"
             return false;
         }
-#line 256 "src/common/semver.vl"
+#line 256 "src/common/pkg/semver.vl"
         return ((v->major == req->version.major) && (v->minor == req->version.minor));
     }
-#line 260 "src/common/semver.vl"
+#line 260 "src/common/pkg/semver.vl"
     if (velo_str_eq(req->op, "^")) {
-#line 261 "src/common/semver.vl"
+#line 261 "src/common/pkg/semver.vl"
         if ((semver_cmp(v, (&(req->version))) < 0)) {
-#line 261 "src/common/semver.vl"
+#line 261 "src/common/pkg/semver.vl"
             return false;
         }
-#line 262 "src/common/semver.vl"
+#line 262 "src/common/pkg/semver.vl"
         if ((req->version.major > 0)) {
-#line 263 "src/common/semver.vl"
+#line 263 "src/common/pkg/semver.vl"
             return (v->major == req->version.major);
         }
-#line 265 "src/common/semver.vl"
+#line 265 "src/common/pkg/semver.vl"
         if ((req->version.minor > 0)) {
-#line 266 "src/common/semver.vl"
+#line 266 "src/common/pkg/semver.vl"
             return ((v->major == 0) && (v->minor == req->version.minor));
         }
-#line 268 "src/common/semver.vl"
+#line 268 "src/common/pkg/semver.vl"
         return (((v->major == 0) && (v->minor == 0)) && (v->patch == req->version.patch));
     }
-#line 271 "src/common/semver.vl"
+#line 271 "src/common/pkg/semver.vl"
     return false;
 }
 
-#line 275 "src/common/semver.vl"
+#line 275 "src/common/pkg/semver.vl"
 bool semver_matches(const char* version_str, const char* req_str) {
-#line 276 "src/common/semver.vl"
+#line 276 "src/common/pkg/semver.vl"
     SemVer v = semver_parse(version_str);
-#line 277 "src/common/semver.vl"
+#line 277 "src/common/pkg/semver.vl"
     SemVerReq req = semver_parse_req(req_str);
-#line 278 "src/common/semver.vl"
+#line 278 "src/common/pkg/semver.vl"
     return semver_satisfies((&(v)), (&(req)));
 }
 
-#line 26 "src/common/manifest_resolve.vl"
+#line 26 "src/common/pkg/manifest_resolve.vl"
 const char* json_slice_to_str(StrSlice s) {
-#line 27 "src/common/manifest_resolve.vl"
+#line 27 "src/common/pkg/manifest_resolve.vl"
     if (((s.ptr == NULL) || velo_cmp_eq_u_s(s.len, 0))) {
-#line 27 "src/common/manifest_resolve.vl"
+#line 27 "src/common/pkg/manifest_resolve.vl"
         return "";
     }
-#line 28 "src/common/manifest_resolve.vl"
+#line 28 "src/common/pkg/manifest_resolve.vl"
     uint8_t* buf = ((uint8_t*)velo_mem_alloc(sizeof(uint8_t), (size_t)((s.len + 1))));
-#line 29 "src/common/manifest_resolve.vl"
+#line 29 "src/common/pkg/manifest_resolve.vl"
     size_t i = 0;
-#line 30 "src/common/manifest_resolve.vl"
+#line 30 "src/common/pkg/manifest_resolve.vl"
     for (int32_t it = 0; ((i < s.len)); it++) {
-#line 31 "src/common/manifest_resolve.vl"
+#line 31 "src/common/pkg/manifest_resolve.vl"
         buf[i] = s.ptr[i];
-#line 32 "src/common/manifest_resolve.vl"
+#line 32 "src/common/pkg/manifest_resolve.vl"
         i += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_832: __attribute__((unused));
@@ -79692,493 +79733,493 @@ const char* json_slice_to_str(StrSlice s) {
 #else
     __loop_break_832: ;
 #endif
-#line 34 "src/common/manifest_resolve.vl"
+#line 34 "src/common/pkg/manifest_resolve.vl"
     buf[s.len] = ((uint8_t)(0));
-#line 35 "src/common/manifest_resolve.vl"
+#line 35 "src/common/pkg/manifest_resolve.vl"
     return ((const char*)(buf));
 }
 
-#line 39 "src/common/manifest_resolve.vl"
+#line 39 "src/common/pkg/manifest_resolve.vl"
 int32_t run_sys_cmd(const char* cmd) {
-#line 40 "src/common/manifest_resolve.vl"
+#line 40 "src/common/pkg/manifest_resolve.vl"
     return system(cmd);
 }
 
-#line 44 "src/common/manifest_resolve.vl"
+#line 44 "src/common/pkg/manifest_resolve.vl"
 DepLocation manifest_resolve_dep(DependencySpec* dep) {
-#line 45 "src/common/manifest_resolve.vl"
+#line 45 "src/common/pkg/manifest_resolve.vl"
     return manifest_resolve_dep_in(".", dep);
 }
 
-#line 49 "src/common/manifest_resolve.vl"
+#line 49 "src/common/pkg/manifest_resolve.vl"
 DepLocation manifest_resolve_dep_in(const char* m_dir, DependencySpec* dep) {
-#line 50 "src/common/manifest_resolve.vl"
+#line 50 "src/common/pkg/manifest_resolve.vl"
     return manifest_resolve_dep_full(m_dir, dep, false, "");
 }
 
-#line 54 "src/common/manifest_resolve.vl"
+#line 54 "src/common/pkg/manifest_resolve.vl"
 DepLocation manifest_resolve_dep_full(const char* m_dir, DependencySpec* dep, bool insecure, const char* registry_override) {
-#line 55 "src/common/manifest_resolve.vl"
+#line 55 "src/common/pkg/manifest_resolve.vl"
     DepLocation loc = (DepLocation){ .path = "", .commit = "", .version = "", .archive_url = "", .expected_hash = "", .has_error = false, .error_msg = "" };
-#line 56 "src/common/manifest_resolve.vl"
+#line 56 "src/common/pkg/manifest_resolve.vl"
     if ((dep == NULL)) {
-#line 57 "src/common/manifest_resolve.vl"
+#line 57 "src/common/pkg/manifest_resolve.vl"
         loc.has_error = true;
-#line 58 "src/common/manifest_resolve.vl"
+#line 58 "src/common/pkg/manifest_resolve.vl"
         loc.error_msg = "[Velo Error] Null dependency specification";
-#line 59 "src/common/manifest_resolve.vl"
+#line 59 "src/common/pkg/manifest_resolve.vl"
         return loc;
     }
-#line 62 "src/common/manifest_resolve.vl"
+#line 62 "src/common/pkg/manifest_resolve.vl"
     if (((velo_str_contains(dep->name, "/") || velo_str_contains(dep->name, "\\")) || velo_str_contains(dep->name, ".."))) {
-#line 63 "src/common/manifest_resolve.vl"
+#line 63 "src/common/pkg/manifest_resolve.vl"
         loc.has_error = true;
-#line 64 "src/common/manifest_resolve.vl"
+#line 64 "src/common/pkg/manifest_resolve.vl"
         loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Invalid dependency name '", dep->name), "': contains path separators");
-#line 65 "src/common/manifest_resolve.vl"
+#line 65 "src/common/pkg/manifest_resolve.vl"
         return loc;
     }
-#line 68 "src/common/manifest_resolve.vl"
+#line 68 "src/common/pkg/manifest_resolve.vl"
     if (velo_str_eq(dep->kind, "local")) {
-#line 69 "src/common/manifest_resolve.vl"
+#line 69 "src/common/pkg/manifest_resolve.vl"
         if (((dep->source == NULL) || velo_cmp_eq_u_s(((usize)strlen(dep->source)), 0))) {
-#line 70 "src/common/manifest_resolve.vl"
+#line 70 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 71 "src/common/manifest_resolve.vl"
+#line 71 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Local dependency '", dep->name), "' has empty path.");
-#line 72 "src/common/manifest_resolve.vl"
+#line 72 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 74 "src/common/manifest_resolve.vl"
+#line 74 "src/common/pkg/manifest_resolve.vl"
         const char* resolved_path = dep->source;
-#line 75 "src/common/manifest_resolve.vl"
+#line 75 "src/common/pkg/manifest_resolve.vl"
         bool is_abs = ((velo_str_starts_with(dep->source, "/") || velo_str_starts_with(dep->source, "\\")) || (velo_cmp_gt_u_s(((usize)strlen(dep->source)), 2) && velo_cmp_eq_u_s(dep->source[1], ':')));
-#line 76 "src/common/manifest_resolve.vl"
+#line 76 "src/common/pkg/manifest_resolve.vl"
         if (((((!is_abs) && (m_dir != NULL)) && velo_cmp_gt_u_s(((usize)strlen(m_dir)), 0)) && velo_str_neq(m_dir, "."))) {
-#line 77 "src/common/manifest_resolve.vl"
+#line 77 "src/common/pkg/manifest_resolve.vl"
             resolved_path = path_join_str(m_dir, dep->source);
         }
-#line 79 "src/common/manifest_resolve.vl"
+#line 79 "src/common/pkg/manifest_resolve.vl"
         if ((!fs_exists(resolved_path))) {
-#line 80 "src/common/manifest_resolve.vl"
+#line 80 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 81 "src/common/manifest_resolve.vl"
+#line 81 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Local dependency '", dep->name), "' not found at path '"), resolved_path), "'");
-#line 82 "src/common/manifest_resolve.vl"
+#line 82 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 84 "src/common/manifest_resolve.vl"
+#line 84 "src/common/pkg/manifest_resolve.vl"
         loc.path = resolved_path;
-#line 85 "src/common/manifest_resolve.vl"
+#line 85 "src/common/pkg/manifest_resolve.vl"
         loc.commit = "";
-#line 86 "src/common/manifest_resolve.vl"
+#line 86 "src/common/pkg/manifest_resolve.vl"
         loc.version = ((velo_cmp_gt_u_s(((usize)strlen(dep->tag)), 0)) ? (dep->tag) : ("local"));
-#line 87 "src/common/manifest_resolve.vl"
+#line 87 "src/common/pkg/manifest_resolve.vl"
         return loc;
     }
-#line 90 "src/common/manifest_resolve.vl"
+#line 90 "src/common/pkg/manifest_resolve.vl"
     if (velo_str_eq(dep->kind, "git")) {
-#line 91 "src/common/manifest_resolve.vl"
+#line 91 "src/common/pkg/manifest_resolve.vl"
         if (((dep->source == NULL) || velo_cmp_eq_u_s(((usize)strlen(dep->source)), 0))) {
-#line 92 "src/common/manifest_resolve.vl"
+#line 92 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 93 "src/common/manifest_resolve.vl"
+#line 93 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Git dependency '", dep->name), "' has empty repository URL.");
-#line 94 "src/common/manifest_resolve.vl"
+#line 94 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 97 "src/common/manifest_resolve.vl"
+#line 97 "src/common/pkg/manifest_resolve.vl"
         const char* deps_parent = ".velo_cache/deps";
-#line 98 "src/common/manifest_resolve.vl"
+#line 98 "src/common/pkg/manifest_resolve.vl"
         if ((((m_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(m_dir)), 0)) && velo_str_neq(m_dir, "."))) {
-#line 99 "src/common/manifest_resolve.vl"
+#line 99 "src/common/pkg/manifest_resolve.vl"
             deps_parent = path_join_str(m_dir, ".velo_cache/deps");
         }
-#line 101 "src/common/manifest_resolve.vl"
+#line 101 "src/common/pkg/manifest_resolve.vl"
         if ((!fs_exists(deps_parent))) {
-#line 102 "src/common/manifest_resolve.vl"
+#line 102 "src/common/pkg/manifest_resolve.vl"
             fs_create_dir_all(deps_parent);
         }
-#line 106 "src/common/manifest_resolve.vl"
+#line 106 "src/common/pkg/manifest_resolve.vl"
         const char* git_check_file = path_join_str(deps_parent, "_git_probe.tmp");
-#line 107 "src/common/manifest_resolve.vl"
+#line 107 "src/common/pkg/manifest_resolve.vl"
         StringBuilder probe_sb = create_sb(128);
-#line 108 "src/common/manifest_resolve.vl"
+#line 108 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), "git --version > ");
-#line 109 "src/common/manifest_resolve.vl"
+#line 109 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), quote_path(git_check_file));
-#line 110 "src/common/manifest_resolve.vl"
+#line 110 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), " 2>&1");
-#line 111 "src/common/manifest_resolve.vl"
+#line 111 "src/common/pkg/manifest_resolve.vl"
         const char* probe_cmd = sb_to_string((&(probe_sb)));
-#line 112 "src/common/manifest_resolve.vl"
+#line 112 "src/common/pkg/manifest_resolve.vl"
         int32_t probe_res = run_sys_cmd(probe_cmd);
-#line 113 "src/common/manifest_resolve.vl"
+#line 113 "src/common/pkg/manifest_resolve.vl"
         if (fs_exists(git_check_file)) {
-#line 114 "src/common/manifest_resolve.vl"
+#line 114 "src/common/pkg/manifest_resolve.vl"
             fs_remove_file_str(git_check_file);
         }
-#line 116 "src/common/manifest_resolve.vl"
+#line 116 "src/common/pkg/manifest_resolve.vl"
         if ((probe_res != 0)) {
-#line 117 "src/common/manifest_resolve.vl"
+#line 117 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 118 "src/common/manifest_resolve.vl"
+#line 118 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] 'git' executable not found in PATH. Git is required to resolve dependency '", dep->name), "' from '"), dep->source), "'. Please install Git and ensure it is available in your PATH.");
-#line 119 "src/common/manifest_resolve.vl"
+#line 119 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 122 "src/common/manifest_resolve.vl"
+#line 122 "src/common/pkg/manifest_resolve.vl"
         const char* dest_path = path_join_str(deps_parent, dep->name);
-#line 125 "src/common/manifest_resolve.vl"
+#line 125 "src/common/pkg/manifest_resolve.vl"
         if ((!fs_exists(dest_path))) {
-#line 126 "src/common/manifest_resolve.vl"
+#line 126 "src/common/pkg/manifest_resolve.vl"
             StringBuilder clone_sb = create_sb(512);
-#line 127 "src/common/manifest_resolve.vl"
+#line 127 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(clone_sb)), "git -c core.askPass=true -c credential.helper= -c http.lowSpeedLimit=1 -c http.lowSpeedTime=10 clone --depth 1");
-#line 128 "src/common/manifest_resolve.vl"
+#line 128 "src/common/pkg/manifest_resolve.vl"
             if (((dep->tag != NULL) && velo_cmp_gt_u_s(((usize)strlen(dep->tag)), 0))) {
-#line 129 "src/common/manifest_resolve.vl"
+#line 129 "src/common/pkg/manifest_resolve.vl"
                 sb_append_str((&(clone_sb)), " --branch ");
-#line 130 "src/common/manifest_resolve.vl"
+#line 130 "src/common/pkg/manifest_resolve.vl"
                 sb_append_str((&(clone_sb)), quote_path(dep->tag));
             }
-#line 132 "src/common/manifest_resolve.vl"
+#line 132 "src/common/pkg/manifest_resolve.vl"
             sb_append_char((&(clone_sb)), ' ');
-#line 133 "src/common/manifest_resolve.vl"
+#line 133 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(clone_sb)), quote_path(dep->source));
-#line 134 "src/common/manifest_resolve.vl"
+#line 134 "src/common/pkg/manifest_resolve.vl"
             sb_append_char((&(clone_sb)), ' ');
-#line 135 "src/common/manifest_resolve.vl"
+#line 135 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(clone_sb)), quote_path(dest_path));
-#line 137 "src/common/manifest_resolve.vl"
+#line 137 "src/common/pkg/manifest_resolve.vl"
             const char* clone_err_file = path_join_str(deps_parent, "_clone_err.tmp");
-#line 138 "src/common/manifest_resolve.vl"
+#line 138 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(clone_sb)), " 2> ");
-#line 139 "src/common/manifest_resolve.vl"
+#line 139 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(clone_sb)), quote_path(clone_err_file));
-#line 141 "src/common/manifest_resolve.vl"
+#line 141 "src/common/pkg/manifest_resolve.vl"
             const char* clone_cmd = sb_to_string((&(clone_sb)));
-#line 142 "src/common/manifest_resolve.vl"
+#line 142 "src/common/pkg/manifest_resolve.vl"
             int32_t clone_res = run_sys_cmd(clone_cmd);
-#line 143 "src/common/manifest_resolve.vl"
+#line 143 "src/common/pkg/manifest_resolve.vl"
             const char* clone_err = "";
-#line 144 "src/common/manifest_resolve.vl"
+#line 144 "src/common/pkg/manifest_resolve.vl"
             if (fs_exists(clone_err_file)) {
-#line 145 "src/common/manifest_resolve.vl"
+#line 145 "src/common/pkg/manifest_resolve.vl"
                 const char* err_content = fs_read_to_str(clone_err_file);
-#line 146 "src/common/manifest_resolve.vl"
+#line 146 "src/common/pkg/manifest_resolve.vl"
                 if ((err_content != NULL)) {
-#line 146 "src/common/manifest_resolve.vl"
+#line 146 "src/common/pkg/manifest_resolve.vl"
                     clone_err = velo_str_trim(err_content);
                 }
-#line 147 "src/common/manifest_resolve.vl"
+#line 147 "src/common/pkg/manifest_resolve.vl"
                 fs_remove_file_str(clone_err_file);
             }
-#line 150 "src/common/manifest_resolve.vl"
+#line 150 "src/common/pkg/manifest_resolve.vl"
             if (((clone_res != 0) || (!fs_exists(dest_path)))) {
-#line 151 "src/common/manifest_resolve.vl"
+#line 151 "src/common/pkg/manifest_resolve.vl"
                 loc.has_error = true;
-#line 152 "src/common/manifest_resolve.vl"
+#line 152 "src/common/pkg/manifest_resolve.vl"
                 const char* err_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Failed to clone git dependency '", dep->name), "' from '"), dep->source), "'");
-#line 153 "src/common/manifest_resolve.vl"
+#line 153 "src/common/pkg/manifest_resolve.vl"
                 if (velo_cmp_gt_u_s(((usize)strlen(clone_err)), 0)) {
-#line 154 "src/common/manifest_resolve.vl"
+#line 154 "src/common/pkg/manifest_resolve.vl"
                     err_msg = velo_str_concat(velo_str_concat(err_msg, ": "), clone_err);
                 }
-#line 156 "src/common/manifest_resolve.vl"
+#line 156 "src/common/pkg/manifest_resolve.vl"
                 loc.error_msg = err_msg;
-#line 157 "src/common/manifest_resolve.vl"
+#line 157 "src/common/pkg/manifest_resolve.vl"
                 return loc;
             }
         }
-#line 162 "src/common/manifest_resolve.vl"
+#line 162 "src/common/pkg/manifest_resolve.vl"
         const char* rev_out_file = path_join_str(dest_path, "_head_rev.tmp");
-#line 163 "src/common/manifest_resolve.vl"
+#line 163 "src/common/pkg/manifest_resolve.vl"
         StringBuilder rev_sb = create_sb(256);
-#line 164 "src/common/manifest_resolve.vl"
+#line 164 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(rev_sb)), "git -C ");
-#line 165 "src/common/manifest_resolve.vl"
+#line 165 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(rev_sb)), quote_path(dest_path));
-#line 166 "src/common/manifest_resolve.vl"
+#line 166 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(rev_sb)), " rev-parse HEAD > ");
-#line 167 "src/common/manifest_resolve.vl"
+#line 167 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(rev_sb)), quote_path(rev_out_file));
-#line 168 "src/common/manifest_resolve.vl"
+#line 168 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(rev_sb)), " 2>&1");
-#line 169 "src/common/manifest_resolve.vl"
+#line 169 "src/common/pkg/manifest_resolve.vl"
         const char* rev_cmd = sb_to_string((&(rev_sb)));
-#line 170 "src/common/manifest_resolve.vl"
+#line 170 "src/common/pkg/manifest_resolve.vl"
         int32_t rev_res = run_sys_cmd(rev_cmd);
-#line 172 "src/common/manifest_resolve.vl"
+#line 172 "src/common/pkg/manifest_resolve.vl"
         const char* commit_sha = "";
-#line 173 "src/common/manifest_resolve.vl"
+#line 173 "src/common/pkg/manifest_resolve.vl"
         if (fs_exists(rev_out_file)) {
-#line 174 "src/common/manifest_resolve.vl"
+#line 174 "src/common/pkg/manifest_resolve.vl"
             const char* sha_content = fs_read_to_str(rev_out_file);
-#line 175 "src/common/manifest_resolve.vl"
+#line 175 "src/common/pkg/manifest_resolve.vl"
             if ((sha_content != NULL)) {
-#line 175 "src/common/manifest_resolve.vl"
+#line 175 "src/common/pkg/manifest_resolve.vl"
                 commit_sha = velo_str_trim(sha_content);
             }
-#line 176 "src/common/manifest_resolve.vl"
+#line 176 "src/common/pkg/manifest_resolve.vl"
             fs_remove_file_str(rev_out_file);
         }
-#line 179 "src/common/manifest_resolve.vl"
+#line 179 "src/common/pkg/manifest_resolve.vl"
         if (((rev_res != 0) || velo_cmp_eq_u_s(((usize)strlen(commit_sha)), 0))) {
-#line 180 "src/common/manifest_resolve.vl"
+#line 180 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 181 "src/common/manifest_resolve.vl"
+#line 181 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to get git commit for dependency '", dep->name), "'");
-#line 182 "src/common/manifest_resolve.vl"
+#line 182 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 185 "src/common/manifest_resolve.vl"
+#line 185 "src/common/pkg/manifest_resolve.vl"
         loc.path = dest_path;
-#line 186 "src/common/manifest_resolve.vl"
+#line 186 "src/common/pkg/manifest_resolve.vl"
         loc.commit = commit_sha;
-#line 187 "src/common/manifest_resolve.vl"
+#line 187 "src/common/pkg/manifest_resolve.vl"
         loc.version = ((velo_cmp_gt_u_s(((usize)strlen(dep->tag)), 0)) ? (dep->tag) : (commit_sha));
-#line 188 "src/common/manifest_resolve.vl"
+#line 188 "src/common/pkg/manifest_resolve.vl"
         return loc;
     }
-#line 191 "src/common/manifest_resolve.vl"
+#line 191 "src/common/pkg/manifest_resolve.vl"
     if (velo_str_eq(dep->kind, "registry")) {
-#line 192 "src/common/manifest_resolve.vl"
+#line 192 "src/common/pkg/manifest_resolve.vl"
         if (((dep->source == NULL) || velo_cmp_eq_u_s(((usize)strlen(dep->source)), 0))) {
-#line 193 "src/common/manifest_resolve.vl"
+#line 193 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 194 "src/common/manifest_resolve.vl"
+#line 194 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Registry dependency '", dep->name), "' has empty version string.");
-#line 195 "src/common/manifest_resolve.vl"
+#line 195 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 199 "src/common/manifest_resolve.vl"
+#line 199 "src/common/pkg/manifest_resolve.vl"
         SemVerReq req = semver_parse_req(dep->source);
-#line 200 "src/common/manifest_resolve.vl"
+#line 200 "src/common/pkg/manifest_resolve.vl"
         if ((!req.is_valid)) {
-#line 201 "src/common/manifest_resolve.vl"
+#line 201 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 202 "src/common/manifest_resolve.vl"
+#line 202 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Invalid or ambiguous semver requirement '", dep->source), "' for dependency '"), dep->name), "'. Supported operators are '=', '^', '~', and '>='; "), req.error_msg);
-#line 203 "src/common/manifest_resolve.vl"
+#line 203 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 207 "src/common/manifest_resolve.vl"
+#line 207 "src/common/pkg/manifest_resolve.vl"
         const char* reg_url = registry_override;
-#line 208 "src/common/manifest_resolve.vl"
+#line 208 "src/common/pkg/manifest_resolve.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(reg_url)), 0)) {
-#line 209 "src/common/manifest_resolve.vl"
+#line 209 "src/common/pkg/manifest_resolve.vl"
             reg_url = velo_host_getenv("VELO_REGISTRY");
         }
-#line 211 "src/common/manifest_resolve.vl"
+#line 211 "src/common/pkg/manifest_resolve.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(reg_url)), 0)) {
-#line 212 "src/common/manifest_resolve.vl"
+#line 212 "src/common/pkg/manifest_resolve.vl"
             reg_url = "https://pkg.velolang.org";
         }
-#line 214 "src/common/manifest_resolve.vl"
+#line 214 "src/common/pkg/manifest_resolve.vl"
         size_t rlen = ((usize)strlen(reg_url));
-#line 215 "src/common/manifest_resolve.vl"
+#line 215 "src/common/pkg/manifest_resolve.vl"
         if ((velo_cmp_gt_u_s(rlen, 0) && velo_cmp_eq_u_s(reg_url[(rlen - 1)], '/'))) {
-#line 216 "src/common/manifest_resolve.vl"
+#line 216 "src/common/pkg/manifest_resolve.vl"
             reg_url = copy_slice_to_string(reg_url, 0, (rlen - 1));
         }
-#line 220 "src/common/manifest_resolve.vl"
+#line 220 "src/common/pkg/manifest_resolve.vl"
         StringBuilder url_sb = create_sb(256);
-#line 221 "src/common/manifest_resolve.vl"
+#line 221 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(url_sb)), reg_url);
-#line 222 "src/common/manifest_resolve.vl"
+#line 222 "src/common/pkg/manifest_resolve.vl"
         sb_append_char((&(url_sb)), '/');
-#line 223 "src/common/manifest_resolve.vl"
+#line 223 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(url_sb)), dep->name);
-#line 224 "src/common/manifest_resolve.vl"
+#line 224 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(url_sb)), "/index.json");
-#line 225 "src/common/manifest_resolve.vl"
+#line 225 "src/common/pkg/manifest_resolve.vl"
         const char* index_url = sb_to_string((&(url_sb)));
-#line 228 "src/common/manifest_resolve.vl"
+#line 228 "src/common/pkg/manifest_resolve.vl"
         bool is_https = velo_str_starts_with(index_url, "https://");
-#line 229 "src/common/manifest_resolve.vl"
+#line 229 "src/common/pkg/manifest_resolve.vl"
         bool is_http = velo_str_starts_with(index_url, "http://");
-#line 231 "src/common/manifest_resolve.vl"
+#line 231 "src/common/pkg/manifest_resolve.vl"
         if ((is_http && (!insecure))) {
-#line 232 "src/common/manifest_resolve.vl"
+#line 232 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 233 "src/common/manifest_resolve.vl"
+#line 233 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Plaintext HTTP registry URL '", index_url), "' is disallowed without explicit --insecure flag.");
-#line 234 "src/common/manifest_resolve.vl"
+#line 234 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 236 "src/common/manifest_resolve.vl"
+#line 236 "src/common/pkg/manifest_resolve.vl"
         if ((is_http && insecure)) {
-#line 237 "src/common/manifest_resolve.vl"
+#line 237 "src/common/pkg/manifest_resolve.vl"
             println_str(velo_str_concat(velo_str_concat("[Velo Warning] Insecure connection to '", index_url), "': cleartext HTTP used."));
         }
-#line 239 "src/common/manifest_resolve.vl"
+#line 239 "src/common/pkg/manifest_resolve.vl"
         if ((is_https && insecure)) {
-#line 240 "src/common/manifest_resolve.vl"
+#line 240 "src/common/pkg/manifest_resolve.vl"
             println_str(velo_str_concat(velo_str_concat("[Velo Warning] TLS certificate verification disabled via --insecure for registry '", index_url), "'."));
         }
-#line 243 "src/common/manifest_resolve.vl"
+#line 243 "src/common/pkg/manifest_resolve.vl"
         const char* deps_parent = ".velo_cache/deps";
-#line 244 "src/common/manifest_resolve.vl"
+#line 244 "src/common/pkg/manifest_resolve.vl"
         if ((((m_dir != NULL) && velo_cmp_gt_u_s(((usize)strlen(m_dir)), 0)) && velo_str_neq(m_dir, "."))) {
-#line 245 "src/common/manifest_resolve.vl"
+#line 245 "src/common/pkg/manifest_resolve.vl"
             deps_parent = path_join_str(m_dir, ".velo_cache/deps");
         }
-#line 247 "src/common/manifest_resolve.vl"
+#line 247 "src/common/pkg/manifest_resolve.vl"
         if ((!fs_exists(deps_parent))) {
-#line 248 "src/common/manifest_resolve.vl"
+#line 248 "src/common/pkg/manifest_resolve.vl"
             fs_create_dir_all(deps_parent);
         }
-#line 252 "src/common/manifest_resolve.vl"
+#line 252 "src/common/pkg/manifest_resolve.vl"
         const char* curl_check_file = path_join_str(deps_parent, "_curl_probe.tmp");
-#line 253 "src/common/manifest_resolve.vl"
+#line 253 "src/common/pkg/manifest_resolve.vl"
         StringBuilder probe_sb = create_sb(128);
-#line 254 "src/common/manifest_resolve.vl"
+#line 254 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), "curl --version > ");
-#line 255 "src/common/manifest_resolve.vl"
+#line 255 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), quote_path(curl_check_file));
-#line 256 "src/common/manifest_resolve.vl"
+#line 256 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(probe_sb)), " 2>&1");
-#line 257 "src/common/manifest_resolve.vl"
+#line 257 "src/common/pkg/manifest_resolve.vl"
         const char* probe_cmd = sb_to_string((&(probe_sb)));
-#line 258 "src/common/manifest_resolve.vl"
+#line 258 "src/common/pkg/manifest_resolve.vl"
         int32_t probe_res = run_sys_cmd(probe_cmd);
-#line 259 "src/common/manifest_resolve.vl"
+#line 259 "src/common/pkg/manifest_resolve.vl"
         if (fs_exists(curl_check_file)) {
-#line 260 "src/common/manifest_resolve.vl"
+#line 260 "src/common/pkg/manifest_resolve.vl"
             fs_remove_file_str(curl_check_file);
         }
-#line 262 "src/common/manifest_resolve.vl"
+#line 262 "src/common/pkg/manifest_resolve.vl"
         if ((probe_res != 0)) {
-#line 263 "src/common/manifest_resolve.vl"
+#line 263 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 264 "src/common/manifest_resolve.vl"
+#line 264 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] 'curl' executable not found in PATH. Curl is required to fetch registry dependencies from '", index_url), "'. Please install Curl and ensure it is available in your PATH.");
-#line 265 "src/common/manifest_resolve.vl"
+#line 265 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 269 "src/common/manifest_resolve.vl"
+#line 269 "src/common/pkg/manifest_resolve.vl"
         const char* index_tmp_file = path_join_str(deps_parent, velo_str_concat(dep->name, "_index.json.tmp"));
-#line 270 "src/common/manifest_resolve.vl"
+#line 270 "src/common/pkg/manifest_resolve.vl"
         const char* curl_err_file = path_join_str(deps_parent, velo_str_concat(dep->name, "_curl_err.tmp"));
-#line 272 "src/common/manifest_resolve.vl"
+#line 272 "src/common/pkg/manifest_resolve.vl"
         StringBuilder curl_sb = create_sb(512);
-#line 273 "src/common/manifest_resolve.vl"
+#line 273 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), "curl -sSf -L --connect-timeout 10 --max-time 30");
-#line 274 "src/common/manifest_resolve.vl"
+#line 274 "src/common/pkg/manifest_resolve.vl"
         if (insecure) {
-#line 275 "src/common/manifest_resolve.vl"
+#line 275 "src/common/pkg/manifest_resolve.vl"
             sb_append_str((&(curl_sb)), " -k");
         }
-#line 277 "src/common/manifest_resolve.vl"
+#line 277 "src/common/pkg/manifest_resolve.vl"
         sb_append_char((&(curl_sb)), ' ');
-#line 278 "src/common/manifest_resolve.vl"
+#line 278 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), quote_path(index_url));
-#line 279 "src/common/manifest_resolve.vl"
+#line 279 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), " -o ");
-#line 280 "src/common/manifest_resolve.vl"
+#line 280 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), quote_path(index_tmp_file));
-#line 281 "src/common/manifest_resolve.vl"
+#line 281 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), " 2> ");
-#line 282 "src/common/manifest_resolve.vl"
+#line 282 "src/common/pkg/manifest_resolve.vl"
         sb_append_str((&(curl_sb)), quote_path(curl_err_file));
-#line 283 "src/common/manifest_resolve.vl"
+#line 283 "src/common/pkg/manifest_resolve.vl"
         const char* curl_cmd = sb_to_string((&(curl_sb)));
-#line 284 "src/common/manifest_resolve.vl"
+#line 284 "src/common/pkg/manifest_resolve.vl"
         int32_t curl_res = run_sys_cmd(curl_cmd);
-#line 286 "src/common/manifest_resolve.vl"
+#line 286 "src/common/pkg/manifest_resolve.vl"
         const char* curl_err = "";
-#line 287 "src/common/manifest_resolve.vl"
+#line 287 "src/common/pkg/manifest_resolve.vl"
         if (fs_exists(curl_err_file)) {
-#line 288 "src/common/manifest_resolve.vl"
+#line 288 "src/common/pkg/manifest_resolve.vl"
             const char* err_txt = fs_read_to_str(curl_err_file);
-#line 289 "src/common/manifest_resolve.vl"
+#line 289 "src/common/pkg/manifest_resolve.vl"
             if ((err_txt != NULL)) {
-#line 289 "src/common/manifest_resolve.vl"
+#line 289 "src/common/pkg/manifest_resolve.vl"
                 curl_err = velo_str_trim(err_txt);
             }
-#line 290 "src/common/manifest_resolve.vl"
+#line 290 "src/common/pkg/manifest_resolve.vl"
             fs_remove_file_str(curl_err_file);
         }
-#line 293 "src/common/manifest_resolve.vl"
+#line 293 "src/common/pkg/manifest_resolve.vl"
         if (((curl_res != 0) || (!fs_exists(index_tmp_file)))) {
-#line 294 "src/common/manifest_resolve.vl"
+#line 294 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 295 "src/common/manifest_resolve.vl"
+#line 295 "src/common/pkg/manifest_resolve.vl"
             const char* msg = velo_str_concat(velo_str_concat("[Velo Error] Failed to fetch registry index from '", index_url), "'");
-#line 296 "src/common/manifest_resolve.vl"
+#line 296 "src/common/pkg/manifest_resolve.vl"
             if (velo_cmp_gt_u_s(((usize)strlen(curl_err)), 0)) {
-#line 297 "src/common/manifest_resolve.vl"
+#line 297 "src/common/pkg/manifest_resolve.vl"
                 msg = velo_str_concat(velo_str_concat(msg, ": "), curl_err);
             }
-#line 299 "src/common/manifest_resolve.vl"
+#line 299 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = msg;
-#line 300 "src/common/manifest_resolve.vl"
+#line 300 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 303 "src/common/manifest_resolve.vl"
+#line 303 "src/common/pkg/manifest_resolve.vl"
         const char* index_content = fs_read_to_str(index_tmp_file);
-#line 304 "src/common/manifest_resolve.vl"
+#line 304 "src/common/pkg/manifest_resolve.vl"
         fs_remove_file_str(index_tmp_file);
-#line 305 "src/common/manifest_resolve.vl"
+#line 305 "src/common/pkg/manifest_resolve.vl"
         if (((index_content == NULL) || velo_cmp_eq_u_s(((usize)strlen(index_content)), 0))) {
-#line 306 "src/common/manifest_resolve.vl"
+#line 306 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 307 "src/common/manifest_resolve.vl"
+#line 307 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Empty registry index received from '", index_url), "'");
-#line 308 "src/common/manifest_resolve.vl"
+#line 308 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 312 "src/common/manifest_resolve.vl"
+#line 312 "src/common/pkg/manifest_resolve.vl"
         JsonDoc doc = json_parse_doc_str(index_content, 65536);
-#line 313 "src/common/manifest_resolve.vl"
+#line 313 "src/common/pkg/manifest_resolve.vl"
         if (((doc.root == NULL) || (doc.root->kind != JSON_OBJECT))) {
-#line 314 "src/common/manifest_resolve.vl"
+#line 314 "src/common/pkg/manifest_resolve.vl"
             json_doc_free((&(doc)));
-#line 315 "src/common/manifest_resolve.vl"
+#line 315 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 316 "src/common/manifest_resolve.vl"
+#line 316 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat("[Velo Error] Invalid JSON in registry index from '", index_url), "'");
-#line 317 "src/common/manifest_resolve.vl"
+#line 317 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 320 "src/common/manifest_resolve.vl"
+#line 320 "src/common/pkg/manifest_resolve.vl"
         JsonValue* versions_obj = json_obj_get_str(doc.root, "versions");
-#line 321 "src/common/manifest_resolve.vl"
+#line 321 "src/common/pkg/manifest_resolve.vl"
         if (((versions_obj == NULL) || (versions_obj->kind != JSON_OBJECT))) {
-#line 322 "src/common/manifest_resolve.vl"
+#line 322 "src/common/pkg/manifest_resolve.vl"
             versions_obj = doc.root;
         }
-#line 325 "src/common/manifest_resolve.vl"
+#line 325 "src/common/pkg/manifest_resolve.vl"
         JsonValue* best_obj = NULL;
-#line 326 "src/common/manifest_resolve.vl"
+#line 326 "src/common/pkg/manifest_resolve.vl"
         SemVer best_ver = (SemVer){ .major = (-1), .minor = (-1), .patch = (-1), .is_valid = false };
-#line 327 "src/common/manifest_resolve.vl"
+#line 327 "src/common/pkg/manifest_resolve.vl"
         const char* best_key = "";
-#line 329 "src/common/manifest_resolve.vl"
+#line 329 "src/common/pkg/manifest_resolve.vl"
         JsonValue* cur_child = versions_obj->first_child;
-#line 330 "src/common/manifest_resolve.vl"
+#line 330 "src/common/pkg/manifest_resolve.vl"
         for (int32_t it = 0; ((cur_child != NULL)); it++) {
-#line 331 "src/common/manifest_resolve.vl"
+#line 331 "src/common/pkg/manifest_resolve.vl"
             const char* ver_key = json_slice_to_str(cur_child->key);
-#line 332 "src/common/manifest_resolve.vl"
+#line 332 "src/common/pkg/manifest_resolve.vl"
             if ((velo_cmp_gt_u_s(((usize)strlen(ver_key)), 0) && (cur_child->kind == JSON_OBJECT))) {
-#line 333 "src/common/manifest_resolve.vl"
+#line 333 "src/common/pkg/manifest_resolve.vl"
                 SemVer parsed_ver = semver_parse(ver_key);
-#line 334 "src/common/manifest_resolve.vl"
+#line 334 "src/common/pkg/manifest_resolve.vl"
                 if ((parsed_ver.is_valid && semver_satisfies((&(parsed_ver)), (&(req))))) {
-#line 335 "src/common/manifest_resolve.vl"
+#line 335 "src/common/pkg/manifest_resolve.vl"
                     if (((!best_ver.is_valid) || (semver_cmp((&(parsed_ver)), (&(best_ver))) > 0))) {
-#line 336 "src/common/manifest_resolve.vl"
+#line 336 "src/common/pkg/manifest_resolve.vl"
                         best_ver = parsed_ver;
-#line 337 "src/common/manifest_resolve.vl"
+#line 337 "src/common/pkg/manifest_resolve.vl"
                         best_key = ver_key;
-#line 338 "src/common/manifest_resolve.vl"
+#line 338 "src/common/pkg/manifest_resolve.vl"
                         best_obj = cur_child;
                     }
                 }
             }
-#line 342 "src/common/manifest_resolve.vl"
+#line 342 "src/common/pkg/manifest_resolve.vl"
             cur_child = cur_child->next;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_833: __attribute__((unused));
@@ -80191,141 +80232,141 @@ DepLocation manifest_resolve_dep_full(const char* m_dir, DependencySpec* dep, bo
 #else
         __loop_break_833: ;
 #endif
-#line 345 "src/common/manifest_resolve.vl"
+#line 345 "src/common/pkg/manifest_resolve.vl"
         if ((best_obj == NULL)) {
-#line 346 "src/common/manifest_resolve.vl"
+#line 346 "src/common/pkg/manifest_resolve.vl"
             json_doc_free((&(doc)));
-#line 347 "src/common/manifest_resolve.vl"
+#line 347 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 348 "src/common/manifest_resolve.vl"
+#line 348 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Version '", dep->source), "' of package '"), dep->name), "' not found in registry index at '"), index_url), "'");
-#line 349 "src/common/manifest_resolve.vl"
+#line 349 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 352 "src/common/manifest_resolve.vl"
+#line 352 "src/common/pkg/manifest_resolve.vl"
         StrSlice url_slice = json_obj_get_str_val(best_obj, "url", "");
-#line 353 "src/common/manifest_resolve.vl"
+#line 353 "src/common/pkg/manifest_resolve.vl"
         StrSlice sha_slice = json_obj_get_str_val(best_obj, "sha256", "");
-#line 354 "src/common/manifest_resolve.vl"
+#line 354 "src/common/pkg/manifest_resolve.vl"
         const char* pkg_url = json_slice_to_str(url_slice);
-#line 355 "src/common/manifest_resolve.vl"
+#line 355 "src/common/pkg/manifest_resolve.vl"
         const char* expected_sha = json_slice_to_str(sha_slice);
-#line 356 "src/common/manifest_resolve.vl"
+#line 356 "src/common/pkg/manifest_resolve.vl"
         json_doc_free((&(doc)));
-#line 358 "src/common/manifest_resolve.vl"
+#line 358 "src/common/pkg/manifest_resolve.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(pkg_url)), 0)) {
-#line 359 "src/common/manifest_resolve.vl"
+#line 359 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 360 "src/common/manifest_resolve.vl"
+#line 360 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Registry index entry for '", dep->name), "@"), best_key), "' is missing 'url' field");
-#line 361 "src/common/manifest_resolve.vl"
+#line 361 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 363 "src/common/manifest_resolve.vl"
+#line 363 "src/common/pkg/manifest_resolve.vl"
         if (velo_cmp_eq_u_s(((usize)strlen(expected_sha)), 0)) {
-#line 364 "src/common/manifest_resolve.vl"
+#line 364 "src/common/pkg/manifest_resolve.vl"
             loc.has_error = true;
-#line 365 "src/common/manifest_resolve.vl"
+#line 365 "src/common/pkg/manifest_resolve.vl"
             loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Registry index entry for '", dep->name), "@"), best_key), "' is missing 'sha256' field");
-#line 366 "src/common/manifest_resolve.vl"
+#line 366 "src/common/pkg/manifest_resolve.vl"
             return loc;
         }
-#line 369 "src/common/manifest_resolve.vl"
+#line 369 "src/common/pkg/manifest_resolve.vl"
         const char* dest_path = path_join_str(deps_parent, dep->name);
-#line 370 "src/common/manifest_resolve.vl"
+#line 370 "src/common/pkg/manifest_resolve.vl"
         loc.path = dest_path;
-#line 371 "src/common/manifest_resolve.vl"
+#line 371 "src/common/pkg/manifest_resolve.vl"
         loc.commit = expected_sha;
-#line 372 "src/common/manifest_resolve.vl"
+#line 372 "src/common/pkg/manifest_resolve.vl"
         loc.version = best_key;
-#line 373 "src/common/manifest_resolve.vl"
+#line 373 "src/common/pkg/manifest_resolve.vl"
         loc.archive_url = pkg_url;
-#line 374 "src/common/manifest_resolve.vl"
+#line 374 "src/common/pkg/manifest_resolve.vl"
         loc.expected_hash = expected_sha;
-#line 375 "src/common/manifest_resolve.vl"
+#line 375 "src/common/pkg/manifest_resolve.vl"
         loc.has_error = false;
-#line 376 "src/common/manifest_resolve.vl"
+#line 376 "src/common/pkg/manifest_resolve.vl"
         return loc;
     }
-#line 379 "src/common/manifest_resolve.vl"
+#line 379 "src/common/pkg/manifest_resolve.vl"
     loc.has_error = true;
-#line 380 "src/common/manifest_resolve.vl"
+#line 380 "src/common/pkg/manifest_resolve.vl"
     loc.error_msg = velo_str_concat(velo_str_concat(velo_str_concat(velo_str_concat("[Velo Error] Unknown dependency kind '", dep->kind), "' for dependency '"), dep->name), "'");
-#line 381 "src/common/manifest_resolve.vl"
+#line 381 "src/common/pkg/manifest_resolve.vl"
     return loc;
 }
 
-#line 72 "src/common/manifest.vl"
+#line 72 "src/common/pkg/manifest.vl"
 const char* format_manifest_error(const char* filename, int32_t line, int32_t col, const char* msg) {
-#line 73 "src/common/manifest.vl"
+#line 73 "src/common/pkg/manifest.vl"
     StringBuilder sb = create_sb(128);
-#line 74 "src/common/manifest.vl"
+#line 74 "src/common/pkg/manifest.vl"
     sb_append_str((&(sb)), "[Velo Error] ");
-#line 75 "src/common/manifest.vl"
+#line 75 "src/common/pkg/manifest.vl"
     sb_append_str((&(sb)), filename);
-#line 76 "src/common/manifest.vl"
+#line 76 "src/common/pkg/manifest.vl"
     sb_append_char((&(sb)), ':');
-#line 77 "src/common/manifest.vl"
+#line 77 "src/common/pkg/manifest.vl"
     sb_append_int((&(sb)), line);
-#line 78 "src/common/manifest.vl"
+#line 78 "src/common/pkg/manifest.vl"
     sb_append_char((&(sb)), ':');
-#line 79 "src/common/manifest.vl"
+#line 79 "src/common/pkg/manifest.vl"
     sb_append_int((&(sb)), col);
-#line 80 "src/common/manifest.vl"
+#line 80 "src/common/pkg/manifest.vl"
     sb_append_str((&(sb)), " - ");
-#line 81 "src/common/manifest.vl"
+#line 81 "src/common/pkg/manifest.vl"
     sb_append_str((&(sb)), msg);
-#line 82 "src/common/manifest.vl"
+#line 82 "src/common/pkg/manifest.vl"
     return sb_to_string((&(sb)));
 }
 
-#line 85 "src/common/manifest.vl"
+#line 85 "src/common/pkg/manifest.vl"
 void mlex_set_err(ManifestLexer* lex, int32_t line, int32_t col, const char* msg) {
-#line 86 "src/common/manifest.vl"
+#line 86 "src/common/pkg/manifest.vl"
     if ((!lex->has_error)) {
-#line 87 "src/common/manifest.vl"
+#line 87 "src/common/pkg/manifest.vl"
         lex->has_error = true;
-#line 88 "src/common/manifest.vl"
+#line 88 "src/common/pkg/manifest.vl"
         lex->error_msg = format_manifest_error(lex->filename, line, col, msg);
     }
 }
 
-#line 92 "src/common/manifest.vl"
+#line 92 "src/common/pkg/manifest.vl"
 void mlex_advance(ManifestLexer* lex) {
-#line 93 "src/common/manifest.vl"
+#line 93 "src/common/pkg/manifest.vl"
     if (lex->has_error) {
-#line 93 "src/common/manifest.vl"
+#line 93 "src/common/pkg/manifest.vl"
         return;
     }
-#line 94 "src/common/manifest.vl"
+#line 94 "src/common/pkg/manifest.vl"
     const char* src = lex->source;
-#line 94 "src/common/manifest.vl"
+#line 94 "src/common/pkg/manifest.vl"
     size_t n = lex->len;
-#line 95 "src/common/manifest.vl"
+#line 95 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((lex->pos < n)); it++) {
-#line 96 "src/common/manifest.vl"
+#line 96 "src/common/pkg/manifest.vl"
         uint8_t ch = src[lex->pos];
-#line 97 "src/common/manifest.vl"
+#line 97 "src/common/pkg/manifest.vl"
         if (((velo_cmp_eq_u_s(ch, ' ') || velo_cmp_eq_u_s(ch, '\t')) || velo_cmp_eq_u_s(ch, '\r'))) {
-#line 97 "src/common/manifest.vl"
+#line 97 "src/common/pkg/manifest.vl"
             lex->pos += 1;
-#line 97 "src/common/manifest.vl"
+#line 97 "src/common/pkg/manifest.vl"
             lex->col += 1;
         } else
-#line 98 "src/common/manifest.vl"
+#line 98 "src/common/pkg/manifest.vl"
         if (velo_cmp_eq_u_s(ch, '\n')) {
-#line 98 "src/common/manifest.vl"
+#line 98 "src/common/pkg/manifest.vl"
             lex->pos += 1;
-#line 98 "src/common/manifest.vl"
+#line 98 "src/common/pkg/manifest.vl"
             lex->line += 1;
-#line 98 "src/common/manifest.vl"
+#line 98 "src/common/pkg/manifest.vl"
             lex->col = 1;
         } else
-#line 99 "src/common/manifest.vl"
+#line 99 "src/common/pkg/manifest.vl"
         if ((velo_cmp_eq_u_s(ch, '#') || ((velo_cmp_eq_u_s(ch, '/') && ((lex->pos + 1) < n)) && velo_cmp_eq_u_s(src[(lex->pos + 1)], '/')))) {
-#line 100 "src/common/manifest.vl"
+#line 100 "src/common/pkg/manifest.vl"
             for (int32_t it = 0; (((lex->pos < n) && velo_cmp_ne_u_s(src[lex->pos], '\n'))); it++) {
-#line 100 "src/common/manifest.vl"
+#line 100 "src/common/pkg/manifest.vl"
                 lex->pos += 1;
 #if defined(__GNUC__) || defined(__clang__)
                 __loop_cont_835: __attribute__((unused));
@@ -80339,7 +80380,7 @@ void mlex_advance(ManifestLexer* lex) {
             __loop_break_835: ;
 #endif
         } else {
-#line 101 "src/common/manifest.vl"
+#line 101 "src/common/pkg/manifest.vl"
             goto __loop_break_834;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -80353,185 +80394,185 @@ void mlex_advance(ManifestLexer* lex) {
 #else
     __loop_break_834: ;
 #endif
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
     if ((lex->pos >= n)) {
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_EOF;
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
         lex->cur_val = "";
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
         lex->cur_line = lex->line;
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
         lex->cur_col = lex->col;
-#line 103 "src/common/manifest.vl"
+#line 103 "src/common/pkg/manifest.vl"
         return;
     }
-#line 104 "src/common/manifest.vl"
+#line 104 "src/common/pkg/manifest.vl"
     int32_t s_line = lex->line;
-#line 104 "src/common/manifest.vl"
+#line 104 "src/common/pkg/manifest.vl"
     int32_t s_col = lex->col;
-#line 104 "src/common/manifest.vl"
+#line 104 "src/common/pkg/manifest.vl"
     uint8_t c = src[lex->pos];
-#line 105 "src/common/manifest.vl"
+#line 105 "src/common/pkg/manifest.vl"
     lex->cur_line = s_line;
-#line 105 "src/common/manifest.vl"
+#line 105 "src/common/pkg/manifest.vl"
     lex->cur_col = s_col;
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, '{')) {
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_LBRACE;
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
         lex->cur_val = "{";
-#line 106 "src/common/manifest.vl"
+#line 106 "src/common/pkg/manifest.vl"
         return;
     }
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, '}')) {
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_RBRACE;
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
         lex->cur_val = "}";
-#line 107 "src/common/manifest.vl"
+#line 107 "src/common/pkg/manifest.vl"
         return;
     }
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, '[')) {
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_LBRACKET;
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
         lex->cur_val = "[";
-#line 108 "src/common/manifest.vl"
+#line 108 "src/common/pkg/manifest.vl"
         return;
     }
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, ']')) {
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_RBRACKET;
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
         lex->cur_val = "]";
-#line 109 "src/common/manifest.vl"
+#line 109 "src/common/pkg/manifest.vl"
         return;
     }
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, ':')) {
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_COLON;
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
         lex->cur_val = ":";
-#line 110 "src/common/manifest.vl"
+#line 110 "src/common/pkg/manifest.vl"
         return;
     }
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, ',')) {
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_COMMA;
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
         lex->cur_val = ",";
-#line 111 "src/common/manifest.vl"
+#line 111 "src/common/pkg/manifest.vl"
         return;
     }
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, '@')) {
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_AT;
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
         lex->cur_val = "@";
-#line 112 "src/common/manifest.vl"
+#line 112 "src/common/pkg/manifest.vl"
         return;
     }
-#line 113 "src/common/manifest.vl"
+#line 113 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(c, '"')) {
-#line 114 "src/common/manifest.vl"
+#line 114 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 114 "src/common/manifest.vl"
+#line 114 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 115 "src/common/manifest.vl"
+#line 115 "src/common/pkg/manifest.vl"
         StringBuilder sb = create_sb(64);
-#line 116 "src/common/manifest.vl"
+#line 116 "src/common/pkg/manifest.vl"
         for (int32_t it = 0; (((lex->pos < n) && velo_cmp_ne_u_s(src[lex->pos], '"'))); it++) {
-#line 117 "src/common/manifest.vl"
+#line 117 "src/common/pkg/manifest.vl"
             uint8_t sc = src[lex->pos];
-#line 118 "src/common/manifest.vl"
+#line 118 "src/common/pkg/manifest.vl"
             if (velo_cmp_eq_u_s(sc, '\n')) {
-#line 118 "src/common/manifest.vl"
+#line 118 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, s_line, s_col, "unterminated string literal");
-#line 118 "src/common/manifest.vl"
+#line 118 "src/common/pkg/manifest.vl"
                 return;
             }
-#line 119 "src/common/manifest.vl"
+#line 119 "src/common/pkg/manifest.vl"
             if (velo_cmp_eq_u_s(sc, '\\')) {
-#line 120 "src/common/manifest.vl"
+#line 120 "src/common/pkg/manifest.vl"
                 lex->pos += 1;
-#line 120 "src/common/manifest.vl"
+#line 120 "src/common/pkg/manifest.vl"
                 lex->col += 1;
-#line 121 "src/common/manifest.vl"
+#line 121 "src/common/pkg/manifest.vl"
                 if ((lex->pos < n)) {
-#line 122 "src/common/manifest.vl"
+#line 122 "src/common/pkg/manifest.vl"
                     uint8_t esc = src[lex->pos];
-#line 123 "src/common/manifest.vl"
+#line 123 "src/common/pkg/manifest.vl"
                     if (velo_cmp_eq_u_s(esc, 'n')) {
-#line 123 "src/common/manifest.vl"
+#line 123 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), '\n');
                     } else
-#line 124 "src/common/manifest.vl"
+#line 124 "src/common/pkg/manifest.vl"
                     if (velo_cmp_eq_u_s(esc, 't')) {
-#line 124 "src/common/manifest.vl"
+#line 124 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), '\t');
                     } else
-#line 125 "src/common/manifest.vl"
+#line 125 "src/common/pkg/manifest.vl"
                     if (velo_cmp_eq_u_s(esc, 'r')) {
-#line 125 "src/common/manifest.vl"
+#line 125 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), '\r');
                     } else
-#line 126 "src/common/manifest.vl"
+#line 126 "src/common/pkg/manifest.vl"
                     if (velo_cmp_eq_u_s(esc, '"')) {
-#line 126 "src/common/manifest.vl"
+#line 126 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), '"');
                     } else
-#line 127 "src/common/manifest.vl"
+#line 127 "src/common/pkg/manifest.vl"
                     if (velo_cmp_eq_u_s(esc, '\\')) {
-#line 127 "src/common/manifest.vl"
+#line 127 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), '\\');
                     } else {
-#line 128 "src/common/manifest.vl"
+#line 128 "src/common/pkg/manifest.vl"
                         sb_append_char((&(sb)), esc);
                     }
                 }
             } else {
-#line 130 "src/common/manifest.vl"
+#line 130 "src/common/pkg/manifest.vl"
                 sb_append_char((&(sb)), sc);
             }
-#line 131 "src/common/manifest.vl"
+#line 131 "src/common/pkg/manifest.vl"
             lex->pos += 1;
-#line 131 "src/common/manifest.vl"
+#line 131 "src/common/pkg/manifest.vl"
             lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_836: __attribute__((unused));
@@ -80544,46 +80585,46 @@ void mlex_advance(ManifestLexer* lex) {
 #else
         __loop_break_836: ;
 #endif
-#line 133 "src/common/manifest.vl"
+#line 133 "src/common/pkg/manifest.vl"
         if ((lex->pos >= n)) {
-#line 133 "src/common/manifest.vl"
+#line 133 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, s_line, s_col, "unterminated string literal");
-#line 133 "src/common/manifest.vl"
+#line 133 "src/common/pkg/manifest.vl"
             return;
         }
-#line 134 "src/common/manifest.vl"
+#line 134 "src/common/pkg/manifest.vl"
         lex->pos += 1;
-#line 134 "src/common/manifest.vl"
+#line 134 "src/common/pkg/manifest.vl"
         lex->col += 1;
-#line 135 "src/common/manifest.vl"
+#line 135 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_STRING;
-#line 135 "src/common/manifest.vl"
+#line 135 "src/common/pkg/manifest.vl"
         lex->cur_val = sb_to_string((&(sb)));
-#line 135 "src/common/manifest.vl"
+#line 135 "src/common/pkg/manifest.vl"
         return;
     }
-#line 137 "src/common/manifest.vl"
+#line 137 "src/common/pkg/manifest.vl"
     bool is_id_start = (((velo_cmp_ge_u_s(c, 'a') && velo_cmp_le_u_s(c, 'z')) || (velo_cmp_ge_u_s(c, 'A') && velo_cmp_le_u_s(c, 'Z'))) || velo_cmp_eq_u_s(c, '_'));
-#line 138 "src/common/manifest.vl"
+#line 138 "src/common/pkg/manifest.vl"
     if (is_id_start) {
-#line 139 "src/common/manifest.vl"
+#line 139 "src/common/pkg/manifest.vl"
         StringBuilder sb = create_sb(32);
-#line 140 "src/common/manifest.vl"
+#line 140 "src/common/pkg/manifest.vl"
         for (int32_t it = 0; ((lex->pos < n)); it++) {
-#line 141 "src/common/manifest.vl"
+#line 141 "src/common/pkg/manifest.vl"
             uint8_t ic = src[lex->pos];
-#line 142 "src/common/manifest.vl"
+#line 142 "src/common/pkg/manifest.vl"
             bool is_id = (((((velo_cmp_ge_u_s(ic, 'a') && velo_cmp_le_u_s(ic, 'z')) || (velo_cmp_ge_u_s(ic, 'A') && velo_cmp_le_u_s(ic, 'Z'))) || (velo_cmp_ge_u_s(ic, '0') && velo_cmp_le_u_s(ic, '9'))) || velo_cmp_eq_u_s(ic, '_')) || velo_cmp_eq_u_s(ic, '-'));
-#line 143 "src/common/manifest.vl"
+#line 143 "src/common/pkg/manifest.vl"
             if ((!is_id)) {
-#line 143 "src/common/manifest.vl"
+#line 143 "src/common/pkg/manifest.vl"
                 goto __loop_break_837;
             }
-#line 144 "src/common/manifest.vl"
+#line 144 "src/common/pkg/manifest.vl"
             sb_append_char((&(sb)), ic);
-#line 145 "src/common/manifest.vl"
+#line 145 "src/common/pkg/manifest.vl"
             lex->pos += 1;
-#line 145 "src/common/manifest.vl"
+#line 145 "src/common/pkg/manifest.vl"
             lex->col += 1;
 #if defined(__GNUC__) || defined(__clang__)
             __loop_cont_837: __attribute__((unused));
@@ -80596,91 +80637,91 @@ void mlex_advance(ManifestLexer* lex) {
 #else
         __loop_break_837: ;
 #endif
-#line 147 "src/common/manifest.vl"
+#line 147 "src/common/pkg/manifest.vl"
         lex->cur_kind = MTOK_IDENT;
-#line 147 "src/common/manifest.vl"
+#line 147 "src/common/pkg/manifest.vl"
         lex->cur_val = sb_to_string((&(sb)));
-#line 147 "src/common/manifest.vl"
+#line 147 "src/common/pkg/manifest.vl"
         return;
     }
-#line 149 "src/common/manifest.vl"
+#line 149 "src/common/pkg/manifest.vl"
     mlex_set_err(lex, s_line, s_col, "unexpected character in manifest");
 }
 
-#line 152 "src/common/manifest.vl"
+#line 152 "src/common/pkg/manifest.vl"
 bool mlex_expect(ManifestLexer* lex, int32_t kind, const char* msg) {
-#line 153 "src/common/manifest.vl"
+#line 153 "src/common/pkg/manifest.vl"
     if (lex->has_error) {
-#line 153 "src/common/manifest.vl"
+#line 153 "src/common/pkg/manifest.vl"
         return false;
     }
-#line 154 "src/common/manifest.vl"
+#line 154 "src/common/pkg/manifest.vl"
     if ((lex->cur_kind != kind)) {
-#line 155 "src/common/manifest.vl"
+#line 155 "src/common/pkg/manifest.vl"
         StringBuilder sb = create_sb(64);
-#line 155 "src/common/manifest.vl"
+#line 155 "src/common/pkg/manifest.vl"
         sb_append_str((&(sb)), msg);
-#line 155 "src/common/manifest.vl"
+#line 155 "src/common/pkg/manifest.vl"
         sb_append_str((&(sb)), " (got '");
-#line 155 "src/common/manifest.vl"
+#line 155 "src/common/pkg/manifest.vl"
         sb_append_str((&(sb)), lex->cur_val);
-#line 155 "src/common/manifest.vl"
+#line 155 "src/common/pkg/manifest.vl"
         sb_append_str((&(sb)), "')");
-#line 156 "src/common/manifest.vl"
+#line 156 "src/common/pkg/manifest.vl"
         mlex_set_err(lex, lex->cur_line, lex->cur_col, sb_to_string((&(sb))));
-#line 156 "src/common/manifest.vl"
+#line 156 "src/common/pkg/manifest.vl"
         return false;
     }
-#line 158 "src/common/manifest.vl"
+#line 158 "src/common/pkg/manifest.vl"
     mlex_advance(lex);
-#line 159 "src/common/manifest.vl"
+#line 159 "src/common/pkg/manifest.vl"
     return true;
 }
 
-#line 162 "src/common/manifest.vl"
+#line 162 "src/common/pkg/manifest.vl"
 void parse_str_list(ManifestLexer* lex, ManifestStringItem** first_out, int32_t* count_out) {
-#line 163 "src/common/manifest.vl"
+#line 163 "src/common/pkg/manifest.vl"
     if ((!mlex_expect(lex, MTOK_LBRACKET, "expected '['"))) {
-#line 163 "src/common/manifest.vl"
+#line 163 "src/common/pkg/manifest.vl"
         return;
     }
-#line 164 "src/common/manifest.vl"
+#line 164 "src/common/pkg/manifest.vl"
     ManifestStringItem* last = NULL;
-#line 165 "src/common/manifest.vl"
+#line 165 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((((lex->cur_kind != MTOK_RBRACKET) && (lex->cur_kind != MTOK_EOF)) && (!lex->has_error))); it++) {
-#line 166 "src/common/manifest.vl"
+#line 166 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind != MTOK_STRING)) {
-#line 166 "src/common/manifest.vl"
+#line 166 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string item in list");
-#line 166 "src/common/manifest.vl"
+#line 166 "src/common/pkg/manifest.vl"
             return;
         }
-#line 167 "src/common/manifest.vl"
+#line 167 "src/common/pkg/manifest.vl"
         ManifestStringItem* item = ((ManifestStringItem*)velo_mem_alloc(sizeof(ManifestStringItem), (size_t)(1)));
-#line 168 "src/common/manifest.vl"
+#line 168 "src/common/pkg/manifest.vl"
         item->value = lex->cur_val;
-#line 168 "src/common/manifest.vl"
+#line 168 "src/common/pkg/manifest.vl"
         item->next = NULL;
-#line 169 "src/common/manifest.vl"
+#line 169 "src/common/pkg/manifest.vl"
         if ((last == NULL)) {
-#line 169 "src/common/manifest.vl"
+#line 169 "src/common/pkg/manifest.vl"
             first_out[0] = item;
         } else {
-#line 169 "src/common/manifest.vl"
+#line 169 "src/common/pkg/manifest.vl"
             last->next = item;
         }
-#line 170 "src/common/manifest.vl"
+#line 170 "src/common/pkg/manifest.vl"
         last = item;
-#line 170 "src/common/manifest.vl"
+#line 170 "src/common/pkg/manifest.vl"
         count_out[0] += 1;
-#line 171 "src/common/manifest.vl"
+#line 171 "src/common/pkg/manifest.vl"
         mlex_advance(lex);
-#line 172 "src/common/manifest.vl"
+#line 172 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind == MTOK_COMMA)) {
-#line 172 "src/common/manifest.vl"
+#line 172 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
         } else {
-#line 172 "src/common/manifest.vl"
+#line 172 "src/common/pkg/manifest.vl"
             goto __loop_break_838;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -80694,139 +80735,139 @@ void parse_str_list(ManifestLexer* lex, ManifestStringItem** first_out, int32_t*
 #else
     __loop_break_838: ;
 #endif
-#line 174 "src/common/manifest.vl"
+#line 174 "src/common/pkg/manifest.vl"
     mlex_expect(lex, MTOK_RBRACKET, "expected ']' closing list");
 }
 
-#line 177 "src/common/manifest.vl"
+#line 177 "src/common/pkg/manifest.vl"
 void parse_manifest_pkg(ManifestLexer* lex, PackageManifest* m) {
-#line 178 "src/common/manifest.vl"
+#line 178 "src/common/pkg/manifest.vl"
     mlex_advance(lex);
-#line 179 "src/common/manifest.vl"
+#line 179 "src/common/pkg/manifest.vl"
     if ((lex->cur_kind == MTOK_STRING)) {
-#line 179 "src/common/manifest.vl"
+#line 179 "src/common/pkg/manifest.vl"
         m->pkg.name = lex->cur_val;
-#line 179 "src/common/manifest.vl"
+#line 179 "src/common/pkg/manifest.vl"
         mlex_advance(lex);
     }
-#line 180 "src/common/manifest.vl"
+#line 180 "src/common/pkg/manifest.vl"
     if ((!mlex_expect(lex, MTOK_LBRACE, "expected '{' after 'pkg'"))) {
-#line 180 "src/common/manifest.vl"
+#line 180 "src/common/pkg/manifest.vl"
         return;
     }
-#line 181 "src/common/manifest.vl"
+#line 181 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((((lex->cur_kind != MTOK_RBRACE) && (lex->cur_kind != MTOK_EOF)) && (!lex->has_error))); it++) {
-#line 182 "src/common/manifest.vl"
+#line 182 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind != MTOK_IDENT)) {
-#line 182 "src/common/manifest.vl"
+#line 182 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected field name in 'pkg' block");
-#line 182 "src/common/manifest.vl"
+#line 182 "src/common/pkg/manifest.vl"
             return;
         }
-#line 183 "src/common/manifest.vl"
+#line 183 "src/common/pkg/manifest.vl"
         const char* key = lex->cur_val;
-#line 183 "src/common/manifest.vl"
+#line 183 "src/common/pkg/manifest.vl"
         int32_t k_line = lex->cur_line;
-#line 183 "src/common/manifest.vl"
+#line 183 "src/common/pkg/manifest.vl"
         int32_t k_col = lex->cur_col;
-#line 184 "src/common/manifest.vl"
+#line 184 "src/common/pkg/manifest.vl"
         mlex_advance(lex);
-#line 185 "src/common/manifest.vl"
+#line 185 "src/common/pkg/manifest.vl"
         if ((!mlex_expect(lex, MTOK_COLON, "expected ':' after field"))) {
-#line 185 "src/common/manifest.vl"
+#line 185 "src/common/pkg/manifest.vl"
             return;
         }
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "name")) {
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_STRING)) {
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
                 m->pkg.name = lex->cur_val;
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             } else {
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string for 'name'");
-#line 186 "src/common/manifest.vl"
+#line 186 "src/common/pkg/manifest.vl"
                 return;
             }
         } else
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "version")) {
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_STRING)) {
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
                 m->pkg.version = lex->cur_val;
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             } else {
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string for 'version'");
-#line 187 "src/common/manifest.vl"
+#line 187 "src/common/pkg/manifest.vl"
                 return;
             }
         } else
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "entry")) {
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_STRING)) {
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
                 m->pkg.entry = lex->cur_val;
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             } else {
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string for 'entry'");
-#line 188 "src/common/manifest.vl"
+#line 188 "src/common/pkg/manifest.vl"
                 return;
             }
         } else
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "description")) {
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_STRING)) {
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
                 m->pkg.description = lex->cur_val;
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             } else {
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string for 'description'");
-#line 189 "src/common/manifest.vl"
+#line 189 "src/common/pkg/manifest.vl"
                 return;
             }
         } else
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "license")) {
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_STRING)) {
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
                 m->pkg.license = lex->cur_val;
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             } else {
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected string for 'license'");
-#line 190 "src/common/manifest.vl"
+#line 190 "src/common/pkg/manifest.vl"
                 return;
             }
         } else
-#line 191 "src/common/manifest.vl"
+#line 191 "src/common/pkg/manifest.vl"
         if (velo_str_eq(key, "authors")) {
-#line 191 "src/common/manifest.vl"
+#line 191 "src/common/pkg/manifest.vl"
             parse_str_list(lex, (&(m->pkg.first_author)), (&(m->pkg.author_count)));
         } else {
-#line 193 "src/common/manifest.vl"
+#line 193 "src/common/pkg/manifest.vl"
             StringBuilder sb = create_sb(64);
-#line 193 "src/common/manifest.vl"
+#line 193 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "unknown field '");
-#line 193 "src/common/manifest.vl"
+#line 193 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), key);
-#line 193 "src/common/manifest.vl"
+#line 193 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "' in 'pkg' block");
-#line 194 "src/common/manifest.vl"
+#line 194 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, k_line, k_col, sb_to_string((&(sb))));
-#line 194 "src/common/manifest.vl"
+#line 194 "src/common/pkg/manifest.vl"
             return;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -80840,154 +80881,154 @@ void parse_manifest_pkg(ManifestLexer* lex, PackageManifest* m) {
 #else
     __loop_break_839: ;
 #endif
-#line 197 "src/common/manifest.vl"
+#line 197 "src/common/pkg/manifest.vl"
     mlex_expect(lex, MTOK_RBRACE, "expected '}' closing 'pkg' block");
 }
 
-#line 200 "src/common/manifest.vl"
+#line 200 "src/common/pkg/manifest.vl"
 void parse_manifest_deps(ManifestLexer* lex, PackageManifest* m) {
-#line 201 "src/common/manifest.vl"
+#line 201 "src/common/pkg/manifest.vl"
     mlex_advance(lex);
-#line 202 "src/common/manifest.vl"
+#line 202 "src/common/pkg/manifest.vl"
     if ((!mlex_expect(lex, MTOK_LBRACE, "expected '{' after 'deps'"))) {
-#line 202 "src/common/manifest.vl"
+#line 202 "src/common/pkg/manifest.vl"
         return;
     }
-#line 203 "src/common/manifest.vl"
+#line 203 "src/common/pkg/manifest.vl"
     DependencySpec* last = NULL;
-#line 204 "src/common/manifest.vl"
+#line 204 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((((lex->cur_kind != MTOK_RBRACE) && (lex->cur_kind != MTOK_EOF)) && (!lex->has_error))); it++) {
-#line 205 "src/common/manifest.vl"
+#line 205 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind != MTOK_IDENT)) {
-#line 205 "src/common/manifest.vl"
+#line 205 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected dependency name");
-#line 205 "src/common/manifest.vl"
+#line 205 "src/common/pkg/manifest.vl"
             return;
         }
-#line 206 "src/common/manifest.vl"
+#line 206 "src/common/pkg/manifest.vl"
         const char* dname = lex->cur_val;
-#line 206 "src/common/manifest.vl"
+#line 206 "src/common/pkg/manifest.vl"
         mlex_advance(lex);
-#line 207 "src/common/manifest.vl"
+#line 207 "src/common/pkg/manifest.vl"
         if ((!mlex_expect(lex, MTOK_COLON, "expected ':' after dependency name"))) {
-#line 207 "src/common/manifest.vl"
+#line 207 "src/common/pkg/manifest.vl"
             return;
         }
-#line 208 "src/common/manifest.vl"
+#line 208 "src/common/pkg/manifest.vl"
         DependencySpec* dep = ((DependencySpec*)velo_mem_alloc(sizeof(DependencySpec), (size_t)(1)));
-#line 209 "src/common/manifest.vl"
+#line 209 "src/common/pkg/manifest.vl"
         dep->name = dname;
-#line 209 "src/common/manifest.vl"
+#line 209 "src/common/pkg/manifest.vl"
         dep->kind = "registry";
-#line 209 "src/common/manifest.vl"
+#line 209 "src/common/pkg/manifest.vl"
         dep->source = "";
-#line 209 "src/common/manifest.vl"
+#line 209 "src/common/pkg/manifest.vl"
         dep->tag = "";
-#line 209 "src/common/manifest.vl"
+#line 209 "src/common/pkg/manifest.vl"
         dep->next = NULL;
-#line 210 "src/common/manifest.vl"
+#line 210 "src/common/pkg/manifest.vl"
         if (((lex->cur_kind == MTOK_IDENT) && velo_str_eq(lex->cur_val, "git"))) {
-#line 211 "src/common/manifest.vl"
+#line 211 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
-#line 212 "src/common/manifest.vl"
+#line 212 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind != MTOK_STRING)) {
-#line 212 "src/common/manifest.vl"
+#line 212 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected git URL string");
-#line 212 "src/common/manifest.vl"
+#line 212 "src/common/pkg/manifest.vl"
                 return;
             }
-#line 213 "src/common/manifest.vl"
+#line 213 "src/common/pkg/manifest.vl"
             dep->kind = "git";
-#line 213 "src/common/manifest.vl"
+#line 213 "src/common/pkg/manifest.vl"
             dep->source = lex->cur_val;
-#line 213 "src/common/manifest.vl"
+#line 213 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
-#line 214 "src/common/manifest.vl"
+#line 214 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind == MTOK_AT)) {
-#line 215 "src/common/manifest.vl"
+#line 215 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
-#line 216 "src/common/manifest.vl"
+#line 216 "src/common/pkg/manifest.vl"
                 if ((lex->cur_kind != MTOK_STRING)) {
-#line 216 "src/common/manifest.vl"
+#line 216 "src/common/pkg/manifest.vl"
                     mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected git tag string after '@'");
-#line 216 "src/common/manifest.vl"
+#line 216 "src/common/pkg/manifest.vl"
                     return;
                 }
-#line 217 "src/common/manifest.vl"
+#line 217 "src/common/pkg/manifest.vl"
                 dep->tag = lex->cur_val;
-#line 217 "src/common/manifest.vl"
+#line 217 "src/common/pkg/manifest.vl"
                 mlex_advance(lex);
             }
         } else
-#line 219 "src/common/manifest.vl"
+#line 219 "src/common/pkg/manifest.vl"
         if (((lex->cur_kind == MTOK_IDENT) && velo_str_eq(lex->cur_val, "local"))) {
-#line 220 "src/common/manifest.vl"
+#line 220 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
-#line 221 "src/common/manifest.vl"
+#line 221 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind != MTOK_STRING)) {
-#line 221 "src/common/manifest.vl"
+#line 221 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected local path string");
-#line 221 "src/common/manifest.vl"
+#line 221 "src/common/pkg/manifest.vl"
                 return;
             }
-#line 222 "src/common/manifest.vl"
+#line 222 "src/common/pkg/manifest.vl"
             dep->kind = "local";
-#line 222 "src/common/manifest.vl"
+#line 222 "src/common/pkg/manifest.vl"
             dep->source = lex->cur_val;
-#line 222 "src/common/manifest.vl"
+#line 222 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
         } else
-#line 223 "src/common/manifest.vl"
+#line 223 "src/common/pkg/manifest.vl"
         if (((lex->cur_kind == MTOK_IDENT) && velo_str_eq(lex->cur_val, "registry"))) {
-#line 224 "src/common/manifest.vl"
+#line 224 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
-#line 225 "src/common/manifest.vl"
+#line 225 "src/common/pkg/manifest.vl"
             if ((lex->cur_kind != MTOK_STRING)) {
-#line 225 "src/common/manifest.vl"
+#line 225 "src/common/pkg/manifest.vl"
                 mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected version string after 'registry'");
-#line 225 "src/common/manifest.vl"
+#line 225 "src/common/pkg/manifest.vl"
                 return;
             }
-#line 226 "src/common/manifest.vl"
+#line 226 "src/common/pkg/manifest.vl"
             dep->kind = "registry";
-#line 226 "src/common/manifest.vl"
+#line 226 "src/common/pkg/manifest.vl"
             dep->source = lex->cur_val;
-#line 226 "src/common/manifest.vl"
+#line 226 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
         } else
-#line 227 "src/common/manifest.vl"
+#line 227 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind == MTOK_STRING)) {
-#line 228 "src/common/manifest.vl"
+#line 228 "src/common/pkg/manifest.vl"
             dep->kind = "registry";
-#line 228 "src/common/manifest.vl"
+#line 228 "src/common/pkg/manifest.vl"
             dep->source = lex->cur_val;
-#line 228 "src/common/manifest.vl"
+#line 228 "src/common/pkg/manifest.vl"
             mlex_advance(lex);
         } else {
-#line 230 "src/common/manifest.vl"
+#line 230 "src/common/pkg/manifest.vl"
             StringBuilder sb = create_sb(64);
-#line 230 "src/common/manifest.vl"
+#line 230 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "expected 'git', 'local', or version string for dependency '");
-#line 230 "src/common/manifest.vl"
+#line 230 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), dname);
-#line 230 "src/common/manifest.vl"
+#line 230 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "'");
-#line 231 "src/common/manifest.vl"
+#line 231 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, lex->cur_line, lex->cur_col, sb_to_string((&(sb))));
-#line 231 "src/common/manifest.vl"
+#line 231 "src/common/pkg/manifest.vl"
             return;
         }
-#line 233 "src/common/manifest.vl"
+#line 233 "src/common/pkg/manifest.vl"
         if ((last == NULL)) {
-#line 233 "src/common/manifest.vl"
+#line 233 "src/common/pkg/manifest.vl"
             m->first_dep = dep;
         } else {
-#line 233 "src/common/manifest.vl"
+#line 233 "src/common/pkg/manifest.vl"
             last->next = dep;
         }
-#line 234 "src/common/manifest.vl"
+#line 234 "src/common/pkg/manifest.vl"
         last = dep;
-#line 234 "src/common/manifest.vl"
+#line 234 "src/common/pkg/manifest.vl"
         m->dep_count += 1;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_840: __attribute__((unused));
@@ -81000,62 +81041,62 @@ void parse_manifest_deps(ManifestLexer* lex, PackageManifest* m) {
 #else
     __loop_break_840: ;
 #endif
-#line 236 "src/common/manifest.vl"
+#line 236 "src/common/pkg/manifest.vl"
     mlex_expect(lex, MTOK_RBRACE, "expected '}' closing 'deps' block");
 }
 
-#line 239 "src/common/manifest.vl"
+#line 239 "src/common/pkg/manifest.vl"
 void parse_manifest_link(ManifestLexer* lex, PackageManifest* m) {
-#line 240 "src/common/manifest.vl"
+#line 240 "src/common/pkg/manifest.vl"
     mlex_advance(lex);
-#line 241 "src/common/manifest.vl"
+#line 241 "src/common/pkg/manifest.vl"
     if ((!mlex_expect(lex, MTOK_LBRACE, "expected '{' after 'link'"))) {
-#line 241 "src/common/manifest.vl"
+#line 241 "src/common/pkg/manifest.vl"
         return;
     }
-#line 242 "src/common/manifest.vl"
+#line 242 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((((lex->cur_kind != MTOK_RBRACE) && (lex->cur_kind != MTOK_EOF)) && (!lex->has_error))); it++) {
-#line 243 "src/common/manifest.vl"
+#line 243 "src/common/pkg/manifest.vl"
         if ((lex->cur_kind != MTOK_IDENT)) {
-#line 243 "src/common/manifest.vl"
+#line 243 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, lex->cur_line, lex->cur_col, "expected field name in 'link' block");
-#line 243 "src/common/manifest.vl"
+#line 243 "src/common/pkg/manifest.vl"
             return;
         }
-#line 244 "src/common/manifest.vl"
+#line 244 "src/common/pkg/manifest.vl"
         const char* lkey = lex->cur_val;
-#line 244 "src/common/manifest.vl"
+#line 244 "src/common/pkg/manifest.vl"
         int32_t l_line = lex->cur_line;
-#line 244 "src/common/manifest.vl"
+#line 244 "src/common/pkg/manifest.vl"
         int32_t l_col = lex->cur_col;
-#line 245 "src/common/manifest.vl"
+#line 245 "src/common/pkg/manifest.vl"
         mlex_advance(lex);
-#line 246 "src/common/manifest.vl"
+#line 246 "src/common/pkg/manifest.vl"
         if ((!mlex_expect(lex, MTOK_COLON, "expected ':' after field"))) {
-#line 246 "src/common/manifest.vl"
+#line 246 "src/common/pkg/manifest.vl"
             return;
         }
-#line 247 "src/common/manifest.vl"
+#line 247 "src/common/pkg/manifest.vl"
         if (velo_str_eq(lkey, "libs")) {
-#line 247 "src/common/manifest.vl"
+#line 247 "src/common/pkg/manifest.vl"
             parse_str_list(lex, (&(m->link.first_lib)), (&(m->link.lib_count)));
         } else
-#line 248 "src/common/manifest.vl"
+#line 248 "src/common/pkg/manifest.vl"
         if (velo_str_eq(lkey, "flags")) {
-#line 248 "src/common/manifest.vl"
+#line 248 "src/common/pkg/manifest.vl"
             parse_str_list(lex, (&(m->link.first_flag)), (&(m->link.flag_count)));
         } else {
-#line 250 "src/common/manifest.vl"
+#line 250 "src/common/pkg/manifest.vl"
             StringBuilder sb = create_sb(64);
-#line 250 "src/common/manifest.vl"
+#line 250 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "unknown field '");
-#line 250 "src/common/manifest.vl"
+#line 250 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), lkey);
-#line 250 "src/common/manifest.vl"
+#line 250 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "' in 'link' block (expected 'libs' or 'flags')");
-#line 251 "src/common/manifest.vl"
+#line 251 "src/common/pkg/manifest.vl"
             mlex_set_err(lex, l_line, l_col, sb_to_string((&(sb))));
-#line 251 "src/common/manifest.vl"
+#line 251 "src/common/pkg/manifest.vl"
             return;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -81069,72 +81110,72 @@ void parse_manifest_link(ManifestLexer* lex, PackageManifest* m) {
 #else
     __loop_break_841: ;
 #endif
-#line 254 "src/common/manifest.vl"
+#line 254 "src/common/pkg/manifest.vl"
     mlex_expect(lex, MTOK_RBRACE, "expected '}' closing 'link' block");
 }
 
-#line 257 "src/common/manifest.vl"
+#line 257 "src/common/pkg/manifest.vl"
 PackageManifest create_empty_manifest(void) {
-#line 258 "src/common/manifest.vl"
+#line 258 "src/common/pkg/manifest.vl"
     return (PackageManifest){ .pkg = (PackageMeta){ .name = "", .version = "", .entry = "", .first_author = NULL, .author_count = 0, .description = "", .license = "" }, .first_dep = NULL, .dep_count = 0, .link = (LinkConfig){ .first_lib = NULL, .lib_count = 0, .first_flag = NULL, .flag_count = 0 }, .has_error = false, .error_msg = "" };
 }
 
-#line 266 "src/common/manifest.vl"
+#line 266 "src/common/pkg/manifest.vl"
 PackageManifest manifest_parse(const char* source, const char* filename) {
-#line 267 "src/common/manifest.vl"
+#line 267 "src/common/pkg/manifest.vl"
     PackageManifest m = create_empty_manifest();
-#line 268 "src/common/manifest.vl"
+#line 268 "src/common/pkg/manifest.vl"
     if (((source == NULL) || velo_cmp_eq_u_s(((usize)strlen(source)), 0))) {
-#line 269 "src/common/manifest.vl"
+#line 269 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 269 "src/common/manifest.vl"
+#line 269 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filename, 1, 1, "missing required 'pkg' block in manifest");
-#line 269 "src/common/manifest.vl"
+#line 269 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 271 "src/common/manifest.vl"
+#line 271 "src/common/pkg/manifest.vl"
     ManifestLexer lex = (ManifestLexer){ .source = source, .pos = 0, .len = ((usize)strlen(source)), .line = 1, .col = 1, .cur_kind = 0, .cur_val = "", .cur_line = 1, .cur_col = 1, .has_error = false, .error_msg = "", .filename = filename };
-#line 275 "src/common/manifest.vl"
+#line 275 "src/common/pkg/manifest.vl"
     mlex_advance((&(lex)));
-#line 276 "src/common/manifest.vl"
+#line 276 "src/common/pkg/manifest.vl"
     bool has_pkg = false;
-#line 277 "src/common/manifest.vl"
+#line 277 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; (((lex.cur_kind != MTOK_EOF) && (!lex.has_error))); it++) {
-#line 278 "src/common/manifest.vl"
+#line 278 "src/common/pkg/manifest.vl"
         if (((lex.cur_kind == MTOK_IDENT) && velo_str_eq(lex.cur_val, "pkg"))) {
-#line 279 "src/common/manifest.vl"
+#line 279 "src/common/pkg/manifest.vl"
             if (has_pkg) {
-#line 279 "src/common/manifest.vl"
+#line 279 "src/common/pkg/manifest.vl"
                 mlex_set_err((&(lex)), lex.cur_line, lex.cur_col, "duplicate 'pkg' block");
-#line 279 "src/common/manifest.vl"
+#line 279 "src/common/pkg/manifest.vl"
                 goto __loop_break_842;
             }
-#line 280 "src/common/manifest.vl"
+#line 280 "src/common/pkg/manifest.vl"
             has_pkg = true;
-#line 280 "src/common/manifest.vl"
+#line 280 "src/common/pkg/manifest.vl"
             parse_manifest_pkg((&(lex)), (&(m)));
         } else
-#line 281 "src/common/manifest.vl"
+#line 281 "src/common/pkg/manifest.vl"
         if (((lex.cur_kind == MTOK_IDENT) && velo_str_eq(lex.cur_val, "deps"))) {
-#line 282 "src/common/manifest.vl"
+#line 282 "src/common/pkg/manifest.vl"
             parse_manifest_deps((&(lex)), (&(m)));
         } else
-#line 283 "src/common/manifest.vl"
+#line 283 "src/common/pkg/manifest.vl"
         if (((lex.cur_kind == MTOK_IDENT) && velo_str_eq(lex.cur_val, "link"))) {
-#line 284 "src/common/manifest.vl"
+#line 284 "src/common/pkg/manifest.vl"
             parse_manifest_link((&(lex)), (&(m)));
         } else {
-#line 286 "src/common/manifest.vl"
+#line 286 "src/common/pkg/manifest.vl"
             StringBuilder sb = create_sb(64);
-#line 286 "src/common/manifest.vl"
+#line 286 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "unexpected top-level item '");
-#line 286 "src/common/manifest.vl"
+#line 286 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), lex.cur_val);
-#line 286 "src/common/manifest.vl"
+#line 286 "src/common/pkg/manifest.vl"
             sb_append_str((&(sb)), "' (expected 'pkg', 'deps', or 'link')");
-#line 287 "src/common/manifest.vl"
+#line 287 "src/common/pkg/manifest.vl"
             mlex_set_err((&(lex)), lex.cur_line, lex.cur_col, sb_to_string((&(sb))));
-#line 287 "src/common/manifest.vl"
+#line 287 "src/common/pkg/manifest.vl"
             goto __loop_break_842;
         }
 #if defined(__GNUC__) || defined(__clang__)
@@ -81148,95 +81189,95 @@ PackageManifest manifest_parse(const char* source, const char* filename) {
 #else
     __loop_break_842: ;
 #endif
-#line 290 "src/common/manifest.vl"
+#line 290 "src/common/pkg/manifest.vl"
     if (lex.has_error) {
-#line 290 "src/common/manifest.vl"
+#line 290 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 290 "src/common/manifest.vl"
+#line 290 "src/common/pkg/manifest.vl"
         m.error_msg = lex.error_msg;
-#line 290 "src/common/manifest.vl"
+#line 290 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 291 "src/common/manifest.vl"
+#line 291 "src/common/pkg/manifest.vl"
     if ((!has_pkg)) {
-#line 291 "src/common/manifest.vl"
+#line 291 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 291 "src/common/manifest.vl"
+#line 291 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filename, 1, 1, "missing required 'pkg' block in manifest");
-#line 291 "src/common/manifest.vl"
+#line 291 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 292 "src/common/manifest.vl"
+#line 292 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(m.pkg.name)), 0)) {
-#line 292 "src/common/manifest.vl"
+#line 292 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 292 "src/common/manifest.vl"
+#line 292 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filename, 1, 1, "missing required field 'name' in pkg block");
-#line 292 "src/common/manifest.vl"
+#line 292 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 293 "src/common/manifest.vl"
+#line 293 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(m.pkg.version)), 0)) {
-#line 293 "src/common/manifest.vl"
+#line 293 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 293 "src/common/manifest.vl"
+#line 293 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filename, 1, 1, "missing required field 'version' in pkg block");
-#line 293 "src/common/manifest.vl"
+#line 293 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 294 "src/common/manifest.vl"
+#line 294 "src/common/pkg/manifest.vl"
     if (velo_cmp_eq_u_s(((usize)strlen(m.pkg.entry)), 0)) {
-#line 294 "src/common/manifest.vl"
+#line 294 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 294 "src/common/manifest.vl"
+#line 294 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filename, 1, 1, "missing required field 'entry' in pkg block");
-#line 294 "src/common/manifest.vl"
+#line 294 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 295 "src/common/manifest.vl"
+#line 295 "src/common/pkg/manifest.vl"
     return m;
 }
 
-#line 298 "src/common/manifest.vl"
+#line 298 "src/common/pkg/manifest.vl"
 PackageManifest manifest_load(const char* filepath) {
-#line 299 "src/common/manifest.vl"
+#line 299 "src/common/pkg/manifest.vl"
     PackageManifest m = create_empty_manifest();
-#line 300 "src/common/manifest.vl"
+#line 300 "src/common/pkg/manifest.vl"
     if ((!fs_exists(filepath))) {
-#line 301 "src/common/manifest.vl"
+#line 301 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 301 "src/common/manifest.vl"
+#line 301 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filepath, 1, 1, "manifest file not found");
-#line 301 "src/common/manifest.vl"
+#line 301 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 303 "src/common/manifest.vl"
+#line 303 "src/common/pkg/manifest.vl"
     const char* content = fs_read_to_str(filepath);
-#line 304 "src/common/manifest.vl"
+#line 304 "src/common/pkg/manifest.vl"
     if ((content == NULL)) {
-#line 305 "src/common/manifest.vl"
+#line 305 "src/common/pkg/manifest.vl"
         m.has_error = true;
-#line 305 "src/common/manifest.vl"
+#line 305 "src/common/pkg/manifest.vl"
         m.error_msg = format_manifest_error(filepath, 1, 1, "failed to read manifest file");
-#line 305 "src/common/manifest.vl"
+#line 305 "src/common/pkg/manifest.vl"
         return m;
     }
-#line 307 "src/common/manifest.vl"
+#line 307 "src/common/pkg/manifest.vl"
     return manifest_parse(content, filepath);
 }
 
-#line 310 "src/common/manifest.vl"
+#line 310 "src/common/pkg/manifest.vl"
 DependencySpec* manifest_find_dep(PackageManifest* m, const char* name) {
-#line 311 "src/common/manifest.vl"
+#line 311 "src/common/pkg/manifest.vl"
     DependencySpec* cur = m->first_dep;
-#line 312 "src/common/manifest.vl"
+#line 312 "src/common/pkg/manifest.vl"
     for (int32_t it = 0; ((cur != NULL)); it++) {
-#line 313 "src/common/manifest.vl"
+#line 313 "src/common/pkg/manifest.vl"
         if (velo_str_eq(cur->name, name)) {
-#line 313 "src/common/manifest.vl"
+#line 313 "src/common/pkg/manifest.vl"
             return cur;
         }
-#line 314 "src/common/manifest.vl"
+#line 314 "src/common/pkg/manifest.vl"
         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_843: __attribute__((unused));
@@ -81249,7 +81290,7 @@ DependencySpec* manifest_find_dep(PackageManifest* m, const char* name) {
 #else
     __loop_break_843: ;
 #endif
-#line 316 "src/common/manifest.vl"
+#line 316 "src/common/pkg/manifest.vl"
     return NULL;
 }
 

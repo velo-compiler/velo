@@ -1,6 +1,6 @@
 use std.io
-use "../src/frontend/token.vl"
-use "../src/frontend/lexer.vl"
+use "../src/frontend/lexer/token.vl"
+use "../src/frontend/lexer/lexer.vl"
 
 act main() {
     io.println("--- Velo Stage 2 Milestone 2.1: Native Lexer Verification ---")
