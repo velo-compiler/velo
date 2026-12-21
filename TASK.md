@@ -225,12 +225,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 12: `std/async` Reactor & TCP Error-Path Hardening
 
-- [ ] **T12.1 — EventLoop capacity-growth & post-free safety**
+- [x] **T12.1 — EventLoop capacity-growth & post-free safety**
   - **Files:** `std/async/loop.vl`
   - **Scope:** Return `bool` from `loop_ensure_*_cap` with overflow/OOM guards, reset `*_cap` to `0` in `loop_free`, and roll back `watcher_count` in `loop_add_io` if `poller_add` fails.
   - **Acceptance:** OOM growth failures, poller registration failures, and post-free calls never cause out-of-bounds or null writes.
 
-- [ ] **T12.2 — Async TCP allocation & socket-leak hardening**
+- [x] **T12.2 — Async TCP allocation & socket-leak hardening**
   - **Files:** `std/async/tcp.vl`, `std/tests/async/hardening_test.vl` (new)
   - **Scope:** Add `null` checks on fallback read buffer and accepted `AsyncTcpStream` allocations (closing `client_sock` on OOM) and add boundary/error-path tests.
   - **Acceptance:** All async TCP error paths fail cleanly without leaking sockets or dereferencing `null`.

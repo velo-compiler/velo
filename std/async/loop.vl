@@ -25,44 +25,27 @@ view data EventLoop {
     stop_requested: bool
 }
 
-view act async_event_sizeof() -> usize {
-    let dummy: @AsyncEvent = null
-    return (dummy + 1) as usize
-}
-
-view act async_watcher_sizeof() -> usize {
-    let dummy: @AsyncWatcher = null
-    return (dummy + 1) as usize
-}
-
-view act async_timer_sizeof() -> usize {
-    let dummy: @AsyncTimer = null
-    return (dummy + 1) as usize
-}
-
-view act async_task_sizeof() -> usize {
-    let dummy: @AsyncTask = null
-    return (dummy + 1) as usize
-}
+view act async_event_sizeof() -> usize { let dummy: @AsyncEvent = null; return (dummy + 1) as usize }
+view act async_watcher_sizeof() -> usize { let dummy: @AsyncWatcher = null; return (dummy + 1) as usize }
+view act async_timer_sizeof() -> usize { let dummy: @AsyncTimer = null; return (dummy + 1) as usize }
+view act async_task_sizeof() -> usize { let dummy: @AsyncTask = null; return (dummy + 1) as usize }
 
 // Creates and initializes a new EventLoop
 view act loop_create() -> EventLoop {
-    let w_cap: usize = 16
-    let t_cap: usize = 16
-    let k_cap: usize = 16
+    let cap: usize = 16
     let r_cap: usize = 8192
     return EventLoop {
         poller: poller_init(16),
-        watchers: heap_alloc(w_cap * async_watcher_sizeof()) as @AsyncWatcher,
+        watchers: heap_alloc(cap * async_watcher_sizeof()) as @AsyncWatcher,
         watcher_count: 0,
-        watcher_cap: w_cap,
-        timers: heap_alloc(t_cap * async_timer_sizeof()) as @AsyncTimer,
+        watcher_cap: cap,
+        timers: heap_alloc(cap * async_timer_sizeof()) as @AsyncTimer,
         timer_count: 0,
-        timer_cap: t_cap,
+        timer_cap: cap,
         next_timer_id: 1 as u64,
-        tasks: heap_alloc(k_cap * async_task_sizeof()) as @AsyncTask,
+        tasks: heap_alloc(cap * async_task_sizeof()) as @AsyncTask,
         task_count: 0,
-        task_cap: k_cap,
+        task_cap: cap,
         next_task_id: 1 as u64,
         read_buf: heap_alloc(r_cap) as @u8,
         read_buf_cap: r_cap,
@@ -79,46 +62,56 @@ view act loop_free(el: @EventLoop) {
     if el.timers != null { heap_free(el.timers as @u8); el.timers = null }
     if el.tasks != null { heap_free(el.tasks as @u8); el.tasks = null }
     if el.read_buf != null { heap_free(el.read_buf); el.read_buf = null }
-    el.read_buf_cap = 0
-    el.watcher_count = 0
-    el.timer_count = 0
-    el.task_count = 0
+    el.read_buf_cap = 0; el.watcher_count = 0; el.watcher_cap = 0
+    el.timer_count = 0; el.timer_cap = 0; el.task_count = 0; el.task_cap = 0
 }
 
-view act loop_ensure_watcher_cap(el: @EventLoop) {
-    if el.watcher_count < el.watcher_cap { return }
-    let new_cap = el.watcher_cap * 2
+view act loop_ensure_watcher_cap(el: @EventLoop) -> bool {
+    if el == null { return false }
+    if el.watchers != null and el.watcher_count < el.watcher_cap { return true }
+    if el.watcher_cap > ((1 as usize) << 28) { return false }
+    let new_cap = if el.watcher_cap == 0 { 16 as usize } else { el.watcher_cap * 2 }
     let new_buf = heap_alloc(new_cap * async_watcher_sizeof()) as @AsyncWatcher
-    if new_buf == null { return }
-    mut i: usize = 0
-    loop i < el.watcher_count { new_buf[i] = el.watchers[i]; i += 1 }
-    heap_free(el.watchers as @u8)
-    el.watchers = new_buf
-    el.watcher_cap = new_cap
+    if new_buf == null { return false }
+    if el.watchers != null {
+        mut i: usize = 0
+        loop i < el.watcher_count { new_buf[i] = el.watchers[i]; i += 1 }
+        heap_free(el.watchers as @u8)
+    }
+    el.watchers = new_buf; el.watcher_cap = new_cap
+    return true
 }
 
-view act loop_ensure_timer_cap(el: @EventLoop) {
-    if el.timer_count < el.timer_cap { return }
-    let new_cap = el.timer_cap * 2
+view act loop_ensure_timer_cap(el: @EventLoop) -> bool {
+    if el == null { return false }
+    if el.timers != null and el.timer_count < el.timer_cap { return true }
+    if el.timer_cap > ((1 as usize) << 28) { return false }
+    let new_cap = if el.timer_cap == 0 { 16 as usize } else { el.timer_cap * 2 }
     let new_buf = heap_alloc(new_cap * async_timer_sizeof()) as @AsyncTimer
-    if new_buf == null { return }
-    mut i: usize = 0
-    loop i < el.timer_count { new_buf[i] = el.timers[i]; i += 1 }
-    heap_free(el.timers as @u8)
-    el.timers = new_buf
-    el.timer_cap = new_cap
+    if new_buf == null { return false }
+    if el.timers != null {
+        mut i: usize = 0
+        loop i < el.timer_count { new_buf[i] = el.timers[i]; i += 1 }
+        heap_free(el.timers as @u8)
+    }
+    el.timers = new_buf; el.timer_cap = new_cap
+    return true
 }
 
-view act loop_ensure_task_cap(el: @EventLoop) {
-    if el.task_count < el.task_cap { return }
-    let new_cap = el.task_cap * 2
+view act loop_ensure_task_cap(el: @EventLoop) -> bool {
+    if el == null { return false }
+    if el.tasks != null and el.task_count < el.task_cap { return true }
+    if el.task_cap > ((1 as usize) << 28) { return false }
+    let new_cap = if el.task_cap == 0 { 16 as usize } else { el.task_cap * 2 }
     let new_buf = heap_alloc(new_cap * async_task_sizeof()) as @AsyncTask
-    if new_buf == null { return }
-    mut i: usize = 0
-    loop i < el.task_count { new_buf[i] = el.tasks[i]; i += 1 }
-    heap_free(el.tasks as @u8)
-    el.tasks = new_buf
-    el.task_cap = new_cap
+    if new_buf == null { return false }
+    if el.tasks != null {
+        mut i: usize = 0
+        loop i < el.task_count { new_buf[i] = el.tasks[i]; i += 1 }
+        heap_free(el.tasks as @u8)
+    }
+    el.tasks = new_buf; el.task_cap = new_cap
+    return true
 }
 
 // Registers an I/O watcher on a socket descriptor with event callback
@@ -135,7 +128,7 @@ view act loop_add_io(el: @EventLoop, fd: i64, events: u32, on_event: act(i64, u3
         }
         i += 1
     }
-    loop_ensure_watcher_cap(el)
+    if !loop_ensure_watcher_cap(el) { return false }
     el.watchers[el.watcher_count] = AsyncWatcher {
         fd: fd,
         events: events,
@@ -144,7 +137,11 @@ view act loop_add_io(el: @EventLoop, fd: i64, events: u32, on_event: act(i64, u3
         is_active: true,
     }
     el.watcher_count += 1
-    return poller_add(@el.poller, fd, events)
+    if !poller_add(@el.poller, fd, events) {
+        el.watcher_count -= 1
+        return false
+    }
+    return true
 }
 
 // Updates interest events for an existing registered socket descriptor
@@ -182,7 +179,7 @@ view act loop_remove_io(el: @EventLoop, fd: i64) -> bool {
 // Schedules a one-shot callback to fire after delay_ms milliseconds
 view act loop_set_timeout(el: @EventLoop, delay_ms: u64, on_timeout: act(u64, @void) -> void, user_data: @void) -> u64 {
     if el == null or on_timeout == null { return 0 as u64 }
-    loop_ensure_timer_cap(el)
+    if !loop_ensure_timer_cap(el) { return 0 as u64 }
     let tid = el.next_timer_id
     el.next_timer_id += 1 as u64
     let now = time_monotonic_ms()
@@ -202,7 +199,7 @@ view act loop_set_timeout(el: @EventLoop, delay_ms: u64, on_timeout: act(u64, @v
 // Schedules a recurring callback to fire periodically every interval_ms milliseconds
 view act loop_set_interval(el: @EventLoop, interval_ms: u64, on_timeout: act(u64, @void) -> void, user_data: @void) -> u64 {
     if el == null or on_timeout == null or interval_ms == (0 as u64) { return 0 as u64 }
-    loop_ensure_timer_cap(el)
+    if !loop_ensure_timer_cap(el) { return 0 as u64 }
     let tid = el.next_timer_id
     el.next_timer_id += 1 as u64
     let now = time_monotonic_ms()
@@ -236,7 +233,7 @@ view act loop_clear_timer(el: @EventLoop, timer_id: u64) -> bool {
 // Posts a deferred callback to execute cooperatively on the next event loop tick
 view act loop_post(el: @EventLoop, on_task: act(@void) -> void, user_data: @void) -> u64 {
     if el == null or on_task == null { return 0 as u64 }
-    loop_ensure_task_cap(el)
+    if !loop_ensure_task_cap(el) { return 0 as u64 }
     let kid = el.next_task_id
     el.next_task_id += 1 as u64
 
@@ -329,28 +326,30 @@ view act loop_run_once(el: @EventLoop, max_timeout_ms: i32) -> i32 {
     // 3. Poll I/O readiness
     let max_ev: usize = 32
     let ev_buf = heap_alloc(max_ev * async_event_sizeof()) as @AsyncEvent
-    let ready_count = poller_poll(@el.poller, poll_timeout, ev_buf, max_ev)
+    if ev_buf != null {
+        let ready_count = poller_poll(@el.poller, poll_timeout, ev_buf, max_ev)
 
-    // 4. Dispatch I/O callbacks
-    if ready_count > 0 {
-        mut e: usize = 0
-        loop e < (ready_count as usize) {
-            let ev_fd = ev_buf[e].fd
-            let ev_mask = ev_buf[e].events
-            mut w: usize = 0
-            loop w < el.watcher_count {
-                if el.watchers[w].fd == ev_fd and el.watchers[w].is_active {
-                    let on_ev = el.watchers[w].on_event
-                    on_ev(ev_fd, ev_mask, el.watchers[w].user_data)
-                    total_dispatched += 1
-                    break
+        // 4. Dispatch I/O callbacks
+        if ready_count > 0 {
+            mut e: usize = 0
+            loop e < (ready_count as usize) {
+                let ev_fd = ev_buf[e].fd
+                let ev_mask = ev_buf[e].events
+                mut w: usize = 0
+                loop w < el.watcher_count {
+                    if el.watchers[w].fd == ev_fd and el.watchers[w].is_active {
+                        let on_ev = el.watchers[w].on_event
+                        on_ev(ev_fd, ev_mask, el.watchers[w].user_data)
+                        total_dispatched += 1
+                        break
+                    }
+                    w += 1
                 }
-                w += 1
+                e += 1
             }
-            e += 1
         }
+        heap_free(ev_buf as @u8)
     }
-    heap_free(ev_buf as @u8)
 
     // 5. Dispatch expired timers
     let now2 = time_monotonic_ms()
@@ -389,4 +388,3 @@ view act loop_run(el: @EventLoop) {
 
     el.is_running = false
 }
-

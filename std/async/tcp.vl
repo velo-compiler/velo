@@ -66,21 +66,23 @@ view act _async_stream_cb(fd: i64, events: u32, udata: @void) {
             buf = heap_alloc(buf_size) as @u8
             need_free = true
         }
-        let bytes_read = socket_recv(@stream.socket, buf, buf_size)
-        if bytes_read > 0 {
-            if stream.on_data != null {
-                let on_dt = stream.on_data
-                on_dt(stream, buf, bytes_read as usize)
+        if buf != null {
+            let bytes_read = socket_recv(@stream.socket, buf, buf_size)
+            if bytes_read > 0 {
+                if stream.on_data != null {
+                    let on_dt = stream.on_data
+                    on_dt(stream, buf, bytes_read as usize)
+                }
+            } else if bytes_read == 0 or bytes_read < 0 {
+                if stream.on_close != null {
+                    let on_cl = stream.on_close
+                    on_cl(stream)
+                }
+                async_tcp_stream_close(stream)
             }
-        } else if bytes_read == 0 or bytes_read < 0 {
-            if stream.on_close != null {
-                let on_cl = stream.on_close
-                on_cl(stream)
+            if need_free {
+                heap_free(buf)
             }
-            async_tcp_stream_close(stream)
-        }
-        if need_free and buf != null {
-            heap_free(buf)
         }
     }
 
@@ -112,6 +114,10 @@ view act _async_listener_cb(fd: i64, events: u32, udata: @void) {
             socket_set_nonblocking(@client_sock, true)
 
             let stream = heap_alloc(tcp_stream_sizeof()) as @AsyncTcpStream
+            if stream == null {
+                socket_close(@client_sock)
+                break
+            }
             stream.socket = client_sock
             stream.loop_ptr = listener.loop_ptr
             stream.on_data = null
@@ -122,7 +128,11 @@ view act _async_listener_cb(fd: i64, events: u32, udata: @void) {
             stream.is_connected = true
             stream.is_closed = false
 
-            loop_add_io(listener.loop_ptr, client_sock.fd, ASYNC_EVENT_READ, _async_stream_cb, stream as @void)
+            if !loop_add_io(listener.loop_ptr, client_sock.fd, ASYNC_EVENT_READ, _async_stream_cb, stream as @void) {
+                socket_close(@client_sock)
+                heap_free(stream as @u8)
+                break
+            }
 
             if listener.on_connection != null {
                 let on_conn = listener.on_connection
@@ -134,7 +144,7 @@ view act _async_listener_cb(fd: i64, events: u32, udata: @void) {
 
 // Creates an asynchronous non-blocking TCP listener registered on the EventLoop
 view act async_tcp_listen(el: @EventLoop, host: string, port: u16, on_connection: act(@AsyncTcpStream) -> void) -> @AsyncTcpListener {
-    if el == null { return null }
+    if el == null or host == null { return null }
     mut sock = socket_create(AF_INET, SOCK_STREAM, IPPROTO_TCP)
     if !socket_is_valid(@sock) { return null }
 
@@ -150,13 +160,21 @@ view act async_tcp_listen(el: @EventLoop, host: string, port: u16, on_connection
     }
 
     let listener = heap_alloc(tcp_listener_sizeof()) as @AsyncTcpListener
+    if listener == null {
+        socket_close(@sock)
+        return null
+    }
     listener.socket = sock
     listener.loop_ptr = el
     listener.on_connection = on_connection
     listener.tag = null
     listener.is_closed = false
 
-    loop_add_io(el, sock.fd, ASYNC_EVENT_READ, _async_listener_cb, listener as @void)
+    if !loop_add_io(el, sock.fd, ASYNC_EVENT_READ, _async_listener_cb, listener as @void) {
+        socket_close(@sock)
+        heap_free(listener as @u8)
+        return null
+    }
     return listener
 }
 
@@ -207,7 +225,7 @@ view act async_tcp_stream_close(s: @AsyncTcpStream) {
 
 // Initiates an asynchronous non-blocking connection to a remote host:port
 view act async_tcp_connect(el: @EventLoop, host: string, port: u16, on_connect: act(@AsyncTcpStream, bool) -> void) -> @AsyncTcpStream {
-    if el == null { return null }
+    if el == null or host == null { return null }
     mut target_ip = host
     if not is_numeric_ipv4(host) {
         let resolved = net_lookup_ipv4(host) or host
@@ -220,6 +238,10 @@ view act async_tcp_connect(el: @EventLoop, host: string, port: u16, on_connect: 
     socket_connect(@sock, target_ip, port)
 
     let stream = heap_alloc(tcp_stream_sizeof()) as @AsyncTcpStream
+    if stream == null {
+        socket_close(@sock)
+        return null
+    }
     stream.socket = sock
     stream.loop_ptr = el
     stream.on_data = null
@@ -230,6 +252,10 @@ view act async_tcp_connect(el: @EventLoop, host: string, port: u16, on_connect: 
     stream.is_connected = false
     stream.is_closed = false
 
-    loop_add_io(el, sock.fd, ASYNC_EVENT_WRITE | ASYNC_EVENT_ERROR, _async_stream_cb, stream as @void)
+    if !loop_add_io(el, sock.fd, ASYNC_EVENT_WRITE | ASYNC_EVENT_ERROR, _async_stream_cb, stream as @void) {
+        socket_close(@sock)
+        heap_free(stream as @u8)
+        return null
+    }
     return stream
 }

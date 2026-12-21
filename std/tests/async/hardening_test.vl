@@ -1,0 +1,88 @@
+// Track 12: std.async reactor & TCP error-path hardening regression tests.
+use std.io
+use std.async
+
+act dummy_task(ud: @void) {
+    let _ = ud
+}
+
+act dummy_timer(id: u64, ud: @void) {
+    let _ = id
+    let _ = ud
+}
+
+act dummy_io(fd: i64, ev: u32, ud: @void) {
+    let _ = fd
+    let _ = ev
+    let _ = ud
+}
+
+act main() -> i32 {
+    // 1. Null EventLoop guards must fail cleanly
+    if loop_add_io(null, 1 as i64, ASYNC_EVENT_READ, dummy_io, null) { return 1 }
+    if loop_modify_io(null, 1 as i64, ASYNC_EVENT_READ) { return 2 }
+    if loop_remove_io(null, 1 as i64) { return 3 }
+    if loop_set_timeout(null, 10 as u64, dummy_timer, null) != (0 as u64) { return 4 }
+    if loop_set_interval(null, 10 as u64, dummy_timer, null) != (0 as u64) { return 5 }
+    if loop_clear_timer(null, 1 as u64) { return 6 }
+    if loop_post(null, dummy_task, null) != (0 as u64) { return 7 }
+    if loop_has_work(null) { return 8 }
+    if loop_run_once(null, 0) != 0 { return 9 }
+
+    // 2. Invalid arguments on live EventLoop
+    mut el = loop_create()
+    if loop_add_io(@el, -1 as i64, ASYNC_EVENT_READ, dummy_io, null) {
+        loop_free(@el)
+        return 10
+    }
+    if loop_set_interval(@el, 0 as u64, dummy_timer, null) != (0 as u64) {
+        loop_free(@el)
+        return 11
+    }
+    if loop_set_timeout(@el, 10 as u64, null, null) != (0 as u64) {
+        loop_free(@el)
+        return 12
+    }
+    if loop_post(@el, null, null) != (0 as u64) {
+        loop_free(@el)
+        return 13
+    }
+    if loop_clear_timer(@el, 0 as u64) {
+        loop_free(@el)
+        return 14
+    }
+
+    // 3. Async TCP null guards
+    if async_tcp_listen(null, "127.0.0.1", 0 as u16, null) != null {
+        loop_free(@el)
+        return 15
+    }
+    if async_tcp_listen(@el, null, 0 as u16, null) != null {
+        loop_free(@el)
+        return 16
+    }
+    if async_tcp_connect(null, "127.0.0.1", 80 as u16, null) != null {
+        loop_free(@el)
+        return 17
+    }
+    if async_tcp_connect(@el, null, 80 as u16, null) != null {
+        loop_free(@el)
+        return 18
+    }
+    if async_tcp_stream_write(null, null, 0) != -1 {
+        loop_free(@el)
+        return 19
+    }
+    if async_tcp_stream_write_str(null, "hi") != -1 {
+        loop_free(@el)
+        return 20
+    }
+
+    // 4. loop_free zeroes capacities so post-free state is clean
+    loop_free(@el)
+    if el.watcher_cap != 0 or el.timer_cap != 0 or el.task_cap != 0 { return 21 }
+    if loop_has_work(@el) { return 22 }
+
+    io.println_str("PASS: Track 12 std.async hardening tests passed")
+    return 0
+}
