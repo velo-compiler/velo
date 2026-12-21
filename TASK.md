@@ -239,13 +239,13 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 13: LSP Framing & C99 Codegen Edge-Case Hardening
 
-- [ ] **T13.1 — LSP stdio framing & oversized-header resilience**
+- [x] **T13.1 — LSP stdio framing & oversized-header resilience**
   - **Files:** `src/lsp/core/transport.vl`
   - **Scope:** Guard `read_lsp_line` against `null`/`0`-length buffers, drain oversized header lines to `\n` so framing never desynchronizes, and cap header line counts per message in `read_lsp_message`.
   - **Acceptance:** Oversized or malformed header streams cannot desynchronize framing or spin indefinitely.
 
-- [ ] **T13.2 — C99 codegen `defer` / `or return` & identifier collision hardening**
-  - **Files:** `src/backend/codegen/`, `tests/compiler/test_codegen_c99_hardening.py`
+- [x] **T13.2 — C99 codegen `defer` / `or return` & identifier collision hardening**
+  - **Files:** `src/backend/emit/outcome_promo_gen.vl`, `tests/compiler/test_codegen_c99_hardening.py`
   - **Scope:** Audit and harden C99 emission for `defer` + `or return` / early-return cleanup ordering and C99 identifier/keyword collisions, backed by `emit-c` regression tests.
   - **Acceptance:** Complex `defer`/`or return` and identifier edge cases emit valid, warning-free C99.
 

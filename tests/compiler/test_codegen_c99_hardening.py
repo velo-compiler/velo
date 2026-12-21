@@ -70,3 +70,43 @@ act main() -> i32 {
     assert c_text.count("{") == c_text.count("}"), "Unbalanced braces in emitted C99"
     banned = re.compile(r"\b(strcpy|strcat|sprintf|gets)\s*\(")
     assert not banned.findall(c_text), "Emitted C99 contains unsafe C string call"
+
+
+def test_emitted_c99_defer_or_return_and_c_keywords(tmp_path):
+    """Track 13 / T13.2: C99 keyword mangling and defer + or return emission."""
+    code = """act may_fail(flag: bool) -> i32 or string {
+    if flag { fail "boom" }
+    return 7
+}
+
+act run_case(register: i32, volatile: bool) -> i32 or string {
+    mut switch: i32 = register
+    defer { switch += 1 }
+    let default = may_fail(volatile) or return
+    return default + switch
+}
+
+act main() -> i32 {
+    let r = run_case(3, false)
+    if !r.ok or r.val != 10 { return 1 }
+    return 0
+}
+"""
+    src = tmp_path / "c99_t132.vl"
+    out_c = tmp_path / "c99_t132.c"
+    src.write_text(code, encoding="utf-8")
+    res = subprocess.run(
+        [str(VELO_EXE), "emit-c", str(src), "-o", str(out_c)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=15,
+    )
+    assert res.returncode == 0, res.stdout + res.stderr
+    c_text = out_c.read_text(encoding="utf-8", errors="replace")
+    assert c_text.count("{") == c_text.count("}"), "Unbalanced braces in emitted C99"
+    for kw in ("v_register", "v_volatile", "v_switch", "v_default"):
+        assert kw in c_text, f"Expected mangled C99 keyword {kw} in emitted C"
+    assert "__or_err_" in c_text, "Expected error temp before defer cleanup on or-return path"

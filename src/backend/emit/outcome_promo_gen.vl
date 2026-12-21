@@ -73,20 +73,31 @@ act emit_or_return_inline(sb: @StringBuilder, st: @SymbolTable, expr: @ExprNode)
     sb_append_str(sb, "({ "); sb_append_str(sb, c_op_t); sb_append_str(sb, " __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, " = ")
     emit_c_expr(sb, st, expr.operand)
     sb_append_str(sb, "; if (!__or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".ok) {\n")
-    if defers != null {
+    if has_active_defers(defers) {
+        sb_append_str(sb, ret_c); sb_append_str(sb, " __or_err_"); sb_append_int(sb, tmp_id)
+        sb_append_str(sb, " = ("); sb_append_str(sb, ret_c); sb_append_str(sb, "){ .ok = false, .as = { .err = ")
+        emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, expr.right, expr.line)
+        sb_append_str(sb, " } };\n")
         mut cur_d = defers.@
         loop cur_d != null {
             emit_c_cleanup(sb, st, cur_d, 1, defers)
             cur_d = cur_d.next
         }
-    }
-    sb_append_str(sb, "return ("); sb_append_str(sb, ret_c)
-    sb_append_str(sb, "){ .ok = false, .as = { .err = ")
-    emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, expr.right, expr.line)
-    if succ_t == "void" {
-        sb_append_str(sb, " } }; } })")
+        sb_append_str(sb, "return __or_err_"); sb_append_int(sb, tmp_id)
+        if succ_t == "void" {
+            sb_append_str(sb, "; } })")
+        } else {
+            sb_append_str(sb, "; } __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val; })")
+        }
     } else {
-        sb_append_str(sb, " } }; } __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val; })")
+        sb_append_str(sb, "return ("); sb_append_str(sb, ret_c)
+        sb_append_str(sb, "){ .ok = false, .as = { .err = ")
+        emit_promoted_or_err(sb, st, tmp_id, op_err, cur_err, expr.right, expr.line)
+        if succ_t == "void" {
+            sb_append_str(sb, " } }; } })")
+        } else {
+            sb_append_str(sb, " } }; } __or_tmp_"); sb_append_int(sb, tmp_id); sb_append_str(sb, ".as.val; })")
+        }
     }
 }
 

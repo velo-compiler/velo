@@ -8,21 +8,29 @@ use "../../common/text/string_builder.vl"
 // Reads a single header line terminated by '\n' (ignoring '\r').
 // Returns number of characters read, or -1 on EOF.
 act read_lsp_line(r: @BufferedReader, out_buf: @u8, max_len: usize) -> i32 {
+    if r == null or out_buf == null or max_len == 0 { return -1 }
     mut count: usize = 0
     mut b: u8 = 0 as u8
+    mut saw_nl = false
     loop count + 1 < max_len {
         let ok = reader_read_byte(r, @b)
         if !ok {
             if count == 0 { return -1 }
+            saw_nl = true
             break
         }
         if b == 10 as u8 {
+            saw_nl = true
             break
         }
         if b != 13 as u8 {
             out_buf[count] = b
             count += 1
         }
+    }
+    // Drain any oversized header tail up to '\n' so framing stays synchronized.
+    loop !saw_nl {
+        if !reader_read_byte(r, @b) or b == 10 as u8 { break }
     }
     out_buf[count] = 0 as u8
     return count as i32
@@ -82,14 +90,18 @@ act parse_header_length(buf: @u8, len: usize, out_ok: @bool) -> usize {
 
 // Reads a full JSON-RPC message from stdin framed by 'Content-Length: <n>\r\n\r\n'.
 act read_lsp_message(r: @BufferedReader, line_buf: @u8) -> string {
+    if r == null or line_buf == null { return null }
     mut content_len: usize = 0
     mut has_len: bool = false
+    mut header_lines: i32 = 0
 
     loop {
+        if header_lines >= 64 { return null }
         let line_len = read_lsp_line(r, line_buf, 512)
         if line_len < 0 {
             return null
         }
+        header_lines += 1
         if line_len == 0 {
             if has_len {
                 break
