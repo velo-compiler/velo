@@ -265,12 +265,14 @@ act parse_decl_block(p: @Parser) -> @StmtNode {
     mut last_d: @StmtNode = null
     mut count: usize = 0
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let d = parse_top_level_declaration(p)
         if d != null {
             if first_d == null { first_d = d; last_d = d } else { last_d.next = d; last_d = d }
             count += 1
         }
         parser_skip_newlines(p)
+        if p.pos == start_pos { parser_advance(p) }
     }
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of 'when' block")
     return make_block_stmt(first_d, count, lbrace.line, lbrace.col)

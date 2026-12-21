@@ -134,6 +134,81 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ---
 
+## Track 6: Parser, Lexer & Diagnostic Hardening
+
+- [x] **T6.1 — Parser error-recovery & infinite-loop hardening**
+  - **Files:** `src/frontend/parser/parser_decl_types.vl`, `src/frontend/parser/parser_decl.vl`, `src/frontend/parser/parser_stmt.vl`, `src/frontend/parser/parser_stmt_match.vl`, `tests/compiler/test_parser_recovery_hardening.py` (new)
+  - **Scope:** Audit every parser loop (`data`, `kind`, `pact`, `act`, `on`, generic parameter lists, statement blocks) to guarantee strict token-advance progress on unexpected tokens (eliminating runaway zone-arena OOMs such as `when` inside `data { ... }`).
+  - **Acceptance:** Malformed declarations, truncated blocks, and unexpected keywords always report clean syntax errors and terminate immediately without hanging or exhausting the zone arena.
+
+- [x] **T6.2 — Lexer & semantic diagnostic code separation**
+  - **Files:** `src/frontend/lexer/lexer.vl`, `src/common/diag/diagnostics.vl`, `src/common/diag/error_codes_ext.vl`, `tests/tooling/test_diagnostics_pretty.py`
+  - **Scope:** Eliminate lexer/semantic diagnostic message collisions where `VELO-E0022`, `VELO-E0023`, and `VELO-E0024` emit unrelated semantic summaries (`Resource limit exceeded`, `Unused outcome value of type 'T or E'`, `Type mismatch in variable declaration`) on lexer errors (`Unclosed block comment`, `UTF-8 BOM`, `Unknown character`).
+  - **Acceptance:** Lexer errors emit accurate, non-colliding summaries and explanations without breaking existing wire-row or JSON diagnostic contracts.
+
+- [x] **T6.3 — Compiler crash-resistance & malformed-input fuzz suite**
+  - **Files:** `tests/tooling/test_compiler_fuzz_resilience.py` (new)
+  - **Scope:** Build a deterministic malformed-input fuzz corpus (truncated files, deeply nested brackets/braces, unexpected keywords inside `data`/`kind`/`pact`/`on`, BOM prefixes, null/control bytes, invalid escapes) and verify `velo check` terminates cleanly with zero hangs, crashes, or OOMs.
+  - **Acceptance:** Every corpus entry exits cleanly within timeout with no fatal arena abort or unhandled crash.
+
+---
+
+## Track 7: Memory, Zone & Closure Soundness Hardening
+
+- [ ] **T7.1 — Indirect zone-escape analysis hardening**
+  - **Files:** `src/analysis/checks/escape_checks.vl`, `tests/compiler/test_zone_escape_analysis.py`
+  - **Scope:** Close indirect escape paths where zone-allocated pointers, local stack addresses, or `dyn Pact` fat pointers are stored inside struct literals, tuples, fixed arrays, or outer containers that outlive the `zone { ... }` block or function frame.
+  - **Acceptance:** Direct and indirect zone/stack escape patterns are rejected statically with exact location and help hints.
+
+- [ ] **T7.2 — `defer`, `zone`, and closure control-flow soundness**
+  - **Files:** `src/analysis/checks/defer_checks.vl`, `src/analysis/checks/closure_lower.vl`, `tests/compiler/test_feature_intersections.py`
+  - **Scope:** Stress-test and harden `defer` LIFO unwinding across `return`, `fail`, `or return`, `or wrap`, `break`, and `continue` inside nested `zone` + `loop` blocks, plus capture/mutability aliasing checks in stack closures (`dyn act(...)`).
+  - **Acceptance:** All control-flow exits run deferred cleanups in exact LIFO order before popping zones; invalid captures/mutations are rejected statically.
+
+---
+
+## Track 8: Type System & Monomorphizer Hardening
+
+- [ ] **T8.1 — Recursive monomorphization depth guard & nested generic substitution**
+  - **Files:** `src/analysis/mono/monomorphize.vl`, `src/analysis/mono/mono_subst.vl`, `src/analysis/mono/mono_clone.vl`, `tests/compiler/test_generics_hardening.py` (new)
+  - **Scope:** Guard against infinite recursive generic instantiation (e.g. `data Loop[T] { next: Loop[@T] }`) with a bounded depth limit and clean diagnostic; audit nested generic substitution across tuples, optionals (`?T`), outcomes (`T or E`), arrays (`[N]T`), and closures.
+  - **Acceptance:** Recursive generic blowups fail cleanly with a clear error instead of OOM; nested compound generics substitute cleanly.
+
+- [ ] **T8.2 — Pattern exhaustiveness & definite-return hardening**
+  - **Files:** `src/analysis/core/type_checker_stmt.vl`, `src/analysis/checks/misc_checks.vl`, `tests/compiler/test_control_flow_hardening.py` (new)
+  - **Scope:** Tighten `on` exhaustiveness over `kind` variants (missing or duplicate arms) and definite-return analysis across `if`/`else`, `on`, and `loop` branches.
+  - **Acceptance:** Missing variants and non-returning control paths are caught consistently at check time.
+
+---
+
+## Track 9: C99 Codegen & Runtime UB Hardening
+
+- [ ] **T9.1 — Runtime overflow, `NULL`, and unsafe C call audit**
+  - **Files:** `runtime/velo_runtime.h`, `velo/runtime/velo_runtime.h`, `runtime/velo_freestanding.h`, `tests/tooling/test_runtime_hardening.py` (new)
+  - **Scope:** Add checked `size_t` multiplication overflow guards before allocations, verify `NULL` checks on `malloc`/`realloc`, replace raw `strcpy`, guard zero-length `memcpy` with `NULL` pointers, and add an automated header-parity test between `runtime/velo_runtime.h` and `velo/runtime/velo_runtime.h`.
+  - **Acceptance:** Runtime headers are strictly synced, free of unchecked overflow/raw `strcpy`/zero-len `NULL` `memcpy`, and verified by automated checks.
+
+- [ ] **T9.2 — Emitted C99 warning & UB audit**
+  - **Files:** `src/backend/codegen/`, `src/backend/emit/`, `tests/compiler/test_codegen_c99_hardening.py` (new)
+  - **Scope:** Audit emitted C for signed shift UB, strict-aliasing issues, shadowed identifiers, and unused temporaries across core language features and stdlib modules.
+  - **Acceptance:** Emitted C99 across the corpus compiles cleanly without UB or compiler warnings under GCC/Clang `-Wall -Wextra` and MSVC `/W4`.
+
+---
+
+## Track 10: Tooling & `std/` Edge-Case Hardening
+
+- [ ] **T10.1 — Formatter idempotency & round-trip verification**
+  - **Files:** `tests/tooling/test_fmt_idempotency.py` (new)
+  - **Scope:** Verify `velo fmt` is strictly idempotent (`fmt(fmt(x)) == fmt(x)`) across `src/` and `std/` and preserves valid syntax/typecheck results.
+  - **Acceptance:** Every checked `.vl` file is idempotent under `velo fmt` with zero regressions.
+
+- [ ] **T10.2 — `std/` boundary & failure-path hardening**
+  - **Files:** `std/tests/edge_cases_test.vl` (new), targeted fixes in `std/`
+  - **Scope:** Stress-test existing `std/` modules (`mem`, `str`, `coll`, `fs`, `os`, `net`, `http`, `json`, `csv`) against empty inputs, `null` pointers, capacity/integer boundaries, and Windows/POSIX path edge cases without adding new APIs.
+  - **Acceptance:** All boundary cases pass `velo check`, `velo emit-c`, and runtime assertions with zero memory errors or panics.
+
+---
+
 ## Suggested Execution Order
 
 1. **Track 1 (T1.1 → T1.4):** Unifies error handling across `std/` so every later track builds on clean `T or Error` APIs.
@@ -141,3 +216,4 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 3. **Track 2 (T2.1 → T2.4):** Hardens `net` and `http` for real Linux/Windows servers.
 4. **Track 3 (T3.1 → T3.3):** Locks down parser safety with adversarial corpora and sanitizer runs.
 5. **Track 5 (T5.1 → T5.2):** Catches and eliminates subtle cross-feature compiler edge cases.
+6. **Track 6 → Track 10 (Hardening):** Hardens parser/lexer resilience, escape/defer/closure soundness, monomorphizer/control-flow checks, C99 runtime UB safety, and formatter/`std/` edge cases.

@@ -139,6 +139,7 @@ act parse_primary(p: @Parser) -> @ExprNode {
         mut first_init: @FieldInit = null
         mut last_init: @FieldInit = null
         loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+            let start_pos = p.pos
             let fname_tok = parser_consume_ident(p, "Expected field name in struct literal")
             let fname = copy_slice_to_string(p.source, fname_tok.start, fname_tok.length)
             parser_consume(p, TOK_COLON, "Expected ':' after field name")
@@ -160,6 +161,7 @@ act parse_primary(p: @Parser) -> @ExprNode {
                 }
             }
             parser_skip_newlines(p)
+            if p.pos == start_pos { parser_advance(p) }
         }
         parser_consume(p, TOK_RBRACE, "Expected '}' at end of struct literal")
         return make_struct_lit_expr(sname, first_init, id_tok.line, id_tok.col)

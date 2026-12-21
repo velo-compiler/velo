@@ -298,6 +298,7 @@ act diag_arg(code: string, line: i32, col: i32, arg: string) {
 }
 
 act diag_stage_arg(stage: string, code: string, line: i32, col: i32, arg: string) {
+    if stage == "lexer" and (code == "VELO-E0022" or code == "VELO-E0023" or code == "VELO-E0024") { report_error(stage, line, col, "[{code}] {arg}"); return }
     let msg = error_code_message(code)
     report_error(stage, line, col, "[{code}] {msg}: {arg}")
 }

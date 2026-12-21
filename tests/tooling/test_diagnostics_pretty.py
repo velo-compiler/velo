@@ -707,4 +707,36 @@ def test_t52_diagnostic_clarity_10_common_patterns_native(tmp_path):
     )
 
 
+def test_t62_lexer_diagnostics_no_semantic_summary_collision_native(tmp_path):
+    """T6.2: Lexer errors (E0022/E0023/E0024) must not prepend unrelated semantic summaries."""
+    if not os.path.exists(str(velo_exe())):
+        pytest.skip("bin/velo.exe not built; skipping native test")
+
+    p_bom = tmp_path / "bom.vl"
+    p_bom.write_bytes(b"\xef\xbb\xbfact main() -> i32 { return 0 }\n")
+    res_bom = _run_native(["check", str(p_bom).replace("\\", "/")])
+    out_bom = res_bom.stdout + res_bom.stderr
+    assert res_bom.returncode == 1
+    assert "[VELO-E0023]" in out_bom
+    assert "UTF-8 BOM is not supported" in out_bom
+    assert "Unused outcome value" not in out_bom
+
+    p_comment = _write(tmp_path, "unclosed.vl", "/* unclosed\nact main() -> i32 { return 0 }\n")
+    res_c = _run_native(["check", p_comment])
+    out_c = res_c.stdout + res_c.stderr
+    assert res_c.returncode == 1
+    assert "[VELO-E0022]" in out_c
+    assert "Unclosed block comment" in out_c
+    assert "Resource limit exceeded" not in out_c
+
+    p_char = _write(tmp_path, "badchar.vl", "act main() -> i32 { let $ = 0; return 0 }\n")
+    res_ch = _run_native(["check", p_char])
+    out_ch = res_ch.stdout + res_ch.stderr
+    assert res_ch.returncode == 1
+    assert "[VELO-E0024]" in out_ch
+    assert "Unknown character encountered" in out_ch
+    assert "Type mismatch in variable declaration" not in out_ch
+
+
+
 

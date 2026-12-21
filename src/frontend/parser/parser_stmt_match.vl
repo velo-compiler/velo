@@ -22,6 +22,7 @@ act parse_on_stmt(p: @Parser) -> @StmtNode {
     mut case_count: usize = 0
 
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let cur = parser_peek(p, 0)
         mut is_default = false
         mut first_val: @ExprNode = null
@@ -78,6 +79,7 @@ act parse_on_stmt(p: @Parser) -> @StmtNode {
         }
         case_count += 1
         parser_skip_newlines(p)
+        if p.pos == start_pos { parser_advance(p) }
     }
 
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of on block")

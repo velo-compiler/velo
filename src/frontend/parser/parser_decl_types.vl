@@ -140,6 +140,7 @@ act parse_data_decl(p: @Parser) -> @StmtNode {
     mut count: usize = 0
 
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let fname_tok = parser_consume_ident(p, "Expected field name")
         let fname = copy_slice_to_string(p.source, fname_tok.start, fname_tok.length)
         parser_consume(p, TOK_COLON, "Expected ':' after field name")
@@ -164,6 +165,7 @@ act parse_data_decl(p: @Parser) -> @StmtNode {
         parser_skip_newlines(p)
         parser_match(p, TOK_COMMA)
         parser_skip_newlines(p)
+        if p.pos == start_pos { parser_advance(p) }
     }
 
     parser_consume(p, TOK_RBRACE, "Expected '}' after struct body")
@@ -188,6 +190,7 @@ act parse_kind_decl(p: @Parser) -> @StmtNode {
     mut count: usize = 0
 
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let vname_tok = parser_consume(p, TOK_IDENTIFIER, "Expected variant name")
         let vname = copy_slice_to_string(p.source, vname_tok.start, vname_tok.length)
         mut disc: i32 = 0
@@ -249,6 +252,7 @@ act parse_kind_decl(p: @Parser) -> @StmtNode {
         parser_skip_newlines(p)
         parser_match(p, TOK_COMMA)
         parser_skip_newlines(p)
+        if p.pos == start_pos { parser_advance(p) }
     }
 
     parser_consume(p, TOK_RBRACE, "Expected '}' after kind body")
@@ -272,6 +276,7 @@ act parse_pact_decl(p: @Parser) -> @StmtNode {
     mut method_count: usize = 0
 
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let act_tok = parser_consume(p, TOK_ACT, "Expected 'act' in pact method declaration")
         let mname_tok = parser_consume(p, TOK_IDENTIFIER, "Expected method name")
         let mname = copy_slice_to_string(p.source, mname_tok.start, mname_tok.length)
@@ -324,6 +329,7 @@ act parse_pact_decl(p: @Parser) -> @StmtNode {
             last_method = mnode
         }
         method_count += 1
+        if p.pos == start_pos { parser_advance(p) }
     }
 
     parser_consume(p, TOK_RBRACE, "Expected '}' after pact body")

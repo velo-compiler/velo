@@ -26,6 +26,7 @@ act parse_block(p: @Parser) -> @StmtNode {
     mut count: usize = 0
 
     loop not parser_check(p, TOK_RBRACE) and not parser_check(p, TOK_EOF) {
+        let start_pos = p.pos
         let stmt = parse_statement(p)
         if stmt != null {
             if first_stmt == null {
@@ -38,6 +39,7 @@ act parse_block(p: @Parser) -> @StmtNode {
             count += 1
         }
         parser_skip_newlines(p)
+        if p.pos == start_pos { parser_advance(p) }
     }
 
     parser_consume(p, TOK_RBRACE, "Expected '}' at end of block")
@@ -110,7 +112,7 @@ act parse_loop_stmt(p: @Parser) -> @StmtNode {
                     // best effort: drop the extra bindings so parsing resumes
                     // at the collection (one defect, one error)
                     mut guard = 0
-                    loop not parser_check(p, TOK_OF) and not parser_check(p, TOK_LBRACE) and guard < 64 {
+                    loop not parser_check(p, TOK_OF) and not parser_check(p, TOK_LBRACE) and not parser_check(p, TOK_EOF) and guard < 64 {
                         parser_advance(p)
                         guard += 1
                     }
