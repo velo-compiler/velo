@@ -127,17 +127,21 @@ def cc_env():
     Return a copy of `os.environ` with the C compiler reachable by name.
 
     `velo build` shells out to the compiler by name, so a compiler that exists
-    at an absolute path but is not on PATH would fail at link time. When `CC` is
-    an absolute path, its directory is prepended.
+    at an absolute path but is not on PATH would fail at link time. On Windows,
+    MSYS2 `cc1.exe` also fails silently when an earlier PATH entry shadows its
+    runtime DLLs, so `cc_dir()` is always placed at the front of PATH.
     """
     env = dict(os.environ)
     cc = cc_path()
-    if os.path.isabs(cc):
-        directory = str(Path(cc).parent)
+    directory = cc_dir()
+    if directory:
         existing = env.get("PATH", "")
         parts = existing.split(os.pathsep) if existing else []
-        if directory not in parts:
-            env["PATH"] = directory + (os.pathsep + existing if existing else "")
+        norm_dir = os.path.normcase(os.path.normpath(directory))
+        if not parts or os.path.normcase(os.path.normpath(parts[0])) != norm_dir:
+            filtered = [p for p in parts if os.path.normcase(os.path.normpath(p)) != norm_dir]
+            env["PATH"] = os.pathsep.join([directory, *filtered])
+    if os.path.isabs(cc):
         env["CC"] = cc
     return env
 

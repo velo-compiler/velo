@@ -341,7 +341,7 @@ act pretty_get_color() -> bool {
 // it via report_parse for parse rows; Stage 1 mirrors the exact bytes in
 // velo/pretty_diag.py.
 act pretty_render_block(file: string, line: i32, col: i32, length: usize, message: string, sev: string, source: string) {
-    if g_diag_collector_active or diag_is_suppress_snippets() {
+    if g_diag_collector_active or diag_is_suppress_snippets() or g_total_error_count > g_max_errors {
         return
     }
     if g_pretty_color {

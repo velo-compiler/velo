@@ -15562,7 +15562,7 @@ bool pretty_get_color(void) {
 #line 343 "src/common/diag/diagnostics.vl"
 void pretty_render_block(const char* file, int32_t line, int32_t col, size_t length, const char* message, const char* sev, const char* source) {
 #line 344 "src/common/diag/diagnostics.vl"
-    if ((g_diag_collector_active || diag_is_suppress_snippets())) {
+    if (((g_diag_collector_active || diag_is_suppress_snippets()) || (g_total_error_count > g_max_errors))) {
 #line 345 "src/common/diag/diagnostics.vl"
         return;
     }
