@@ -209,6 +209,48 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ---
 
+## Track 11: TLS 1.3 & X.509 DER Hardening
+
+- [x] **T11.1 — TLS 1.3 record & handshake OOM / integer-overflow hardening**
+  - **Files:** `std/tls/record.vl`, `std/tls/handshake_io.vl`
+  - **Scope:** Guard `pt_len` before adding framing/tag overhead in `tls13_encrypt_record`, add explicit `wire_ct_len < 17` check in `tls13_decrypt_record`, add missing `null` checks and cleanup on `heap_alloc` across record encryption/decryption and handshake state/ClientHello setup.
+  - **Acceptance:** Oversized/wraparound lengths and partial OOM paths fail closed without null dereference or memory leaks.
+
+- [x] **T11.2 — X.509 ASN.1 DER canonical length, bounds, and calendar-date hardening**
+  - **Files:** `std/tls/x509_asn1.vl`, `std/tests/tls_phase89_test.vl`
+  - **Scope:** Replace addition-based slice bounds checks in `der_read_tlv` with overflow-safe subtraction checks, reject leading-zero multi-octet DER lengths (`0x82 0x00 ...`), and enforce per-month/leap-year day limits in `der_utc_to_epoch`.
+  - **Acceptance:** Non-canonical DER encodings, out-of-range offsets, and invalid calendar dates are rejected cleanly and verified by regression tests.
+
+---
+
+## Track 12: `std/async` Reactor & TCP Error-Path Hardening
+
+- [ ] **T12.1 — EventLoop capacity-growth & post-free safety**
+  - **Files:** `std/async/loop.vl`
+  - **Scope:** Return `bool` from `loop_ensure_*_cap` with overflow/OOM guards, reset `*_cap` to `0` in `loop_free`, and roll back `watcher_count` in `loop_add_io` if `poller_add` fails.
+  - **Acceptance:** OOM growth failures, poller registration failures, and post-free calls never cause out-of-bounds or null writes.
+
+- [ ] **T12.2 — Async TCP allocation & socket-leak hardening**
+  - **Files:** `std/async/tcp.vl`, `std/tests/async/hardening_test.vl` (new)
+  - **Scope:** Add `null` checks on fallback read buffer and accepted `AsyncTcpStream` allocations (closing `client_sock` on OOM) and add boundary/error-path tests.
+  - **Acceptance:** All async TCP error paths fail cleanly without leaking sockets or dereferencing `null`.
+
+---
+
+## Track 13: LSP Framing & C99 Codegen Edge-Case Hardening
+
+- [ ] **T13.1 — LSP stdio framing & oversized-header resilience**
+  - **Files:** `src/lsp/core/transport.vl`
+  - **Scope:** Guard `read_lsp_line` against `null`/`0`-length buffers, drain oversized header lines to `\n` so framing never desynchronizes, and cap header line counts per message in `read_lsp_message`.
+  - **Acceptance:** Oversized or malformed header streams cannot desynchronize framing or spin indefinitely.
+
+- [ ] **T13.2 — C99 codegen `defer` / `or return` & identifier collision hardening**
+  - **Files:** `src/backend/codegen/`, `tests/compiler/test_codegen_c99_hardening.py`
+  - **Scope:** Audit and harden C99 emission for `defer` + `or return` / early-return cleanup ordering and C99 identifier/keyword collisions, backed by `emit-c` regression tests.
+  - **Acceptance:** Complex `defer`/`or return` and identifier edge cases emit valid, warning-free C99.
+
+---
+
 ## Suggested Execution Order
 
 1. **Track 1 (T1.1 → T1.4):** Unifies error handling across `std/` so every later track builds on clean `T or Error` APIs.
@@ -217,3 +259,4 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 4. **Track 3 (T3.1 → T3.3):** Locks down parser safety with adversarial corpora and sanitizer runs.
 5. **Track 5 (T5.1 → T5.2):** Catches and eliminates subtle cross-feature compiler edge cases.
 6. **Track 6 → Track 10 (Hardening):** Hardens parser/lexer resilience, escape/defer/closure soundness, monomorphizer/control-flow checks, C99 runtime UB safety, and formatter/`std/` edge cases.
+7. **Track 11 → Track 13 (Deep Hardening):** Hardens TLS 1.3 & X.509 DER parsing, `std/async` reactor/TCP error paths, LSP transport framing, and C99 codegen edge cases.

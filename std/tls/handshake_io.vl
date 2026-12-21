@@ -41,11 +41,13 @@ view data TlsHandshakeState {
 }
 
 view act tls_sha256_snapshot(src: @Sha256State, out_digest: @u8) {
+    if src == null or out_digest == null or src.buf == null or src.buf_len > 64 { return }
     mut copy: Sha256State
     copy.h0 = src.h0; copy.h1 = src.h1; copy.h2 = src.h2; copy.h3 = src.h3
     copy.h4 = src.h4; copy.h5 = src.h5; copy.h6 = src.h6; copy.h7 = src.h7
     copy.buf_len = src.buf_len; copy.total_bytes = src.total_bytes
     copy.buf = heap_alloc(64) as @u8
+    if copy.buf == null { return }
     mut i: usize = 0
     loop i < src.buf_len { copy.buf[i] = src.buf[i]; i += 1 }
     sha256_final(@copy, out_digest)
@@ -97,6 +99,7 @@ view act tls_read_raw_record(stream: @TcpStream, out_buf: @u8, out_len: @usize, 
 
 view act tls13_handshake_init(stream: @TcpStream, server_name: string, verify_peer: bool, pinned_der: @u8, pinned_len: usize, pinned_fp_hex: string) -> @TlsHandshakeState {
     let s = heap_alloc(512) as @TlsHandshakeState
+    if s == null { return null }
     s.stream = stream
     s.server_name = server_name
     s.verify_peer = verify_peer
@@ -107,15 +110,19 @@ view act tls13_handshake_init(stream: @TcpStream, server_name: string, verify_pe
     s.entropy_ok = true
 
     s.client_random = heap_alloc(32) as @u8
-    let rand_res = crypto_random_bytes(s.client_random, 32)
-    if !rand_res.ok {
-        s.entropy_ok = false
-        s.error_reason = "TlsEntropyFailure"
-    }
     s.client_priv = heap_alloc(32) as @u8
     s.client_pub = heap_alloc(32) as @u8
-    if s.entropy_ok {
-        x25519_keypair(s.client_pub, s.client_priv)
+    if s.client_random == null or s.client_priv == null or s.client_pub == null {
+        s.entropy_ok = false
+        s.error_reason = "TlsOutOfMemory"
+    } else {
+        let rand_res = crypto_random_bytes(s.client_random, 32)
+        if !rand_res.ok {
+            s.entropy_ok = false
+            s.error_reason = "TlsEntropyFailure"
+        } else {
+            x25519_keypair(s.client_pub, s.client_priv)
+        }
     }
 
     sha256_init(@s.sha_state)
@@ -126,11 +133,18 @@ view act tls13_handshake_init(stream: @TcpStream, server_name: string, verify_pe
 
     s.client_app_key = heap_alloc(32) as @u8; s.client_app_iv = heap_alloc(12) as @u8
     s.server_app_key = heap_alloc(32) as @u8; s.server_app_iv = heap_alloc(12) as @u8
+    if s.client_hs_key == null or s.client_hs_iv == null or s.server_hs_key == null or s.server_hs_iv == null or s.client_hs_traffic == null or s.server_hs_traffic == null or s.hs_secret == null or s.client_app_key == null or s.client_app_iv == null or s.server_app_key == null or s.server_app_iv == null {
+        s.entropy_ok = false
+        s.error_reason = "TlsOutOfMemory"
+    }
     s.client_seq = 0 as u64; s.server_seq = 0 as u64
     return s
 }
 
 view act tls13_build_client_hello(s: @TlsHandshakeState, out_len: @usize) -> @u8 {
+    if s == null or out_len == null or s.client_random == null or s.client_pub == null {
+        return null
+    }
     let sni_len = if s.server_name != null { str.len(s.server_name) } else { 0 as usize }
     if sni_len > 65000 {
         s.error_reason = "TlsHandshakeFailed"
@@ -150,6 +164,11 @@ view act tls13_build_client_hello(s: @TlsHandshakeState, out_len: @usize) -> @u8
 
     buf[p] = 32 as u8; p += 1
     let sess_id: @u8 = heap_alloc(32) as @u8
+    if sess_id == null {
+        heap_free(buf as @void)
+        s.error_reason = "TlsOutOfMemory"
+        return null
+    }
     let sid_res = crypto_random_bytes(sess_id, 32)
     if !sid_res.ok {
         crypto_zero(sess_id, 32)

@@ -13,7 +13,7 @@ view data DerTlv {
 // Rejects indefinite lengths, non-minimal encodings, >3-byte lengths, and truncated values.
 view act der_read_tlv(buf: @u8, off: usize, end: usize) -> DerTlv {
     mut res = DerTlv { tag: 0 as u8, val_off: 0, val_len: 0, next_off: 0, ok: false }
-    if buf == null or off + 2 > end { return res }
+    if buf == null or off > end or end - off < 2 { return res }
 
     let tag = buf[off]
     let len_byte = buf[off + 1] as usize
@@ -27,7 +27,9 @@ view act der_read_tlv(buf: @u8, off: usize, end: usize) -> DerTlv {
     } else {
         let num_octets = len_byte & 0x7f
         if num_octets == 0 or num_octets > 3 { return res }
-        if val_off + num_octets > end { return res }
+        if end - val_off < num_octets { return res }
+        // X.690 DER requires minimal-length encoding: first length octet must be non-zero.
+        if buf[val_off] == (0 as u8) { return res }
         mut i: usize = 0
         loop i < num_octets {
             val_len = (val_len << 8) | (buf[val_off + i] as usize)
@@ -153,8 +155,17 @@ view act der_parse_2digits(buf: @u8, off: usize) -> i64 {
 }
 
 // Converts UTC calendar date (Howard Hinnant's civil-from-days inverse) to Unix epoch seconds.
+view act der_days_in_month(year: i64, mon: i64) -> i64 {
+    if mon == 2 {
+        let is_leap = (year % 4 == 0 and year % 100 != 0) or (year % 400 == 0)
+        return if is_leap { 29 as i64 } else { 28 as i64 }
+    }
+    if mon == 4 or mon == 6 or mon == 9 or mon == 11 { return 30 as i64 }
+    return 31 as i64
+}
+
 view act der_utc_to_epoch(year: i64, mon: i64, day: i64, hour: i64, min: i64, sec: i64) -> i64 {
-    if mon < 1 or mon > 12 or day < 1 or day > 31 or hour < 0 or hour > 23 or min < 0 or min > 59 or sec < 0 or sec > 60 {
+    if mon < 1 or mon > 12 or day < 1 or day > der_days_in_month(year, mon) or hour < 0 or hour > 23 or min < 0 or min > 59 or sec < 0 or sec > 60 {
         return -1 as i64
     }
     mut y = year
@@ -171,7 +182,7 @@ view act der_utc_to_epoch(year: i64, mon: i64, day: i64, hour: i64, min: i64, se
 // Parses an ASN.1 UTCTime (0x17) or GeneralizedTime (0x18) TLV into Unix epoch seconds.
 // Returns -1 on malformed encoding.
 view act x509_der_parse_time(buf: @u8, tlv: DerTlv) -> i64 {
-    if !tlv.ok { return -1 as i64 }
+    if buf == null or !tlv.ok { return -1 as i64 }
     let p = tlv.val_off
     if tlv.tag == (0x17 as u8) {
         // UTCTime: YYMMDDHHMMSSZ (13 bytes)

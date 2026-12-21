@@ -38,10 +38,12 @@ view act tls13_make_nonce(iv: @u8, seq: u64, out_nonce: @u8) {
 // Out buffer must have at least 5 + pt_len + 1 + 16 bytes.
 view act tls13_encrypt_record(key: @u8, iv: @u8, seq: u64, content_type: u8, pt: @u8, pt_len: usize, out_record: @u8, out_rec_len: @usize) -> bool {
     if key == null or iv == null or out_record == null or out_rec_len == null { return false }
+    if pt == null and pt_len > 0 { return false }
+    // Guard against usize overflow before adding inner content type (1) + Poly1305 tag (16).
+    if pt_len > TLS_MAX_RECORD_CIPHERTEXT - 17 { return false }
 
     let inner_len = pt_len + 1
     let ct_len = inner_len + 16
-    if ct_len > 16384 + 256 { return false } // RFC 8446 max ciphertext size
 
     // Construct inner plaintext: pt || content_type
     let inner_pt: @u8 = heap_alloc(inner_len) as @u8
@@ -61,6 +63,11 @@ view act tls13_encrypt_record(key: @u8, iv: @u8, seq: u64, content_type: u8, pt:
 
     // Generate nonce
     let nonce: @u8 = heap_alloc(12) as @u8
+    if nonce == null {
+        crypto_zero(inner_pt, inner_len)
+        heap_free(inner_pt as @void)
+        return false
+    }
     tls13_make_nonce(iv, seq, nonce)
 
     // Encrypt
@@ -90,16 +97,22 @@ view act tls13_decrypt_record(key: @u8, iv: @u8, seq: u64, record_buf: @u8, reco
     if record_buf[1] != TLS_LEGACY_VERSION_MAJOR or record_buf[2] != TLS_LEGACY_VERSION_MINOR { return false }
 
     let wire_ct_len = ((record_buf[3] as usize) << 8) | (record_buf[4] as usize)
-    if wire_ct_len > TLS_MAX_RECORD_CIPHERTEXT or 5 + wire_ct_len != record_len { return false }
+    if wire_ct_len < 17 or wire_ct_len > TLS_MAX_RECORD_CIPHERTEXT or 5 + wire_ct_len != record_len { return false }
 
     let ct_len = wire_ct_len - 16 // payload without Poly1305 tag
     let ct_ptr = record_buf + 5
     let tag_ptr = record_buf + 5 + ct_len
 
     let nonce: @u8 = heap_alloc(12) as @u8
+    if nonce == null { return false }
     tls13_make_nonce(iv, seq, nonce)
 
     let inner_pt: @u8 = heap_alloc(ct_len) as @u8
+    if inner_pt == null {
+        crypto_zero(nonce, 12)
+        heap_free(nonce as @void)
+        return false
+    }
     let ok = chacha20poly1305_decrypt(key, nonce, record_buf, 5, ct_ptr, ct_len, tag_ptr, inner_pt)
 
     crypto_zero(nonce, 12)

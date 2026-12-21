@@ -80,7 +80,40 @@ act main() -> i32 {
     ok = ok and assert_true(!hs_fail.entropy_ok, "handshake init fails closed on entropy error")
     ok = ok and assert_true(!tls13_client_handshake(hs_fail), "handshake refuses to run without entropy")
 
+    // 6. Track 11: Non-canonical DER leading-zero length, invalid calendar dates, & record overflow guards
+    let bad_lead0: @u8 = heap_alloc(5) as @u8
+    bad_lead0[0] = 0x04 as u8; bad_lead0[1] = 0x82 as u8; bad_lead0[2] = 0x00 as u8; bad_lead0[3] = 0x80 as u8; bad_lead0[4] = 0x41 as u8
+    let tlv_lead0 = der_read_tlv(bad_lead0, 0, 5)
+    ok = ok and assert_true(!tlv_lead0.ok, "reject non-canonical DER multi-octet leading zero")
+    let tlv_oob = der_read_tlv(bad_lead0, 10, 5)
+    ok = ok and assert_true(!tlv_oob.ok, "reject off > end without overflow")
+    heap_free(bad_lead0 as @void)
+
+    let bad_feb29 = "20250229000000Z"
+    let bad_feb29_tlv = DerTlv { tag: 0x18 as u8, val_off: 0, val_len: 15, next_off: 15, ok: true }
+    ok = ok and assert_true(x509_der_parse_time(bad_feb29 as @u8, bad_feb29_tlv) < 0, "reject non-leap Feb 29")
+
+    let bad_apr31 = "20260431000000Z"
+    let bad_apr31_tlv = DerTlv { tag: 0x18 as u8, val_off: 0, val_len: 15, next_off: 15, ok: true }
+    ok = ok and assert_true(x509_der_parse_time(bad_apr31 as @u8, bad_apr31_tlv) < 0, "reject Apr 31")
+
+    let ok_leap = "20240229000000Z"
+    let ok_leap_tlv = DerTlv { tag: 0x18 as u8, val_off: 0, val_len: 15, next_off: 15, ok: true }
+    ok = ok and assert_true(x509_der_parse_time(ok_leap as @u8, ok_leap_tlv) > 0, "accept leap year Feb 29")
+
+    mut key_buf: [32]u8
+    mut iv_buf: [12]u8
+    mut rec_buf: [64]u8
+    mut out_rec_len: usize = 0
+    ok = ok and assert_true(!tls13_encrypt_record(@key_buf[0], @iv_buf[0], 0 as u64, TLS_RECORD_APPLICATION_DATA, null, 8, @rec_buf[0], @out_rec_len), "reject null plaintext with non-zero len")
+    ok = ok and assert_true(!tls13_encrypt_record(@key_buf[0], @iv_buf[0], 0 as u64, TLS_RECORD_APPLICATION_DATA, @rec_buf[0], TLS_MAX_RECORD_CIPHERTEXT, @rec_buf[0], @out_rec_len), "reject oversized plaintext len")
+
+    mut out_pt: [64]u8
+    mut out_pt_len: usize = 0
+    mut out_ct: u8 = 0 as u8
+    ok = ok and assert_true(!tls13_decrypt_record(@key_buf[0], @iv_buf[0], 0 as u64, @rec_buf[0], 10, @out_pt[0], @out_pt_len, @out_ct), "reject short TLS record")
+
     if !ok { return 1 }
-    println_str("[PASS] Phase 89 TLS/X.509 security regression tests passed")
+    println_str("[PASS] Phase 89 + Track 11 TLS/X.509 security regression tests passed")
     return 0
 }
