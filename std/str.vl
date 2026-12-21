@@ -4,4 +4,4 @@ use "str/utf8.vl"
 use "str/search.vl"
 use "str/builder.vl"
 use "str/manip.vl"
-
+use "str/ergonomics.vl"

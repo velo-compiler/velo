@@ -73,7 +73,14 @@ def test_std_str_manip():
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "PASS: std.str.manip all assertions succeeded" in res.stdout
 
-
-
-
-
+def test_std_str_t44_ergonomics():
+    test_vl = REPO_ROOT / "std" / "tests" / "str" / "ergonomics_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env()
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "PASS: std.str T4.4 ergonomics all assertions succeeded" in res.stdout

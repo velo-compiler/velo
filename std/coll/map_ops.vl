@@ -283,3 +283,49 @@ view act map_take_u64_u64(m: @RawMap, key: u64, out_val: @u64) -> bool {
     return map_take(m, pk as @u8, p_out as @u8)
 }
 
+// ============================================================================
+// Track 4 / T4.3: Ergonomic Map Helpers (contains_key, get_or_insert)
+// ============================================================================
+
+// Returns true if `key` is present in `m`.
+view act map_contains_key(m: @RawMap, key: @u8) -> bool {
+    return map_get(m, key) != null
+}
+
+// Looks up `key` in `m`; if absent, inserts `default_val` and returns a pointer to the stored slot.
+view act map_get_or_insert(m: @RawMap, key: @u8, default_val: @u8) -> @u8 {
+    if m == null or key == null { return null }
+    let existing = map_get(m, key)
+    if existing != null { return existing }
+    if default_val == null { return null }
+    if !map_put(m, key, default_val) { return null }
+    return map_get(m, key)
+}
+
+view act map_contains_key_str(m: @RawMap, key: string) -> bool {
+    mut k = key
+    let pk: @string = @k
+    return map_contains_key(m, pk as @u8)
+}
+
+view act map_contains_key_i64(m: @RawMap, key: i64) -> bool {
+    mut k = key
+    let pk: @i64 = @k
+    return map_contains_key(m, pk as @u8)
+}
+
+view act map_get_or_insert_str_i64(m: @RawMap, key: string, default_val: i64) -> @i64 {
+    mut k = key
+    let pk: @string = @k
+    mut v = default_val
+    let pv: @i64 = @v
+    return map_get_or_insert(m, pk as @u8, pv as @u8) as @i64
+}
+
+view act map_get_or_insert_i64_i64(m: @RawMap, key: i64, default_val: i64) -> @i64 {
+    mut k = key
+    let pk: @i64 = @k
+    mut v = default_val
+    let pv: @i64 = @v
+    return map_get_or_insert(m, pk as @u8, pv as @u8) as @i64
+}

@@ -62,6 +62,18 @@ def test_std_path_fs_module_imports():
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "PASS: use std.path and use std.fs native imports verified" in res.stdout
 
+def test_std_fs_t41_helpers(tmp_path):
+    test_vl = REPO_ROOT / "std" / "tests" / "fs" / "helpers_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env()
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "PASS: std.fs T4.1 helpers all assertions succeeded" in res.stdout
+
 
 FS_OPS_TEST = REPO_ROOT / "std" / "tests" / "fs" / "ops_test.vl"
 

@@ -2519,6 +2519,59 @@ static inline bool velo_fs_fseek(FILE* f, i64 offset) {
     return fseek(f, (long)offset, SEEK_SET) == 0;
 }
 
+// ============================================================================
+// Track 4 / T4.2: Portable OS runtime helpers (CPU count & shutdown signals)
+// ============================================================================
+#include <signal.h>
+
+static inline size_t velo_os_cpu_count(void) {
+#if defined(_WIN32)
+    SYSTEM_INFO si;
+    GetSystemInfo(&si);
+    return si.dwNumberOfProcessors > 0 ? (size_t)si.dwNumberOfProcessors : (size_t)1;
+#else
+    long n = sysconf(_SC_NPROCESSORS_ONLN);
+    return n > 0 ? (size_t)n : (size_t)1;
+#endif
+}
+
+static void (*g_velo_shutdown_handler)(int32_t) = NULL;
+
+#if defined(_WIN32)
+static BOOL WINAPI velo_win32_ctrl_handler(DWORD ctrl_type) {
+    if (ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT ||
+        ctrl_type == CTRL_CLOSE_EVENT || ctrl_type == CTRL_SHUTDOWN_EVENT) {
+        if (g_velo_shutdown_handler) {
+            g_velo_shutdown_handler((int32_t)ctrl_type);
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+#else
+static void velo_posix_sig_handler(int sig) {
+    if (g_velo_shutdown_handler) {
+        g_velo_shutdown_handler((int32_t)sig);
+    }
+}
+#endif
+
+static inline bool velo_os_on_shutdown(void (*handler)(int32_t)) {
+    g_velo_shutdown_handler = handler;
+#if defined(_WIN32)
+    return SetConsoleCtrlHandler(velo_win32_ctrl_handler, handler != NULL ? TRUE : FALSE) != 0;
+#else
+    if (handler != NULL) {
+        signal(SIGINT, velo_posix_sig_handler);
+        signal(SIGTERM, velo_posix_sig_handler);
+    } else {
+        signal(SIGINT, SIG_DFL);
+        signal(SIGTERM, SIG_DFL);
+    }
+    return true;
+#endif
+}
+
 
 // ============================================================================
 // 5.1 String Processing Library (sys.str)

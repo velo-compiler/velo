@@ -1,0 +1,42 @@
+// T4.2: Tests for os_cpu_count, os_args_count, os_arg, and os_on_shutdown.
+use "../../os.vl"
+use "../../mem/arena.vl"
+use "../../str/slice.vl"
+use "../../io/print.vl"
+
+mut g_shutdown_sig: i32 = 0
+
+act on_shutdown_cb(sig: i32) -> void {
+    g_shutdown_sig = sig
+}
+
+act test_os_runtime_helpers() -> bool {
+    // 1. CPU count must be >= 1
+    let cpus = os_cpu_count()
+    if cpus < 1 { return false }
+
+    // 2. Process arguments count and arg 0
+    let argc = os_args_count()
+    if argc < 1 { return false }
+
+    mut arena = arena_init(8192)
+    defer arena_free(@arena)
+    let arg0 = os_arg(@arena, 0)
+    if arg0 == null or str.len(arg0) == 0 { return false }
+    if os_arg(@arena, argc + 5) != null { return false }
+
+    // 3. Shutdown signal handler registration & cleanup
+    if !os_on_shutdown(on_shutdown_cb) { return false }
+    if !os_on_shutdown(null) { return false }
+
+    return true
+}
+
+act main() -> i32 {
+    if !test_os_runtime_helpers() {
+        println(slice_from_str("FAIL: std.os T4.2 runtime helpers failed"))
+        return 1
+    }
+    println(slice_from_str("PASS: std.os T4.2 runtime helpers succeeded"))
+    return 0
+}

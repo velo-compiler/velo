@@ -1,0 +1,18 @@
+// std.os.signal — Portable CPU topology and graceful shutdown signal hooks.
+// Hooks SIGINT/SIGTERM on POSIX and SetConsoleCtrlHandler on Windows via runtime helpers.
+
+view extern act velo_os_cpu_count() -> usize
+view extern act velo_os_on_shutdown(handler: act(i32) -> void) -> bool
+
+// Returns the number of online logical CPU cores (>= 1).
+view act os_cpu_count() -> usize {
+    let n = velo_os_cpu_count()
+    if n == 0 { return 1 }
+    return n
+}
+
+// Registers a graceful shutdown signal handler for SIGINT/SIGTERM (POSIX) or Ctrl-C/Close (Windows).
+// Pass null to unregister / restore default signal handling.
+view act os_on_shutdown(handler: act(i32) -> void) -> bool {
+    return velo_os_on_shutdown(handler)
+}

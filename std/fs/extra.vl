@@ -1,0 +1,147 @@
+// std.fs.extra — High-level recursive filesystem helpers, atomic writes, and temp directory lookup.
+use "../mem/arena.vl"
+use "../mem/heap.vl"
+use "../mem/ops.vl"
+use "../str/slice.vl"
+use "../os/env.vl"
+use "stat.vl"
+use "ops.vl"
+use "dir.vl"
+
+// Creates a directory and all missing parent directories (alias for fs_create_dir_all).
+view act fs_mkdir_all(path: string) -> bool {
+    return fs_create_dir_all(path)
+}
+
+// Recursively removes a file or directory tree. Returns true if removed or already absent.
+view act fs_remove_all(path: string) -> bool {
+    if path == null { return false }
+    if !fs_exists(path) { return true }
+    if !fs_is_dir(path) {
+        return fs_remove_file_str(path)
+    }
+
+    mut dir_it = fs_dir_open(path)
+    if dir_it.h_find == DIR_INVALID_HANDLE {
+        return fs_remove_dir_str(path)
+    }
+
+    mut ok = true
+    if dir_it.has_current {
+        loop {
+            let e = fs_dir_entry(@dir_it)
+            if e != null and e.name != null {
+                let child = dir_join_entry(path, e.name)
+                if child != null {
+                    if e.is_dir {
+                        if !fs_remove_all(child) { ok = false }
+                    } else {
+                        if !fs_remove_file_str(child) { ok = false }
+                    }
+                    heap_free_str(child)
+                } else {
+                    ok = false
+                }
+            }
+            if !fs_dir_next(@dir_it) { break }
+        }
+    }
+    fs_dir_close(@dir_it)
+
+    if !fs_remove_dir_str(path) {
+        return false
+    }
+    return ok
+}
+
+// Recursively walks a directory tree depth-first, invoking `cb(full_path, entry)` for each entry.
+// Returning false from `cb` stops traversal early. Returns true if the root was opened cleanly.
+view act fs_walk_dir(path: string, cb: act(string, @DirEntry) -> bool) -> bool {
+    if path == null or cb == null { return false }
+    if !fs_is_dir(path) { return false }
+
+    mut dir_it = fs_dir_open(path)
+    if dir_it.h_find == DIR_INVALID_HANDLE { return false }
+
+    mut keep_going = true
+    if dir_it.has_current {
+        loop {
+            let e = fs_dir_entry(@dir_it)
+            if e != null and e.name != null {
+                let child = dir_join_entry(path, e.name)
+                if child != null {
+                    if !cb(child, e) {
+                        heap_free_str(child)
+                        keep_going = false
+                        break
+                    }
+                    if e.is_dir {
+                        if !fs_walk_dir(child, cb) {
+                            heap_free_str(child)
+                            keep_going = false
+                            break
+                        }
+                    }
+                    heap_free_str(child)
+                }
+            }
+            if !fs_dir_next(@dir_it) { break }
+        }
+    }
+    fs_dir_close(@dir_it)
+    return keep_going
+}
+
+// Atomically writes raw bytes to `path` by writing a sibling temp file and renaming it into place.
+view act fs_write_atomic(path: string, data: @u8, len: usize) -> bool {
+    if path == null { return false }
+    let plen = raw_str_len(path as @u8)
+    if plen == 0 { return false }
+    let suffix = ".velo.tmp"
+    let slen = raw_str_len(suffix as @u8)
+    let tmp_buf = heap_alloc(plen + slen + 1)
+    if tmp_buf == null { return false }
+    copy(tmp_buf, path as @u8, plen)
+    copy(tmp_buf + plen, suffix as @u8, slen)
+    tmp_buf[plen + slen] = 0 as u8
+    let tmp_path = tmp_buf as string
+
+    if !fs_write_bytes(tmp_path, data, len) {
+        fs_remove_file_str(tmp_path)
+        heap_free(tmp_buf)
+        return false
+    }
+    let renamed = fs_rename_str(tmp_path, path)
+    if !renamed {
+        fs_remove_file_str(tmp_path)
+    }
+    heap_free(tmp_buf)
+    return renamed
+}
+
+// Atomically writes a Velo string to `path` via temp sibling + rename.
+view act fs_write_atomic_str(path: string, content: string) -> bool {
+    if content == null {
+        return fs_write_atomic(path, null, 0)
+    }
+    let len = raw_str_len(content as @u8)
+    return fs_write_atomic(path, content as @u8, len)
+}
+
+// Returns the OS temporary directory path allocated in `arena`.
+view act fs_temp_dir(arena: @Arena) -> string {
+    if arena == null { return null }
+    let d1 = os_get_env(arena, "TMPDIR")
+    if d1 != null and raw_str_len(d1 as @u8) > 0 { return d1 }
+    let d2 = os_get_env(arena, "TEMP")
+    if d2 != null and raw_str_len(d2 as @u8) > 0 { return d2 }
+    let d3 = os_get_env(arena, "TMP")
+    if d3 != null and raw_str_len(d3 as @u8) > 0 { return d3 }
+    let fallback = "/tmp"
+    let flen = raw_str_len(fallback as @u8)
+    let buf = arena_alloc(arena, flen + 1, 1)
+    if buf == null { return null }
+    copy(buf, fallback as @u8, flen)
+    buf[flen] = 0 as u8
+    return buf as string
+}

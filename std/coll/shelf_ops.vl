@@ -187,3 +187,103 @@ view act shelf_insert_i64(s: @RawShelf, index: usize, val: i64) -> bool {
     return shelf_insert_at(s, index, pv as @u8)
 }
 
+// ============================================================================
+// Track 4 / T4.3: Ergonomic Shelf Helpers (retain, dedup, binary_search)
+// ============================================================================
+
+// Retains only elements for which `pred(elem_ptr)` returns true, preserving order in-place.
+// Returns the new length of the shelf.
+view act shelf_retain(s: @RawShelf, pred: act(@u8) -> bool) -> usize {
+    if s == null or s.data == null or pred == null or s.len == 0 {
+        if s == null { return 0 }
+        return s.len
+    }
+    mut write_idx: usize = 0
+    mut read_idx: usize = 0
+    loop read_idx < s.len {
+        let p_read = (s.data as usize + read_idx * s.elem_size) as @u8
+        if pred(p_read) {
+            if write_idx != read_idx {
+                let p_write = (s.data as usize + write_idx * s.elem_size) as @u8
+                copy(p_write, p_read, s.elem_size)
+            }
+            write_idx += 1
+        }
+        read_idx += 1
+    }
+    s.len = write_idx
+    return write_idx
+}
+
+// Removes consecutive duplicate elements in-place using equality predicate `eq_fn`.
+// Returns the new length of the shelf.
+view act shelf_dedup(s: @RawShelf, eq_fn: act(@u8, @u8) -> bool) -> usize {
+    if s == null or s.data == null or eq_fn == null or s.len <= 1 {
+        if s == null { return 0 }
+        return s.len
+    }
+    mut write_idx: usize = 1
+    mut read_idx: usize = 1
+    loop read_idx < s.len {
+        let p_prev = (s.data as usize + (write_idx - 1) * s.elem_size) as @u8
+        let p_cur = (s.data as usize + read_idx * s.elem_size) as @u8
+        if !eq_fn(p_prev, p_cur) {
+            if write_idx != read_idx {
+                let p_write = (s.data as usize + write_idx * s.elem_size) as @u8
+                copy(p_write, p_cur, s.elem_size)
+            }
+            write_idx += 1
+        }
+        read_idx += 1
+    }
+    s.len = write_idx
+    return write_idx
+}
+
+// Binary-searches a sorted shelf for `key` using `cmp(elem, key) -> i32`.
+// Returns the matching element index (>= 0) or -1 if not found.
+view act shelf_binary_search(s: @RawShelf, key: @u8, cmp: act(@u8, @u8) -> i32) -> isize {
+    if s == null or s.data == null or key == null or cmp == null or s.len == 0 {
+        return -1 as isize
+    }
+    mut lo: usize = 0
+    mut hi: usize = s.len
+    loop lo < hi {
+        let mid = lo + (hi - lo) / 2
+        let p_mid = (s.data as usize + mid * s.elem_size) as @u8
+        let c = cmp(p_mid, key)
+        if c == 0 {
+            return mid as isize
+        }
+        if c < 0 {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    return -1 as isize
+}
+
+view act shelf_eq_i64(a: @u8, b: @u8) -> bool {
+    let pa = a as @i64
+    let pb = b as @i64
+    return pa[0] == pb[0]
+}
+
+view act shelf_cmp_i64_bs(a: @u8, b: @u8) -> i32 {
+    let pa = a as @i64
+    let pb = b as @i64
+    if pa[0] < pb[0] { return -1 }
+    if pa[0] > pb[0] { return 1 }
+    return 0
+}
+
+view act shelf_dedup_i64(s: @RawShelf) -> usize {
+    return shelf_dedup(s, shelf_eq_i64)
+}
+
+view act shelf_binary_search_i64(s: @RawShelf, val: i64) -> isize {
+    mut v = val
+    let pv: @i64 = @v
+    return shelf_binary_search(s, pv as @u8, shelf_cmp_i64_bs)
+}

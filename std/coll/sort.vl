@@ -208,15 +208,25 @@ view act shelf_sort(s: @RawShelf, cmp: act(@u8, @u8) -> i32) {
     shelf_introsort(s, cmp)
 }
 
+// Custom-comparator in-place sort alias on RawShelf.
+view act sort_by(s: @RawShelf, cmp: act(@u8, @u8) -> i32) {
+    shelf_introsort(s, cmp)
+}
+
 // In-place stable sort on RawShelf.
 view act shelf_sort_stable(s: @RawShelf, cmp: act(@u8, @u8) -> i32) -> bool {
+    return shelf_merge_sort(s, cmp)
+}
+
+// Custom-comparator stable in-place sort alias on RawShelf.
+view act sort_stable_by(s: @RawShelf, cmp: act(@u8, @u8) -> i32) -> bool {
     return shelf_merge_sort(s, cmp)
 }
 
 // Internal shelf copy helper.
 act shelf_clone_internal(s: @RawShelf) -> RawShelf {
     if s == null {
-        return RawShelf{ data: null, elem_size: 0, len: 0, cap: 0 }
+        return RawShelf { data: null, elem_size: 0, len: 0, cap: 0 }
     }
     mut out = shelf_create(s.elem_size, s.len)
     if s.len > 0 and s.data != null {

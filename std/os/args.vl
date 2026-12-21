@@ -144,6 +144,17 @@ view act os_args(arena: @Arena) -> Args {
     return os_tokenize_cmdline(arena, raw)
 }
 
+// Returns the number of command-line arguments passed to the current process.
+view act os_args_count() -> usize {
+    return os_count_cmdline_args(os_raw_cmdline())
+}
+
+// Retrieves the i-th command-line argument allocated in `arena`, or null if out of bounds.
+view act os_arg(arena: @Arena, index: usize) -> string {
+    let args = os_args(arena)
+    return args_get(@args, index)
+}
+
 // Returns the number of arguments in args.
 view act args_count(args: @Args) -> usize {
     if args == null { return 0 }

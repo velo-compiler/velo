@@ -1,0 +1,85 @@
+// T4.4: Tests for UTF-8 validation/counting, str_split, str_join, str_replace_all, str_trim_prefix/suffix, StrBuilder.
+use "../../str.vl"
+use "../../mem/arena.vl"
+use "../../io/print.vl"
+
+act test_utf8_multibyte() -> bool {
+    // ASCII
+    if !utf8_str_is_valid("hello") { return false }
+    if utf8_str_char_count("hello") != 5 { return false }
+
+    // Devanagari ("नमस्ते" = 6 Unicode codepoints, 18 UTF-8 bytes)
+    let dev = "नमस्ते"
+    if !utf8_str_is_valid(dev) { return false }
+    if utf8_str_char_count(dev) != 6 { return false }
+
+    // Emoji ("😀🚀" = 2 Unicode codepoints, 8 UTF-8 bytes)
+    let emo = "😀🚀"
+    if !utf8_str_is_valid(emo) { return false }
+    if utf8_str_char_count(emo) != 2 { return false }
+
+    // Invalid UTF-8 byte sequence (lone continuation byte 0x80)
+    mut bad: [2]u8 = [0x80 as u8, 0x41 as u8]
+    if utf8_is_valid(@bad[0], 2) { return false }
+
+    return true
+}
+
+act test_trim_split_join_replace() -> bool {
+    mut arena = arena_init(16384)
+    defer arena_free(@arena)
+
+    // trim_prefix & trim_suffix
+    let p = str_trim_prefix(slice_from_str("velo_core_v1"), slice_from_str("velo_"))
+    if !slice_eq_str(p, "core_v1") { return false }
+    let s = str_trim_suffix(p, slice_from_str("_v1"))
+    if !slice_eq_str(s, "core") { return false }
+    // Non-matching prefix/suffix leaves slice unchanged
+    if !slice_eq_str(str_trim_prefix(s, slice_from_str("nope")), "core") { return false }
+    if !slice_eq_str(str_trim_suffix(s, slice_from_str("nope")), "core") { return false }
+
+    // str_split + str_join
+    mut count: usize = 0
+    let parts = str_split(@arena, slice_from_str("a::b::c"), slice_from_str("::"), @count)
+    if parts == null or count != 3 { return false }
+    if !slice_eq_str(parts[0], "a") or !slice_eq_str(parts[1], "b") or !slice_eq_str(parts[2], "c") {
+        return false
+    }
+    let joined = str_join(@arena, parts, count, slice_from_str("-"))
+    if !slice_eq_str(joined, "a-b-c") { return false }
+
+    // Empty delimiter returns single whole slice cleanly
+    mut empty_c: usize = 0
+    let single = str_split(@arena, slice_from_str("hello"), slice_from_str(""), @empty_c)
+    if single == null or empty_c != 1 or !slice_eq_str(single[0], "hello") { return false }
+
+    // str_replace_all (repeated replacements, empty from, UTF-8)
+    let r1 = str_replace_all(@arena, slice_from_str("foo bar foo foo"), slice_from_str("foo"), slice_from_str("baz"))
+    if !slice_eq_str(r1, "baz bar baz baz") { return false }
+    let r2 = str_replace_all(@arena, slice_from_str("keep"), slice_from_str(""), slice_from_str("x"))
+    if !slice_eq_str(r2, "keep") { return false }
+    let r3 = str_replace_all(@arena, slice_from_str("hi 😀 world 😀"), slice_from_str("😀"), slice_from_str("🚀"))
+    if !slice_eq_str(r3, "hi 🚀 world 🚀") { return false }
+
+    // Arena-backed StrBuilder
+    mut sb = sb_init(@arena, 32)
+    sb_append_string(@sb, "velo-")
+    sb_append_i64(@sb, 4)
+    sb_append_rune(@sb, 0x1F680 as u32)
+    if !slice_eq_str(sb_to_slice(@sb), "velo-4🚀") { return false }
+
+    return true
+}
+
+act main() -> i32 {
+    if !test_utf8_multibyte() {
+        println(slice_from_str("FAIL: utf8 multibyte test failed"))
+        return 1
+    }
+    if !test_trim_split_join_replace() {
+        println(slice_from_str("FAIL: trim/split/join/replace test failed"))
+        return 1
+    }
+    println(slice_from_str("PASS: std.str T4.4 ergonomics all assertions succeeded"))
+    return 0
+}

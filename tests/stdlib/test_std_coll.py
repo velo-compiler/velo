@@ -306,8 +306,14 @@ def test_std_module_imports():
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "PASS: native use std.* imports succeeded" in res.stdout
 
-
-
-
-
-
+def test_std_coll_t43_ergonomics():
+    test_vl = REPO_ROOT / "std" / "tests" / "coll" / "ergonomics_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env()
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "PASS: std.coll T4.3 ergonomics all assertions succeeded" in res.stdout

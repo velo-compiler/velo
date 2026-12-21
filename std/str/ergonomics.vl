@@ -1,0 +1,119 @@
+// std.str.ergonomics — High-level arena-backed string splitting, joining, replacement, and prefix/suffix trimming.
+use "../mem/arena.vl"
+use "../mem/ops.vl"
+use "slice.vl"
+use "search.vl"
+use "builder.vl"
+
+// Strips `prefix` from the start of `s` if present, returning a zero-copy sub-slice.
+view act str_trim_prefix(s: StrSlice, prefix: StrSlice) -> StrSlice {
+    if prefix.len == 0 or s.len < prefix.len { return s }
+    if str_starts_with(s, prefix) {
+        return slice_sub_from(s, prefix.len)
+    }
+    return s
+}
+
+// Strips `suffix` from the end of `s` if present, returning a zero-copy sub-slice.
+view act str_trim_suffix(s: StrSlice, suffix: StrSlice) -> StrSlice {
+    if suffix.len == 0 or s.len < suffix.len { return s }
+    if str_ends_with(s, suffix) {
+        return slice_sub(s, 0, s.len - suffix.len)
+    }
+    return s
+}
+
+// Splits `s` by `delim` into an arena-allocated array of StrSlice tokens.
+// Writes token count to `out_count`. When `delim` is empty, returns a single slice containing `s`.
+view act str_split(arena: @Arena, s: StrSlice, delim: StrSlice, out_count: @usize) -> @StrSlice {
+    if out_count != null { out_count[0] = 0 }
+    if arena == null { return null }
+
+    if delim.len == 0 {
+        let one = arena_alloc(arena, 16, 8) as @StrSlice
+        if one == null { return null }
+        one[0] = s
+        if out_count != null { out_count[0] = 1 }
+        return one
+    }
+
+    // Pass 1: count occurrences
+    mut count: usize = 1
+    mut pos: usize = 0
+    loop pos <= s.len {
+        let rem = slice_sub_from(s, pos)
+        let idx = str_index_of(rem, delim)
+        if idx < 0 as isize { break }
+        count += 1
+        pos = pos + (idx as usize) + delim.len
+    }
+
+    let arr = arena_alloc(arena, count * 16, 8) as @StrSlice
+    if arr == null { return null }
+
+    // Pass 2: populate slices
+    mut cur: usize = 0
+    mut out_i: usize = 0
+    loop out_i < count {
+        let rem = slice_sub_from(s, cur)
+        let idx = str_index_of(rem, delim)
+        if idx < 0 as isize or out_i + 1 == count {
+            arr[out_i] = rem
+            out_i += 1
+            break
+        }
+        let end_pos = cur + (idx as usize)
+        arr[out_i] = slice_sub(s, cur, end_pos)
+        cur = end_pos + delim.len
+        out_i += 1
+    }
+
+    if out_count != null { out_count[0] = out_i }
+    return arr
+}
+
+// Joins `count` StrSlice parts with `sep` into a null-terminated arena-backed StrSlice.
+view act str_join(arena: @Arena, parts: @StrSlice, count: usize, sep: StrSlice) -> StrSlice {
+    if arena == null or parts == null or count == 0 {
+        return slice_from_raw(null, 0)
+    }
+    mut sb = sb_init(arena, 64)
+    mut i: usize = 0
+    loop i < count {
+        if i > 0 and sep.len > 0 {
+            sb_append_slice(@sb, sep)
+        }
+        sb_append_slice(@sb, parts[i])
+        i += 1
+    }
+    let _cstr = sb_to_cstr(@sb)
+    return sb_to_slice(@sb)
+}
+
+// Replaces all non-overlapping occurrences of `from` in `s` with `to`, allocating the result in `arena`.
+// When `from` is empty, returns `s` unchanged.
+view act str_replace_all(arena: @Arena, s: StrSlice, from: StrSlice, to: StrSlice) -> StrSlice {
+    if arena == null or s.len == 0 or from.len == 0 {
+        return s
+    }
+    mut sb = sb_init(arena, s.len + 16)
+    mut pos: usize = 0
+    loop pos <= s.len {
+        let rem = slice_sub_from(s, pos)
+        let idx = str_index_of(rem, from)
+        if idx < 0 as isize {
+            sb_append_slice(@sb, rem)
+            break
+        }
+        let match_start = pos + (idx as usize)
+        if match_start > pos {
+            sb_append_slice(@sb, slice_sub(s, pos, match_start))
+        }
+        if to.len > 0 {
+            sb_append_slice(@sb, to)
+        }
+        pos = match_start + from.len
+    }
+    let _cstr = sb_to_cstr(@sb)
+    return sb_to_slice(@sb)
+}

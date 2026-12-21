@@ -1,0 +1,93 @@
+// T4.3: Tests for shelf_retain, shelf_dedup, shelf_binary_search, sort_by, map_contains_key, map_get_or_insert.
+use "../../coll.vl"
+use "../../str/slice.vl"
+use "../../io/print.vl"
+
+act is_even_i64(p: @u8) -> bool {
+    let v = (p as @i64)[0]
+    return (v % 2) == 0
+}
+
+act test_shelf_ergonomics() -> bool {
+    // Empty & single-element edge cases
+    mut empty = shelf_create(8, 4)
+    defer shelf_free(@empty)
+    if shelf_retain(@empty, is_even_i64) != 0 { return false }
+    if shelf_dedup_i64(@empty) != 0 { return false }
+    if shelf_binary_search_i64(@empty, 42) != (-1 as isize) { return false }
+
+    shelf_push_i64(@empty, 7)
+    if shelf_dedup_i64(@empty) != 1 { return false }
+    if shelf_binary_search_i64(@empty, 7) != (0 as isize) { return false }
+
+    // Duplicates, retain, sort_by, dedup, binary_search
+    mut s = shelf_create(8, 16)
+    defer shelf_free(@s)
+    shelf_push_i64(@s, 10)
+    shelf_push_i64(@s, 3)
+    shelf_push_i64(@s, 4)
+    shelf_push_i64(@s, 4)
+    shelf_push_i64(@s, 8)
+    shelf_push_i64(@s, 5)
+    shelf_push_i64(@s, 10)
+    shelf_push_i64(@s, 2)
+
+    // Retain evens -> [10, 4, 4, 8, 10, 2]
+    if shelf_retain(@s, is_even_i64) != 6 { return false }
+    sort_by(@s, cmp_i64)
+    // Sorted -> [2, 4, 4, 8, 10, 10] -> dedup -> [2, 4, 8, 10]
+    if shelf_dedup_i64(@s) != 4 { return false }
+    if shelf_get_i64(@s, 0) != 2 or shelf_get_i64(@s, 3) != 10 { return false }
+    if shelf_binary_search_i64(@s, 8) != (2 as isize) { return false }
+    if shelf_binary_search_i64(@s, 6) != (-1 as isize) { return false }
+
+    // Large collection (10,000+ elements)
+    mut big = shelf_create(8, 10240)
+    defer shelf_free(@big)
+    mut i: i64 = 10000
+    loop i > 0 {
+        shelf_push_i64(@big, i)
+        shelf_push_i64(@big, i)
+        i -= 1
+    }
+    sort_by(@big, cmp_i64)
+    if shelf_dedup_i64(@big) != 10000 { return false }
+    if shelf_binary_search_i64(@big, 1) != (0 as isize) { return false }
+    if shelf_binary_search_i64(@big, 5432) != (5431 as isize) { return false }
+    if shelf_binary_search_i64(@big, 10000) != (9999 as isize) { return false }
+    if shelf_binary_search_i64(@big, 99999) != (-1 as isize) { return false }
+
+    return true
+}
+
+act test_map_ergonomics() -> bool {
+    mut m = map_create(8, 8, true, 8)
+    defer map_free(@m)
+
+    if map_contains_key_str(@m, "alpha") { return false }
+    let p1 = map_get_or_insert_str_i64(@m, "alpha", 100)
+    if p1 == null or p1[0] != 100 { return false }
+    if !map_contains_key_str(@m, "alpha") { return false }
+
+    // Second call returns existing slot without overwriting
+    let p2 = map_get_or_insert_str_i64(@m, "alpha", 999)
+    if p2 == null or p2[0] != 100 { return false }
+    p2[0] = 250
+    let p3 = map_get_or_insert_str_i64(@m, "alpha", 0)
+    if p3 == null or p3[0] != 250 { return false }
+
+    return true
+}
+
+act main() -> i32 {
+    if !test_shelf_ergonomics() {
+        println(slice_from_str("FAIL: shelf ergonomics test failed"))
+        return 1
+    }
+    if !test_map_ergonomics() {
+        println(slice_from_str("FAIL: map ergonomics test failed"))
+        return 1
+    }
+    println(slice_from_str("PASS: std.coll T4.3 ergonomics all assertions succeeded"))
+    return 0
+}

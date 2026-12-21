@@ -3,6 +3,7 @@ use "../error.vl"
 use "../mem/ops.vl"
 use "stat.vl"
 use "ops.vl"
+use "extra.vl"
 
 view act fs_try_stat(path: string) -> FileStat or Error {
     if path == null or raw_str_len(path as @u8) == 0 {
@@ -97,6 +98,30 @@ view act fs_try_create_dir(path: string) -> void or Error {
     }
     if !fs_create_dir_all(path) {
         fail error_with_kind(ErrorKind.Io, 5, "failed to create directory: {path}")
+    }
+    return
+}
+
+view act fs_try_mkdir_all(path: string) -> void or Error {
+    return fs_try_create_dir(path)
+}
+
+view act fs_try_remove_all(path: string) -> void or Error {
+    if path == null or raw_str_len(path as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty filesystem path")
+    }
+    if !fs_remove_all(path) {
+        fail error_with_kind(ErrorKind.Io, 5, "failed to recursively remove path: {path}")
+    }
+    return
+}
+
+view act fs_try_write_atomic(path: string, content: string) -> void or Error {
+    if path == null or raw_str_len(path as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty file path")
+    }
+    if !fs_write_atomic_str(path, content) {
+        fail error_with_kind(ErrorKind.Io, 5, "failed to atomically write file: {path}")
     }
     return
 }

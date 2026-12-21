@@ -91,22 +91,22 @@ Guarantee that every parser in `std/` is memory-safe, stack-safe, and spec-compl
 
 Close the small daily friction points that show up immediately when writing real CLI tools, build scripts, and Linux/Windows services.
 
-- [ ] **T4.1 — Filesystem helpers in `std/fs`**
+- [x] **T4.1 — Filesystem helpers in `std/fs`**
   - **Files:** `std/fs/ops.vl`, `std/fs/dir.vl`, `std/fs/try_ops.vl`, `tests/stdlib/test_std_fs.py`
   - **Scope:** Add `fs_mkdir_all(path)` (recursive directory creation), `fs_remove_all(path)` (recursive delete), `fs_walk_dir(path, callback)`, `fs_write_atomic(path, data)` (write temp sibling + rename), and `fs_temp_dir(arena)`.
   - **Acceptance:** Nested create/walk/remove and atomic overwrite tests pass on both Windows and Linux.
 
-- [ ] **T4.2 — Process & OS runtime helpers in `std/os`**
+- [x] **T4.2 — Process & OS runtime helpers in `std/os`**
   - **Files:** `std/os/env_linux.vl`, `std/os/env_windows.vl`, `std/os/env_macos.vl`, `std/os/signal.vl` (new), `std/os.vl`, `tests/stdlib/test_std_os.py`
   - **Scope:** Add `os_cpu_count() -> usize`, `os_args_count()` / `os_arg(i)`, and graceful shutdown signal handling (`os_on_shutdown(handler)` hooking `SIGINT`/`SIGTERM` on POSIX and `SetConsoleCtrlHandler` on Windows).
   - **Acceptance:** `os_cpu_count() >= 1` and signal-handler registration tests pass on Linux and Windows.
 
-- [ ] **T4.3 — Ergonomic helpers & consistency in `std/coll`**
+- [x] **T4.3 — Ergonomic helpers & consistency in `std/coll`**
   - **Files:** `std/coll/shelf_ops.vl`, `std/coll/map_ops.vl`, `std/coll/sort.vl`, `tests/stdlib/test_std_coll.py`
   - **Scope:** Add `shelf_retain`, `shelf_dedup`, `shelf_binary_search`, `map_get_or_insert`, `map_contains_key`, and custom-comparator `sort_by` across `Shelf`. Audit naming consistency across `Shelf`, `Map`, `Set`, `Deque`, `Heap`, and `Ring`.
   - **Acceptance:** Unit tests cover empty, single-element, duplicate, and large-collection (10k+) cases.
 
-- [ ] **T4.4 — String & UTF-8 ergonomics in `std/str` and `std/text`**
+- [x] **T4.4 — String & UTF-8 ergonomics in `std/str` and `std/text`**
   - **Files:** `std/str/`, `std/text/`, `tests/stdlib/test_std_str.py`
   - **Scope:** Add/verify UTF-8 codepoint decoding & validation (`utf8_is_valid`, `utf8_char_count`), `str_split`, `str_join`, `str_replace_all`, `str_trim_prefix` / `str_trim_suffix`, and an arena/zone-compatible `StringBuilder`.
   - **Acceptance:** Multi-byte UTF-8 (ASCII, Devanagari, emoji), empty delimiters, and repeated replacements pass cleanly.

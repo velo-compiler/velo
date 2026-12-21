@@ -105,3 +105,15 @@ def test_std_os_module_import():
     )
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
     assert "PASS: native use std.os import succeeded" in res.stdout
+
+def test_std_os_t42_runtime_helpers():
+    test_vl = REPO_ROOT / "std" / "tests" / "os" / "runtime_helpers_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env()
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "PASS: std.os T4.2 runtime helpers succeeded" in res.stdout

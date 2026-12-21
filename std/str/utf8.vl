@@ -254,3 +254,20 @@ view act utf8_slice_is_valid(s: StrSlice) -> bool {
 view act utf8_slice_rune_count(s: StrSlice) -> usize {
     return utf8_rune_count(s.ptr, s.len)
 }
+
+// Alias for utf8_rune_count: returns the number of Unicode code points in bytes[0..len].
+view act utf8_char_count(bytes: @u8, len: usize) -> usize {
+    return utf8_rune_count(bytes, len)
+}
+
+// Validates whether a null-terminated string contains valid UTF-8.
+view act utf8_str_is_valid(s: string) -> bool {
+    let sl = slice_from_str(s)
+    return utf8_is_valid(sl.ptr, sl.len)
+}
+
+// Counts Unicode code points in a null-terminated UTF-8 string.
+view act utf8_str_char_count(s: string) -> usize {
+    let sl = slice_from_str(s)
+    return utf8_rune_count(sl.ptr, sl.len)
+}
