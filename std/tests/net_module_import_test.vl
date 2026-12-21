@@ -20,6 +20,16 @@ act main() -> i32 {
         return 3
     }
 
-    io.println_str("PASS: std.net umbrella import all tests passed")
+    // Track 17: IPv4/IPv6 & host-port hardening
+    if !is_numeric_ipv4("127.0.0.1") or !is_numeric_ipv4("255.255.255.0") { return 4 }
+    if is_numeric_ipv4("999.999.999.999") or is_numeric_ipv4("1..2.34") or is_numeric_ipv4(".1.2.34") or is_numeric_ipv4("1.2.34.") { return 5 }
+    if !is_numeric_ipv6("::1") or !is_numeric_ipv6("[2001:db8::1]") or is_numeric_ipv6("2001:::1") { return 6 }
+
+    mut hp_host: string = ""
+    mut hp_port: u16 = 0 as u16
+    if !net_parse_host_port("[::1]:8080", @hp_host, @hp_port) or hp_host != "::1" or hp_port != (8080 as u16) { return 7 }
+    if net_parse_host_port("[]:8080", @hp_host, @hp_port) { return 8 }
+
+    io.println_str("PASS: std.net umbrella + Track 17 hardening tests passed")
     return 0
 }

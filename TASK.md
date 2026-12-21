@@ -293,6 +293,34 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ---
 
+## Track 17: `std/net` Address Parsing & Formatting Hardening
+
+- [x] **T17.1 — Strict IPv4/IPv6 & host-port validation and OOM guards**
+  - **Files:** `std/net/addr.vl`
+  - **Scope:** Fix `is_numeric_ipv4` to validate 4 non-empty octets `<= 255`, add `null` checks on `heap_alloc` in `net_format_ipv4` and `net_format_ipv6`, and reject empty bracketed hosts (`"[]:80"`) in `net_parse_host_port`.
+  - **Acceptance:** Malformed IPv4 literals and empty bracketed host-ports are rejected cleanly without OOM null dereferences.
+
+- [x] **T17.2 — `std/net` address hardening regression tests**
+  - **Files:** `std/tests/net_module_import_test.vl`
+  - **Scope:** Add regression assertions for malformed IPv4 literals, valid/invalid IPv6 parsing, and empty bracketed host-ports.
+  - **Acceptance:** All address hardening checks pass `velo.exe check` and `velo.exe emit-c`.
+
+---
+
+## Track 18: `std/encoding` RFC 4648 Validation, Overflow & OOM Hardening
+
+- [ ] **T18.1 — Base64, Base32, and Hex RFC 4648 length/padding & OOM guards**
+  - **Files:** `std/encoding/base64.vl`, `std/encoding/base32.vl`, `std/encoding/hex.vl`
+  - **Scope:** Reject impossible RFC 4648 lengths and malformed padding in `base64_is_valid` and `base32_is_valid`, add `null` checks on `heap_alloc(1)` in `base64_decode`/`base32_decode`/`hex_decode`, and guard encoder output sizes against overflow.
+  - **Acceptance:** Invalid RFC 4648 lengths/padding are rejected and OOM/overflow paths fail cleanly.
+
+- [ ] **T18.2 — `std/encoding` hardening regression tests**
+  - **Files:** `std/tests/encoding_module_import_test.vl`
+  - **Scope:** Add regression assertions for impossible Base64/Base32 lengths, malformed padding, and hex decode boundaries.
+  - **Acceptance:** All encoding tests pass `velo.exe check` and `velo.exe emit-c`.
+
+---
+
 ## Suggested Execution Order
 
 1. **Track 1 (T1.1 → T1.4):** Unifies error handling across `std/` so every later track builds on clean `T or Error` APIs.
@@ -303,3 +331,4 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 6. **Track 6 → Track 10 (Hardening):** Hardens parser/lexer resilience, escape/defer/closure soundness, monomorphizer/control-flow checks, C99 runtime UB safety, and formatter/`std/` edge cases.
 7. **Track 11 → Track 13 (Deep Hardening):** Hardens TLS 1.3 & X.509 DER parsing, `std/async` reactor/TCP error paths, LSP transport framing, and C99 codegen edge cases.
 8. **Track 14 → Track 16 (Security & Protocol Hardening):** Hardens `std/crypto` HKDF/HMAC OOM & secret hygiene, `std/http` chunked/request smuggling defenses, and package manager archive/shell validation.
+9. **Track 17 → Track 18 (`std/net` & `std/encoding` Hardening):** Hardens IPv4/IPv6/host-port parsing and RFC 4648 Base64/Base32/Hex validation & OOM guards.
