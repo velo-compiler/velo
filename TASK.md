@@ -267,12 +267,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 15: `std/http` Chunked Codec & Request Smuggling Hardening
 
-- [ ] **T15.1 — HTTP/1.1 chunked codec RFC 9112 compliance & overflow hardening**
+- [x] **T15.1 — HTTP/1.1 chunked codec RFC 9112 compliance & overflow hardening**
   - **Files:** `std/http/chunked.vl`
   - **Scope:** Reject non-extension garbage after hex chunk-size digits, require the terminating CRLF after the final `0` chunk, and guard `http_encode_chunked_body` against size-calculation overflow.
   - **Acceptance:** Malformed chunk lines and truncated terminal chunks are rejected cleanly.
 
-- [ ] **T15.2 — HTTP/1.1 request smuggling & header-validation hardening**
+- [x] **T15.2 — HTTP/1.1 request smuggling & header-validation hardening**
   - **Files:** `std/http/request.vl`, `std/tests/http_module_import_test.vl`
   - **Scope:** Audit and harden request header parsing against smuggling vectors (conflicting `Content-Length` + `Transfer-Encoding`, duplicate `Content-Length`, malformed headers) with regression tests.
   - **Acceptance:** Ambiguous or smuggled HTTP/1.1 requests are rejected deterministically.

@@ -168,6 +168,7 @@ view act http_parse_request(raw: string) -> HttpRequest {
     cursor = line1_end + 1
 
     // 2. Parse Headers until blank line (\r\n\r\n or \n\n)
+    mut cl_count: i32 = 0
     loop cursor < total_len {
         mut line_end = total_len
         mut li = cursor
@@ -201,14 +202,29 @@ view act http_parse_request(raw: string) -> HttpRequest {
             ci += 1
         }
 
-        if has_colon {
-            let h_name = url_substr(raw, cursor, colon_idx - cursor)
-            mut val_pos: usize = 0
-            mut val_len: usize = 0
-            http_trim_bounds(raw, colon_idx + 1, le, @val_pos, @val_len)
-            let h_val = url_substr(raw, val_pos, val_len)
-            headers_set(@req.headers, h_name, h_val)
+        if !has_colon or colon_idx == cursor {
+            req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
         }
+        // RFC 9112 §5.1: reject whitespace inside header field-name (smuggling vector).
+        mut ni = cursor
+        loop ni < colon_idx {
+            if raw[ni] == ' ' as u8 or raw[ni] == '\t' as u8 {
+                req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
+            }
+            ni += 1
+        }
+        let h_name = url_substr(raw, cursor, colon_idx - cursor)
+        if http_header_name_eq(h_name, "Content-Length") {
+            cl_count += 1
+            if cl_count > 1 {
+                req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
+            }
+        }
+        mut val_pos: usize = 0
+        mut val_len: usize = 0
+        http_trim_bounds(raw, colon_idx + 1, le, @val_pos, @val_len)
+        let h_val = url_substr(raw, val_pos, val_len)
+        headers_set(@req.headers, h_name, h_val)
 
         cursor = line_end + 1
     }
@@ -223,27 +239,18 @@ view act http_parse_request(raw: string) -> HttpRequest {
     if str.len(te_header) > 0 {
         // RFC 9112 smuggling guard: reject requests carrying both Transfer-Encoding and Content-Length.
         if str.len(cl_header) > 0 or !http_is_chunked_te(te_header) {
-            req.method = "INVALID"
-            req.body = ""
-            req.content_length = 0
-            return req
+            req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
         }
         mut decoded: string = ""
         if !http_decode_chunked_body(req.body, @decoded) {
-            req.method = "INVALID"
-            req.body = ""
-            req.content_length = 0
-            return req
+            req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
         }
         req.body = decoded
         req.content_length = str.len(decoded)
     } else if str.len(cl_header) > 0 {
         mut parsed_cl: u64 = 0
         if !http_parse_u64_checked(cl_header, @parsed_cl) {
-            req.method = "INVALID"
-            req.body = ""
-            req.content_length = 0
-            return req
+            req.method = "INVALID"; req.body = ""; req.content_length = 0; return req
         }
         req.content_length = parsed_cl as usize
     } else {
@@ -330,10 +337,8 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
 
     mut vi: usize = 0
     loop vi < v_len { buf[pos] = v_str[vi]; pos += 1; vi += 1 }
-    buf[pos] = '\r' as u8; pos += 1
-    buf[pos] = '\n' as u8; pos += 1
+    buf[pos] = '\r' as u8; buf[pos + 1] = '\n' as u8; pos += 2
 
-    // Host header
     if add_host {
         let h_prefix = "Host: "
         mut hpi: usize = 0
@@ -341,43 +346,32 @@ view act http_format_request(req: @HttpRequest, host: string) -> string {
         let h_len = str.len(host)
         mut hki: usize = 0
         loop hki < h_len { buf[pos] = host[hki]; pos += 1; hki += 1 }
-        buf[pos] = '\r' as u8; pos += 1
-        buf[pos] = '\n' as u8; pos += 1
+        buf[pos] = '\r' as u8; buf[pos + 1] = '\n' as u8; pos += 2
     }
 
-    // User headers
     if req.headers.headers != null {
         mut hj: usize = 0
         loop hj < req.headers.count {
-            let hn = req.headers.headers[hj].name
-            let hv = req.headers.headers[hj].value
-            let hn_len = str.len(hn)
-            let hv_len = str.len(hv)
+            let hn = req.headers.headers[hj].name; let hv = req.headers.headers[hj].value
+            let hn_len = str.len(hn); let hv_len = str.len(hv)
             mut hni: usize = 0
             loop hni < hn_len { buf[pos] = hn[hni]; pos += 1; hni += 1 }
-            buf[pos] = ':' as u8; pos += 1
-            buf[pos] = ' ' as u8; pos += 1
+            buf[pos] = ':' as u8; buf[pos + 1] = ' ' as u8; pos += 2
             mut hvi: usize = 0
             loop hvi < hv_len { buf[pos] = hv[hvi]; pos += 1; hvi += 1 }
-            buf[pos] = '\r' as u8; pos += 1
-            buf[pos] = '\n' as u8; pos += 1
+            buf[pos] = '\r' as u8; buf[pos + 1] = '\n' as u8; pos += 2
             hj += 1
         }
     }
 
-    // Content-Length header if body is present and not explicitly set
     if add_cl {
         let cl_prefix = "Content-Length: "
         mut cli: usize = 0
         loop cli < 16 { buf[pos] = cl_prefix[cli]; pos += 1; cli += 1 }
         pos = http_write_u64_into(buf, pos, body_len as u64)
-        buf[pos] = '\r' as u8; pos += 1
-        buf[pos] = '\n' as u8; pos += 1
+        buf[pos] = '\r' as u8; buf[pos + 1] = '\n' as u8; pos += 2
     }
-
-    // Blank line separating headers and body
-    buf[pos] = '\r' as u8; pos += 1
-    buf[pos] = '\n' as u8; pos += 1
+    buf[pos] = '\r' as u8; buf[pos + 1] = '\n' as u8; pos += 2
 
     // Body
     if body_len > 0 {

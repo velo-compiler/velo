@@ -42,7 +42,35 @@ act main() -> i32 {
     }
     http_response_free(@resp)
 
-    io.println_str("PASS: std.http umbrella import all tests passed")
+    // 6. Track 15: Chunked codec & HTTP/1.1 request smuggling hardening
+    mut decoded: string = ""
+    if !http_decode_chunked_body("5\r\nhello\r\n0\r\n\r\n", @decoded) or decoded != "hello" {
+        io.println_str("FAIL: valid chunked decode")
+        return 6
+    }
+    if http_decode_chunked_body("5xyz\r\nhello\r\n0\r\n\r\n", @decoded) {
+        io.println_str("FAIL: accepted non-extension garbage after chunk size")
+        return 7
+    }
+    if http_decode_chunked_body("0\r\n", @decoded) {
+        io.println_str("FAIL: accepted truncated terminal 0-chunk")
+        return 8
+    }
+
+    mut r_dup_cl = http_parse_request("POST / HTTP/1.1\r\nHost: a\r\nContent-Length: 5\r\nContent-Length: 10\r\n\r\nhello")
+    if r_dup_cl.method != "INVALID" {
+        io.println_str("FAIL: accepted duplicate Content-Length")
+        return 9
+    }
+    http_request_free(@r_dup_cl)
+
+    mut r_ws_hdr = http_parse_request("GET / HTTP/1.1\r\nHost : a\r\n\r\n")
+    if r_ws_hdr.method != "INVALID" {
+        io.println_str("FAIL: accepted whitespace before header colon")
+        return 10
+    }
+    http_request_free(@r_ws_hdr)
+
+    io.println_str("PASS: std.http umbrella + Track 15 hardening tests passed")
     return 0
 }
-
