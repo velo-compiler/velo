@@ -1,4 +1,5 @@
 // std.uuid.parse - Robust RFC 4122 and RFC 9562 UUID text parser.
+use "../error.vl"
 use "defs.vl"
 use "../str.vl"
 
@@ -146,6 +147,18 @@ view act uuid_from_str(s: string) -> Uuid or string {
     mut u = uuid_nil()
     if !uuid_parse(s, @u) {
         fail "invalid uuid format"
+    }
+    return u
+}
+
+// Parses a UUID string into a Uuid struct, returning `Uuid or Error`.
+view act uuid_try_parse(s: string) -> Uuid or Error {
+    if s == null or str.len(s) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty UUID string")
+    }
+    mut u = uuid_nil()
+    if !uuid_parse(s, @u) {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid UUID format: {s}")
     }
     return u
 }

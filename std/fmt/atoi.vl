@@ -1,6 +1,7 @@
 // Pure Velo string-to-integer parsing library (zero C runtime dependencies).
 // Parses signed and unsigned integers in base 10, hexadecimal, binary, and octal with strict
 // overflow checking and whitespace tolerance.
+use "../error.vl"
 use "../str/slice.vl"
 use "../str/manip.vl"
 
@@ -296,4 +297,54 @@ view act parse_hex_uint(s: string) -> u64 or string {
         fail "invalid hexadecimal syntax"
     }
     return val
+}
+
+// Internal helper: returns true if trimmed `s` consists strictly of optional sign + decimal digits.
+act atoi_is_decimal_digits(s: StrSlice, allow_minus: bool) -> bool {
+    let trimmed = str_trim(s)
+    if trimmed.ptr == null or trimmed.len == 0 { return false }
+    mut i: usize = 0
+    let first = trimmed.ptr[0]
+    if first == '+' as u8 or (allow_minus and first == '-' as u8) {
+        i = 1
+    }
+    if i >= trimmed.len { return false }
+    loop i < trimmed.len {
+        let c = trimmed.ptr[i]
+        if c < '0' as u8 or c > '9' as u8 { return false }
+        i += 1
+    }
+    return true
+}
+
+// Parses a string into a signed 64-bit integer, returning `i64 or Error` (`Overflow` or `Parse`).
+view act parse_try_i64(s: string) -> i64 or Error {
+    if s == null or str.len(s) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty integer string")
+    }
+    let sl = slice_from_str(s)
+    mut val: i64 = 0
+    if parse_i64(sl, @val) {
+        return val
+    }
+    if atoi_is_decimal_digits(sl, true) {
+        fail error_with_kind(ErrorKind.Overflow, 34, "i64 integer overflow: {s}")
+    }
+    fail error_with_kind(ErrorKind.Parse, 22, "invalid i64 integer syntax: {s}")
+}
+
+// Parses a string into an unsigned 64-bit integer, returning `u64 or Error` (`Overflow` or `Parse`).
+view act parse_try_u64(s: string) -> u64 or Error {
+    if s == null or str.len(s) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty unsigned integer string")
+    }
+    let sl = slice_from_str(s)
+    mut val: u64 = 0
+    if parse_u64(sl, @val) {
+        return val
+    }
+    if atoi_is_decimal_digits(sl, false) {
+        fail error_with_kind(ErrorKind.Overflow, 34, "u64 integer overflow: {s}")
+    }
+    fail error_with_kind(ErrorKind.Parse, 22, "invalid u64 integer syntax: {s}")
 }

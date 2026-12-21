@@ -420,6 +420,20 @@ def test_tls_negative_oversized_record():
             client_vl.unlink()
 
 
+def test_tls_try_ops_errors():
+    """T1.3: Verify tls_try_connect/read/write return typed T or Error composable with or wrap."""
+    test_vl = REPO_ROOT / "std" / "tests" / "tls" / "try_ops_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        cwd=str(REPO_ROOT),
+        timeout=15,
+    )
+    assert res.returncode == 0, f"Client exited with {res.returncode}:\n{res.stdout}\n{res.stderr}"
+    assert "OK: std.tls.try_ops tests passed" in res.stdout
+
+
 def test_tls_negative_wildcard_bypass_and_san_precedence():
     """Phase 89.5: *.example.com must reject evil-example.com; SAN must override CN per RFC 6125."""
     priv, cert, der, pem, key_pem, fp_hex = generate_ed25519_cert("localhost", ["*.example.com"])

@@ -1,4 +1,5 @@
 // std.encoding.base64 — RFC 4648 Base64 and URL-safe Base64 encoder/decoder.
+use "../error.vl"
 use "../mem/heap.vl"
 
 view let B64_STD_CHARS: string = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
@@ -244,4 +245,23 @@ view act base64_url_decode_str(s: string) -> string {
 // Decodes a URL-safe Base64 string into a raw heap byte buffer.
 view act base64_url_decode(s: string, out_len: @usize) -> @u8 {
     return base64_decode(s, out_len)
+}
+
+// Decodes a Base64 string into a heap string, returning `string or Error`.
+view act base64_try_decode(s: string) -> string or Error {
+    if s == null {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "null base64 string")
+    }
+    if str.len(s) == 0 {
+        return ""
+    }
+    if !base64_is_valid(s) {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid base64 format or padding")
+    }
+    mut decoded_len: usize = 0
+    let bytes = base64_decode(s, @decoded_len)
+    if bytes == null {
+        fail error_with_kind(ErrorKind.Parse, 22, "failed to decode base64 input")
+    }
+    return bytes as string
 }

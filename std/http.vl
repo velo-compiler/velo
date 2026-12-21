@@ -9,4 +9,5 @@ use "http/server.vl"
 use "http/fast_writer.vl"
 use "http/async_server.vl"
 use "http/async_client.vl"
+use "http/try_ops.vl"
 

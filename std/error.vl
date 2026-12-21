@@ -10,6 +10,10 @@ view kind ErrorKind {
     Io
     Parse
     State
+    Network
+    Tls
+    Overflow
+    Unsupported
 }
 
 view data Error {
@@ -34,8 +38,17 @@ view act error_kind_name(k: ErrorKind) -> string {
         ErrorKind.Io => return "Io"
         ErrorKind.Parse => return "Parse"
         ErrorKind.State => return "State"
+        ErrorKind.Network => return "Network"
+        ErrorKind.Tls => return "Tls"
+        ErrorKind.Overflow => return "Overflow"
+        ErrorKind.Unsupported => return "Unsupported"
     }
     return "Unknown"
+}
+
+// Returns true if `err` has the specified `ErrorKind`.
+view act error_is_kind(err: Error, k: ErrorKind) -> bool {
+    return err.kind == k
 }
 
 // Constructs a plain generic `Error` value carrying `message`.

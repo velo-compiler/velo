@@ -1,0 +1,36 @@
+// std.tls.try_ops unit test — verifies typed T or Error TLS APIs and `or wrap` chaining.
+use std.io
+use std.tls
+use std.error
+
+act connect_tls_refused() -> @TlsSocket or Error {
+    let sock = tls_try_connect("127.0.0.1", 1 as u16, null) or wrap "opening TLS session"
+    return sock
+}
+
+act main() -> i32 {
+    // 1. Empty host -> InvalidInput
+    let r_empty = tls_try_connect("", 443 as u16, null)
+    if r_empty.ok or not error_is_kind(r_empty.err, ErrorKind.InvalidInput) { return 1 }
+
+    // 2. Port 0 -> InvalidInput
+    let r_port0 = tls_try_connect("127.0.0.1", 0 as u16, null)
+    if r_port0.ok or not error_is_kind(r_port0.err, ErrorKind.InvalidInput) { return 2 }
+
+    // 3. Refused TLS connect wrapped via `or wrap` -> Tls
+    let r_refused = connect_tls_refused()
+    if r_refused.ok {
+        tls_close(r_refused.val)
+        return 3
+    }
+    if not error_is_kind(r_refused.err, ErrorKind.Tls) { return 4 }
+
+    // 4. Null socket read/write -> InvalidInput
+    let r_null_r = tls_try_read(null, null, 16)
+    if r_null_r.ok or not error_is_kind(r_null_r.err, ErrorKind.InvalidInput) { return 5 }
+    let r_null_w = tls_try_write(null, null, 16)
+    if r_null_w.ok or not error_is_kind(r_null_w.err, ErrorKind.InvalidInput) { return 6 }
+
+    println_str("OK: std.tls.try_ops tests passed")
+    return 0
+}

@@ -175,3 +175,18 @@ def test_std_http_phase94_long_query_and_large_response(tmp_path):
     assert len(received_paths) == 1
     assert received_paths[0] == f"/search?{long_q}"
 
+
+def test_std_http_try_ops():
+    test_vl = REPO_ROOT / "std" / "tests" / "http" / "try_ops_test.vl"
+    res = subprocess.run(
+        [str(VELO_EXE), "run", str(test_vl)],
+        cwd=str(REPO_ROOT),
+        capture_output=True,
+        text=True, encoding="utf-8", errors="replace",
+        env=get_env(),
+        timeout=30,
+    )
+    assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
+    assert "OK: std.http.try_ops tests passed" in res.stdout
+
+

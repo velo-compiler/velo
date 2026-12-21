@@ -1,0 +1,153 @@
+// std.http.try_ops — Composable `T or Error` companion HTTP client & parser APIs.
+use "../error.vl"
+use "../mem/ops.vl"
+use "../tls/client.vl"
+use "url.vl"
+use "headers.vl"
+use "request.vl"
+use "response.vl"
+use "client.vl"
+
+// Internal helper: checks whether `s` at `offset` starts with `"HTTP/"`.
+act http_has_version_prefix(s: string, offset: usize, limit: usize) -> bool {
+    if offset + 5 > limit { return false }
+    return s[offset] == 'H' as u8 and s[offset + 1] == 'T' as u8 and s[offset + 2] == 'T' as u8 and s[offset + 3] == 'P' as u8 and s[offset + 4] == '/' as u8
+}
+
+// Parses a raw HTTP/1.1 request wire string, failing with `ErrorKind.Parse` on malformed request lines.
+view act http_try_parse_request(raw: string) -> HttpRequest or Error {
+    if raw == null or raw_str_len(raw as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty HTTP request")
+    }
+    let total_len = str.len(raw)
+    mut line_end = total_len
+    mut i: usize = 0
+    loop i < total_len {
+        if raw[i] == '\n' as u8 {
+            line_end = i
+            break
+        }
+        i += 1
+    }
+    if line_end > 0 and raw[line_end - 1] == '\r' as u8 {
+        line_end -= 1
+    }
+    mut sp1: usize = 0
+    mut sp2: usize = 0
+    mut found1 = false
+    mut found2 = false
+    mut k: usize = 0
+    loop k < line_end {
+        if raw[k] == ' ' as u8 {
+            if not found1 {
+                sp1 = k
+                found1 = true
+            } else if not found2 {
+                sp2 = k
+                found2 = true
+                break
+            }
+        }
+        k += 1
+    }
+    if not found1 or not found2 or sp1 == 0 or sp2 <= sp1 + 1 {
+        fail error_with_kind(ErrorKind.Parse, 22, "malformed HTTP request line")
+    }
+    if not http_has_version_prefix(raw, sp2 + 1, line_end) {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid HTTP version in request line")
+    }
+    return http_parse_request(raw)
+}
+
+// Parses a raw HTTP/1.1 response wire string, failing with `ErrorKind.Parse` on malformed status lines.
+view act http_try_parse_response(raw: string) -> HttpResponse or Error {
+    if raw == null or raw_str_len(raw as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty HTTP response")
+    }
+    let total_len = str.len(raw)
+    mut line_end = total_len
+    mut i: usize = 0
+    loop i < total_len {
+        if raw[i] == '\n' as u8 {
+            line_end = i
+            break
+        }
+        i += 1
+    }
+    if line_end > 0 and raw[line_end - 1] == '\r' as u8 {
+        line_end -= 1
+    }
+    if not http_has_version_prefix(raw, 0, line_end) {
+        fail error_with_kind(ErrorKind.Parse, 22, "malformed HTTP status line: missing HTTP/ prefix")
+    }
+    mut sp1: usize = 0
+    mut found1 = false
+    mut k: usize = 0
+    loop k < line_end {
+        if raw[k] == ' ' as u8 {
+            sp1 = k
+            found1 = true
+            break
+        }
+        k += 1
+    }
+    if not found1 or sp1 + 4 > line_end {
+        fail error_with_kind(ErrorKind.Parse, 22, "malformed HTTP status line: missing status code")
+    }
+    let d0 = raw[sp1 + 1]
+    let d1 = raw[sp1 + 2]
+    let d2 = raw[sp1 + 3]
+    if d0 < '1' as u8 or d0 > '5' as u8 or d1 < '0' as u8 or d1 > '9' as u8 or d2 < '0' as u8 or d2 > '9' as u8 {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid HTTP status code in status line")
+    }
+    if sp1 + 4 < line_end and raw[sp1 + 4] != ' ' as u8 {
+        fail error_with_kind(ErrorKind.Parse, 22, "malformed HTTP status code width")
+    }
+    return http_parse_response(raw)
+}
+
+// Sends an HTTP/HTTPS request with optional TLS config, returning `HttpResponse or Error`.
+view act http_try_request_with_tls(method: string, url_str: string, headers: @HttpHeaderMap, body: string, tls_cfg: @TlsClientConfig) -> HttpResponse or Error {
+    if method == null or raw_str_len(method as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty HTTP method")
+    }
+    if url_str == null or raw_str_len(url_str as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty HTTP URL")
+    }
+    let res = http_request_with_tls(method, url_str, headers, body, tls_cfg)
+    if res.status_code == (400 as u16) and res.status_text == "UnsupportedScheme" {
+        fail error_with_kind(ErrorKind.Unsupported, 95, "unsupported URL scheme: {url_str}")
+    }
+    if res.status_code == (526 as u16) {
+        fail error_with_kind(ErrorKind.Tls, 40, res.body)
+    }
+    if res.status_code == (503 as u16) and res.status_text == "ConnectFailed" {
+        fail error_with_kind(ErrorKind.Network, 111, "failed to connect to {url_str}")
+    }
+    if res.status_code == (500 as u16) and res.status_text == "OutOfMemory" {
+        fail error_with_kind(ErrorKind.Io, 12, res.body)
+    }
+    return res
+}
+
+// Sends an HTTP/HTTPS request, returning `HttpResponse or Error`.
+view act http_try_request(method: string, url_str: string, headers: @HttpHeaderMap, body: string) -> HttpResponse or Error {
+    return http_try_request_with_tls(method, url_str, headers, body, null)
+}
+
+// Executes an HTTP/HTTPS GET request, returning `HttpResponse or Error`.
+view act http_try_get(url_str: string) -> HttpResponse or Error {
+    return http_try_request("GET", url_str, null, "")
+}
+
+// Executes an HTTP/HTTPS POST request with Content-Type and body, returning `HttpResponse or Error`.
+view act http_try_post(url_str: string, content_type: string, body: string) -> HttpResponse or Error {
+    mut h = HttpHeaderMap { headers: null, count: 0, cap: 0 }
+    headers_init(@h, 2)
+    if content_type != null and raw_str_len(content_type as @u8) > 0 {
+        headers_set(@h, "Content-Type", content_type)
+    }
+    let res = http_try_request("POST", url_str, @h, body)
+    headers_free(@h)
+    return res
+}

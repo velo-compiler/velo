@@ -1,6 +1,7 @@
 // Pure Velo float-to-string (ftoa) and string-to-float (atof) library (zero C runtime dependencies).
 // Compliant with IEEE 754: handles special values (NaN, +Inf, -Inf, negative zero -0.0),
 // fixed-point and scientific notation, decimal exponent parsing, and round-trip conversions without libc.
+use "../error.vl"
 use "../str/slice.vl"
 use "../str/manip.vl"
 use "../str/search.vl"
@@ -296,4 +297,16 @@ view act parse_f64(s: StrSlice, out_val: @f64) -> bool {
 // String literal convenience helpers
 view act parse_f64_str(s: string, out_val: @f64) -> bool {
     return parse_f64(slice_from_str(s), out_val)
+}
+
+// Parses a string into a 64-bit IEEE 754 float, returning `f64 or Error`.
+view act parse_try_f64(s: string) -> f64 or Error {
+    if s == null or str.len(s) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty float string")
+    }
+    mut val: f64 = 0.0
+    if !parse_f64(slice_from_str(s), @val) {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid f64 float syntax: {s}")
+    }
+    return val
 }

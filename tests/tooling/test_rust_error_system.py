@@ -368,3 +368,66 @@ def test_missing_main_diagnostic_for_run_and_build(tmp_path):
 
     r_obj = _run(["build", "-c", str(lib_only), "-o", str(tmp_path / "lib.o")], cwd=tmp_path)
     assert r_obj.returncode == 0, r_obj.stdout + r_obj.stderr
+
+
+def test_extended_error_kind_taxonomy(tmp_path):
+    """T1.1: Verify expanded ErrorKind taxonomy (Network, Tls, Overflow, Unsupported),
+    error_kind_name, error_is_kind, error_format, and or-wrap chaining."""
+    src = tmp_path / "error_kinds.vl"
+    src.write_text(
+        """use std.io
+use std.error
+
+act fail_net() -> i32 or Error {
+    fail error_with_kind(ErrorKind.Network, 111, "connection refused")
+}
+
+act fail_tls() -> i32 or Error {
+    fail error_with_kind(ErrorKind.Tls, 40, "handshake failed")
+}
+
+act fail_overflow() -> i32 or Error {
+    fail error_with_kind(ErrorKind.Overflow, 34, "integer overflow")
+}
+
+act fail_unsupported() -> i32 or Error {
+    fail error_with_kind(ErrorKind.Unsupported, 95, "feature not supported")
+}
+
+act wrapped_net() -> i32 or Error {
+    let v = fail_net() or wrap "dialing upstream"
+    return v
+}
+
+act main() {
+    let r_net = wrapped_net()
+    let r_tls = fail_tls()
+    let r_ovf = fail_overflow()
+    let r_uns = fail_unsupported()
+
+    println_str("NET={error_format(r_net.err)}|IS={error_is_kind(r_net.err, ErrorKind.Network)}")
+    println_str("TLS={error_format(r_tls.err)}|IS={error_is_kind(r_tls.err, ErrorKind.Tls)}")
+    println_str("OVF={error_format(r_ovf.err)}|IS={error_is_kind(r_ovf.err, ErrorKind.Overflow)}")
+    println_str("UNS={error_format(r_uns.err)}|IS={error_is_kind(r_uns.err, ErrorKind.Unsupported)}")
+    println_str("MISMATCH={error_is_kind(r_net.err, ErrorKind.Tls)}")
+    println_str("NAMES={error_kind_name(ErrorKind.Network)},{error_kind_name(ErrorKind.Tls)},{error_kind_name(ErrorKind.Overflow)},{error_kind_name(ErrorKind.Unsupported)}")
+}
+""",
+        encoding="utf-8",
+    )
+    res = _run(["run", str(src)], cwd=tmp_path)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "NET=[Network] dialing upstream: connection refused|IS=true" in res.stdout
+    assert "TLS=[Tls] handshake failed|IS=true" in res.stdout
+    assert "OVF=[Overflow] integer overflow|IS=true" in res.stdout
+    assert "UNS=[Unsupported] feature not supported|IS=true" in res.stdout
+    assert "MISMATCH=false" in res.stdout
+    assert "NAMES=Network,Tls,Overflow,Unsupported" in res.stdout
+
+
+def test_std_try_chain_and_parsers():
+    """T1.4: Verify json/csv/url/uuid/encoding/fmt T or Error companions and fs->json->url or-wrap chain."""
+    test_vl = REPO_ROOT / "std" / "tests" / "try_chain_test.vl"
+    res = _run(["run", str(test_vl)], cwd=REPO_ROOT)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "OK: std try_chain & parser tests passed" in res.stdout

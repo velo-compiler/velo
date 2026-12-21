@@ -2,6 +2,7 @@
 // Provides zero-allocation field views for in-memory StrSlice input, incremental streaming over
 // @BufferedReader with arena-reset bounded memory, arena-backed unescaping for doubled-quote
 // fields, CRLF/LF/CR record termination, blank-line skipping, and per-row error diagnostics.
+use "../error.vl"
 use "../mem/arena.vl"
 use "../mem/ops.vl"
 use "../str/slice.vl"
@@ -210,4 +211,28 @@ view act csv_read_record(r: @CsvReader, arena: @Arena, out: @CsvRecord) -> bool 
         return csv_read_record_stream(r, arena, out)
     }
     return csv_read_record_mem(r, arena, out)
+}
+
+// Reads the next RFC 4180 record from `r`, returning `CsvRecord or Error`.
+view act csv_try_read_record(r: @CsvReader, arena: @Arena) -> CsvRecord or Error {
+    if r == null or arena == null {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "null CSV reader or arena")
+    }
+    mut rec = CsvRecord { row: 0, first: null, count: 0, ok: false }
+    if not csv_read_record(r, arena, @rec) {
+        if r.had_error {
+            fail error_with_kind(ErrorKind.Parse, 22, "invalid CSV syntax at row {r.err_row}")
+        }
+        fail error_with_kind(ErrorKind.NotFound, 2, "end of CSV input")
+    }
+    return rec
+}
+
+// Parses the first RFC 4180 record from `src` into `arena`, returning `CsvRecord or Error`.
+view act csv_try_parse(arena: @Arena, src: string) -> CsvRecord or Error {
+    if arena == null or src == null or raw_str_len(src as @u8) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty CSV input or null arena")
+    }
+    mut reader = csv_reader_init_str(src)
+    return csv_try_read_record(@reader, arena)
 }

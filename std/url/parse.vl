@@ -1,4 +1,5 @@
 // std.url.parse - RFC 3986 URI and URL parser.
+use "../error.vl"
 use "../mem/heap.vl"
 use "../str.vl"
 use "defs.vl"
@@ -295,6 +296,18 @@ view act url_from_str(raw: string) -> Url or string {
     mut u = url_new()
     if !url_parse(raw, @u) {
         fail "invalid url syntax"
+    }
+    return u
+}
+
+// Parses an RFC 3986 URL string, returning `Url or Error`.
+view act url_try_parse(raw: string) -> Url or Error {
+    if raw == null or str.len(raw) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty URL string")
+    }
+    mut u = url_new()
+    if !url_parse(raw, @u) {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid URL syntax: {raw}")
     }
     return u
 }

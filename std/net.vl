@@ -8,6 +8,7 @@ use "net/socket.vl"
 use "net/dns.vl"
 use "net/tcp.vl"
 use "net/udp.vl"
+use "net/try_ops.vl"
 
 // Public API aliases for DNS lookup under net.* namespace
 view act lookup(host: string) -> string or string {

@@ -1,4 +1,5 @@
 // std.encoding.hex — Hexadecimal (Base16) encoder and decoder.
+use "../error.vl"
 use "../mem/heap.vl"
 
 view let HEX_LOWER: string = "0123456789abcdef"
@@ -125,5 +126,25 @@ view act hex_to_str(s: string) -> string or string {
     mut out_len: usize = 0
     let bytes = hex_decode(s, @out_len)
     if bytes == null { fail "invalid hex digit in string" }
+    return bytes as string
+}
+
+// Decodes a hexadecimal string into a heap string, returning `string or Error`.
+view act hex_try_decode(s: string) -> string or Error {
+    if s == null {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "null hex string")
+    }
+    let len = str.len(s)
+    if len == 0 {
+        return ""
+    }
+    if (len % 2) != 0 {
+        fail error_with_kind(ErrorKind.Parse, 22, "hex string length must be even")
+    }
+    mut out_len: usize = 0
+    let bytes = hex_decode(s, @out_len)
+    if bytes == null {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid hex digit in string")
+    }
     return bytes as string
 }

@@ -2,6 +2,7 @@
 // Conforms to RFC 8259: parses JSON documents into a JsonValue DOM tree backed by
 // regional memory arenas (std.mem.arena). Provides precise syntax error diagnostics
 // with source line and column numbers, automatic string escape decoding, and zero-leak lifecycle.
+use "../error.vl"
 use "../str/slice.vl"
 use "../mem/arena.vl"
 use "unescape.vl"
@@ -299,6 +300,34 @@ view act json_parse_val(a: @Arena, src: string) -> @JsonValue or string {
     let root = json_parse_str(a, src, @err)
     if root == null {
         fail "invalid json syntax"
+    }
+    return root
+}
+
+// Parses a JSON string into a managed JsonDoc, returning `JsonDoc or Error`.
+view act json_try_parse(src: string) -> JsonDoc or Error {
+    if src == null or str.len(src) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty JSON input")
+    }
+    let doc = json_parse_doc_str(src, 65536)
+    if !doc.ok {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid JSON syntax at line {doc.error.line}, col {doc.error.col}")
+    }
+    return doc
+}
+
+// Parses a JSON string using an explicit Arena, returning `@JsonValue or Error`.
+view act json_try_parse_val(a: @Arena, src: string) -> @JsonValue or Error {
+    if a == null {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "null arena passed to json_try_parse_val")
+    }
+    if src == null or str.len(src) == 0 {
+        fail error_with_kind(ErrorKind.InvalidInput, 22, "empty JSON input")
+    }
+    mut err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
+    let root = json_parse_str(a, src, @err)
+    if root == null {
+        fail error_with_kind(ErrorKind.Parse, 22, "invalid JSON syntax at line {err.line}, col {err.col}")
     }
     return root
 }

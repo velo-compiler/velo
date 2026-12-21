@@ -1,0 +1,67 @@
+// std.net.try_ops unit test — verifies typed T or Error networking APIs and `or wrap` chaining.
+use std.io
+use std.net
+use std.error
+
+act connect_refused() -> @TcpStream or Error {
+    let s = tcp_try_connect("127.0.0.1", 1 as u16) or wrap "dialing closed local port"
+    return s
+}
+
+act resolve_bad_host() -> string or Error {
+    let ip = dns_try_resolve("nonexistent.invalid.velo.local") or wrap "resolving upstream"
+    return ip
+}
+
+act main() -> i32 {
+    // 1. Invalid listen address -> InvalidInput
+    let r_bad_listen = tcp_try_listen("not-an-ip", 8080 as u16)
+    if r_bad_listen.ok { return 1 }
+    if not error_is_kind(r_bad_listen.err, ErrorKind.InvalidInput) { return 2 }
+
+    // 2. Invalid UDP bind address -> InvalidInput
+    let r_bad_udp = udp_try_bind("bad-ip", 9000 as u16)
+    if r_bad_udp.ok { return 3 }
+    if not error_is_kind(r_bad_udp.err, ErrorKind.InvalidInput) { return 4 }
+
+    // 3. Valid UDP bind on ephemeral port
+    let r_udp = udp_try_bind("127.0.0.1", 0 as u16)
+    if not r_udp.ok { return 5 }
+    udp_close(r_udp.val)
+
+    // 4. Connection refusal wrapped via `or wrap` -> Network
+    let r_refused = connect_refused()
+    if r_refused.ok {
+        tcp_close(r_refused.val)
+        return 6
+    }
+    if not error_is_kind(r_refused.err, ErrorKind.Network) { return 7 }
+
+    // 5. Invalid port 0 -> InvalidInput
+    let r_port0 = tcp_try_connect("127.0.0.1", 0 as u16)
+    if r_port0.ok { return 8 }
+    if not error_is_kind(r_port0.err, ErrorKind.InvalidInput) { return 9 }
+
+    // 6. Null stream read/write -> InvalidInput
+    let r_null_r = tcp_try_read(null, null, 16)
+    if r_null_r.ok or not error_is_kind(r_null_r.err, ErrorKind.InvalidInput) { return 10 }
+    let r_null_w = tcp_try_write_str(null, "hi")
+    if r_null_w.ok or not error_is_kind(r_null_w.err, ErrorKind.InvalidInput) { return 11 }
+
+    // 7. Empty hostname DNS -> InvalidInput
+    let r_empty_dns = dns_try_resolve("")
+    if r_empty_dns.ok or not error_is_kind(r_empty_dns.err, ErrorKind.InvalidInput) { return 12 }
+
+    // 8. Nonexistent DNS host wrapped -> Network
+    let r_bad_dns = resolve_bad_host()
+    if r_bad_dns.ok { return 13 }
+    if not error_is_kind(r_bad_dns.err, ErrorKind.Network) { return 14 }
+
+    // 9. Valid TCP listen on ephemeral port
+    let r_listen = tcp_try_listen("127.0.0.1", 0 as u16)
+    if not r_listen.ok { return 15 }
+    tcp_listener_close(r_listen.val)
+
+    println_str("OK: std.net.try_ops tests passed")
+    return 0
+}

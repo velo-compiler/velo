@@ -1,0 +1,68 @@
+// std.http.try_ops unit test — verifies typed T or Error HTTP parsing and client errors.
+use std.io
+use std.http
+use std.error
+
+act parse_req_wrapped(raw: string) -> HttpRequest or Error {
+    let req = http_try_parse_request(raw) or wrap "parsing inbound request"
+    return req
+}
+
+act parse_resp_wrapped(raw: string) -> HttpResponse or Error {
+    let resp = http_try_parse_response(raw) or wrap "parsing upstream response"
+    return resp
+}
+
+act fetch_bad_scheme() -> HttpResponse or Error {
+    let resp = http_try_get("ftp://127.0.0.1/file.txt") or wrap "fetching resource"
+    return resp
+}
+
+act main() -> i32 {
+    // 1. Valid request parse
+    let ok_req = parse_req_wrapped("GET /health HTTP/1.1\r\nHost: localhost\r\n\r\n")
+    if not ok_req.ok { return 1 }
+    mut req_val = ok_req.val
+    if req_val.method != "GET" or req_val.path != "/health" { return 2 }
+    http_request_free(@req_val)
+
+    // 2. Malformed request line -> Parse
+    let bad_req = parse_req_wrapped("GARBAGE_NO_SPACES\r\n\r\n")
+    if bad_req.ok { return 3 }
+    if not error_is_kind(bad_req.err, ErrorKind.Parse) { return 4 }
+
+    // 3. Bad HTTP version in request -> Parse
+    let bad_ver = parse_req_wrapped("GET /x FTP/1.0\r\n\r\n")
+    if bad_ver.ok { return 5 }
+    if not error_is_kind(bad_ver.err, ErrorKind.Parse) { return 6 }
+
+    // 4. Valid response parse
+    let ok_resp = parse_resp_wrapped("HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok")
+    if not ok_resp.ok { return 7 }
+    mut resp_val = ok_resp.val
+    if resp_val.status_code != (200 as u16) { return 8 }
+    http_response_free(@resp_val)
+
+    // 5. Malformed response status line -> Parse
+    let bad_resp1 = parse_resp_wrapped("NOT_HTTP 200 OK\r\n\r\n")
+    if bad_resp1.ok or not error_is_kind(bad_resp1.err, ErrorKind.Parse) { return 9 }
+
+    let bad_resp2 = parse_resp_wrapped("HTTP/1.1 999 Weird\r\n\r\n")
+    if bad_resp2.ok or not error_is_kind(bad_resp2.err, ErrorKind.Parse) { return 10 }
+
+    // 6. Empty input -> InvalidInput
+    let empty_resp = http_try_parse_response("")
+    if empty_resp.ok or not error_is_kind(empty_resp.err, ErrorKind.InvalidInput) { return 11 }
+
+    // 7. Unsupported URL scheme wrapped -> Unsupported
+    let bad_scheme = fetch_bad_scheme()
+    if bad_scheme.ok { return 12 }
+    if not error_is_kind(bad_scheme.err, ErrorKind.Unsupported) { return 13 }
+
+    // 8. Empty URL in http_try_post -> InvalidInput
+    let empty_post = http_try_post("", "text/plain", "hi")
+    if empty_post.ok or not error_is_kind(empty_post.err, ErrorKind.InvalidInput) { return 14 }
+
+    println_str("OK: std.http.try_ops tests passed")
+    return 0
+}
