@@ -3,6 +3,7 @@ import subprocess
 import os
 import sys
 import shutil
+import tempfile
 from pathlib import Path
 from conftest import velo_exe
 
@@ -11,15 +12,8 @@ class TestVeloProfiling(unittest.TestCase):
         self.root_dir = Path(__file__).parent.parent.parent.resolve()
         self.velo_exe = velo_exe()
         self.assertTrue(self.velo_exe.exists(), "bin/velo.exe does not exist")
-        self.cache_dir = self.root_dir / ".velo_cache" / "prof_tests"
-        self.cache_dir.mkdir(parents=True, exist_ok=True)
-        # Ensure gmon.out is cleaned before tests
-        self.gmon_file = Path("gmon.out")
-        if self.gmon_file.exists():
-            try:
-                self.gmon_file.unlink()
-            except Exception:
-                pass
+        self.cache_dir = Path(tempfile.mkdtemp(prefix="velo_prof_"))
+        self.gmon_file = self.cache_dir / "gmon.out"
 
     def tearDown(self):
         if self.cache_dir.exists():
@@ -73,13 +67,13 @@ class TestVeloProfiling(unittest.TestCase):
         test_file.write_text(sample_code, encoding="utf-8", newline="\n")
 
         out_exe = self.cache_dir / "compute.exe"
-        res_build = subprocess.run([str(self.velo_exe), "build", str(test_file), "--profile", "-o", str(out_exe)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        res_build = subprocess.run([str(self.velo_exe), "build", str(test_file), "--profile", "-o", str(out_exe)], cwd=str(self.cache_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(res_build.returncode, 0, f"Build --profile failed: {res_build.stdout}\n{res_build.stderr}")
         self.assertTrue(out_exe.exists())
 
         # Run the compiled binary
-        res_run = subprocess.run([str(out_exe)], capture_output=True, text=True, encoding="utf-8", errors="replace")
-        self.assertEqual(res_run.returncode, 0)
+        res_run = subprocess.run([str(out_exe)], cwd=str(self.cache_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(res_run.returncode, 0, f"Run profiled binary failed: {res_run.stdout}\n{res_run.stderr}")
         self.assertIn("total: 4999950000", res_run.stdout)
 
         # On GCC/Clang with -pg, gmon.out is written on exit
@@ -101,7 +95,7 @@ class TestVeloProfiling(unittest.TestCase):
         )
         test_file.write_text(sample_code, encoding="utf-8", newline="\n")
 
-        res_run = subprocess.run([str(self.velo_exe), "run", str(test_file), "--profile"], capture_output=True, text=True, encoding="utf-8", errors="replace")
+        res_run = subprocess.run([str(self.velo_exe), "run", str(test_file), "--profile"], cwd=str(self.cache_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
         self.assertEqual(res_run.returncode, 0, f"Run --profile failed: {res_run.stdout}\n{res_run.stderr}")
         self.assertIn("done: 50000", res_run.stdout)
 
@@ -119,13 +113,13 @@ class TestVeloProfiling(unittest.TestCase):
         test_file.write_text(sample_code, encoding="utf-8", newline="\n")
 
         # 1. Run without --profile (should not produce gmon.out)
-        res_norm = subprocess.run([str(self.velo_exe), "run", str(test_file)], capture_output=True, text=True, encoding="utf-8", errors="replace")
-        self.assertEqual(res_norm.returncode, 0)
+        res_norm = subprocess.run([str(self.velo_exe), "run", str(test_file)], cwd=str(self.cache_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(res_norm.returncode, 0, f"Normal run failed: {res_norm.stdout}\n{res_norm.stderr}")
         self.assertFalse(self.gmon_file.exists(), "Normal build should not generate gmon.out")
 
         # 2. Run with --profile (must produce gmon.out and not reuse normal cache artifact)
-        res_prof = subprocess.run([str(self.velo_exe), "run", str(test_file), "--profile"], capture_output=True, text=True, encoding="utf-8", errors="replace")
-        self.assertEqual(res_prof.returncode, 0)
+        res_prof = subprocess.run([str(self.velo_exe), "run", str(test_file), "--profile"], cwd=str(self.cache_dir), capture_output=True, text=True, encoding="utf-8", errors="replace")
+        self.assertEqual(res_prof.returncode, 0, f"Profile run failed: {res_prof.stdout}\n{res_prof.stderr}")
         self.assertTrue(self.gmon_file.exists(), "Profile build must produce gmon.out")
 
 if __name__ == "__main__":

@@ -226,6 +226,10 @@ _XDIST_SERIAL_GROUPS = {
     "test_intrinsic_allowlist_single_source": "serial_repo",
     "test_repl": "serial_repl",
     "test_stage2_codegen": "serial_stage2",
+    "test_cc_backend": "serial_cc",
+    "test_milestone2_3": "serial_milestone2",
+    "test_milestone2_4": "serial_milestone2",
+    "test_profiling": "serial_profiling",
 }
 
 

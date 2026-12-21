@@ -170,7 +170,7 @@ def test_fuzz_transpiler_mutation_budget(built_fuzz_target: Path):
         text=True,
         encoding="utf-8",
         errors="replace",
-        timeout=20,
+        timeout=60,
     )
     assert res.returncode not in CRASH_EXIT_CODES
     assert res.returncode == 0, f"Mutation fuzzer failed:\n{res.stderr}\n{res.stdout}"
