@@ -69434,212 +69434,216 @@ const char* assemble_msvc_compile_cmd_mode(const char* c_file_path, const char* 
 #line 250 "src/backend/driver/driver_cc.vl"
         return sb_to_string((&(cmd_sb)));
     }
-#line 252 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " /Fe:");
-#line 253 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 254 "src/backend/driver/driver_cc.vl"
-    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
+    sb_append_str((&(cmd_sb)), " /Fo:");
 #line 255 "src/backend/driver/driver_cc.vl"
-    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(velo_str_concat(c_file_path, ".obj"))));
 #line 256 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+    sb_append_str((&(cmd_sb)), " /Fe:");
 #line 257 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), " ");
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
 #line 258 "src/backend/driver/driver_cc.vl"
+    append_msvc_linker_flags((&(cmd_sb)), linker_flags, is_debug, is_profile);
+#line 259 "src/backend/driver/driver_cc.vl"
+    const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
+#line 260 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
+#line 261 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), " ");
+#line 262 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), env_ldflags);
     }
-#line 260 "src/backend/driver/driver_cc.vl"
+#line 264 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 263 "src/backend/driver/driver_cc.vl"
+#line 267 "src/backend/driver/driver_cc.vl"
 const char* assemble_msvc_compile_cmd(const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 264 "src/backend/driver/driver_cc.vl"
+#line 268 "src/backend/driver/driver_cc.vl"
     return assemble_msvc_compile_cmd_mode(c_file_path, out_exe_path, opt_flags, linker_flags, false);
 }
 
-#line 268 "src/backend/driver/driver_cc.vl"
-const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 269 "src/backend/driver/driver_cc.vl"
-    StringBuilder cmd_sb = create_sb(512);
-#line 270 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
-#line 271 "src/backend/driver/driver_cc.vl"
-    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
 #line 272 "src/backend/driver/driver_cc.vl"
+const char* assemble_gcc_compile_cmd_mode(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
+#line 273 "src/backend/driver/driver_cc.vl"
+    StringBuilder cmd_sb = create_sb(512);
+#line 274 "src/backend/driver/driver_cc.vl"
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 275 "src/backend/driver/driver_cc.vl"
+    if ((is_win_host && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 276 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
     }
-#line 274 "src/backend/driver/driver_cc.vl"
-    const char* actual_cc = cc;
-#line 275 "src/backend/driver/driver_cc.vl"
-    if (velo_str_eq(actual_cc, "gcc")) {
-#line 276 "src/backend/driver/driver_cc.vl"
-        const char* env_cc = velo_os_get_env("CC");
-#line 277 "src/backend/driver/driver_cc.vl"
-        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
 #line 278 "src/backend/driver/driver_cc.vl"
+    const char* actual_cc = cc;
+#line 279 "src/backend/driver/driver_cc.vl"
+    if (velo_str_eq(actual_cc, "gcc")) {
+#line 280 "src/backend/driver/driver_cc.vl"
+        const char* env_cc = velo_os_get_env("CC");
+#line 281 "src/backend/driver/driver_cc.vl"
+        if ((velo_cmp_gt_u_s(((usize)strlen(env_cc)), 0) && (velo_str_eq(env_cc, "clang") || velo_str_contains(env_cc, "clang")))) {
+#line 282 "src/backend/driver/driver_cc.vl"
             actual_cc = "clang";
         }
     }
-#line 281 "src/backend/driver/driver_cc.vl"
-    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
-#line 282 "src/backend/driver/driver_cc.vl"
-    append_runtime_includes((&(cmd_sb)), false);
-#line 283 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), " ");
-#line 284 "src/backend/driver/driver_cc.vl"
-    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
 #line 285 "src/backend/driver/driver_cc.vl"
-    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+    append_cc_target_and_mode_flags((&(cmd_sb)), actual_cc, opt_flags, is_freestanding, compile_only, target_triple);
 #line 286 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(cmd_sb)), env_cflags);
+    append_runtime_includes((&(cmd_sb)), false);
 #line 287 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), " ");
+#line 288 "src/backend/driver/driver_cc.vl"
+    const char* env_cflags = velo_os_get_env("VELO_CFLAGS");
+#line 289 "src/backend/driver/driver_cc.vl"
+    if (velo_cmp_gt_u_s(((usize)strlen(env_cflags)), 0)) {
+#line 290 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(cmd_sb)), env_cflags);
+#line 291 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(cmd_sb)), " ");
     }
-#line 289 "src/backend/driver/driver_cc.vl"
-    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
-#line 290 "src/backend/driver/driver_cc.vl"
-    if ((!compile_only)) {
-#line 291 "src/backend/driver/driver_cc.vl"
-        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
-#line 292 "src/backend/driver/driver_cc.vl"
-            sb_append_str((&(cmd_sb)), " ");
 #line 293 "src/backend/driver/driver_cc.vl"
+    sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(c_file_path)));
+#line 294 "src/backend/driver/driver_cc.vl"
+    if ((!compile_only)) {
+#line 295 "src/backend/driver/driver_cc.vl"
+        if (((linker_flags != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_flags)), 0))) {
+#line 296 "src/backend/driver/driver_cc.vl"
+            sb_append_str((&(cmd_sb)), " ");
+#line 297 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), linker_flags);
         }
-#line 295 "src/backend/driver/driver_cc.vl"
+#line 299 "src/backend/driver/driver_cc.vl"
         if (((linker_script != NULL) && velo_cmp_gt_u_s(((usize)strlen(linker_script)), 0))) {
-#line 296 "src/backend/driver/driver_cc.vl"
+#line 300 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), " -T ");
-#line 297 "src/backend/driver/driver_cc.vl"
+#line 301 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(linker_script)));
         }
-#line 299 "src/backend/driver/driver_cc.vl"
+#line 303 "src/backend/driver/driver_cc.vl"
         const char* env_ldflags = velo_os_get_env("VELO_LDFLAGS");
-#line 300 "src/backend/driver/driver_cc.vl"
+#line 304 "src/backend/driver/driver_cc.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(env_ldflags)), 0)) {
-#line 301 "src/backend/driver/driver_cc.vl"
+#line 305 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), " ");
-#line 302 "src/backend/driver/driver_cc.vl"
+#line 306 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(cmd_sb)), env_ldflags);
         }
-#line 304 "src/backend/driver/driver_cc.vl"
+#line 308 "src/backend/driver/driver_cc.vl"
         if ((!is_freestanding)) {
-#line 305 "src/backend/driver/driver_cc.vl"
+#line 309 "src/backend/driver/driver_cc.vl"
             if (is_win_host) {
-#line 306 "src/backend/driver/driver_cc.vl"
+#line 310 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lws2_32 -ladvapi32");
             } else {
-#line 308 "src/backend/driver/driver_cc.vl"
+#line 312 "src/backend/driver/driver_cc.vl"
                 sb_append_str((&(cmd_sb)), " -lm -lpthread");
             }
         }
     }
-#line 312 "src/backend/driver/driver_cc.vl"
+#line 316 "src/backend/driver/driver_cc.vl"
     sb_append_str((&(cmd_sb)), " -o ");
-#line 313 "src/backend/driver/driver_cc.vl"
+#line 317 "src/backend/driver/driver_cc.vl"
     sb_append_str((&(cmd_sb)), quote_path(path_to_native_str(out_exe_path)));
-#line 314 "src/backend/driver/driver_cc.vl"
+#line 318 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(cmd_sb)));
 }
 
-#line 317 "src/backend/driver/driver_cc.vl"
+#line 321 "src/backend/driver/driver_cc.vl"
 const char* assemble_gcc_compile_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 318 "src/backend/driver/driver_cc.vl"
+#line 322 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 322 "src/backend/driver/driver_cc.vl"
+#line 326 "src/backend/driver/driver_cc.vl"
 const char* assemble_compiler_cmd_mode(const char* cc, const char* c_file_path, const char* out_path, const char* opt_flags, const char* linker_flags, bool is_freestanding, bool compile_only, const char* target_triple, const char* linker_script) {
-#line 323 "src/backend/driver/driver_cc.vl"
+#line 327 "src/backend/driver/driver_cc.vl"
     if (velo_str_eq(cc, "cl")) {
-#line 324 "src/backend/driver/driver_cc.vl"
+#line 328 "src/backend/driver/driver_cc.vl"
         return assemble_msvc_compile_cmd_mode(c_file_path, out_path, opt_flags, linker_flags, compile_only);
     }
-#line 326 "src/backend/driver/driver_cc.vl"
+#line 330 "src/backend/driver/driver_cc.vl"
     return assemble_gcc_compile_cmd_mode(cc, c_file_path, out_path, opt_flags, linker_flags, is_freestanding, compile_only, target_triple, linker_script);
 }
 
-#line 329 "src/backend/driver/driver_cc.vl"
+#line 333 "src/backend/driver/driver_cc.vl"
 const char* assemble_compiler_cmd(const char* cc, const char* c_file_path, const char* out_exe_path, const char* opt_flags, const char* linker_flags) {
-#line 330 "src/backend/driver/driver_cc.vl"
+#line 334 "src/backend/driver/driver_cc.vl"
     return assemble_compiler_cmd_mode(cc, c_file_path, out_exe_path, opt_flags, linker_flags, false, false, "", "");
 }
 
-#line 334 "src/backend/driver/driver_cc.vl"
-const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
-#line 335 "src/backend/driver/driver_cc.vl"
-    StringBuilder run_sb = create_sb(256);
-#line 336 "src/backend/driver/driver_cc.vl"
-    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
-#line 337 "src/backend/driver/driver_cc.vl"
-    if (is_win_host) {
 #line 338 "src/backend/driver/driver_cc.vl"
-        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+const char* assemble_runner_cmd(const char* cc, const char* exe_path, const char* extra_args) {
 #line 339 "src/backend/driver/driver_cc.vl"
+    StringBuilder run_sb = create_sb(256);
+#line 340 "src/backend/driver/driver_cc.vl"
+    bool is_win_host = velo_str_eq(velo_host_platform(), PLATFORM_WINDOWS);
+#line 341 "src/backend/driver/driver_cc.vl"
+    if (is_win_host) {
+#line 342 "src/backend/driver/driver_cc.vl"
+        if ((velo_str_neq(cc, "cl") && fs_exists("C:/msys64/ucrt64/bin/gcc.exe"))) {
+#line 343 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "set PATH=C:\\msys64\\ucrt64\\bin;%PATH% && ");
         } else {
-#line 341 "src/backend/driver/driver_cc.vl"
+#line 345 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(run_sb)), "call ");
         }
     }
-#line 344 "src/backend/driver/driver_cc.vl"
+#line 348 "src/backend/driver/driver_cc.vl"
     sb_append_str((&(run_sb)), quote_path(path_to_native_str(exe_path)));
-#line 345 "src/backend/driver/driver_cc.vl"
+#line 349 "src/backend/driver/driver_cc.vl"
     if (((extra_args != NULL) && velo_cmp_gt_u_s(((usize)strlen(extra_args)), 0))) {
-#line 346 "src/backend/driver/driver_cc.vl"
+#line 350 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(run_sb)), " ");
-#line 347 "src/backend/driver/driver_cc.vl"
+#line 351 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(run_sb)), extra_args);
     }
-#line 349 "src/backend/driver/driver_cc.vl"
+#line 353 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(run_sb)));
 }
 
-#line 353 "src/backend/driver/driver_cc.vl"
-const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
-#line 354 "src/backend/driver/driver_cc.vl"
-    StringBuilder sb = create_sb(64);
-#line 355 "src/backend/driver/driver_cc.vl"
-    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
-#line 356 "src/backend/driver/driver_cc.vl"
-        sb_append_str((&(sb)), "-O");
 #line 357 "src/backend/driver/driver_cc.vl"
+const char* resolve_opt_flags(bool debug_mode, bool release_mode, const char* opt_level) {
+#line 358 "src/backend/driver/driver_cc.vl"
+    StringBuilder sb = create_sb(64);
+#line 359 "src/backend/driver/driver_cc.vl"
+    if (((opt_level != NULL) && velo_cmp_gt_u_s(((usize)strlen(opt_level)), 0))) {
+#line 360 "src/backend/driver/driver_cc.vl"
+        sb_append_str((&(sb)), "-O");
+#line 361 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), opt_level);
     } else
-#line 358 "src/backend/driver/driver_cc.vl"
+#line 362 "src/backend/driver/driver_cc.vl"
     if (debug_mode) {
-#line 359 "src/backend/driver/driver_cc.vl"
+#line 363 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O0");
     } else
-#line 360 "src/backend/driver/driver_cc.vl"
+#line 364 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 361 "src/backend/driver/driver_cc.vl"
+#line 365 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), "-O3");
     } else {
-#line 363 "src/backend/driver/driver_cc.vl"
+#line 367 "src/backend/driver/driver_cc.vl"
         const char* env_opt = velo_host_getenv("VELO_DEFAULT_OPT");
-#line 364 "src/backend/driver/driver_cc.vl"
+#line 368 "src/backend/driver/driver_cc.vl"
         if (((env_opt != NULL) && velo_cmp_gt_u_s(((usize)strlen(env_opt)), 0))) {
-#line 365 "src/backend/driver/driver_cc.vl"
+#line 369 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(sb)), env_opt);
         } else {
-#line 367 "src/backend/driver/driver_cc.vl"
+#line 371 "src/backend/driver/driver_cc.vl"
             sb_append_str((&(sb)), "-O2");
         }
     }
-#line 370 "src/backend/driver/driver_cc.vl"
+#line 374 "src/backend/driver/driver_cc.vl"
     if (debug_mode) {
-#line 371 "src/backend/driver/driver_cc.vl"
+#line 375 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -g -DVELO_DEBUG");
     }
-#line 373 "src/backend/driver/driver_cc.vl"
+#line 377 "src/backend/driver/driver_cc.vl"
     if (release_mode) {
-#line 374 "src/backend/driver/driver_cc.vl"
+#line 378 "src/backend/driver/driver_cc.vl"
         sb_append_str((&(sb)), " -flto");
     }
-#line 376 "src/backend/driver/driver_cc.vl"
+#line 380 "src/backend/driver/driver_cc.vl"
     return sb_to_string((&(sb)));
 }
 
@@ -92080,134 +92084,141 @@ void lsp_ws_collect_dir(const char* dir_path, WsFileNode** head, int32_t* count,
         return;
     }
 #line 57 "src/lsp/core/ws_index.vl"
-    for (int32_t it = 0; ((fs_dir_next((&(dir_it))) && ((*(count)) < limit))); it++) {
+    if (dir_it.has_current) {
 #line 58 "src/lsp/core/ws_index.vl"
-        DirEntry* entry = fs_dir_entry((&(dir_it)));
+        bool has_more = true;
 #line 59 "src/lsp/core/ws_index.vl"
-        const char* name = ((const char*)(entry->name));
+        for (int32_t it = 0; ((has_more && ((*(count)) < limit))); it++) {
 #line 60 "src/lsp/core/ws_index.vl"
-        if (((name != NULL) && (!lsp_ws_skip_dir(name)))) {
+            DirEntry* entry = fs_dir_entry((&(dir_it)));
 #line 61 "src/lsp/core/ws_index.vl"
-            const char* full_path = path_join_str(dir_path, name);
+            const char* name = ((const char*)(entry->name));
 #line 62 "src/lsp/core/ws_index.vl"
-            if ((full_path != NULL)) {
+            if (((name != NULL) && (!lsp_ws_skip_dir(name)))) {
 #line 63 "src/lsp/core/ws_index.vl"
-                if (entry->is_dir) {
+                const char* full_path = path_join_str(dir_path, name);
 #line 64 "src/lsp/core/ws_index.vl"
-                    lsp_ws_collect_dir(full_path, head, count, limit);
+                if ((full_path != NULL)) {
 #line 65 "src/lsp/core/ws_index.vl"
-                    heap_free_str(full_path);
-                } else
+                    if (entry->is_dir) {
 #line 66 "src/lsp/core/ws_index.vl"
-                if ((entry->is_file && velo_str_ends_with(name, ".vl"))) {
+                        lsp_ws_collect_dir(full_path, head, count, limit);
 #line 67 "src/lsp/core/ws_index.vl"
-                    WsFileNode* node = ((WsFileNode*)velo_mem_alloc(sizeof(WsFileNode), (size_t)(1)));
+                        heap_free_str(full_path);
+                    } else
 #line 68 "src/lsp/core/ws_index.vl"
-                    node->file_path = full_path;
+                    if ((entry->is_file && velo_str_ends_with(name, ".vl"))) {
 #line 69 "src/lsp/core/ws_index.vl"
-                    node->uri = lsp_path_to_uri(full_path);
+                        WsFileNode* node = ((WsFileNode*)velo_mem_alloc(sizeof(WsFileNode), (size_t)(1)));
 #line 70 "src/lsp/core/ws_index.vl"
-                    node->next = (*(head));
+                        node->file_path = full_path;
 #line 71 "src/lsp/core/ws_index.vl"
-                    (*(head)) = node;
+                        node->uri = lsp_path_to_uri(full_path);
 #line 72 "src/lsp/core/ws_index.vl"
-                    (*(count)) += 1;
-                } else {
+                        node->next = (*(head));
+#line 73 "src/lsp/core/ws_index.vl"
+                        (*(head)) = node;
 #line 74 "src/lsp/core/ws_index.vl"
-                    heap_free_str(full_path);
+                        (*(count)) += 1;
+                    } else {
+#line 76 "src/lsp/core/ws_index.vl"
+                        heap_free_str(full_path);
+                    }
                 }
             }
+#line 80 "src/lsp/core/ws_index.vl"
+            has_more = fs_dir_next((&(dir_it)));
+#if defined(__GNUC__) || defined(__clang__)
+            __loop_cont_983: __attribute__((unused));
+#else
+            __loop_cont_983: ;
+#endif
         }
 #if defined(__GNUC__) || defined(__clang__)
-        __loop_cont_983: __attribute__((unused));
+        __loop_break_983: __attribute__((unused));
 #else
-        __loop_cont_983: ;
+        __loop_break_983: ;
 #endif
     }
-#if defined(__GNUC__) || defined(__clang__)
-    __loop_break_983: __attribute__((unused));
-#else
-    __loop_break_983: ;
-#endif
-#line 79 "src/lsp/core/ws_index.vl"
+#line 83 "src/lsp/core/ws_index.vl"
     fs_dir_close((&(dir_it)));
 }
 
-#line 83 "src/lsp/core/ws_index.vl"
+#line 87 "src/lsp/core/ws_index.vl"
 const char* lsp_ws_effective_root(LspServerState* state) {
-#line 84 "src/lsp/core/ws_index.vl"
+#line 88 "src/lsp/core/ws_index.vl"
     if ((((state != NULL) && (state->root_path != NULL)) && velo_cmp_gt_u_s(((usize)strlen(state->root_path)), 0))) {
-#line 85 "src/lsp/core/ws_index.vl"
+#line 89 "src/lsp/core/ws_index.vl"
         return state->root_path;
     }
-#line 87 "src/lsp/core/ws_index.vl"
+#line 91 "src/lsp/core/ws_index.vl"
     if ((((state != NULL) && (state->first_doc != NULL)) && (state->first_doc->uri != NULL))) {
-#line 88 "src/lsp/core/ws_index.vl"
+#line 92 "src/lsp/core/ws_index.vl"
         const char* p = lsp_uri_to_path(state->first_doc->uri);
-#line 89 "src/lsp/core/ws_index.vl"
+#line 93 "src/lsp/core/ws_index.vl"
         if (velo_cmp_gt_u_s(((usize)strlen(p)), 0)) {
-#line 89 "src/lsp/core/ws_index.vl"
+#line 93 "src/lsp/core/ws_index.vl"
             return path_dirname_to_str(p);
         }
     }
-#line 91 "src/lsp/core/ws_index.vl"
+#line 95 "src/lsp/core/ws_index.vl"
     return "";
 }
 
-#line 95 "src/lsp/core/ws_index.vl"
+#line 99 "src/lsp/core/ws_index.vl"
 WsFileNode* lsp_ws_list_files(LspServerState* state, int32_t limit) {
-#line 96 "src/lsp/core/ws_index.vl"
+#line 100 "src/lsp/core/ws_index.vl"
     const char* root = lsp_ws_effective_root(state);
-#line 97 "src/lsp/core/ws_index.vl"
+#line 101 "src/lsp/core/ws_index.vl"
     if ((velo_cmp_eq_u_s(((usize)strlen(root)), 0) || (!fs_is_dir(root)))) {
-#line 97 "src/lsp/core/ws_index.vl"
+#line 101 "src/lsp/core/ws_index.vl"
         return NULL;
     }
-#line 98 "src/lsp/core/ws_index.vl"
+#line 102 "src/lsp/core/ws_index.vl"
     WsFileNode* head = NULL;
-#line 99 "src/lsp/core/ws_index.vl"
+#line 103 "src/lsp/core/ws_index.vl"
     int32_t count = 0;
-#line 100 "src/lsp/core/ws_index.vl"
+#line 104 "src/lsp/core/ws_index.vl"
     lsp_ws_collect_dir(root, (&(head)), (&(count)), limit);
-#line 101 "src/lsp/core/ws_index.vl"
+#line 105 "src/lsp/core/ws_index.vl"
     return head;
 }
 
-#line 105 "src/lsp/core/ws_index.vl"
+#line 109 "src/lsp/core/ws_index.vl"
 StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, const char* target_name) {
-#line 106 "src/lsp/core/ws_index.vl"
+#line 110 "src/lsp/core/ws_index.vl"
     if (((target_name == NULL) || velo_cmp_eq_u_s(((usize)strlen(target_name)), 0))) {
-#line 106 "src/lsp/core/ws_index.vl"
+#line 110 "src/lsp/core/ws_index.vl"
         return NULL;
     }
-#line 107 "src/lsp/core/ws_index.vl"
-    if ((cur_text != NULL)) {
-#line 108 "src/lsp/core/ws_index.vl"
-        size_t slen = ((usize)strlen(cur_text));
-#line 109 "src/lsp/core/ws_index.vl"
-        Lexer lex = create_lexer(cur_text, slen, (slen + 2));
-#line 110 "src/lsp/core/ws_index.vl"
-        tokenize((&(lex)));
 #line 111 "src/lsp/core/ws_index.vl"
-        if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
+    if ((cur_text != NULL)) {
 #line 112 "src/lsp/core/ws_index.vl"
-            Parser p;
+        size_t slen = ((usize)strlen(cur_text));
 #line 113 "src/lsp/core/ws_index.vl"
-            init_parser((&(p)), "memory.vl", cur_text, lex.tokens, lex.token_count);
+        Lexer lex = create_lexer(cur_text, slen, (slen + 2));
 #line 114 "src/lsp/core/ws_index.vl"
-            ProgramNode* prog = parse_program((&(p)));
+        tokenize((&(lex)));
 #line 115 "src/lsp/core/ws_index.vl"
-            if ((prog != NULL)) {
+        if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
 #line 116 "src/lsp/core/ws_index.vl"
-                StmtNode* cur = prog->first_decl;
+            Parser p;
 #line 117 "src/lsp/core/ws_index.vl"
-                for (int32_t it = 0; ((cur != NULL)); it++) {
+            init_parser((&(p)), "memory.vl", cur_text, lex.tokens, lex.token_count);
 #line 118 "src/lsp/core/ws_index.vl"
-                    if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+            ProgramNode* prog = parse_program((&(p)));
 #line 119 "src/lsp/core/ws_index.vl"
+            if ((prog != NULL)) {
+#line 120 "src/lsp/core/ws_index.vl"
+                StmtNode* cur = prog->first_decl;
+#line 121 "src/lsp/core/ws_index.vl"
+                for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 122 "src/lsp/core/ws_index.vl"
+                    if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+#line 123 "src/lsp/core/ws_index.vl"
                         return cur;
                     }
-#line 121 "src/lsp/core/ws_index.vl"
+#line 125 "src/lsp/core/ws_index.vl"
                     cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
                     __loop_cont_984: __attribute__((unused));
@@ -92223,38 +92234,38 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
             }
         }
     }
-#line 126 "src/lsp/core/ws_index.vl"
-    LspDoc* doc = state->first_doc;
-#line 127 "src/lsp/core/ws_index.vl"
-    for (int32_t it = 0; ((doc != NULL)); it++) {
-#line 128 "src/lsp/core/ws_index.vl"
-        if ((doc->text != NULL)) {
-#line 129 "src/lsp/core/ws_index.vl"
-            size_t slen = ((usize)strlen(doc->text));
 #line 130 "src/lsp/core/ws_index.vl"
-            Lexer lex = create_lexer(doc->text, slen, (slen + 2));
+    LspDoc* doc = state->first_doc;
 #line 131 "src/lsp/core/ws_index.vl"
-            tokenize((&(lex)));
+    for (int32_t it = 0; ((doc != NULL)); it++) {
 #line 132 "src/lsp/core/ws_index.vl"
-            if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
+        if ((doc->text != NULL)) {
 #line 133 "src/lsp/core/ws_index.vl"
-                Parser p;
+            size_t slen = ((usize)strlen(doc->text));
 #line 134 "src/lsp/core/ws_index.vl"
-                init_parser((&(p)), doc->uri, doc->text, lex.tokens, lex.token_count);
+            Lexer lex = create_lexer(doc->text, slen, (slen + 2));
 #line 135 "src/lsp/core/ws_index.vl"
-                ProgramNode* prog = parse_program((&(p)));
+            tokenize((&(lex)));
 #line 136 "src/lsp/core/ws_index.vl"
-                if ((prog != NULL)) {
+            if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
 #line 137 "src/lsp/core/ws_index.vl"
-                    StmtNode* cur = prog->first_decl;
+                Parser p;
 #line 138 "src/lsp/core/ws_index.vl"
-                    for (int32_t it = 0; ((cur != NULL)); it++) {
+                init_parser((&(p)), doc->uri, doc->text, lex.tokens, lex.token_count);
 #line 139 "src/lsp/core/ws_index.vl"
-                        if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+                ProgramNode* prog = parse_program((&(p)));
 #line 140 "src/lsp/core/ws_index.vl"
+                if ((prog != NULL)) {
+#line 141 "src/lsp/core/ws_index.vl"
+                    StmtNode* cur = prog->first_decl;
+#line 142 "src/lsp/core/ws_index.vl"
+                    for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 143 "src/lsp/core/ws_index.vl"
+                        if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+#line 144 "src/lsp/core/ws_index.vl"
                             return cur;
                         }
-#line 142 "src/lsp/core/ws_index.vl"
+#line 146 "src/lsp/core/ws_index.vl"
                         cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
                         __loop_cont_986: __attribute__((unused));
@@ -92270,7 +92281,7 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
                 }
             }
         }
-#line 147 "src/lsp/core/ws_index.vl"
+#line 151 "src/lsp/core/ws_index.vl"
         doc = doc->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_985: __attribute__((unused));
@@ -92283,49 +92294,49 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #else
     __loop_break_985: ;
 #endif
-#line 149 "src/lsp/core/ws_index.vl"
-    WsFileNode* wf = lsp_ws_list_files(state, 100);
-#line 150 "src/lsp/core/ws_index.vl"
-    for (int32_t it = 0; ((wf != NULL)); it++) {
-#line 151 "src/lsp/core/ws_index.vl"
-        if ((!lsp_ws_is_open_path(state, wf->file_path))) {
-#line 152 "src/lsp/core/ws_index.vl"
-            const char* ftext = fs_read_to_str(wf->file_path);
 #line 153 "src/lsp/core/ws_index.vl"
-            if ((ftext != NULL)) {
+    WsFileNode* wf = lsp_ws_list_files(state, 100);
 #line 154 "src/lsp/core/ws_index.vl"
-                size_t flen = ((usize)strlen(ftext));
+    for (int32_t it = 0; ((wf != NULL)); it++) {
 #line 155 "src/lsp/core/ws_index.vl"
-                if (velo_cmp_gt_u_s(flen, 0)) {
+        if ((!lsp_ws_is_open_path(state, wf->file_path))) {
 #line 156 "src/lsp/core/ws_index.vl"
-                    Lexer lex = create_lexer(ftext, flen, (flen + 2));
+            const char* ftext = fs_read_to_str(wf->file_path);
 #line 157 "src/lsp/core/ws_index.vl"
-                    tokenize((&(lex)));
+            if ((ftext != NULL)) {
 #line 158 "src/lsp/core/ws_index.vl"
-                    ProgramNode* prog = NULL;
+                size_t flen = ((usize)strlen(ftext));
 #line 159 "src/lsp/core/ws_index.vl"
-                    if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
+                if (velo_cmp_gt_u_s(flen, 0)) {
 #line 160 "src/lsp/core/ws_index.vl"
-                        Parser p;
+                    Lexer lex = create_lexer(ftext, flen, (flen + 2));
 #line 161 "src/lsp/core/ws_index.vl"
-                        init_parser((&(p)), wf->file_path, ftext, lex.tokens, lex.token_count);
+                    tokenize((&(lex)));
 #line 162 "src/lsp/core/ws_index.vl"
+                    ProgramNode* prog = NULL;
+#line 163 "src/lsp/core/ws_index.vl"
+                    if (velo_cmp_eq_u_s(lex.dropped_count, 0)) {
+#line 164 "src/lsp/core/ws_index.vl"
+                        Parser p;
+#line 165 "src/lsp/core/ws_index.vl"
+                        init_parser((&(p)), wf->file_path, ftext, lex.tokens, lex.token_count);
+#line 166 "src/lsp/core/ws_index.vl"
                         prog = parse_program((&(p)));
                     }
-#line 164 "src/lsp/core/ws_index.vl"
-                    heap_free_str(ftext);
-#line 165 "src/lsp/core/ws_index.vl"
-                    if ((prog != NULL)) {
-#line 166 "src/lsp/core/ws_index.vl"
-                        StmtNode* cur = prog->first_decl;
-#line 167 "src/lsp/core/ws_index.vl"
-                        for (int32_t it = 0; ((cur != NULL)); it++) {
 #line 168 "src/lsp/core/ws_index.vl"
-                            if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+                    heap_free_str(ftext);
 #line 169 "src/lsp/core/ws_index.vl"
+                    if ((prog != NULL)) {
+#line 170 "src/lsp/core/ws_index.vl"
+                        StmtNode* cur = prog->first_decl;
+#line 171 "src/lsp/core/ws_index.vl"
+                        for (int32_t it = 0; ((cur != NULL)); it++) {
+#line 172 "src/lsp/core/ws_index.vl"
+                            if (((((cur->kind == DECL_FUNCTION) || (cur->kind == DECL_EXTERN)) && (cur->name != NULL)) && slice_eq_str(slice_from_str(target_name), cur->name))) {
+#line 173 "src/lsp/core/ws_index.vl"
                                 return cur;
                             }
-#line 171 "src/lsp/core/ws_index.vl"
+#line 175 "src/lsp/core/ws_index.vl"
                             cur = cur->next;
 #if defined(__GNUC__) || defined(__clang__)
                             __loop_cont_988: __attribute__((unused));
@@ -92340,12 +92351,12 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #endif
                     }
                 } else {
-#line 175 "src/lsp/core/ws_index.vl"
+#line 179 "src/lsp/core/ws_index.vl"
                     heap_free_str(ftext);
                 }
             }
         }
-#line 179 "src/lsp/core/ws_index.vl"
+#line 183 "src/lsp/core/ws_index.vl"
         wf = wf->next;
 #if defined(__GNUC__) || defined(__clang__)
         __loop_cont_987: __attribute__((unused));
@@ -92358,7 +92369,7 @@ StmtNode* lsp_ws_find_func_decl(LspServerState* state, const char* cur_text, con
 #else
     __loop_break_987: ;
 #endif
-#line 181 "src/lsp/core/ws_index.vl"
+#line 185 "src/lsp/core/ws_index.vl"
     return NULL;
 }
 

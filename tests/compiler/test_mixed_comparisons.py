@@ -4,20 +4,18 @@ import subprocess
 import unittest
 import tempfile
 from pathlib import Path
-from conftest import cc_dir, velo_exe
+from conftest import cc_env, velo_exe
 
 class TestMixedComparisons(unittest.TestCase):
     def setUp(self):
         self.root_dir = Path(__file__).parent.parent.parent.resolve()
         self.velo_py = self.root_dir / "velo.py"
         self.velo_exe = velo_exe()
-        self.env = os.environ.copy()
-        if cc_dir() not in self.env.get("PATH", ""):
-            self.env["PATH"] = cc_dir() + ";" + self.env.get("PATH", "")
+        self.env = cc_env()
 
     def _test_program(self, code: str, expected_output: str):
         with tempfile.TemporaryDirectory() as tmpdir:
-            src_file = Path(tmpdir) / "test_cmp.vl"
+            src_file = Path(tmpdir) / f"test_cmp_{self._testMethodName}_{os.getpid()}.vl"
             src_file.write_text(code, encoding="utf-8")
 
             # Stage 1 (Python)

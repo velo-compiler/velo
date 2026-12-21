@@ -77,7 +77,8 @@ act main() -> i32 {
     if os_get_pid() == (0 as u32) { return 12 }
     let os_args = os_tokenize_cmdline(@arena, "velo build app.vl")
     if args_count(@os_args) != 3 { return 13 }
-    let r_proc = os_spawn_sync("cmd.exe /c exit 0")
+    let ok_cmd = if os_is_windows() { "cmd.exe /c exit 0" } else { "exit 0" }
+    let r_proc = os_spawn_sync(ok_cmd)
     if !r_proc.success { return 14 }
 
     // std.net: IP address parsing, endian conversions, and socket address

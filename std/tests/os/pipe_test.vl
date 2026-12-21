@@ -3,6 +3,7 @@ use "../../mem/arena.vl"
 use "../../str/slice.vl"
 use "../../str/search.vl"
 use "../../io/print.vl"
+use "../../os/env.vl"
 use "../../os/pipe.vl"
 
 act assert(cond: bool, msg: string) {
@@ -41,20 +42,24 @@ act main() -> i32 {
     assert(p.read_handle == null and p.write_handle == null, "pipe handles closed")
 
     // 2. High-level stdout capture
-    let out1 = os_spawn_capture(@arena, "cmd.exe /c echo Hello Velo Stdout Capture!")
+    let is_win = os_is_windows()
+    let cmd_out1 = if is_win { "cmd.exe /c echo Hello Velo Stdout Capture!" } else { "echo Hello Velo Stdout Capture!" }
+    let out1 = os_spawn_capture(@arena, cmd_out1)
     assert(out1.success, "out1 success must be true")
     assert(out1.exit_code == 0, "out1 exit_code must be 0")
     let s1 = slice_from_str(out1.stdout_str)
     assert(str_contains_str(s1, "Hello Velo Stdout Capture!"), "stdout contains expected string")
 
     // 3. Stderr capture
-    let out2 = os_spawn_capture(@arena, "cmd.exe /c echo Error Message To Stderr 1>&2")
+    let cmd_out2 = if is_win { "cmd.exe /c echo Error Message To Stderr 1>&2" } else { "echo Error Message To Stderr 1>&2" }
+    let out2 = os_spawn_capture(@arena, cmd_out2)
     assert(out2.success, "out2 success must be true")
     let s2 = slice_from_str(out2.stderr_str)
     assert(str_contains_str(s2, "Error Message To Stderr"), "stderr contains expected string")
 
     // 4. Simultaneous stdout and stderr capture
-    let out3 = os_spawn_capture(@arena, "cmd.exe /c echo stdout_part & echo stderr_part 1>&2")
+    let cmd_out3 = if is_win { "cmd.exe /c echo stdout_part & echo stderr_part 1>&2" } else { "echo stdout_part; echo stderr_part 1>&2" }
+    let out3 = os_spawn_capture(@arena, cmd_out3)
     assert(out3.success, "out3 success must be true")
     let s3_out = slice_from_str(out3.stdout_str)
     let s3_err = slice_from_str(out3.stderr_str)
@@ -62,21 +67,23 @@ act main() -> i32 {
     assert(str_contains_str(s3_err, "stderr_part"), "out3 stderr contains stderr_part")
 
     // 5. Non-zero exit code with captured output
-    let out4 = os_spawn_capture(@arena, "cmd.exe /c echo fail_output & exit 42")
+    let cmd_out4 = if is_win { "cmd.exe /c echo fail_output & exit 42" } else { "echo fail_output; exit 42" }
+    let out4 = os_spawn_capture(@arena, cmd_out4)
     assert(!out4.success, "out4 success must be false")
     assert(out4.exit_code == 42, "out4 exit_code must be 42")
     let s4_out = slice_from_str(out4.stdout_str)
     assert(str_contains_str(s4_out, "fail_output"), "out4 stdout contains fail_output")
 
     // 6. os_capture_stdout helper
-    let simple_out = os_capture_stdout(@arena, "cmd.exe /c echo direct stdout")
+    let cmd_simple = if is_win { "cmd.exe /c echo direct stdout" } else { "echo direct stdout" }
+    let simple_out = os_capture_stdout(@arena, cmd_simple)
     let s_simple = slice_from_str(simple_out)
     assert(str_contains_str(s_simple, "direct stdout"), "os_capture_stdout captured text")
 
     // 7. Argv-based capture
     let cmd_args = arena_alloc(@arena, 3 * 8, 8) as @string
-    cmd_args[0] = "cmd.exe"
-    cmd_args[1] = "/c"
+    cmd_args[0] = if is_win { "cmd.exe" } else { "sh" }
+    cmd_args[1] = if is_win { "/c" } else { "-c" }
     cmd_args[2] = "echo argv captured line"
 
     let out_argv = os_spawn_capture_argv(@arena, cmd_args, 3)

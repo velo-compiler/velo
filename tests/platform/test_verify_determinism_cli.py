@@ -32,7 +32,7 @@ def test_verify_determinism_execution():
         encoding="utf-8",
         errors="replace",
         cwd=str(REPO_ROOT),
-        timeout=120,
+        timeout=300,
     )
     assert proc.returncode == 0, f"build --verify-determinism failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     assert "Gen2:" in proc.stdout
@@ -57,7 +57,7 @@ def test_emit_c_bootstrap_budget_report(tmp_path):
         encoding="utf-8",
         errors="replace",
         cwd=str(REPO_ROOT),
-        timeout=120,
+        timeout=300,
     )
     assert proc.returncode == 0, f"emit-c failed:\nSTDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
     assert f"[Velo Budget] {out_c}:" in proc.stdout

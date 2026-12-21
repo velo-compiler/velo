@@ -111,18 +111,10 @@ view act os_get_cwd_buf(out_buf: @u8, buf_cap: usize) -> usize {
 // Returns null on failure.
 view act os_get_cwd(arena: @Arena) -> string {
     if arena == null { return null }
-    mut tmp: [4096]u8
-    let res = velo_posix_getcwd(@tmp[0], 4096)
-    if res == null { return null }
-    let len = raw_str_len(@tmp[0])
-    let buf = arena_alloc(arena, len + 1, 1)
+    let buf = arena_alloc(arena, 4096, 1)
     if buf == null { return null }
-    mut i: usize = 0
-    loop i < len {
-        buf[i] = tmp[i]
-        i += 1
-    }
-    buf[len] = 0 as u8
+    let res = velo_posix_getcwd(buf, 4096)
+    if res == null { return null }
     return buf as string
 }
 

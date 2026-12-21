@@ -54,26 +54,30 @@ act lsp_ws_collect_dir(dir_path: string, head: @@WsFileNode, count: @i32, limit:
     if dir_path == null or str.len(dir_path) == 0 or count.@ >= limit { return }
     mut dir_it = fs_dir_open(dir_path)
     if dir_it.h_find == DIR_INVALID_HANDLE { return }
-    loop fs_dir_next(@dir_it) and count.@ < limit {
-        let entry = fs_dir_entry(@dir_it)
-        let name = entry.name as string
-        if name != null and !lsp_ws_skip_dir(name) {
-            let full_path = path_join_str(dir_path, name)
-            if full_path != null {
-                if entry.is_dir {
-                    lsp_ws_collect_dir(full_path, head, count, limit)
-                    heap_free_str(full_path)
-                } else if entry.is_file and str.ends_with(name, ".vl") {
-                    let node: @WsFileNode = mem.alloc(@WsFileNode, 1)
-                    node.file_path = full_path
-                    node.uri = lsp_path_to_uri(full_path)
-                    node.next = head.@
-                    head.@ = node
-                    count.@ += 1
-                } else {
-                    heap_free_str(full_path)
+    if dir_it.has_current {
+        mut has_more = true
+        loop has_more and count.@ < limit {
+            let entry = fs_dir_entry(@dir_it)
+            let name = entry.name as string
+            if name != null and !lsp_ws_skip_dir(name) {
+                let full_path = path_join_str(dir_path, name)
+                if full_path != null {
+                    if entry.is_dir {
+                        lsp_ws_collect_dir(full_path, head, count, limit)
+                        heap_free_str(full_path)
+                    } else if entry.is_file and str.ends_with(name, ".vl") {
+                        let node: @WsFileNode = mem.alloc(@WsFileNode, 1)
+                        node.file_path = full_path
+                        node.uri = lsp_path_to_uri(full_path)
+                        node.next = head.@
+                        head.@ = node
+                        count.@ += 1
+                    } else {
+                        heap_free_str(full_path)
+                    }
                 }
             }
+            has_more = fs_dir_next(@dir_it)
         }
     }
     fs_dir_close(@dir_it)

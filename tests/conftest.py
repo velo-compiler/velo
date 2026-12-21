@@ -220,6 +220,7 @@ _XDIST_SERIAL_GROUPS = {
     "test_phase94_compiler_cache": "serial_cache",
     "test_stage2_bootstrap": "serial_bootstrap",
     "test_bootstrap_snapshot": "serial_bootstrap",
+    "test_verify_determinism_cli": "serial_bootstrap",
     "test_clean_tree": "serial_repo",
     "test_release_script": "serial_repo",
     "test_intrinsic_allowlist_single_source": "serial_repo",

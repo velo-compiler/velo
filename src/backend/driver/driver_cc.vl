@@ -249,6 +249,10 @@ act assemble_msvc_compile_cmd_mode(c_file_path: string, out_exe_path: string, op
         sb_append_str(@cmd_sb, quote_path(path_to_native_str(out_exe_path)))
         return sb_to_string(@cmd_sb)
     }
+    // Keep intermediate .obj beside the per-worker cached .c file so parallel
+    // xdist workers never collide on <cwd>/<stem>.obj under MSVC.
+    sb_append_str(@cmd_sb, " /Fo:")
+    sb_append_str(@cmd_sb, quote_path(path_to_native_str(c_file_path + ".obj")))
     sb_append_str(@cmd_sb, " /Fe:")
     sb_append_str(@cmd_sb, quote_path(path_to_native_str(out_exe_path)))
     append_msvc_linker_flags(@cmd_sb, linker_flags, is_debug, is_profile)
