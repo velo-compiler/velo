@@ -15,6 +15,7 @@ view data HeapHeader {
 view let HEAP_HEADER_SIZE: usize = 32
 view let HEAP_MAGIC: usize = 0x56454C4F48454150
 view let HEAP_FREED_MAGIC: usize = 0x56454C4F46524545
+let HEAP_MAX_ALLOC: usize = 0x0FFFFFFFFFE00000
 
 mut g_heap_first: @HeapHeader = null
 mut g_heap_total_capacity: usize = 0
@@ -22,7 +23,7 @@ mut g_heap_allocated_bytes: usize = 0
 
 // Initializes the global dynamic heap with an initial capacity in bytes (minimum 64KB).
 view act heap_init(initial_bytes: usize) {
-    if g_heap_first != null {
+    if g_heap_first != null or initial_bytes > HEAP_MAX_ALLOC {
         return
     }
     mut cap = initial_bytes
@@ -46,7 +47,7 @@ view act heap_init(initial_bytes: usize) {
 
 // Allocates an arbitrary-sized block of memory from the heap, aligned to 8 bytes.
 view act heap_alloc(size: usize) -> @u8 {
-    if size == 0 {
+    if size == 0 or size > HEAP_MAX_ALLOC {
         return null
     }
     if g_heap_first == null {
@@ -120,7 +121,7 @@ view act heap_alloc(size: usize) -> @u8 {
 
 // Releases a previously allocated heap block and coalesces adjacent free blocks.
 view act heap_free(ptr: @u8) {
-    if ptr == null or g_heap_first == null {
+    if ptr == null or g_heap_first == null or (ptr as usize) < HEAP_HEADER_SIZE {
         return
     }
     let h: @HeapHeader = ((ptr as usize) - HEAP_HEADER_SIZE) as @HeapHeader
@@ -171,9 +172,12 @@ view act heap_realloc(ptr: @u8, new_size: usize) -> @u8 {
         heap_free(ptr)
         return null
     }
+    if new_size > HEAP_MAX_ALLOC or (ptr as usize) < HEAP_HEADER_SIZE {
+        return null
+    }
 
     let h: @HeapHeader = ((ptr as usize) - HEAP_HEADER_SIZE) as @HeapHeader
-    if h.magic != HEAP_MAGIC {
+    if h.magic != HEAP_MAGIC or h.is_free {
         return null
     }
     let mask: usize = 7

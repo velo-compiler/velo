@@ -1,0 +1,87 @@
+// Track 19: std/mem allocator overflow, alignment, and pointer-range hardening tests.
+use sys.io
+use "../../mem/arena.vl"
+use "../../mem/slab.vl"
+use "../../mem/heap.vl"
+
+act main() -> i32 {
+    // 1. Arena: reject non-power-of-two alignment and usize wraparound size
+    mut arena = arena_init(65536)
+    if arena.buffer == null or arena.capacity != 65536 {
+        io.println("FAIL: arena_init")
+        return 1
+    }
+    if arena_alloc(@arena, 16, 3) != null {
+        io.println("FAIL: arena_alloc accepted non-pow2 align 3")
+        return 1
+    }
+    if arena_alloc(@arena, 16, 6) != null {
+        io.println("FAIL: arena_alloc accepted non-pow2 align 6")
+        return 1
+    }
+    let wrap_size: usize = (~ (0 as usize)) - 8
+    if arena_alloc(@arena, wrap_size, 8) != null {
+        io.println("FAIL: arena_alloc accepted wraparound size")
+        return 1
+    }
+    let ok_a = arena_alloc(@arena, 32, 16)
+    if ok_a == null or (ok_a as usize) % 16 != 0 {
+        io.println("FAIL: arena_alloc valid 16-byte aligned alloc")
+        return 1
+    }
+    arena_free(@arena)
+
+    // 2. Slab: guard block_size overflow and reject foreign pointer in slab_free
+    mut bad_slab = slab_init((~ (0 as usize)) - 3, 64)
+    if bad_slab.arena.buffer != null or bad_slab.arena.capacity != 0 {
+        io.println("FAIL: slab_init accepted overflowing block_size")
+        return 1
+    }
+    mut slab = slab_init(32, 4096)
+    let sb = slab_alloc(@slab)
+    if sb == null {
+        io.println("FAIL: slab_alloc")
+        return 1
+    }
+    mut foreign_byte: u8 = 0
+    slab_free(@slab, @foreign_byte)
+    if slab.free_count != 0 or slab.allocated_count != 1 {
+        io.println("FAIL: slab_free accepted foreign pointer")
+        return 1
+    }
+    slab_free(@slab, sb)
+    if slab.free_count != 1 or slab.allocated_count != 0 {
+        io.println("FAIL: slab_free valid pointer")
+        return 1
+    }
+    slab_destroy(@slab)
+
+    // 3. Heap: guard overflow sizes, freed-block realloc, and low-address pointers
+    if heap_alloc((~ (0 as usize)) - 3) != null {
+        io.println("FAIL: heap_alloc accepted wraparound size")
+        return 1
+    }
+    let hp = heap_alloc(64)
+    if hp == null {
+        io.println("FAIL: heap_alloc 64")
+        return 1
+    }
+    if heap_realloc(hp, (~ (0 as usize)) - 3) != null {
+        io.println("FAIL: heap_realloc accepted wraparound size")
+        return 1
+    }
+    heap_free(hp)
+    if heap_realloc(hp, 128) != null {
+        io.println("FAIL: heap_realloc accepted freed pointer")
+        return 1
+    }
+    let tiny_ptr: @u8 = (8 as usize) as @u8
+    heap_free(tiny_ptr)
+    if heap_realloc(tiny_ptr, 32) != null {
+        io.println("FAIL: heap_realloc accepted low-address pointer")
+        return 1
+    }
+
+    io.println("ALL MEM HARDENING TESTS PASSED")
+    return 0
+}

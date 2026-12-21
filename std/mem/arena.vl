@@ -13,14 +13,21 @@ view data Arena {
 // Initializes a memory arena backed by raw OS virtual memory pages.
 view act arena_init(capacity: usize) -> Arena {
     if capacity == 0 {
-        return Arena{
+        return Arena {
             buffer: null,
             capacity: 0,
             offset: 0,
         }
     }
     let buf = os_page_alloc(capacity)
-    return Arena{
+    if buf == null {
+        return Arena {
+            buffer: null,
+            capacity: 0,
+            offset: 0,
+        }
+    }
+    return Arena {
         buffer: buf,
         capacity: capacity,
         offset: 0,
@@ -30,24 +37,34 @@ view act arena_init(capacity: usize) -> Arena {
 // Allocates an aligned contiguous block of memory from the arena.
 // align must be a power of two (1, 2, 4, 8, 16, etc.). Defaults to 1 if <= 1.
 view act arena_alloc(a: @Arena, size: usize, align: usize) -> @u8 {
-    if a == null or a.buffer == null or size == 0 {
+    if a == null or a.buffer == null or size == 0 or a.offset > a.capacity {
+        return null
+    }
+    if align > 1 and (align & (align - 1)) != 0 {
         return null
     }
 
-    let cur_addr: usize = (a.buffer as usize) + a.offset
-    mut aligned_addr = cur_addr
+    let base_addr: usize = a.buffer as usize
+    let cur_addr: usize = base_addr + a.offset
+    mut pad: usize = 0
     if align > 1 {
         let mask = align - 1
-        aligned_addr = (cur_addr + mask) & ~mask
+        let rem = cur_addr & mask
+        if rem != 0 {
+            pad = align - rem
+        }
     }
 
-    let new_offset = (aligned_addr - (a.buffer as usize)) + size
-    if new_offset > a.capacity {
+    if pad > a.capacity - a.offset {
+        return null
+    }
+    let aligned_off = a.offset + pad
+    if size > a.capacity - aligned_off {
         return null
     }
 
-    a.offset = new_offset
-    return aligned_addr as @u8
+    a.offset = aligned_off + size
+    return (base_addr + aligned_off) as @u8
 }
 
 // Allocates an aligned block and zeroes all its memory.

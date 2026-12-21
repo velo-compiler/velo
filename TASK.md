@@ -321,6 +321,34 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ---
 
+## Track 19: `std/mem` Allocator Overflow, Alignment & OOM Hardening
+
+- [x] **T19.1 — Arena, slab, and heap allocator overflow, alignment, and pointer-range guards**
+  - **Files:** `std/mem/arena.vl`, `std/mem/slab.vl`, `std/mem/heap.vl`
+  - **Scope:** Zero `capacity` on OOM in `arena_init`, validate power-of-two alignment and overflow-safe subtraction bounds in `arena_alloc`, guard `slab_init` size/capacity overflow and `slab_free` pointer-range checks, and guard `heap_alloc`/`heap_realloc`/`heap_free` against rounding/chunk overflow, freed-block realloc, and header-underflow pointers.
+  - **Acceptance:** Huge sizes, invalid alignments, foreign slab pointers, and OOM paths fail closed without wraparound or corruption.
+
+- [x] **T19.2 — `std/mem` allocator hardening regression tests**
+  - **Files:** `std/tests/mem/hardening_test.vl` (new)
+  - **Scope:** Add regression assertions for arena alignment/overflow/OOM, slab overflow/foreign-pointer rejection, and heap overflow/freed-realloc guards.
+  - **Acceptance:** All memory allocator hardening tests pass `velo.exe fmt --check`, `velo.exe check`, and `velo.exe emit-c`.
+
+---
+
+## Track 20: `std/coll` Ring, Binary Heap & Deque Overflow, Leak & OOM Hardening
+
+- [ ] **T20.1 — Ring buffer, binary heap, and deque overflow, leak, and null-data guards**
+  - **Files:** `std/coll/ring.vl`, `std/coll/heap.vl`, `std/coll/deque.vl`
+  - **Scope:** Fix `ring_round_pow2` infinite loop on `n > (1 << 63)`, fix empty-ring buffer leak in `ring_ensure_capacity`, add checked capacity/byte-size overflow and OOM `cap = 0` guards in `ring.vl` and `heap.vl`, and add missing `data == null` / `elem_size == 0` guards across `heap.vl` and `deque.vl`.
+  - **Acceptance:** Overflowing capacities, OOM paths, and empty-ring growth fail cleanly with zero leaks or infinite loops.
+
+- [ ] **T20.2 — `std/coll` hardening regression tests**
+  - **Files:** `std/tests/coll_hardening_test.vl` (new)
+  - **Scope:** Add regression assertions for ring/heap/deque boundary, overflow, empty-ring growth, and null-safety edge cases.
+  - **Acceptance:** All collection hardening tests pass `velo.exe fmt --check`, `velo.exe check`, and `velo.exe emit-c`.
+
+---
+
 ## Suggested Execution Order
 
 1. **Track 1 (T1.1 → T1.4):** Unifies error handling across `std/` so every later track builds on clean `T or Error` APIs.
@@ -332,3 +360,4 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 7. **Track 11 → Track 13 (Deep Hardening):** Hardens TLS 1.3 & X.509 DER parsing, `std/async` reactor/TCP error paths, LSP transport framing, and C99 codegen edge cases.
 8. **Track 14 → Track 16 (Security & Protocol Hardening):** Hardens `std/crypto` HKDF/HMAC OOM & secret hygiene, `std/http` chunked/request smuggling defenses, and package manager archive/shell validation.
 9. **Track 17 → Track 18 (`std/net` & `std/encoding` Hardening):** Hardens IPv4/IPv6/host-port parsing and RFC 4648 Base64/Base32/Hex validation & OOM guards.
+10. **Track 19 → Track 20 (`std/mem` & `std/coll` Hardening):** Hardens arena/slab/heap allocators and ring/heap/deque collections against overflow, leaks, and OOM hazards.

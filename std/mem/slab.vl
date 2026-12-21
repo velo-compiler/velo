@@ -13,7 +13,18 @@ view data SlabPool {
 
 // Initializes a fixed-size slab pool backed by an internal arena.
 // block_size is clamped to at least 8 bytes and rounded up to 8-byte alignment.
+let SLAB_MAX_BLOCK_SIZE: usize = 0x0FFFFFFFFFFFFFF8
+
 view act slab_init(block_size: usize, initial_capacity: usize) -> SlabPool {
+    if block_size > SLAB_MAX_BLOCK_SIZE {
+        return SlabPool {
+            block_size: 8,
+            free_head: null,
+            allocated_count: 0,
+            free_count: 0,
+            arena: arena_init(0),
+        }
+    }
     mut bsize = block_size
     // Minimum block size must accommodate an intrusive 64-bit pointer
     if bsize < 8 {
@@ -30,7 +41,7 @@ view act slab_init(block_size: usize, initial_capacity: usize) -> SlabPool {
         cap = bsize * 4
     }
 
-    return SlabPool{
+    return SlabPool {
         block_size: bsize,
         free_head: null,
         allocated_count: 0,
@@ -68,7 +79,15 @@ view act slab_alloc(p: @SlabPool) -> @u8 {
 
 // Returns a block to the slab pool for immediate O(1) reuse.
 view act slab_free(p: @SlabPool, ptr: @u8) {
-    if p == null or ptr == null {
+    if p == null or ptr == null or p.arena.buffer == null {
+        return
+    }
+    let addr: usize = ptr as usize
+    let base: usize = p.arena.buffer as usize
+    if addr < base or addr - base >= p.arena.offset {
+        return
+    }
+    if p.arena.offset - (addr - base) < p.block_size {
         return
     }
 
