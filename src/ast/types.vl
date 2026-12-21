@@ -99,8 +99,8 @@ act type_is_pointer(t: @TypeNode) -> bool {
 act is_int_type(name: string) -> bool {
     if name == null { return false }
     if name == "i32" or name == "i64" or name == "u8" or name == "i8" or
-       name == "u16" or name == "u32" or name == "u64" or name == "i16" or
-       name == "usize" or name == "isize" {
+    name == "u16" or name == "u32" or name == "u64" or name == "i16" or
+    name == "usize" or name == "isize" {
         return true
     }
     return false

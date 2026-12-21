@@ -101,4 +101,3 @@ act tuple_c_name(name: string) -> string {
     }
     return sb_to_string(@sb)
 }
-

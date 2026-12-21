@@ -76,4 +76,3 @@ act float_conversion_error_msg(expected: string, actual: string) -> string {
     sb_append_str(@sb, "'.")
     return sb_to_string(@sb)
 }
-
