@@ -387,6 +387,7 @@ static inline bool velo_str_neq(const char* a, const char* b) {
 }
 
 static inline void* velo_freestanding_memcpy(void* dest, const void* src, size_t n) {
+    if (n == 0) return dest;
     uint8_t* d = (uint8_t*)dest;
     const uint8_t* s = (const uint8_t*)src;
     for (size_t i = 0; i < n; i++) {

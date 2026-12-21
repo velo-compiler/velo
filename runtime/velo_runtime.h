@@ -1833,6 +1833,10 @@ static inline bool velo_is_in_zone(const void* ptr) {
 static inline void* velo_heap_alloc(size_t size, size_t count) {
     size_t total = velo_check_alloc_size(size, count);
     size_t header_size = 32;
+    if (total > SIZE_MAX - header_size) {
+        fprintf(stderr, "Velo Fatal Error: Heap allocation size overflow!\n");
+        exit(1);
+    }
     uint8_t* raw = (uint8_t*)malloc(total + header_size);
     if (!raw) {
         fprintf(stderr, "Velo Fatal Error: Out of Heap Memory!\n");
@@ -1914,8 +1918,9 @@ static inline void velo_byte_copy(void* dest, const void* src, long long count) 
         fprintf(stderr, "Velo Fatal Error: mem.copy got a negative byte count!\n");
         exit(1);
     }
+    if (count == 0) return;
 #if defined(VELO_DEBUG) || (defined(DEBUG) && !defined(NDEBUG))
-    if (count > 0 && velo_mem_overlaps(dest, src, count, count)) {
+    if (velo_mem_overlaps(dest, src, count, count)) {
         fprintf(stderr, "Velo Fatal Error: mem.copy destination and source overlap (use mem.move instead)!\n");
         exit(1);
     }
@@ -1928,6 +1933,7 @@ static inline void velo_byte_move(void* dest, const void* src, long long count) 
         fprintf(stderr, "Velo Fatal Error: mem.move got a negative byte count!\n");
         exit(1);
     }
+    if (count == 0) return;
     memmove(dest, src, (size_t)count);
 }
 
@@ -1936,6 +1942,7 @@ static inline void velo_byte_set(void* dest, int val, long long count) {
         fprintf(stderr, "Velo Fatal Error: mem.set got a negative byte count!\n");
         exit(1);
     }
+    if (count == 0) return;
     memset(dest, val, (size_t)count);
 }
 
@@ -1994,6 +2001,10 @@ static inline void* velo_heap_realloc(void* ptr, size_t size, long long count) {
     if (new_total == 0) {
         velo_heap_free(ptr);
         return NULL;
+    }
+    if (new_total > SIZE_MAX - header_size) {
+        fprintf(stderr, "Velo Fatal Error: Heap realloc size overflow!\n");
+        exit(1);
     }
     uint8_t* nraw = (uint8_t*)realloc(raw, new_total + header_size);
     if (!nraw) {
@@ -2707,21 +2718,29 @@ static inline char* velo_str_replace_impl(const char* s, const char* from, const
     if (hits > 0 && tlen > (SIZE_MAX - 1 - rem) / hits) {
         velo_fatal_msg("str.replace result length overflow");
     }
+    if (tlen > 0 && hits > (SIZE_MAX - rem - 1) / tlen) {
+        fprintf(stderr, "Velo Fatal Error: str.replace result size overflow!\n");
+        exit(1);
+    }
     size_t out_len = rem + (hits * tlen) + 1;
     char* out = (char*)(on_heap ? velo_heap_alloc(1, out_len) : velo_mem_alloc(1, out_len));
     char* w = out;
     p = a;
     while ((hit = strstr(p, f)) != NULL) {
         size_t keep = (size_t)(hit - p);
-        memcpy(w, p, keep);
-        w += keep;
+        if (keep > 0) {
+            memcpy(w, p, keep);
+            w += keep;
+        }
         if (tlen > 0) {
             memcpy(w, t, tlen);
             w += tlen;
         }
         p = hit + flen;
     }
-    strcpy(w, p);
+    size_t tail = strlen(p);
+    if (tail > 0) memcpy(w, p, tail);
+    w[tail] = '\0';
     return out;
 }
 

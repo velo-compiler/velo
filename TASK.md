@@ -183,12 +183,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 9: C99 Codegen & Runtime UB Hardening
 
-- [ ] **T9.1 — Runtime overflow, `NULL`, and unsafe C call audit**
+- [x] **T9.1 — Runtime overflow, `NULL`, and unsafe C call audit**
   - **Files:** `runtime/velo_runtime.h`, `velo/runtime/velo_runtime.h`, `runtime/velo_freestanding.h`, `tests/tooling/test_runtime_hardening.py` (new)
   - **Scope:** Add checked `size_t` multiplication overflow guards before allocations, verify `NULL` checks on `malloc`/`realloc`, replace raw `strcpy`, guard zero-length `memcpy` with `NULL` pointers, and add an automated header-parity test between `runtime/velo_runtime.h` and `velo/runtime/velo_runtime.h`.
   - **Acceptance:** Runtime headers are strictly synced, free of unchecked overflow/raw `strcpy`/zero-len `NULL` `memcpy`, and verified by automated checks.
 
-- [ ] **T9.2 — Emitted C99 warning & UB audit**
+- [x] **T9.2 — Emitted C99 warning & UB audit**
   - **Files:** `src/backend/codegen/`, `src/backend/emit/`, `tests/compiler/test_codegen_c99_hardening.py` (new)
   - **Scope:** Audit emitted C for signed shift UB, strict-aliasing issues, shadowed identifiers, and unused temporaries across core language features and stdlib modules.
   - **Acceptance:** Emitted C99 across the corpus compiles cleanly without UB or compiler warnings under GCC/Clang `-Wall -Wextra` and MSVC `/W4`.
