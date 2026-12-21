@@ -314,3 +314,42 @@ act main() -> i32 {
     res = _run_velo(tmp_path, "inter5.vl", code)
     assert res.returncode == 0, res.stdout + res.stderr
     assert "intersection5_ok:10:20" in res.stdout
+
+
+def test_t72_defer_or_return_and_immutable_capture_field_rejected(tmp_path):
+    """T7.2: Reject `or return` inside `defer` and field mutation on immutable captured `let` struct."""
+    defer_or_ret = """act may_fail() -> i32 or string {
+    fail "boom"
+}
+
+act bad_defer() -> i32 or string {
+    defer {
+        let _ = may_fail() or return
+    }
+    return 1
+}
+
+act main() -> i32 { return 0 }
+"""
+    res_def, _ = _emit_c(tmp_path, "t72_defer_or_ret.vl", defer_or_ret)
+    assert res_def.returncode != 0, "or return inside defer must be rejected"
+    assert "VELO-E0044" in (res_def.stdout + res_def.stderr)
+
+    imm_field_cap = """data Box { val: i32 }
+
+act run_cb(f: dyn act() -> void) {
+    f()
+}
+
+act main() -> i32 {
+    let b = Box { val: 1 }
+    run_cb(act() {
+        b.val = 2
+    })
+    return 0
+}
+"""
+    res_cap, _ = _emit_c(tmp_path, "t72_imm_cap_field.vl", imm_field_cap)
+    assert res_cap.returncode != 0, "mutating field of immutable captured let struct must be rejected"
+    assert "VELO-E0026" in (res_cap.stdout + res_cap.stderr)
+

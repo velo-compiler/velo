@@ -125,9 +125,13 @@ act scan_stmt_captures(st: @SymbolTable, s: @StmtNode, bound: @@CapNameNode, cap
         return
     }
     if s.kind == STMT_ASSIGN {
-        if s.expr != null and s.expr.kind == EXPR_IDENT and not cap_list_contains(bound.@, s.expr.str_val) {
-            let sym = closure_resolve_local(st, s.expr.str_val)
-            if sym != null and not sym.is_mut {
+        mut root_e = s.expr
+        loop root_e != null and (root_e.kind == EXPR_MEMBER or root_e.kind == EXPR_INDEX) {
+            root_e = root_e.target
+        }
+        if root_e != null and root_e.kind == EXPR_IDENT and not cap_list_contains(bound.@, root_e.str_val) {
+            let sym = closure_resolve_local(st, root_e.str_val)
+            if sym != null and not sym.is_mut and not (sym.type_name != null and str.len(sym.type_name) > 0 and sym.type_name[0] == '@' and root_e != s.expr) {
                 mut msb = create_sb(96 + str.len(sym.name))
                 sb_append_str(@msb, "[VELO-E0026] cannot assign to immutable captured variable '")
                 sb_append_str(@msb, sym.name)

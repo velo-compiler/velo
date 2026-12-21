@@ -155,12 +155,12 @@ Harden the Stage-2 compiler (`src/`) by exercising combinations of existing feat
 
 ## Track 7: Memory, Zone & Closure Soundness Hardening
 
-- [ ] **T7.1 — Indirect zone-escape analysis hardening**
+- [x] **T7.1 — Indirect zone-escape analysis hardening**
   - **Files:** `src/analysis/checks/escape_checks.vl`, `tests/compiler/test_zone_escape_analysis.py`
   - **Scope:** Close indirect escape paths where zone-allocated pointers, local stack addresses, or `dyn Pact` fat pointers are stored inside struct literals, tuples, fixed arrays, or outer containers that outlive the `zone { ... }` block or function frame.
   - **Acceptance:** Direct and indirect zone/stack escape patterns are rejected statically with exact location and help hints.
 
-- [ ] **T7.2 — `defer`, `zone`, and closure control-flow soundness**
+- [x] **T7.2 — `defer`, `zone`, and closure control-flow soundness**
   - **Files:** `src/analysis/checks/defer_checks.vl`, `src/analysis/checks/closure_lower.vl`, `tests/compiler/test_feature_intersections.py`
   - **Scope:** Stress-test and harden `defer` LIFO unwinding across `return`, `fail`, `or return`, `or wrap`, `break`, and `continue` inside nested `zone` + `loop` blocks, plus capture/mutability aliasing checks in stack closures (`dyn act(...)`).
   - **Acceptance:** All control-flow exits run deferred cleanups in exact LIFO order before popping zones; invalid captures/mutations are rejected statically.

@@ -22,9 +22,33 @@
 //
 // Only *transfer* statements are rejected. A deferred call, declaration,
 // assignment or `zone` is ordinary cleanup work and stays valid.
+use "../../ast/expr.vl"
 use "../../ast/stmt.vl"
 use "../core/symbol_table.vl"
 use "../../common/diag/diagnostics.vl"
+
+// Returns true when an expression contains an early-returning `or return` / `or wrap`.
+act defer_expr_has_or_return(e: @ExprNode) -> bool {
+    if e == null { return false }
+    if e.kind == EXPR_OR_RETURN { return true }
+    if defer_expr_has_or_return(e.left) { return true }
+    if defer_expr_has_or_return(e.right) { return true }
+    if defer_expr_has_or_return(e.operand) { return true }
+    if defer_expr_has_or_return(e.target) { return true }
+    if defer_expr_has_or_return(e.index) { return true }
+    if defer_expr_has_or_return(e.callee) { return true }
+    mut a = e.first_arg
+    loop a != null {
+        if defer_expr_has_or_return(a) { return true }
+        a = a.next
+    }
+    mut init = e.first_init
+    loop init != null {
+        if defer_expr_has_or_return(init.value) { return true }
+        init = init.next
+    }
+    return false
+}
 
 // The user-facing keyword for a transfer statement, for the diagnostic.
 act defer_transfer_keyword(stmt: @StmtNode) -> string {
@@ -43,6 +67,9 @@ act defer_body_transfers_inner(stmt: @StmtNode, in_nested_loop: bool) -> bool {
     if stmt == null { return false }
     if stmt.kind == STMT_RETURN or stmt.kind == STMT_FAIL { return true }
     if stmt.kind == STMT_BREAK or stmt.kind == STMT_CONTINUE { return not in_nested_loop }
+    if stmt.kind == STMT_EXPR or stmt.kind == STMT_VAR_DECL or stmt.kind == STMT_ASSIGN {
+        if defer_expr_has_or_return(stmt.expr) or defer_expr_has_or_return(stmt.val_expr) { return true }
+    }
 
     if stmt.kind == STMT_DEFER { return defer_body_transfers_inner(stmt.deferred_stmt, false) }
 
@@ -95,6 +122,9 @@ act find_defer_transfer_keyword_inner(stmt: @StmtNode, in_nested_loop: bool) -> 
     if stmt.kind == STMT_BREAK or stmt.kind == STMT_CONTINUE {
         if not in_nested_loop { return defer_transfer_keyword(stmt) }
         return "statement"
+    }
+    if stmt.kind == STMT_EXPR or stmt.kind == STMT_VAR_DECL or stmt.kind == STMT_ASSIGN {
+        if defer_expr_has_or_return(stmt.expr) or defer_expr_has_or_return(stmt.val_expr) { return "or return" }
     }
     if stmt.kind == STMT_DEFER { return find_defer_transfer_keyword_inner(stmt.deferred_stmt, false) }
     if stmt.kind == STMT_BLOCK {

@@ -20,6 +20,26 @@ act is_pointer_or_zone_type_ex(st: @SymbolTable, type_name: string, depth: i32) 
     if is_optional_type(type_name) {
         return is_pointer_or_zone_type_ex(st, optional_inner_type(type_name), depth + 1)
     }
+    // Fixed-size stack array `[N]T` contains pointers if its element type `T` does.
+    let tlen = str.len(type_name)
+    if type_name[0] == '[' {
+        mut rb: usize = 1
+        loop rb < tlen and type_name[rb] != ']' { rb += 1 }
+        if rb + 1 < tlen {
+            let elem_t = copy_slice_to_string(type_name, rb + 1, tlen - rb - 1)
+            return is_pointer_or_zone_type_ex(st, elem_t, depth + 1)
+        }
+    }
+    // Tuple `(T1, T2, ...)` contains pointers if any element type does.
+    if is_tuple_type(type_name) {
+        let tcnt = tuple_elem_count(type_name)
+        mut ti: usize = 0
+        loop ti < tcnt {
+            if is_pointer_or_zone_type_ex(st, tuple_elem_type(type_name, ti), depth + 1) { return true }
+            ti += 1
+        }
+        return false
+    }
     let clean = strip_pointer_prefix(type_name)
     if is_shelf_type(clean) and not starts_with_heap_shelf(clean) { return true }
     if is_map_type(clean) and not starts_with_heap_map(clean) { return true }
@@ -78,6 +98,20 @@ act expr_is_local_address(st: @SymbolTable, expr: @ExprNode) -> bool {
         let sym = resolve_variable(st, expr.str_val)
         if sym != null and sym.is_local_addr { return true }
     }
+    if expr.kind == EXPR_STRUCT_LIT {
+        mut ci = expr.first_init
+        loop ci != null {
+            if expr_is_local_address(st, ci.value) { return true }
+            ci = ci.next
+        }
+    }
+    if expr.kind == EXPR_TUPLE_LIT or expr.kind == EXPR_ARRAY_LIT {
+        mut ca = expr.first_arg
+        loop ca != null {
+            if expr_is_local_address(st, ca) { return true }
+            ca = ca.next
+        }
+    }
     return false
 }
 
@@ -91,6 +125,22 @@ act expr_local_name(st: @SymbolTable, expr: @ExprNode) -> string {
         if sym != null and sym.is_local_addr {
             if sym.local_addr_name != null and str.len(sym.local_addr_name) > 0 { return sym.local_addr_name }
             return expr.str_val
+        }
+    }
+    if expr.kind == EXPR_STRUCT_LIT {
+        mut ci = expr.first_init
+        loop ci != null {
+            let nm = expr_local_name(st, ci.value)
+            if str.len(nm) > 0 { return nm }
+            ci = ci.next
+        }
+    }
+    if expr.kind == EXPR_TUPLE_LIT or expr.kind == EXPR_ARRAY_LIT {
+        mut ca = expr.first_arg
+        loop ca != null {
+            let nm = expr_local_name(st, ca)
+            if str.len(nm) > 0 { return nm }
+            ca = ca.next
         }
     }
     return ""
@@ -164,6 +214,17 @@ act expr_lifetime_depth(st: @SymbolTable, expr: @ExprNode) -> i32 {
         }
         return max_d
     }
+    if expr.kind == EXPR_TUPLE_LIT or expr.kind == EXPR_ARRAY_LIT {
+        mut max_d: i32 = 0
+        mut cur_a = expr.first_arg
+        loop cur_a != null {
+            let ad = expr_lifetime_depth(st, cur_a)
+            if ad > max_d { max_d = ad }
+            cur_a = cur_a.next
+        }
+        return max_d
+    }
+    if expr.kind == EXPR_UNWRAP { return expr_lifetime_depth(st, expr.operand) }
 
     if expr.kind == EXPR_IDENT {
         let sym = resolve_variable(st, expr.str_val)

@@ -240,3 +240,63 @@ act main() {
     assert res2.returncode == 0, f"Stage 2 failed: {res2.stderr + res2.stdout}"
     assert "val: 42" in res2.stdout
     assert "heap: 999" in res2.stdout
+
+
+def test_t71_indirect_zone_and_local_escapes_rejected(tmp_path):
+    """T7.1: Indirect escapes via tuple, fixed array, or struct literal wrapping zone/local pointers."""
+    cases = [
+        (
+            "tuple_zone_escape.vl",
+            """use sys.mem
+act bad() -> (@i32, i32) {
+    zone {
+        let p: @i32 = mem.alloc(@i32, 1)
+        return (p, 1)
+    }
+}
+act main() -> i32 { return 0 }
+""",
+            "cannot return pointer allocated inside lexical zone",
+        ),
+        (
+            "array_zone_escape.vl",
+            """use sys.mem
+act bad() -> [1]@i32 {
+    zone {
+        let p: @i32 = mem.alloc(@i32, 1)
+        return [p]
+    }
+}
+act main() -> i32 { return 0 }
+""",
+            "cannot return pointer allocated inside lexical zone",
+        ),
+        (
+            "struct_local_escape.vl",
+            """data Holder { ptr: @i32 }
+act bad() -> Holder {
+    let x: i32 = 10
+    return Holder { ptr: @x }
+}
+act main() -> i32 { return 0 }
+""",
+            "cannot return address of local variable 'x'",
+        ),
+        (
+            "tuple_local_escape.vl",
+            """act bad() -> (@i32, i32) {
+    let x: i32 = 10
+    return (@x, 1)
+}
+act main() -> i32 { return 0 }
+""",
+            "cannot return address of local variable 'x'",
+        ),
+    ]
+    for fname, code, expected in cases:
+        f = tmp_path / fname
+        f.write_text(code, encoding="utf-8")
+        res = _run_stage2(["check", str(f)])
+        assert res.returncode != 0, f"Expected escape rejection for {fname}"
+        assert expected in (res.stderr + res.stdout), f"{fname}:\n{res.stderr + res.stdout}"
+
