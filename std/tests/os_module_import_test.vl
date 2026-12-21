@@ -36,4 +36,3 @@ act main() -> i32 {
     println_str("PASS: native use std.os import succeeded")
     return 0
 }
-
