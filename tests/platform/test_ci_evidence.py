@@ -162,14 +162,13 @@ def test_ci_status_states_the_open_gap():
     """
     The file must not imply coverage it does not have.
 
-    All 5 declared Windows CI jobs are now verified green, so the honest
-    remaining gap is the Windows-only scope: no Linux/macOS execution and no
-    CI sanitizer lane. Encoding that in the document keeps the claim and the
-    workflow in agreement.
+    Windows and Linux CI jobs are declared, so the honest remaining gaps are
+    no macOS execution and no CI sanitizer lane. Encoding that in the document
+    keeps the claim and the workflow in agreement.
     """
     text = _status_text()
     lowered = text.lower()
-    assert "no linux/macos" in lowered and "no sanitizer lane" in lowered, (
-        "docs/CI_STATUS.md must honestly state the remaining Windows-only CI "
-        "gaps (no Linux/macOS execution and no sanitizer lane)"
+    assert "no macos" in lowered and "no sanitizer lane" in lowered, (
+        "docs/CI_STATUS.md must honestly state the remaining CI gaps "
+        "(no macOS execution and no sanitizer lane)"
     )

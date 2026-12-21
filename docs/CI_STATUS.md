@@ -72,10 +72,10 @@ test_all_workflows_run_on_windows` enforces this):
 3. Until Phase 76.3, 62 test files appended `C:\msys64\ucrt64\bin` to `PATH` and
    99 hardcoded `bin/velo.exe`. That is now fixed; the compiler still is not.
 
-Residual CI losses from the Windows-only conversion, honestly stated:
+Residual CI losses, honestly stated:
 
-- No Linux/macOS execution: POSIX-only defects now surface only on a
-  maintainer's non-Windows machine, never in CI.
+- No macOS execution: macOS-only defects now surface only on a
+  maintainer's macOS machine, never in CI.
 - No sanitizer lane: ASan+UBSan (`scripts/bootstrap_sanitized.sh`) is
   retained for manual Linux runs but no longer runs in CI.
 - Nightly fuzzing is mutation-only (standalone `--budget` driver built with

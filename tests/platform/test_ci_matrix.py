@@ -1,7 +1,7 @@
 """
 Unit and integration tests for Task 49.1:
-Windows continuous integration matrix (Windows-only since 2026-12-16;
-formerly multi-platform), bootstrap scripts, and determinism verification.
+Windows + Linux continuous integration matrix, bootstrap scripts,
+and determinism verification.
 """
 
 import os
@@ -46,10 +46,7 @@ def test_ci_workflow_exists_and_configured():
     jobs = doc.get("jobs") or {}
     assert jobs, "workflow must declare jobs"
 
-    # Windows-only CI (owner decision, 2026-12-16): the former Linux/macOS
-    # matrix jobs and the Linux sanitizer lane are gone; see gaps.md
-    # "Windows-only GitHub Actions" for rationale and residuals.
-    required = {"fast", "deps-lock", "windows-gcc", "windows-msvc", "clean-checkout"}
+    required = {"fast", "deps-lock", "windows-gcc", "windows-msvc", "linux-gcc", "clean-checkout"}
     missing = required - set(jobs)
     assert not missing, f"workflow is missing required jobs: {sorted(missing)}"
 
@@ -63,13 +60,8 @@ def test_ci_workflow_exists_and_configured():
             )
 
 
-def test_all_workflows_run_on_windows():
-    """Windows-only CI (2026-12-16): every job in every workflow runs on Windows.
-
-    The former Linux/macOS matrix jobs were removed by owner decision. This
-    guard fails if a non-Windows runner creeps back into ci.yml,
-    fuzz_nightly.yml, or pages.yml.
-    """
+def test_all_workflows_use_supported_runners():
+    """Verify workflows use supported Windows and Ubuntu Linux runners."""
     yaml = pytest.importorskip("yaml")
     workflows_dir = REPO_ROOT / ".github" / "workflows"
     for filename in ("ci.yml", "fuzz_nightly.yml", "pages.yml"):
@@ -80,18 +72,22 @@ def test_all_workflows_run_on_windows():
         assert jobs, f"{filename} declares no jobs"
         for name, job in jobs.items():
             runs_on = str(job.get("runs-on") or "")
-            assert "windows" in runs_on, (
-                f"{filename} job {name} must run on a Windows runner, "
+            assert any(p in runs_on for p in ("windows", "ubuntu")), (
+                f"{filename} job {name} must run on a Windows or Ubuntu runner, "
                 f"got runs-on={runs_on!r}"
             )
 
 
-def test_windows_jobs_cover_gcc_and_msvc():
-    """Both Windows backends must be exercised: MSYS2 GCC and MSVC cl.exe."""
+def test_ci_jobs_cover_windows_and_linux():
+    """CI must exercise Windows (MSYS2 GCC + MSVC cl.exe) and Linux (Ubuntu GCC)."""
     yaml = pytest.importorskip("yaml")
     jobs = yaml.safe_load(CI_YML.read_text(encoding="utf-8"))["jobs"]
     assert "windows-gcc" in jobs, "ci.yml must define a windows-gcc job"
     assert "windows-msvc" in jobs, "ci.yml must define a windows-msvc job"
+    assert "linux-gcc" in jobs, "ci.yml must define a linux-gcc job"
+    assert "ubuntu" in str(jobs["linux-gcc"].get("runs-on") or ""), (
+        "linux-gcc must run on an Ubuntu runner"
+    )
 
 
 def test_every_job_runs_the_test_suite():
