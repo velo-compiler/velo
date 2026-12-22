@@ -239,6 +239,19 @@ view act http_respond_keepalive(stream: @TcpStream, status: u16, content_type: s
     heap_free(wire_res as @u8)
     http_response_free(@res)
     if not keep_alive {
+        // RFC 9112 §9.6 lingering close: half-close write side first so clients
+        // receive error responses (e.g. 413/431) instead of a Winsock RST.
+        tcp_shutdown_write(stream)
+        if status >= (400 as u16) {
+            tcp_set_read_timeout(stream, 100 as u32)
+            mut drain_buf: [512]u8
+            mut drained: i32 = 0
+            loop drained < 8 {
+                let dn = tcp_read(stream, @drain_buf[0], 512)
+                if dn <= 0 { break }
+                drained += 1
+            }
+        }
         tcp_close(stream)
     }
     return sent > 0
@@ -256,6 +269,7 @@ view act http_respond_chunked(stream: @TcpStream, status: u16, content_type: str
     let s2 = tcp_write_str(stream, encoded)
     heap_free(encoded as @u8)
     if not keep_alive {
+        tcp_shutdown_write(stream)
         tcp_close(stream)
     }
     return s1 > 0 and s2 > 0

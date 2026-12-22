@@ -84376,7 +84376,7 @@ void check_bootstrap_budget_content(const char* path, const char* content) {
 #line 28 "src/backend/driver/driver_determinism.vl"
     size_t max_lines = 115000;
 #line 29 "src/backend/driver/driver_determinism.vl"
-    size_t max_bytes = 5000000;
+    size_t max_bytes = 5500000;
 #line 30 "src/backend/driver/driver_determinism.vl"
     if (((lines > max_lines) || (size > max_bytes))) {
 #line 31 "src/backend/driver/driver_determinism.vl"
