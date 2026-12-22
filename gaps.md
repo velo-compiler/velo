@@ -4950,6 +4950,13 @@ Velo's `pact` contracts only supported compile-time monomorphized generics (`[T:
 - *Residual Limitation:* One fresh push/CI run is needed to confirm **6/6** green jobs on GitHub Actions.
 - *Verification:* `pytest tests/platform/test_ci_matrix.py tests/platform/test_verify_determinism_cli.py -n auto --dist loadgroup -q --tb=short` → **18 passed in 395.07s**; `scripts/gen_roadmap.py --check` (`PASS`).
 
+**97.15 [COMPLETED] ✅** Fix 6-arg ABI mismatch and missing `diag_ctx_reset()` in `tests/fuzz/fuzz_transpiler.c` (MSVC CI run `51001036239`, `5/6` jobs green).
+
+- *Former Defect:* On run `51001036239` (`1f30211`), `Windows Server 2022 (MSYS2 UCRT64 GCC)`, `Linux (Ubuntu GCC)`, `Clean checkout`, `deps-lock`, and `Fast lane` all passed, while `Windows Server 2022 (MSVC cl.exe)` (`3,092 passed, 1 failed`) crashed in `test_fuzz_transpiler_mutation_budget` with `3221225477` (`0xC0000005`). Auditing [tests/fuzz/fuzz_transpiler.c](file:///c:/projects/easylang/tests/fuzz/fuzz_transpiler.c) revealed it had not been updated since Task 82.3 (`21cca03`): it declared and called `compile_source_to_c_all_opts` with **5** parameters instead of **6** (leaving `is_freestanding` as uninitialized stack garbage on Win64 ABI) and omitted `diag_ctx_reset()` between fuzz iterations (leaking `g_diag_sources` entries and retaining stale `g_diag_current_file` state).
+- *Fix Applied:* Updated `compile_source_to_c_all_opts` to the full 6-parameter signature (passing `false` for `is_freestanding`) and called `diag_ctx_reset()` before and after each fuzz iteration in [tests/fuzz/fuzz_transpiler.c](file:///c:/projects/easylang/tests/fuzz/fuzz_transpiler.c).
+- *Residual Limitation:* The exact mutated byte sequence from CI run `51001036239` did not reproduce locally across `1,818` timed mutations, `5,000` random mutations, `1,564` exhaustive single-byte replacements, and `73` targeted edge cases; if a `0xC0000005` recurs on CI, `fuzz_transpiler.c` should log the PRNG seed and iteration index to pinpoint the exact input.
+- *Verification:* `pytest tests/tooling/test_fuzz_transpiler.py -q --tb=short` → **19 passed in 12.55s**; `scripts/gen_roadmap.py --check` (`PASS`).
+
 **97.8 [COMPLETED] ✅** Enable `linux-gcc` (`ubuntu-latest`) in CI and verify all 6 Windows + Linux jobs green (run `50838920470` on `cf4927f`).
 
 - *Former Defect:* Linux CI had been disabled in `97.6`, `tests/pkg/test_manifest.py` hit a Stage-1 `.velo_cache/main.c` race under xdist, and `std/os/env_linux.vl` / `env_macos.vl` `os_get_cwd(arena)` allocated a hardcoded `4096` bytes from the caller's arena (failing `test_std_os_env` and `test_std_fs_and_os_try_outcome_apis` on Linux).

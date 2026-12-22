@@ -36,12 +36,14 @@ extern const char* compile_source_to_c_all_opts(
     bool unsafe_index,
     bool is_test,
     bool no_line_directives,
-    bool strict_safety
+    bool strict_safety,
+    bool is_freestanding
 );
 
 extern void diag_collector_start(void);
 extern void diag_collector_clear(void);
 extern void diag_collector_stop(void);
+extern void diag_ctx_reset(void);
 extern void velo_heap_free(void* ptr);
 
 static char s_scratch_file[1024] = {0};
@@ -120,6 +122,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
     /* Push zone watermark to reclaim all compiler AST, symbol, and string memory */
     size_t zone_mark = velo_zone_push();
     diag_collector_clear();
+    diag_ctx_reset();
 
     /* Transpile source to C */
     const char *c_code = compile_source_to_c_all_opts(
@@ -127,12 +130,14 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size) {
         false, /* unsafe_index */
         false, /* is_test */
         false, /* no_line_directives */
-        false  /* strict_safety */
+        false, /* strict_safety */
+        false  /* is_freestanding */
     );
     (void)c_code;
 
     /* Reset diagnostics and pop compiler zone memory in O(1) */
     diag_collector_clear();
+    diag_ctx_reset();
     velo_zone_pop(zone_mark);
 
     return 0;
