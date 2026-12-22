@@ -2535,9 +2535,38 @@ static inline bool velo_fs_fseek(FILE* f, i64 offset) {
 // ============================================================================
 #include <signal.h>
 
+#if defined(_WIN32)
+#if !defined(_WINDOWS_) && !defined(_WINBASE_)
+typedef struct VeloSystemInfo {
+    unsigned long dwOemId;
+    unsigned long dwPageSize;
+    void* lpMinimumApplicationAddress;
+    void* lpMaximumApplicationAddress;
+    uintptr_t dwActiveProcessorMask;
+    unsigned long dwNumberOfProcessors;
+    unsigned long dwProcessorType;
+    unsigned long dwAllocationGranularity;
+    unsigned short wProcessorLevel;
+    unsigned short wProcessorRevision;
+} VeloSystemInfo;
+void __stdcall GetSystemInfo(VeloSystemInfo* lpSystemInfo);
+int __stdcall SetConsoleCtrlHandler(int (__stdcall *handler)(unsigned long), int add);
+#define VELO_WIN32_CTRL_C_EVENT 0UL
+#define VELO_WIN32_CTRL_BREAK_EVENT 1UL
+#define VELO_WIN32_CTRL_CLOSE_EVENT 2UL
+#define VELO_WIN32_CTRL_SHUTDOWN_EVENT 6UL
+#else
+typedef SYSTEM_INFO VeloSystemInfo;
+#define VELO_WIN32_CTRL_C_EVENT CTRL_C_EVENT
+#define VELO_WIN32_CTRL_BREAK_EVENT CTRL_BREAK_EVENT
+#define VELO_WIN32_CTRL_CLOSE_EVENT CTRL_CLOSE_EVENT
+#define VELO_WIN32_CTRL_SHUTDOWN_EVENT CTRL_SHUTDOWN_EVENT
+#endif
+#endif
+
 static inline size_t velo_os_cpu_count(void) {
 #if defined(_WIN32)
-    SYSTEM_INFO si;
+    VeloSystemInfo si;
     GetSystemInfo(&si);
     return si.dwNumberOfProcessors > 0 ? (size_t)si.dwNumberOfProcessors : (size_t)1;
 #else
@@ -2549,15 +2578,15 @@ static inline size_t velo_os_cpu_count(void) {
 static void (*g_velo_shutdown_handler)(int32_t) = NULL;
 
 #if defined(_WIN32)
-static BOOL WINAPI velo_win32_ctrl_handler(DWORD ctrl_type) {
-    if (ctrl_type == CTRL_C_EVENT || ctrl_type == CTRL_BREAK_EVENT ||
-        ctrl_type == CTRL_CLOSE_EVENT || ctrl_type == CTRL_SHUTDOWN_EVENT) {
+static int __stdcall velo_win32_ctrl_handler(unsigned long ctrl_type) {
+    if (ctrl_type == VELO_WIN32_CTRL_C_EVENT || ctrl_type == VELO_WIN32_CTRL_BREAK_EVENT ||
+        ctrl_type == VELO_WIN32_CTRL_CLOSE_EVENT || ctrl_type == VELO_WIN32_CTRL_SHUTDOWN_EVENT) {
         if (g_velo_shutdown_handler) {
             g_velo_shutdown_handler((int32_t)ctrl_type);
-            return TRUE;
+            return 1;
         }
     }
-    return FALSE;
+    return 0;
 }
 #else
 static void velo_posix_sig_handler(int sig) {
@@ -2570,7 +2599,7 @@ static void velo_posix_sig_handler(int sig) {
 static inline bool velo_os_on_shutdown(void (*handler)(int32_t)) {
     g_velo_shutdown_handler = handler;
 #if defined(_WIN32)
-    return SetConsoleCtrlHandler(velo_win32_ctrl_handler, handler != NULL ? TRUE : FALSE) != 0;
+    return SetConsoleCtrlHandler(velo_win32_ctrl_handler, handler != NULL ? 1 : 0) != 0;
 #else
     if (handler != NULL) {
         signal(SIGINT, velo_posix_sig_handler);

@@ -113,14 +113,14 @@ view act uuid_parse(s: string, out: @Uuid) -> bool {
     // 4. URN format urn:uuid:xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx (45 chars)
     if len == UUID_URN_LEN {
         let prefix_match = (s[0] == 'u' as u8 or s[0] == 'U' as u8) and
-                           (s[1] == 'r' as u8 or s[1] == 'R' as u8) and
-                           (s[2] == 'n' as u8 or s[2] == 'N' as u8) and
-                           s[3] == ':' as u8 and
-                           (s[4] == 'u' as u8 or s[4] == 'U' as u8) and
-                           (s[5] == 'u' as u8 or s[5] == 'U' as u8) and
-                           (s[6] == 'i' as u8 or s[6] == 'I' as u8) and
-                           (s[7] == 'd' as u8 or s[7] == 'D' as u8) and
-                           s[8] == ':' as u8
+        (s[1] == 'r' as u8 or s[1] == 'R' as u8) and
+        (s[2] == 'n' as u8 or s[2] == 'N' as u8) and
+        s[3] == ':' as u8 and
+        (s[4] == 'u' as u8 or s[4] == 'U' as u8) and
+        (s[5] == 'u' as u8 or s[5] == 'U' as u8) and
+        (s[6] == 'i' as u8 or s[6] == 'I' as u8) and
+        (s[7] == 'd' as u8 or s[7] == 'D' as u8) and
+        s[8] == ':' as u8
         if not prefix_match { return false }
         return uuid_parse_hyphenated(s, 9, ptr)
     }
