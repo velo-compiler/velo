@@ -82,7 +82,7 @@ act current_platform() -> string {
 // Explicit target override, read through the runtime helper so this module does
 // not import std.os (importing a platform-specific std module to learn the
 // platform is what made the old predicate circular).
-extern act velo_host_getenv(key: string) -> string
+view extern act velo_host_getenv(key: string) -> string
 
 // Returns the platform to resolve modules for: `VELO_TARGET_PLATFORM` when it
 // names a supported platform, otherwise the host.

@@ -1,7 +1,7 @@
 // Dependency resolution for package manifests (Phase 72 / Tasks 72.1 & 72.2).
 // Resolves 'local', 'git', and 'registry' dependencies with fail-closed diagnostics.
 extern act system(cmd: string) -> i32
-extern act velo_host_getenv(key: string) -> string
+view extern act velo_host_getenv(key: string) -> string
 
 use std.io
 use std.fs

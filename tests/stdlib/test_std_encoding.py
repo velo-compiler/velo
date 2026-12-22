@@ -59,4 +59,4 @@ def test_std_encoding_module_import():
         env=get_env()
     )
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
-    assert "PASS: std.encoding umbrella import all tests passed" in res.stdout
+    assert "PASS: std.encoding umbrella + Track 18 hardening tests passed" in res.stdout

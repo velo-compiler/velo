@@ -1,6 +1,6 @@
 // Package scaffolding and manifest dependency editing:
 // 'velo pkg init', 'velo pkg add', and 'velo pkg remove'.
-extern act velo_host_getenv(key: string) -> string
+view extern act velo_host_getenv(key: string) -> string
 
 use std.io
 use std.fs

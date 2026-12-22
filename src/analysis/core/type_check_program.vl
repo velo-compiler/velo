@@ -102,7 +102,7 @@ act stmt_always_returns(st: @SymbolTable, stmt: @StmtNode) -> bool {
                 loop cc != null and not covered {
                     mut cv = cc.first_val
                     loop cv != null {
-                        if cv.kind == EXPR_VARIANT and cv.member_name == v.name {
+                        if (cv.kind == EXPR_VARIANT or cv.kind == EXPR_MEMBER) and cv.member_name == v.name {
                             covered = true
                             break
                         }

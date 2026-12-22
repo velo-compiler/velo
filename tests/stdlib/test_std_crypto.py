@@ -167,4 +167,4 @@ def test_std_crypto_module_import():
         env=get_env()
     )
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
-    assert "PASS: std.crypto umbrella import all tests passed" in res.stdout
+    assert "PASS: std.crypto umbrella + Track 14 hardening tests passed" in res.stdout

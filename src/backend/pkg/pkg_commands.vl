@@ -1,6 +1,6 @@
 // Additional 'velo pkg' commands: help, search, test, shared registry & linker helpers.
 extern act system(cmd: string) -> i32
-extern act velo_host_getenv(key: string) -> string
+view extern act velo_host_getenv(key: string) -> string
 extern act velo_host_getpid() -> u32
 
 use std.io

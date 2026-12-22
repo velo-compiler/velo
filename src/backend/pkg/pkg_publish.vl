@@ -1,7 +1,7 @@
 // Package publishing command: 'velo pkg publish' (Phase 72 / Phase 90).
 // Packages declared source files into a tarball, computes SHA-256 digest,
 // and outputs properly escaped JSON for registry publication via pull request.
-extern act velo_host_getenv(key: string) -> string
+view extern act velo_host_getenv(key: string) -> string
 
 use std.io
 use std.fs

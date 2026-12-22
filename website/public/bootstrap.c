@@ -1116,20 +1116,7 @@ extern bool velo_fs_copy(const char* src, const char* dst);
 extern void velo_fs_list_dir_into(const char* path, int64_t* out);
 extern void velo_dir_listing_free(int64_t* out);
 extern bool velo_fs_entry_info_into(const char* path, int64_t* out);
-#if defined(_WIN32)
-extern uint32_t GetEnvironmentVariableA(uint8_t* lpName, uint8_t* lpBuffer, uint32_t nSize);
-#endif
-#if defined(_WIN32)
-extern int32_t SetEnvironmentVariableA(uint8_t* lpName, uint8_t* lpValue);
-#endif
-#if defined(_WIN32)
-extern uint32_t GetCurrentProcessId(void);
-#endif
-#if defined(_WIN32)
-extern void ExitProcess(uint32_t uExitCode);
-#endif
-extern uint32_t GetCurrentDirectoryA(uint32_t nBufferLength, uint8_t* lpBuffer);
-extern int32_t SetCurrentDirectoryA(uint8_t* lpPathName);
+extern const char* velo_host_getenv(const char* key);
 extern int32_t velo_diag_should_color(void);
 extern void velo_enable_vt_color(void);
 extern const char* velo_host_platform(void);
@@ -2287,20 +2274,7 @@ int64_t entry_size(DirEntry* e);
 bool fs_read_dir_names(const char* path, RawShelf* out_shelf);
 void fs_free_dir_names(RawShelf* shelf);
 int64_t fs_count_dir(const char* path);
-const char* os_family(void);
-bool os_is_windows(void);
-bool os_is_linux(void);
-bool os_is_macos(void);
-bool os_has_env(const char* name);
-size_t os_get_env_buf(const char* name, uint8_t* out_buf, size_t buf_cap);
-const char* os_get_env(Arena* arena, const char* name);
-bool os_set_env(const char* name, const char* val);
-bool os_unset_env(const char* name);
-uint32_t os_get_pid(void);
-void os_exit(int32_t code);
-size_t os_get_cwd_buf(uint8_t* out_buf, size_t buf_cap);
-const char* os_get_cwd(Arena* arena);
-bool os_set_cwd(const char* path);
+const char* fs_copy_to_arena(Arena* arena, const char* s);
 bool fs_mkdir_all(const char* path);
 bool fs_remove_all(const char* path);
 bool fs_walk_dir(const char* path, velo_act_string_ptr_DirEntry_to_bool cb);
@@ -11409,262 +11383,103 @@ int64_t fs_count_dir(const char* path) {
     return count;
 }
 
-#line 15 "std/os/env_windows.vl"
-const char* os_family(void) {
-#line 16 "std/os/env_windows.vl"
-    return "windows";
-}
-
-#line 20 "std/os/env_windows.vl"
-bool os_is_windows(void) {
-#line 21 "std/os/env_windows.vl"
-    return true;
-}
-
-#line 25 "std/os/env_windows.vl"
-bool os_is_linux(void) {
-#line 26 "std/os/env_windows.vl"
-    return false;
-}
-
-#line 30 "std/os/env_windows.vl"
-bool os_is_macos(void) {
-#line 31 "std/os/env_windows.vl"
-    return false;
-}
-
-#line 35 "std/os/env_windows.vl"
-bool os_has_env(const char* name) {
-#line 36 "std/os/env_windows.vl"
-    if ((name == NULL)) {
-#line 36 "std/os/env_windows.vl"
-        return false;
-    }
-#line 37 "std/os/env_windows.vl"
-    uint32_t needed = GetEnvironmentVariableA(((uint8_t*)(name)), NULL, ((uint32_t)(0)));
-#line 38 "std/os/env_windows.vl"
-    return (needed > ((uint32_t)(0)));
-}
-
-#line 43 "std/os/env_windows.vl"
-size_t os_get_env_buf(const char* name, uint8_t* out_buf, size_t buf_cap) {
-#line 44 "std/os/env_windows.vl"
-    if ((((name == NULL) || (out_buf == NULL)) || velo_cmp_eq_u_s(buf_cap, 0))) {
-#line 44 "std/os/env_windows.vl"
-        return 0;
-    }
-#line 45 "std/os/env_windows.vl"
-    uint32_t written = GetEnvironmentVariableA(((uint8_t*)(name)), out_buf, ((uint32_t)(buf_cap)));
-#line 46 "std/os/env_windows.vl"
-    if (((written == ((uint32_t)(0))) || (((size_t)(written)) >= buf_cap))) {
-#line 47 "std/os/env_windows.vl"
-        return 0;
-    }
-#line 49 "std/os/env_windows.vl"
-    return ((size_t)(written));
-}
-
-#line 54 "std/os/env_windows.vl"
-const char* os_get_env(Arena* arena, const char* name) {
-#line 55 "std/os/env_windows.vl"
-    if (((arena == NULL) || (name == NULL))) {
-#line 55 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 56 "std/os/env_windows.vl"
-    uint32_t needed = GetEnvironmentVariableA(((uint8_t*)(name)), NULL, ((uint32_t)(0)));
-#line 57 "std/os/env_windows.vl"
-    if ((needed == ((uint32_t)(0)))) {
-#line 58 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 60 "std/os/env_windows.vl"
-    uint8_t* buf = arena_alloc(arena, ((size_t)(needed)), 1);
-#line 61 "std/os/env_windows.vl"
-    if ((buf == NULL)) {
-#line 62 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 64 "std/os/env_windows.vl"
-    uint32_t written = GetEnvironmentVariableA(((uint8_t*)(name)), buf, needed);
-#line 65 "std/os/env_windows.vl"
-    if ((written == ((uint32_t)(0)))) {
-#line 66 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 68 "std/os/env_windows.vl"
-    return ((const char*)(buf));
-}
-
-#line 72 "std/os/env_windows.vl"
-bool os_set_env(const char* name, const char* val) {
-#line 73 "std/os/env_windows.vl"
-    if (((name == NULL) || (val == NULL))) {
-#line 73 "std/os/env_windows.vl"
-        return false;
-    }
-#line 74 "std/os/env_windows.vl"
-    int32_t res = SetEnvironmentVariableA(((uint8_t*)(name)), ((uint8_t*)(val)));
-#line 75 "std/os/env_windows.vl"
-    return (res != 0);
-}
-
-#line 79 "std/os/env_windows.vl"
-bool os_unset_env(const char* name) {
-#line 80 "std/os/env_windows.vl"
-    if ((name == NULL)) {
-#line 80 "std/os/env_windows.vl"
-        return false;
-    }
-#line 81 "std/os/env_windows.vl"
-    int32_t res = SetEnvironmentVariableA(((uint8_t*)(name)), NULL);
-#line 82 "std/os/env_windows.vl"
-    return (res != 0);
-}
-
-#line 86 "std/os/env_windows.vl"
-uint32_t os_get_pid(void) {
-#line 87 "std/os/env_windows.vl"
-    return GetCurrentProcessId();
-}
-
-#line 91 "std/os/env_windows.vl"
-void os_exit(int32_t code) {
-#line 92 "std/os/env_windows.vl"
-    ExitProcess(((uint32_t)(code)));
-}
-
-#line 97 "std/os/env_windows.vl"
-size_t os_get_cwd_buf(uint8_t* out_buf, size_t buf_cap) {
-#line 98 "std/os/env_windows.vl"
-    if (((out_buf == NULL) || velo_cmp_eq_u_s(buf_cap, 0))) {
-#line 98 "std/os/env_windows.vl"
-        return 0;
-    }
-#line 99 "std/os/env_windows.vl"
-    uint32_t written = GetCurrentDirectoryA(((uint32_t)(buf_cap)), out_buf);
-#line 100 "std/os/env_windows.vl"
-    if (((written == ((uint32_t)(0))) || (((size_t)(written)) >= buf_cap))) {
-#line 101 "std/os/env_windows.vl"
-        return 0;
-    }
-#line 103 "std/os/env_windows.vl"
-    return ((size_t)(written));
-}
-
-#line 108 "std/os/env_windows.vl"
-const char* os_get_cwd(Arena* arena) {
-#line 109 "std/os/env_windows.vl"
-    if ((arena == NULL)) {
-#line 109 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 110 "std/os/env_windows.vl"
-    uint32_t needed = GetCurrentDirectoryA(((uint32_t)(0)), NULL);
-#line 111 "std/os/env_windows.vl"
-    if ((needed == ((uint32_t)(0)))) {
-#line 112 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 114 "std/os/env_windows.vl"
-    uint8_t* buf = arena_alloc(arena, ((size_t)(needed)), 1);
-#line 115 "std/os/env_windows.vl"
-    if ((buf == NULL)) {
-#line 116 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 118 "std/os/env_windows.vl"
-    uint32_t written = GetCurrentDirectoryA(needed, buf);
-#line 119 "std/os/env_windows.vl"
-    if ((written == ((uint32_t)(0)))) {
-#line 120 "std/os/env_windows.vl"
-        return NULL;
-    }
-#line 122 "std/os/env_windows.vl"
-    return ((const char*)(buf));
-}
-
-#line 126 "std/os/env_windows.vl"
-bool os_set_cwd(const char* path) {
-#line 127 "std/os/env_windows.vl"
-    if ((path == NULL)) {
-#line 127 "std/os/env_windows.vl"
-        return false;
-    }
-#line 128 "std/os/env_windows.vl"
-    int32_t res = SetCurrentDirectoryA(((uint8_t*)(path)));
-#line 129 "std/os/env_windows.vl"
-    return (res != 0);
-}
-
 #line 12 "std/fs/extra.vl"
-bool fs_mkdir_all(const char* path) {
+const char* fs_copy_to_arena(Arena* arena, const char* s) {
 #line 13 "std/fs/extra.vl"
+    if ((s == NULL)) {
+#line 13 "std/fs/extra.vl"
+        return NULL;
+    }
+#line 14 "std/fs/extra.vl"
+    size_t slen = raw_str_len(((uint8_t*)(s)));
+#line 15 "std/fs/extra.vl"
+    if (velo_cmp_eq_u_s(slen, 0)) {
+#line 15 "std/fs/extra.vl"
+        return NULL;
+    }
+#line 16 "std/fs/extra.vl"
+    uint8_t* buf = arena_alloc(arena, (slen + 1), 1);
+#line 17 "std/fs/extra.vl"
+    if ((buf == NULL)) {
+#line 17 "std/fs/extra.vl"
+        return NULL;
+    }
+#line 18 "std/fs/extra.vl"
+    copy(buf, ((uint8_t*)(s)), slen);
+#line 19 "std/fs/extra.vl"
+    buf[slen] = ((uint8_t)(0));
+#line 20 "std/fs/extra.vl"
+    return ((const char*)(buf));
+}
+
+#line 24 "std/fs/extra.vl"
+bool fs_mkdir_all(const char* path) {
+#line 25 "std/fs/extra.vl"
     return fs_create_dir_all(path);
 }
 
-#line 17 "std/fs/extra.vl"
+#line 29 "std/fs/extra.vl"
 bool fs_remove_all(const char* path) {
-#line 18 "std/fs/extra.vl"
+#line 30 "std/fs/extra.vl"
     if ((path == NULL)) {
-#line 18 "std/fs/extra.vl"
+#line 30 "std/fs/extra.vl"
         return false;
     }
-#line 19 "std/fs/extra.vl"
+#line 31 "std/fs/extra.vl"
     if ((!fs_exists(path))) {
-#line 19 "std/fs/extra.vl"
+#line 31 "std/fs/extra.vl"
         return true;
     }
-#line 20 "std/fs/extra.vl"
+#line 32 "std/fs/extra.vl"
     if ((!fs_is_dir(path))) {
-#line 21 "std/fs/extra.vl"
+#line 33 "std/fs/extra.vl"
         return fs_remove_file_str(path);
     }
-#line 24 "std/fs/extra.vl"
+#line 36 "std/fs/extra.vl"
     DirIterator dir_it = fs_dir_open(path);
-#line 25 "std/fs/extra.vl"
+#line 37 "std/fs/extra.vl"
     if ((dir_it.h_find == DIR_INVALID_HANDLE)) {
-#line 26 "std/fs/extra.vl"
+#line 38 "std/fs/extra.vl"
         return fs_remove_dir_str(path);
     }
-#line 29 "std/fs/extra.vl"
+#line 41 "std/fs/extra.vl"
     bool ok = true;
-#line 30 "std/fs/extra.vl"
+#line 42 "std/fs/extra.vl"
     if (dir_it.has_current) {
-#line 31 "std/fs/extra.vl"
+#line 43 "std/fs/extra.vl"
         for (int32_t it = 0; ; it++) {
-#line 32 "std/fs/extra.vl"
+#line 44 "std/fs/extra.vl"
             DirEntry* e = fs_dir_entry((&(dir_it)));
-#line 33 "std/fs/extra.vl"
+#line 45 "std/fs/extra.vl"
             if (((e != NULL) && (e->name != NULL))) {
-#line 34 "std/fs/extra.vl"
+#line 46 "std/fs/extra.vl"
                 const char* child = dir_join_entry(path, e->name);
-#line 35 "std/fs/extra.vl"
+#line 47 "std/fs/extra.vl"
                 if ((child != NULL)) {
-#line 36 "std/fs/extra.vl"
+#line 48 "std/fs/extra.vl"
                     if (e->is_dir) {
-#line 37 "std/fs/extra.vl"
+#line 49 "std/fs/extra.vl"
                         if ((!fs_remove_all(child))) {
-#line 37 "std/fs/extra.vl"
+#line 49 "std/fs/extra.vl"
                             ok = false;
                         }
                     } else {
-#line 39 "std/fs/extra.vl"
+#line 51 "std/fs/extra.vl"
                         if ((!fs_remove_file_str(child))) {
-#line 39 "std/fs/extra.vl"
+#line 51 "std/fs/extra.vl"
                             ok = false;
                         }
                     }
-#line 41 "std/fs/extra.vl"
+#line 53 "std/fs/extra.vl"
                     heap_free_str(child);
                 } else {
-#line 43 "std/fs/extra.vl"
+#line 55 "std/fs/extra.vl"
                     ok = false;
                 }
             }
-#line 46 "std/fs/extra.vl"
+#line 58 "std/fs/extra.vl"
             if ((!fs_dir_next((&(dir_it))))) {
-#line 46 "std/fs/extra.vl"
+#line 58 "std/fs/extra.vl"
                 goto __loop_break_75;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -11679,78 +11494,78 @@ bool fs_remove_all(const char* path) {
         __loop_break_75: ;
 #endif
     }
-#line 49 "std/fs/extra.vl"
+#line 61 "std/fs/extra.vl"
     fs_dir_close((&(dir_it)));
-#line 51 "std/fs/extra.vl"
-    if ((!fs_remove_dir_str(path))) {
-#line 52 "std/fs/extra.vl"
-        return false;
-    }
-#line 54 "std/fs/extra.vl"
-    return ok;
-}
-
-#line 59 "std/fs/extra.vl"
-bool fs_walk_dir(const char* path, velo_act_string_ptr_DirEntry_to_bool cb) {
-#line 60 "std/fs/extra.vl"
-    if (((path == NULL) || (cb == NULL))) {
-#line 60 "std/fs/extra.vl"
-        return false;
-    }
-#line 61 "std/fs/extra.vl"
-    if ((!fs_is_dir(path))) {
-#line 61 "std/fs/extra.vl"
-        return false;
-    }
 #line 63 "std/fs/extra.vl"
-    DirIterator dir_it = fs_dir_open(path);
-#line 64 "std/fs/extra.vl"
-    if ((dir_it.h_find == DIR_INVALID_HANDLE)) {
+    if ((!fs_remove_dir_str(path))) {
 #line 64 "std/fs/extra.vl"
         return false;
     }
 #line 66 "std/fs/extra.vl"
-    bool keep_going = true;
-#line 67 "std/fs/extra.vl"
-    if (dir_it.has_current) {
-#line 68 "std/fs/extra.vl"
-        for (int32_t it = 0; ; it++) {
-#line 69 "std/fs/extra.vl"
-            DirEntry* e = fs_dir_entry((&(dir_it)));
-#line 70 "std/fs/extra.vl"
-            if (((e != NULL) && (e->name != NULL))) {
+    return ok;
+}
+
 #line 71 "std/fs/extra.vl"
-                const char* child = dir_join_entry(path, e->name);
+bool fs_walk_dir(const char* path, velo_act_string_ptr_DirEntry_to_bool cb) {
 #line 72 "std/fs/extra.vl"
-                if ((child != NULL)) {
+    if (((path == NULL) || (cb == NULL))) {
+#line 72 "std/fs/extra.vl"
+        return false;
+    }
 #line 73 "std/fs/extra.vl"
-                    if ((!cb(child, e))) {
-#line 74 "std/fs/extra.vl"
-                        heap_free_str(child);
+    if ((!fs_is_dir(path))) {
+#line 73 "std/fs/extra.vl"
+        return false;
+    }
 #line 75 "std/fs/extra.vl"
-                        keep_going = false;
+    DirIterator dir_it = fs_dir_open(path);
 #line 76 "std/fs/extra.vl"
+    if ((dir_it.h_find == DIR_INVALID_HANDLE)) {
+#line 76 "std/fs/extra.vl"
+        return false;
+    }
+#line 78 "std/fs/extra.vl"
+    bool keep_going = true;
+#line 79 "std/fs/extra.vl"
+    if (dir_it.has_current) {
+#line 80 "std/fs/extra.vl"
+        for (int32_t it = 0; ; it++) {
+#line 81 "std/fs/extra.vl"
+            DirEntry* e = fs_dir_entry((&(dir_it)));
+#line 82 "std/fs/extra.vl"
+            if (((e != NULL) && (e->name != NULL))) {
+#line 83 "std/fs/extra.vl"
+                const char* child = dir_join_entry(path, e->name);
+#line 84 "std/fs/extra.vl"
+                if ((child != NULL)) {
+#line 85 "std/fs/extra.vl"
+                    if ((!cb(child, e))) {
+#line 86 "std/fs/extra.vl"
+                        heap_free_str(child);
+#line 87 "std/fs/extra.vl"
+                        keep_going = false;
+#line 88 "std/fs/extra.vl"
                         goto __loop_break_76;
                     }
-#line 78 "std/fs/extra.vl"
+#line 90 "std/fs/extra.vl"
                     if (e->is_dir) {
-#line 79 "std/fs/extra.vl"
+#line 91 "std/fs/extra.vl"
                         if ((!fs_walk_dir(child, cb))) {
-#line 80 "std/fs/extra.vl"
+#line 92 "std/fs/extra.vl"
                             heap_free_str(child);
-#line 81 "std/fs/extra.vl"
+#line 93 "std/fs/extra.vl"
                             keep_going = false;
-#line 82 "std/fs/extra.vl"
+#line 94 "std/fs/extra.vl"
                             goto __loop_break_76;
                         }
                     }
-#line 85 "std/fs/extra.vl"
+#line 97 "std/fs/extra.vl"
                     heap_free_str(child);
                 }
             }
-#line 88 "std/fs/extra.vl"
+#line 100 "std/fs/extra.vl"
             if ((!fs_dir_next((&(dir_it))))) {
-#line 88 "std/fs/extra.vl"
+#line 100 "std/fs/extra.vl"
                 goto __loop_break_76;
             }
 #if defined(__GNUC__) || defined(__clang__)
@@ -11765,125 +11580,110 @@ bool fs_walk_dir(const char* path, velo_act_string_ptr_DirEntry_to_bool cb) {
         __loop_break_76: ;
 #endif
     }
-#line 91 "std/fs/extra.vl"
+#line 103 "std/fs/extra.vl"
     fs_dir_close((&(dir_it)));
-#line 92 "std/fs/extra.vl"
+#line 104 "std/fs/extra.vl"
     return keep_going;
 }
 
-#line 96 "std/fs/extra.vl"
+#line 108 "std/fs/extra.vl"
 bool fs_write_atomic(const char* path, uint8_t* data, size_t len) {
-#line 97 "std/fs/extra.vl"
-    if ((path == NULL)) {
-#line 97 "std/fs/extra.vl"
-        return false;
-    }
-#line 98 "std/fs/extra.vl"
-    size_t plen = raw_str_len(((uint8_t*)(path)));
-#line 99 "std/fs/extra.vl"
-    if (velo_cmp_eq_u_s(plen, 0)) {
-#line 99 "std/fs/extra.vl"
-        return false;
-    }
-#line 100 "std/fs/extra.vl"
-    const char* suffix = ".velo.tmp";
-#line 101 "std/fs/extra.vl"
-    size_t slen = raw_str_len(((uint8_t*)(suffix)));
-#line 102 "std/fs/extra.vl"
-    uint8_t* tmp_buf = heap_alloc(((plen + slen) + 1));
-#line 103 "std/fs/extra.vl"
-    if ((tmp_buf == NULL)) {
-#line 103 "std/fs/extra.vl"
-        return false;
-    }
-#line 104 "std/fs/extra.vl"
-    copy(tmp_buf, ((uint8_t*)(path)), plen);
-#line 105 "std/fs/extra.vl"
-    copy((tmp_buf + plen), ((uint8_t*)(suffix)), slen);
-#line 106 "std/fs/extra.vl"
-    tmp_buf[(plen + slen)] = ((uint8_t)(0));
-#line 107 "std/fs/extra.vl"
-    const char* tmp_path = ((const char*)(tmp_buf));
 #line 109 "std/fs/extra.vl"
-    if ((!fs_write_bytes(tmp_path, data, len))) {
-#line 110 "std/fs/extra.vl"
-        fs_remove_file_str(tmp_path);
-#line 111 "std/fs/extra.vl"
-        heap_free(tmp_buf);
-#line 112 "std/fs/extra.vl"
+    if ((path == NULL)) {
+#line 109 "std/fs/extra.vl"
         return false;
     }
+#line 110 "std/fs/extra.vl"
+    size_t plen = raw_str_len(((uint8_t*)(path)));
+#line 111 "std/fs/extra.vl"
+    if (velo_cmp_eq_u_s(plen, 0)) {
+#line 111 "std/fs/extra.vl"
+        return false;
+    }
+#line 112 "std/fs/extra.vl"
+    const char* suffix = ".velo.tmp";
+#line 113 "std/fs/extra.vl"
+    size_t slen = raw_str_len(((uint8_t*)(suffix)));
 #line 114 "std/fs/extra.vl"
-    bool renamed = fs_rename_str(tmp_path, path);
+    uint8_t* tmp_buf = heap_alloc(((plen + slen) + 1));
 #line 115 "std/fs/extra.vl"
-    if ((!renamed)) {
+    if ((tmp_buf == NULL)) {
+#line 115 "std/fs/extra.vl"
+        return false;
+    }
 #line 116 "std/fs/extra.vl"
+    copy(tmp_buf, ((uint8_t*)(path)), plen);
+#line 117 "std/fs/extra.vl"
+    copy((tmp_buf + plen), ((uint8_t*)(suffix)), slen);
+#line 118 "std/fs/extra.vl"
+    tmp_buf[(plen + slen)] = ((uint8_t)(0));
+#line 119 "std/fs/extra.vl"
+    const char* tmp_path = ((const char*)(tmp_buf));
+#line 121 "std/fs/extra.vl"
+    if ((!fs_write_bytes(tmp_path, data, len))) {
+#line 122 "std/fs/extra.vl"
+        fs_remove_file_str(tmp_path);
+#line 123 "std/fs/extra.vl"
+        heap_free(tmp_buf);
+#line 124 "std/fs/extra.vl"
+        return false;
+    }
+#line 126 "std/fs/extra.vl"
+    bool renamed = fs_rename_str(tmp_path, path);
+#line 127 "std/fs/extra.vl"
+    if ((!renamed)) {
+#line 128 "std/fs/extra.vl"
         fs_remove_file_str(tmp_path);
     }
-#line 118 "std/fs/extra.vl"
+#line 130 "std/fs/extra.vl"
     heap_free(tmp_buf);
-#line 119 "std/fs/extra.vl"
+#line 131 "std/fs/extra.vl"
     return renamed;
 }
 
-#line 123 "std/fs/extra.vl"
+#line 135 "std/fs/extra.vl"
 bool fs_write_atomic_str(const char* path, const char* content) {
-#line 124 "std/fs/extra.vl"
+#line 136 "std/fs/extra.vl"
     if ((content == NULL)) {
-#line 125 "std/fs/extra.vl"
+#line 137 "std/fs/extra.vl"
         return fs_write_atomic(path, NULL, 0);
     }
-#line 127 "std/fs/extra.vl"
+#line 139 "std/fs/extra.vl"
     size_t len = raw_str_len(((uint8_t*)(content)));
-#line 128 "std/fs/extra.vl"
+#line 140 "std/fs/extra.vl"
     return fs_write_atomic(path, ((uint8_t*)(content)), len);
 }
 
-#line 132 "std/fs/extra.vl"
+#line 144 "std/fs/extra.vl"
 const char* fs_temp_dir(Arena* arena) {
-#line 133 "std/fs/extra.vl"
+#line 145 "std/fs/extra.vl"
     if ((arena == NULL)) {
-#line 133 "std/fs/extra.vl"
+#line 145 "std/fs/extra.vl"
         return NULL;
     }
-#line 134 "std/fs/extra.vl"
-    const char* d1 = os_get_env(arena, "TMPDIR");
-#line 135 "std/fs/extra.vl"
-    if (((d1 != NULL) && velo_cmp_gt_u_s(raw_str_len(((uint8_t*)(d1))), 0))) {
-#line 135 "std/fs/extra.vl"
+#line 146 "std/fs/extra.vl"
+    const char* d1 = fs_copy_to_arena(arena, velo_host_getenv("TMPDIR"));
+#line 147 "std/fs/extra.vl"
+    if ((d1 != NULL)) {
+#line 147 "std/fs/extra.vl"
         return d1;
     }
-#line 136 "std/fs/extra.vl"
-    const char* d2 = os_get_env(arena, "TEMP");
-#line 137 "std/fs/extra.vl"
-    if (((d2 != NULL) && velo_cmp_gt_u_s(raw_str_len(((uint8_t*)(d2))), 0))) {
-#line 137 "std/fs/extra.vl"
+#line 148 "std/fs/extra.vl"
+    const char* d2 = fs_copy_to_arena(arena, velo_host_getenv("TEMP"));
+#line 149 "std/fs/extra.vl"
+    if ((d2 != NULL)) {
+#line 149 "std/fs/extra.vl"
         return d2;
     }
-#line 138 "std/fs/extra.vl"
-    const char* d3 = os_get_env(arena, "TMP");
-#line 139 "std/fs/extra.vl"
-    if (((d3 != NULL) && velo_cmp_gt_u_s(raw_str_len(((uint8_t*)(d3))), 0))) {
-#line 139 "std/fs/extra.vl"
+#line 150 "std/fs/extra.vl"
+    const char* d3 = fs_copy_to_arena(arena, velo_host_getenv("TMP"));
+#line 151 "std/fs/extra.vl"
+    if ((d3 != NULL)) {
+#line 151 "std/fs/extra.vl"
         return d3;
     }
-#line 140 "std/fs/extra.vl"
-    const char* fallback = "/tmp";
-#line 141 "std/fs/extra.vl"
-    size_t flen = raw_str_len(((uint8_t*)(fallback)));
-#line 142 "std/fs/extra.vl"
-    uint8_t* buf = arena_alloc(arena, (flen + 1), 1);
-#line 143 "std/fs/extra.vl"
-    if ((buf == NULL)) {
-#line 143 "std/fs/extra.vl"
-        return NULL;
-    }
-#line 144 "std/fs/extra.vl"
-    copy(buf, ((uint8_t*)(fallback)), flen);
-#line 145 "std/fs/extra.vl"
-    buf[flen] = ((uint8_t)(0));
-#line 146 "std/fs/extra.vl"
-    return ((const char*)(buf));
+#line 152 "std/fs/extra.vl"
+    return fs_copy_to_arena(arena, "/tmp");
 }
 
 #line 8 "std/fs/try_ops.vl"
@@ -40454,7 +40254,7 @@ bool stmt_always_returns(SymbolTable* st, StmtNode* stmt) {
 #line 104 "src/analysis/core/type_check_program.vl"
                     for (int32_t it = 0; ((cv != NULL)); it++) {
 #line 105 "src/analysis/core/type_check_program.vl"
-                        if (((cv->kind == EXPR_VARIANT) && velo_str_eq(cv->member_name, v->name))) {
+                        if ((((cv->kind == EXPR_VARIANT) || (cv->kind == EXPR_MEMBER)) && velo_str_eq(cv->member_name, v->name))) {
 #line 106 "src/analysis/core/type_check_program.vl"
                             covered = true;
 #line 107 "src/analysis/core/type_check_program.vl"
