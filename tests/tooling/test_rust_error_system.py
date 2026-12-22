@@ -405,12 +405,22 @@ act main() {
     let r_ovf = fail_overflow()
     let r_uns = fail_unsupported()
 
-    println_str("NET={error_format(r_net.err)}|IS={error_is_kind(r_net.err, ErrorKind.Network)}")
-    println_str("TLS={error_format(r_tls.err)}|IS={error_is_kind(r_tls.err, ErrorKind.Tls)}")
-    println_str("OVF={error_format(r_ovf.err)}|IS={error_is_kind(r_ovf.err, ErrorKind.Overflow)}")
-    println_str("UNS={error_format(r_uns.err)}|IS={error_is_kind(r_uns.err, ErrorKind.Unsupported)}")
-    println_str("MISMATCH={error_is_kind(r_net.err, ErrorKind.Tls)}")
-    println_str("NAMES={error_kind_name(ErrorKind.Network)},{error_kind_name(ErrorKind.Tls)},{error_kind_name(ErrorKind.Overflow)},{error_kind_name(ErrorKind.Unsupported)}")
+    let is_net = error_is_kind(r_net.err, ErrorKind.Network)
+    let is_tls = error_is_kind(r_tls.err, ErrorKind.Tls)
+    let is_ovf = error_is_kind(r_ovf.err, ErrorKind.Overflow)
+    let is_uns = error_is_kind(r_uns.err, ErrorKind.Unsupported)
+    let is_mis = error_is_kind(r_net.err, ErrorKind.Tls)
+    let k_net = error_kind_name(ErrorKind.Network)
+    let k_tls = error_kind_name(ErrorKind.Tls)
+    let k_ovf = error_kind_name(ErrorKind.Overflow)
+    let k_uns = error_kind_name(ErrorKind.Unsupported)
+
+    println_str("NET={error_format(r_net.err)}|IS={is_net}")
+    println_str("TLS={error_format(r_tls.err)}|IS={is_tls}")
+    println_str("OVF={error_format(r_ovf.err)}|IS={is_ovf}")
+    println_str("UNS={error_format(r_uns.err)}|IS={is_uns}")
+    println_str("MISMATCH={is_mis}")
+    println_str("NAMES={k_net},{k_tls},{k_ovf},{k_uns}")
 }
 """,
         encoding="utf-8",

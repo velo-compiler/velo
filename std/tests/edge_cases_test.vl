@@ -82,7 +82,9 @@ act test_parsers_and_os_boundaries() -> bool {
 
     // JSON empty & max-depth rejection
     let j_empty = json_try_parse("")
-    if j_empty.ok or !error_is_kind(j_empty.err, ErrorKind.Parse) { return false }
+    if j_empty.ok or !error_is_kind(j_empty.err, ErrorKind.InvalidInput) { return false }
+    let j_bad = json_try_parse("{bad")
+    if j_bad.ok or !error_is_kind(j_bad.err, ErrorKind.Parse) { return false }
     mut j_err = JsonParseError { message: slice_from_raw(null, 0), line: 0, col: 0 }
     let j_depth = json_parse_with_max_depth(@a, slice_from_str("[[1]]"), 1, @j_err)
     if j_depth != null { return false }
@@ -94,7 +96,9 @@ act test_parsers_and_os_boundaries() -> bool {
     if c_empty.ok or !error_is_kind(c_empty.err, ErrorKind.InvalidInput) { return false }
 
     // URL & UUID empty / malformed inputs
-    let u_bad = url_try_parse("")
+    let u_empty = url_try_parse("")
+    if u_empty.ok or !error_is_kind(u_empty.err, ErrorKind.InvalidInput) { return false }
+    let u_bad = url_try_parse("://bad")
     if u_bad.ok or !error_is_kind(u_bad.err, ErrorKind.Parse) { return false }
     let id_bad = uuid_try_parse("not-a-uuid")
     if id_bad.ok or !error_is_kind(id_bad.err, ErrorKind.Parse) { return false }

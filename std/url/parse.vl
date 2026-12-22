@@ -65,6 +65,10 @@ view act url_parse(raw: string, out: @Url) -> bool {
         out.is_valid = false
         return false
     }
+    if len >= 3 and raw[0] == ':' as u8 and raw[1] == '/' as u8 and raw[2] == '/' as u8 {
+        out.is_valid = false
+        return false
+    }
 
     out.scheme = ""
     out.username = ""

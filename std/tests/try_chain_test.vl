@@ -24,7 +24,7 @@ act load_endpoint_host(cfg_path: string) -> string or Error {
     let _ep_len = slice_to_cstr(ep_val.str_val, @ep_buf[0], 256)
     let ep_str = (@ep_buf[0]) as string
     let u = url_try_parse(ep_str) or wrap "parsing endpoint URL"
-    return u.host
+    return u.hostname
 }
 
 act main() -> i32 {
@@ -42,7 +42,7 @@ act main() -> i32 {
 
     // 3. url_try_parse valid + error cases
     let u_ok = url_try_parse("velo://127.0.0.1:8080/api/v1?k=v")
-    if not u_ok.ok or u_ok.val.host != "127.0.0.1" { return 4 }
+    if not u_ok.ok or u_ok.val.hostname != "127.0.0.1" { return 4 }
     let u_bad = url_try_parse("://missing-scheme")
     if u_bad.ok or not error_is_kind(u_bad.err, ErrorKind.Parse) { return 5 }
 

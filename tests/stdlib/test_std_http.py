@@ -95,7 +95,7 @@ def test_std_http_module_import():
         env=get_env()
     )
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
-    assert "PASS: std.http umbrella import all tests passed" in res.stdout
+    assert "PASS: std.http umbrella + Track 15 hardening tests passed" in res.stdout
 
 
 def test_std_http_phase94_safety():

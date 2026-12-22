@@ -59,7 +59,7 @@ def test_std_net_module_import():
         env=get_env()
     )
     assert res.returncode == 0, f"run failed with code {res.returncode}:\n{res.stderr}\n{res.stdout}"
-    assert "PASS: std.net umbrella import all tests passed" in res.stdout
+    assert "PASS: std.net umbrella + Track 17 hardening tests passed" in res.stdout
 
 def test_std_net_try_ops():
     test_vl = REPO_ROOT / "std" / "tests" / "net" / "try_ops_test.vl"

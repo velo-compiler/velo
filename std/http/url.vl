@@ -27,7 +27,7 @@ view act http_parse_url(url_str: string) -> HttpUrl {
 
     mut pos: usize = 0
 
-    // Check scheme: "http://" or "https://"
+    // Check scheme: "http://", "https://", or any other "<scheme>://"
     if str.starts_with(url_str, "http://") {
         res.scheme = "http"
         res.port = 80 as u16
@@ -36,6 +36,21 @@ view act http_parse_url(url_str: string) -> HttpUrl {
         res.scheme = "https"
         res.port = 443 as u16
         pos = 8
+    } else {
+        mut si: usize = 0
+        loop si + 2 < len {
+            let sc = url_str[si]
+            if sc == ':' as u8 and url_str[si + 1] == '/' as u8 and url_str[si + 2] == '/' as u8 {
+                if si > 0 {
+                    res.scheme = url_to_lower(url_substr(url_str, 0, si))
+                    pos = si + 3
+                }
+                break
+            }
+            if sc == '/' as u8 or sc == '?' as u8 or sc == '#' as u8 { break }
+            if !url_is_scheme_char(sc, si == 0) { break }
+            si += 1
+        }
     }
 
     // If string starts with '/', it's a relative path with no scheme/host

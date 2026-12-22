@@ -196,10 +196,18 @@ act monomorphize_program(prog: @ProgramNode) -> @ProgramNode {
             mono_check_type(@m, r.return_type)
             let rt = mono_normalize_type(r.return_type)
             let new_body = mono_clone_stmt(@m, r.body, scope, null, null, rt)
-            mut tr_fn = make_function_decl(r.name, first_p, r.param_count, rt, new_body, r.line, r.col)
-            tr_fn.is_view = r.is_view
-            tr_fn.file_path = r.file_path
-            tr_fn.module_path = r.module_path
+            mut tr_fn: @StmtNode = null
+            if str.starts_with(r.name, "_velo_anon_act_") {
+                r.first_param = first_p
+                r.return_type = rt
+                r.body = new_body
+                tr_fn = r
+            } else {
+                tr_fn = make_function_decl(r.name, first_p, r.param_count, rt, new_body, r.line, r.col)
+                tr_fn.is_view = r.is_view
+                tr_fn.file_path = r.file_path
+                tr_fn.module_path = r.module_path
+            }
             if trans_first == null { trans_first = tr_fn; trans_last = tr_fn }
             else { trans_last.next = tr_fn; trans_last = tr_fn }
         } else if r.kind == DECL_TEST {

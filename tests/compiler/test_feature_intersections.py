@@ -70,7 +70,7 @@ act Packet.check(self: @Packet) -> i32 or string {
 }
 
 act bump(p: @i32) {
-    @p = @p + 1
+    p.@ = p.@ + 1
 }
 
 act process_item[T: Validate](item: @T, cleaned: @i32) -> i32 or string {

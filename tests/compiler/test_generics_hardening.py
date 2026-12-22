@@ -77,8 +77,8 @@ act make_pair[A, B](a: A, b: B) -> (A, B) {
 act main() -> i32 {
     let some_v = wrap_opt[i32](true, 42)
     let none_v = wrap_opt[i32](false, 42)
-    assert(some_v ?? 0 == 42, "expected 42")
-    assert(none_v ?? 99 == 99, "expected 99")
+    assert((some_v ?? 0) == 42, "expected 42")
+    assert((none_v ?? 99) == 99, "expected 99")
 
     let (label, num) = make_pair[string, i32]("ok", 7)
     assert(num == 7, "expected 7")

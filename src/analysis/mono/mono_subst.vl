@@ -138,8 +138,11 @@ act mono_find_or_sep(s: string) -> i32 {
 act mono_subst_single(t: string, p: string, a: string) -> string {
     if t == null { return null }
     if t == p { return a }
-    // Handle optional types `?T` recursively
+    // Handle pointer types `@T` and optional types `?T` recursively
     let tlen0 = str.len(t)
+    if tlen0 > 1 and t[0] == '@' {
+        return mono_concat("@", mono_subst_single(copy_slice_to_string(t, 1, tlen0 - 1), p, a))
+    }
     if tlen0 > 1 and t[0] == '?' {
         let inner_opt = copy_slice_to_string(t, 1, tlen0 - 1)
         return mono_concat("?", mono_subst_single(inner_opt, p, a))
@@ -228,48 +231,50 @@ act mono_subst_single(t: string, p: string, a: string) -> string {
             return sb_to_string(@fsb)
         }
     }
-    // Handle fixed-size stack array types `[N]T` and `@[N]T` (Phase 96.2)
+    // Handle fixed-size stack array types `[N]T` (Phase 96.2; leading `@` already peeled above)
     let tlen = str.len(t)
-    mut at_n: usize = 0
-    loop at_n < tlen and t[at_n] == '@' { at_n += 1 }
-    if at_n < tlen and t[at_n] == '[' {
-        mut rb: usize = at_n + 1
+    if tlen > 2 and t[0] == '[' {
+        mut rb: usize = 1
         loop rb < tlen and t[rb] != ']' { rb += 1 }
         if rb < tlen {
-            let sz_part = copy_slice_to_string(t, at_n + 1, rb - at_n - 1)
+            let sz_part = copy_slice_to_string(t, 1, rb - 1)
             let el_part = copy_slice_to_string(t, rb + 1, tlen - rb - 1)
             mut new_sz = sz_part
             if sz_part == p { new_sz = a }
             let new_el = mono_subst_single(el_part, p, a)
-            mut asb = create_sb(at_n + str.len(new_sz) + str.len(new_el) + 4)
-            mut k: usize = 0
-            loop k < at_n { sb_append_char(@asb, '@'); k += 1 }
-            sb_append_char(@asb, '[')
-            sb_append_str(@asb, new_sz)
-            sb_append_char(@asb, ']')
-            sb_append_str(@asb, new_el)
-            return sb_to_string(@asb)
+            return mono_concat("[", mono_concat(new_sz, mono_concat("]", new_el)))
         }
     }
-    let at_p = mono_concat("@", p)
-    if t == at_p { return mono_concat("@", a) }
-    let at_at_p = mono_concat("@@", p)
-    if t == at_at_p { return mono_concat("@@", a) }
-
-    let b1 = mono_concat("[", mono_concat(p, "]"))
-    let r1 = mono_concat("[", mono_concat(a, "]"))
-    let b2 = mono_concat("[", mono_concat(p, ", "))
-    let r2 = mono_concat("[", mono_concat(a, ", "))
-    let b3 = mono_concat(", ", mono_concat(p, "]"))
-    let r3 = mono_concat(", ", mono_concat(a, "]"))
-    let b4 = mono_concat(", ", mono_concat(p, ", "))
-    let r4 = mono_concat(", ", mono_concat(a, ", "))
-
-    mut res = mono_str_replace(t, b1, r1)
-    res = mono_str_replace(res, b2, r2)
-    res = mono_str_replace(res, b3, r3)
-    res = mono_str_replace(res, b4, r4)
-    return res
+    // Handle generic type argument brackets recursively (e.g. `Loop[@T]`, `Map[K, @T]`)
+    let lb = mono_find_char(t, '[')
+    if lb > 0 and t[tlen - 1] == ']' {
+        let ilen = tlen - (lb as usize) - 2
+        let inner = copy_slice_to_string(t, (lb as usize) + 1, ilen)
+        mut gsb = create_sb(tlen + str.len(a) + 8)
+        sb_append_str(@gsb, copy_slice_to_string(t, 0, (lb as usize) + 1))
+        mut gs: usize = 0
+        mut first_ga = true
+        loop gs < ilen {
+            mut ge = gs
+            mut gd: i32 = 0
+            loop ge < ilen {
+                if inner[ge] == '[' or inner[ge] == '(' { gd += 1 }
+                else if inner[ge] == ']' or inner[ge] == ')' { gd -= 1 }
+                else if inner[ge] == ',' and gd == 0 { break }
+                ge += 1
+            }
+            let gpart = mono_trim(copy_slice_to_string(inner, gs, ge - gs))
+            if str.len(gpart) > 0 {
+                if not first_ga { sb_append_str(@gsb, ", ") }
+                sb_append_str(@gsb, mono_subst_single(gpart, p, a))
+                first_ga = false
+            }
+            gs = ge + 1
+        }
+        sb_append_char(@gsb, ']')
+        return sb_to_string(@gsb)
+    }
+    return t
 }
 
 // Strips static pact bounds and `const ` modifiers (e.g. "T:Fmt, const N:usize" -> "T, N").
