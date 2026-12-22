@@ -4943,6 +4943,13 @@ Velo's `pact` contracts only supported compile-time monomorphized generics (`[T:
 - *Residual Limitation:* A fresh GitHub Actions run is still needed to confirm all 6/6 CI jobs turn green.
 - *Verification:* `Gen2 == Gen3 == bootstrap.c == website/public/bootstrap.c` SHA-256 (`27D2C97EFACD907B6D812569AE987F7AAB07AC77A7FDDA9D8A4C91A406117C4C`); `pytest tests/platform/test_verify_determinism_cli.py tests/stdlib/test_std_http.py -q --tb=short` → **16 passed in 104.68s**; `scripts/check_formatting.py --changed --base 5420e39` (`SUCCESS: All 2 file(s) properly formatted.`); `scripts/count_lines.py` (all `src/` files ≤ 399 lines); `scripts/gen_roadmap.py --check` (`PASS`).
 
+**97.14 [COMPLETED] ✅** Serialize `test_ci_matrix` under `serial_bootstrap` to eliminate the sole MSVC CI failure in run `50996229483` (`5/6` jobs green).
+
+- *Former Defect:* On run `50996229483` (`43a8a76`), `Windows Server 2022 (MSYS2 UCRT64 GCC)`, `Linux (Ubuntu GCC)`, `Clean checkout`, `deps-lock`, and `Fast lane` all passed, while `Windows Server 2022 (MSVC cl.exe)` (`3,092 passed, 1 failed`) failed `test_ci_matrix.py::test_check_determinism_script_runs` with `"because it is being used by another process"` (`[Velo Error] Gen2 failed to build Gen3 with exit code 1`) because `test_ci_matrix` invoked `scripts/check_determinism.py` (`bin/velo_gen2.exe`, `bin/velo_gen3.exe`) outside the `serial_bootstrap` xdist group.
+- *Fix Applied:* Added `"test_ci_matrix": "serial_bootstrap"` to `_XDIST_SERIAL_GROUPS` in [tests/conftest.py](file:///c:/projects/easylang/tests/conftest.py#L221-L225) (confirmed no other ungrouped test invokes `check_determinism.py` or `--verify-determinism`).
+- *Residual Limitation:* One fresh push/CI run is needed to confirm **6/6** green jobs on GitHub Actions.
+- *Verification:* `pytest tests/platform/test_ci_matrix.py tests/platform/test_verify_determinism_cli.py -n auto --dist loadgroup -q --tb=short` → **18 passed in 395.07s**; `scripts/gen_roadmap.py --check` (`PASS`).
+
 **97.8 [COMPLETED] ✅** Enable `linux-gcc` (`ubuntu-latest`) in CI and verify all 6 Windows + Linux jobs green (run `50838920470` on `cf4927f`).
 
 - *Former Defect:* Linux CI had been disabled in `97.6`, `tests/pkg/test_manifest.py` hit a Stage-1 `.velo_cache/main.c` race under xdist, and `std/os/env_linux.vl` / `env_macos.vl` `os_get_cwd(arena)` allocated a hardcoded `4096` bytes from the caller's arena (failing `test_std_os_env` and `test_std_fs_and_os_try_outcome_apis` on Linux).
