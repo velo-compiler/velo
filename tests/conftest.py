@@ -43,7 +43,7 @@ for _sub in (_TESTS_ROOT, _TESTS_ROOT / "stdlib", _TESTS_ROOT / "compiler"):
 REPO_ROOT = Path(__file__).resolve().parent.parent
 BIN_DIR = REPO_ROOT / "bin"
 
-_COMPILER_NAMES = ("velo.exe", "velo")
+_COMPILER_NAMES = ("velo.exe", "velo") if os.name == "nt" else ("velo", "velo.exe")
 
 
 def velo_exe() -> Path:

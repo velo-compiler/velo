@@ -37,8 +37,8 @@ act main() -> i32 {
 
     shelf_sort_i64(@sh)
     if shelf_get_i64(@sh, 0) != 5 or shelf_get_i64(@sh, 1) != 12 or
-       shelf_get_i64(@sh, 2) != 23 or shelf_get_i64(@sh, 3) != 45 or
-       shelf_get_i64(@sh, 4) != 89 {
+    shelf_get_i64(@sh, 2) != 23 or shelf_get_i64(@sh, 3) != 45 or
+    shelf_get_i64(@sh, 4) != 89 {
         shelf_free(@sh)
         println_str("FAIL: Step 1 (shelf sort)")
         return 1
@@ -57,8 +57,15 @@ act main() -> i32 {
     // -------------------------------------------------------------------------
     // Step 3: Connect to it via TCP (std.net.tcp)
     // -------------------------------------------------------------------------
-    let port: u16 = 29910 as u16
-    let listener = tcp_listen("127.0.0.1", port)
+    mut port: u16 = 29910 as u16
+    mut listener: @TcpListener = null
+    mut listen_tries: i32 = 0
+    loop listen_tries < 32 {
+        listener = tcp_listen("127.0.0.1", port)
+        if listener != null { break }
+        port = port + (1 as u16)
+        listen_tries += 1
+    }
     if listener == null {
         println_str("FAIL: Step 3 (tcp_listen)")
         return 3

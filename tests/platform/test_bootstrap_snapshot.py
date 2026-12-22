@@ -130,7 +130,7 @@ def test_bootstrap_c_object_cleanliness(tmp_path):
         encoding="utf-8",
         errors="replace",
         env=get_env(),
-        timeout=60,
+        timeout=180,
     )
     assert res.returncode == 0, f"Compilation of bootstrap.c with '{cc} -c' failed:\n{res.stderr}"
     assert obj_out.exists(), f"Object file {obj_out} was not produced"

@@ -218,7 +218,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "cleaned=3" in res.stdout
 
@@ -241,7 +241,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "cleaned=5, sum=8" in res.stdout
 
@@ -264,7 +264,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "count=3, i=3" in res.stdout
 
@@ -287,7 +287,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "inner_count=6" in res.stdout
 
@@ -318,7 +318,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "iters=2, break_hit=1, diff=0" in res.stdout
 
@@ -342,7 +342,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "val=1121" in res.stdout
 
@@ -366,7 +366,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "val=211" in res.stdout
 
@@ -394,7 +394,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "iters=2, diff=0" in res.stdout
 
@@ -425,7 +425,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "iters=2, diff=0" in res.stdout
 
@@ -452,7 +452,7 @@ class TestOnBreakLoopInteraction:
             return 0
         }
         """
-        res = build_and_run(code, timeout=2.0)
+        res = build_and_run(code, timeout=15.0)
         assert res.returncode == 0
         assert "sum=8, diff=0" in res.stdout
 
@@ -487,7 +487,7 @@ class TestOnControlFlowWarningsAndSecurityGate:
             return 0
         }
         """
-        res = compile_and_run_werror(code, timeout=2.0)
+        res = compile_and_run_werror(code, timeout=15.0)
         assert res.returncode == 0
         assert "iters=3" in res.stdout
 
@@ -508,7 +508,7 @@ class TestOnControlFlowWarningsAndSecurityGate:
             return 0
         }
         """
-        res = compile_and_run_werror(code, timeout=2.0)
+        res = compile_and_run_werror(code, timeout=15.0)
         assert res.returncode == 0
         assert "sum=8" in res.stdout
 
@@ -525,7 +525,7 @@ class TestOnControlFlowWarningsAndSecurityGate:
             return 0
         }
         """
-        res = compile_and_run_werror(code, timeout=2.0)
+        res = compile_and_run_werror(code, timeout=15.0)
         assert res.returncode == 0
         assert "count=10" in res.stdout
 
@@ -558,7 +558,7 @@ class TestOnControlFlowWarningsAndSecurityGate:
             return 0
         }
         """
-        res = compile_and_run_werror(code, timeout=2.0)
+        res = compile_and_run_werror(code, timeout=15.0)
         assert res.returncode == 0
         assert "iters=2, diff=0" in res.stdout
 

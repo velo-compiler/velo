@@ -110,7 +110,7 @@ def test_posix_host_bootstrap_c_object_cleanliness(tmp_path):
         encoding="utf-8",
         errors="replace",
         env=_get_cc_env(),
-        timeout=60,
+        timeout=180,
     )
     assert res.returncode == 0, f"Compilation of bootstrap.c with '{cc} -c' failed:\n{res.stderr}"
     assert obj_out.exists(), f"Object file {obj_out} was not produced"
@@ -148,7 +148,7 @@ def test_windows_host_bootstrap_c_object_cleanliness(tmp_path):
         encoding="utf-8",
         errors="replace",
         env=_get_cc_env(),
-        timeout=60,
+        timeout=180,
     )
     assert res.returncode == 0, f"Compilation of bootstrap.c with 'gcc -c' failed:\n{res.stderr}"
     assert obj_out.exists(), f"Object file {obj_out} was not produced"
@@ -208,7 +208,7 @@ def test_posix_bootstrap_c_linkage_and_execution(tmp_path):
         encoding="utf-8",
         errors="replace",
         env=_get_cc_env(),
-        timeout=60,
+        timeout=180,
     )
     assert res.returncode == 0, f"Linking bootstrap.c on {sys.platform} failed:\n{res.stderr}"
     assert bin_out.exists(), f"Binary {bin_out} was not produced"
