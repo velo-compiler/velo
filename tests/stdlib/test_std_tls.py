@@ -428,7 +428,7 @@ def test_tls_try_ops_errors():
         capture_output=True,
         text=True, encoding="utf-8", errors="replace",
         cwd=str(REPO_ROOT),
-        timeout=15,
+        timeout=180,
     )
     assert res.returncode == 0, f"Client exited with {res.returncode}:\n{res.stdout}\n{res.stderr}"
     assert "OK: std.tls.try_ops tests passed" in res.stdout

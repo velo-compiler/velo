@@ -353,18 +353,19 @@ def test_pkg_install_unreachable_dependency_fails_closed(tmp_path):
     if not VELO_EXE.exists():
         pytest.skip("bin/velo.exe not built")
 
+    missing_repo = str(tmp_path / "does_not_exist_repo.git").replace("\\", "/")
     app_dir = tmp_path / "unreachable_consumer"
     app_dir.mkdir(parents=True, exist_ok=True)
     (app_dir / "main.vl").write_text("act main() -> i32 { return 0 }\n", encoding="utf-8")
     (app_dir / "velo.pkg").write_text(
-        """pkg {
+        f"""pkg {{
     name: "unreachable_consumer"
     version: "1.0.0"
     entry: "main.vl"
-}
-deps {
-    broken_git: git "https://127.0.0.1:65534/bad/repo.git" @ "v1.0.0"
-}
+}}
+deps {{
+    broken_git: git "{missing_repo}" @ "v1.0.0"
+}}
 """,
         encoding="utf-8",
     )
